@@ -10,7 +10,7 @@
 .hero {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .kicker {
@@ -26,8 +26,9 @@
   font-size: 56px;
   line-height: 0.95;
   letter-spacing: 0.02em;
+  /* 与数据页 / 首页 / 设置页统一:2px 蓝色硬阴影 */
   color: var(--c-paper);
-  text-shadow: 4px 4px 0 var(--c-orange);
+  text-shadow: 2px 2px 0 var(--c-blue);
 }
 
 .sub {
