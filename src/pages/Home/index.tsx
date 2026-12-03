@@ -8,7 +8,6 @@ import Card from '@/ui/Card';
 import GradeBadge from '@/ui/GradeBadge';
 import HoldIcon from '@/ui/HoldIcon';
 import Marquee from '@/ui/Marquee';
-import NumberStat from '@/ui/NumberStat';
 import Scribble from '@/ui/Scribble';
 import Sticker from '@/ui/Sticker';
 import Tape from '@/ui/Tape';
@@ -94,6 +93,31 @@ export default function HomePage() {
             <span className={s.subLine}>记下每一条线。<Scribble kind="underline" color="var(--c-orange)" weight={5} /></span>
             <span className={s.heroSubEm}>月底它自己长成战报。</span>
           </p>
+
+          {/* 开始攀岩:放在首屏,单手拇指区之上,任何数据状态下都完整可见 */}
+          <div className={s.heroCta}>
+            {active && (
+              <Link to="/log" className={s.activeStrip}>
+                <span className={s.activeDot} aria-hidden="true" />
+                <span>进行中 · 已记 {active.climbs.length} 条</span>
+                <span className={s.activeArrow} aria-hidden="true">→</span>
+              </Link>
+            )}
+            <Button
+              variant="neon"
+              size="lg"
+              full
+              shadow="blue"
+              onClick={onStart}
+              trailing={<span aria-hidden="true">↗</span>}
+            >
+              {active ? '继续攀岩' : '开始攀岩'}
+            </Button>
+            <p className={s.ctaNote}>
+              <span className={s.ctaHand}>3 秒一条线</span>
+              <span className={s.ctaHandSub}>难度 → 结果 → 记下</span>
+            </p>
+          </div>
         </div>
 
         <Marquee
@@ -118,23 +142,36 @@ export default function HomePage() {
 
         {stat.climbs > 0 ? (
           <>
-            <div className={s.statGrid}>
-              <NumberStat value={stat.sessions} label="攀岩次数" tone="black" size="lg" />
-              <NumberStat value={stat.sends} label="完攀" tone="black" size="lg" scribble="underline" />
-              <NumberStat value={rate} label="完攀率" tone="orange" size="lg" scribble="circle" />
-              <div className={s.hardestCell}>
-                <div className={s.hardestNumWrap}>
-                  {hardest === null ? (
-                    <span className={s.hardestNum}>—</span>
-                  ) : (
-                    <GradeBadge grade={hardest} size="lg" />
-                  )}
+            <div className={s.collage}>
+              <div className={s.heroStat}>
+                <span className={s.heroStatKicker}>SEND RATE · 完攀率</span>
+                <span className={s.heroStatNum}>{rate}</span>
+                <span className={s.heroStatNote}>{stat.climbs} 条线路,收掉 {stat.sends} 条</span>
+                {stat.flashes > 0 && (
+                  <Sticker tone="black" size="sm" rotate={7} className={s.heroStatSticker}>
+                    {stat.flashes} FLASH
+                  </Sticker>
+                )}
+              </div>
+              <div className={s.tickets}>
+                <div className={`${s.ticket} ${s.ticketSessions}`}>
+                  <span className={s.ticketNum}>{stat.sessions}</span>
+                  <span className={s.ticketLabel}>攀岩次数</span>
                 </div>
-                <span className={s.hardestLabel}>本月最高</span>
+                <div className={`${s.ticket} ${s.ticketSends}`}>
+                  <span className={s.ticketNum}>{stat.sends}</span>
+                  <span className={s.ticketLabel}>完攀线路</span>
+                </div>
+                <div className={`${s.ticket} ${s.ticketHardest}`}>
+                  <span className={s.ticketGrade}>
+                    {hardest === null ? <span className={s.ticketNum}>—</span> : <GradeBadge grade={hardest} size="lg" />}
+                  </span>
+                  <span className={s.ticketLabel}>本月最高</span>
+                </div>
               </div>
             </div>
             <p className={s.monthFoot}>
-              {stat.flashes} 次 FLASH · {stat.attempts} 次尝试 · 平均每次 {(stat.climbs / stat.sessions).toFixed(1)} 条
+              <b>{stat.attempts}</b> 次尝试 · 平均每次 <b>{(stat.climbs / stat.sessions).toFixed(1)}</b> 条
             </p>
           </>
         ) : (
@@ -150,31 +187,6 @@ export default function HomePage() {
         )}
       </section>
       <TornEdge edge="bottom" color="var(--c-paper)" height={13} />
-
-      {/* ---------- 开始攀岩 ---------- */}
-      <section className={s.ctaBlock}>
-        {active && (
-          <Link to="/log" className={s.activeStrip}>
-            <span className={s.activeDot} aria-hidden="true" />
-            <span>进行中 · 已记 {active.climbs.length} 条</span>
-            <span className={s.activeArrow} aria-hidden="true">→</span>
-          </Link>
-        )}
-        <Button
-          variant="neon"
-          size="lg"
-          full
-          shadow="blue"
-          onClick={onStart}
-          trailing={<span aria-hidden="true">↗</span>}
-        >
-          {active ? '继续攀岩' : '开始攀岩'}
-        </Button>
-        <p className={s.ctaNote}>
-          <span className={s.ctaHand}>3 秒一条线</span>
-          <span className={s.ctaHandSub}>难度 → 结果 → 记下</span>
-        </p>
-      </section>
 
       {/* ---------- 本月战报 ---------- */}
       <Link to={`/report/${ym}`} className={s.reportBanner}>

@@ -8,7 +8,7 @@
   position: relative;
   overflow: hidden;
   padding-top: calc(var(--safe-t) + 10px);
-  padding-bottom: var(--sp-5);
+  padding-bottom: var(--sp-4);
 }
 
 .heroDots {
@@ -176,53 +176,137 @@
   color: rgba(11, 11, 11, 0.5);
 }
 
-.statGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-5) var(--sp-3);
+/* 战绩拼贴:完攀率做主角,另外三个数字做成大小/颜色/角度各异的票签 */
+.collage {
+  position: relative;
   margin-top: var(--sp-5);
 }
 
-.hardestCell {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  min-width: 0;
+.heroStat {
+  position: relative;
+  padding: 14px 16px 24px;
+  border: var(--bd);
+  background: var(--c-orange);
+  box-shadow: var(--shadow-hard-lg);
+  transform: rotate(-1.6deg);
 }
 
-.hardestNumWrap {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 53px;
-}
-
-.hardestNum {
-  font-family: var(--f-display);
-  font-size: 44px;
-  line-height: 0.86;
-  color: var(--c-black);
-}
-
-.hardestLabel {
+.heroStatKicker {
+  display: block;
   font-family: var(--f-mono);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--c-grey);
+  color: var(--c-black);
+}
+
+.heroStatNum {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--f-display);
+  font-size: 112px;
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+  color: var(--c-black);
   white-space: nowrap;
 }
+
+.heroStatNote {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-black);
+}
+
+.heroStatSticker {
+  position: absolute;
+  top: -16px;
+  right: -4px;
+}
+
+.tickets {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: -10px;
+  padding: 0 6px;
+}
+
+.ticket {
+  min-width: 0;
+  padding: 10px 10px 9px;
+  border: var(--bd);
+  box-shadow: var(--shadow-hard);
+}
+
+.ticketNum {
+  display: block;
+  font-family: var(--f-display);
+  font-size: 48px;
+  line-height: 0.9;
+}
+
+.ticketLabel {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.ticketSessions {
+  flex: 1 1 0;
+  margin-top: 8px;
+  background: var(--c-white);
+  color: var(--c-black);
+  transform: rotate(2.5deg);
+}
+
+.ticketSends {
+  flex: 1.4 1 0;
+  background: var(--c-neon);
+  color: var(--c-black);
+  transform: rotate(-3deg);
+}
+.ticketSends .ticketNum { font-size: 62px; }
+
+.ticketHardest {
+  flex: 1.1 1 0;
+  margin-top: 12px;
+  background: var(--c-blue);
+  color: var(--c-white);
+  transform: rotate(3.5deg);
+}
+
+.ticketGrade {
+  display: flex;
+  align-items: center;
+  min-height: 43px;
+}
+.ticketHardest .ticketNum { color: var(--c-white); }
+
 
 .monthFoot {
   margin: var(--sp-5) 0 0;
   padding-top: var(--sp-2);
   border-top: 2px dashed rgba(11, 11, 11, 0.25);
   font-family: var(--f-mono);
-  font-size: 11px;
-  line-height: 1.5;
-  color: rgba(11, 11, 11, 0.62);
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(11, 11, 11, 0.72);
+}
+
+.monthFoot b {
+  margin: 0 1px;
+  font-family: var(--f-display);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--c-black);
+  vertical-align: -1px;
 }
 
 .emptyInline {
@@ -248,11 +332,12 @@
 }
 
 /* ================= 开始攀岩 ================= */
-.ctaBlock {
+.heroCta {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
-  padding: var(--sp-5) var(--page-pad) 0;
+  margin-top: var(--sp-5);
 }
 
 .activeStrip {
