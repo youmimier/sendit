@@ -172,7 +172,19 @@
   line-height: 1.7;
   color: var(--c-grey);
 }
-.startHint a { color: var(--c-neon); text-decoration: underline; text-underline-offset: 2px; }
+/* 文字保持 10px 的视觉大小,但可点区域补到 44px(验收:链接 134×15 点不中) */
+.startHint a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  padding: 0 12px;
+  color: var(--c-neon);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  vertical-align: middle;
+}
 
 .notFound { padding: 40px 0; text-align: center; }
 .startTitle {
