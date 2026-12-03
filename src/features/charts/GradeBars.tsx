@@ -82,6 +82,12 @@ export default function GradeBars({
   const showTotals = data.length <= 9;
   const baseY = height - bottom;
 
+  /** 把 DOM 焦点挪到某一列(不滚动页面),保证键盘操作跟着当前选中列 */
+  const focusGrade = (grade: number) => {
+    const el = svgRef.current?.querySelector(`[data-grade="${grade}"]`);
+    (el as SVGGElement | null)?.focus?.({ preventScroll: true });
+  };
+
   /** 屏幕坐标 → 第几级;整列命中,不区分柱体 */
   const gradeAt = (clientX: number): number | null => {
     const svg = svgRef.current;
@@ -110,6 +116,7 @@ export default function GradeBars({
     };
     // 按下即选中:手指还没抬起就能看到反馈
     if (!wasSelected) onSelect(grade);
+    focusGrade(grade);
   };
 
   const onPointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
@@ -142,6 +149,8 @@ export default function GradeBars({
       g.grade = grade;
       g.wasSelected = false;
       onSelect?.(grade);
+      // 焦点跟着选中列走,否则拖完再按方向键会从按下时那一列起跳
+      focusGrade(grade);
     }
   };
 
@@ -200,12 +209,14 @@ export default function GradeBars({
         const dim = selectedGrade !== null && selectedGrade !== d.grade;
         const active = selectedGrade === d.grade;
 
+        // 以「当前选中列」为基准,而不是以焦点所在列;焦点万一滞后也不会跳错
         const moveSelection = (delta: number) => {
-          const next = data[Math.min(data.length - 1, Math.max(0, i + delta))];
-          if (!next || next.grade === d.grade) return;
+          const selectedIndex = selectedGrade === null ? -1 : data.findIndex((b) => b.grade === selectedGrade);
+          const base = selectedIndex >= 0 ? selectedIndex : i;
+          const next = data[Math.min(data.length - 1, Math.max(0, base + delta))];
+          if (!next || next.grade === selectedGrade) return;
           onSelect?.(next.grade);
-          const el = svgRef.current?.querySelector(`[data-grade="${next.grade}"]`);
-          (el as SVGGElement | null)?.focus?.();
+          focusGrade(next.grade);
         };
 
         return (
