@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type TouchEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { currentYM, monthCn, splitYM } from '@/lib/date';
 import { PosterSheet, posterDataFromMonth } from '@/features/poster';
-import { monthStatsFor } from './statsSource';
+import { monthStats } from '@/lib/stats';
 import { monthTitle } from './title';
 import { buildCards, type ReportView } from './cards';
 import s from './MonthReport.module.css';
@@ -34,7 +35,7 @@ export function MonthReport({ ymParam }: MonthReportProps) {
   const ym = ymParam && YM_RE.test(ymParam) ? ymParam : fallback;
   const hasMonth = useMemo(() => sessions.some((ses) => ses.date.slice(0, 7) === ym), [sessions, ym]);
 
-  const st = useMemo(() => monthStatsFor(sessions, ym), [sessions, ym]);
+  const st = useMemo(() => monthStats(sessions, ym), [sessions, ym]);
   const title = useMemo(() => monthTitle(st), [st]);
 
   // 日历用真实记录;stats 给出的活跃日做兜底(开发期 mock 与真实数据可能不一致)
@@ -59,6 +60,15 @@ export function MonthReport({ ymParam }: MonthReportProps) {
   useEffect(() => {
     setIndex(0);
   }, [ym]);
+
+  // 全屏战报期间锁住背后的页面滚动(portal 到 body,脱离 AppShell 的 z-index 上下文)
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
 
   const go = useCallback(
     (d: number) => {
@@ -127,7 +137,7 @@ export function MonthReport({ ymParam }: MonthReportProps) {
     else if (r < 0.25) go(-1);
   };
 
-  return (
+  const content = (
     <div className={s.root}>
       <div className={s.bar}>
         <button type="button" className={s.iconBtn} onClick={back} aria-label="返回">
@@ -225,6 +235,10 @@ export function MonthReport({ ymParam }: MonthReportProps) {
       )}
     </div>
   );
+
+  // 必须 portal 到 body:AppShell 的 .main 有 z-index:1 的独立堆叠上下文,
+  // 留在里面再怎么调 z-index 也盖不过 BottomNav(500)。
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 }
 
 export default MonthReport;

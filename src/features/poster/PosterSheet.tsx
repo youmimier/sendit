@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Poster } from './Poster';
 import { POSTER_TEMPLATES, type PosterData, type PosterTemplateId } from './types';
 import { downloadDataUrl, renderPosterPng, shareOrDownload } from './exportImage';
@@ -142,7 +143,7 @@ export function PosterSheet({ open, onClose, data, heading = '生成海报' }: P
 
   const thumbScale = 84 / 1080;
 
-  return (
+  const content = (
     <div className={p.root} role="dialog" aria-modal="true" aria-label="生成海报">
       <header className={p.head}>
         <button type="button" className={p.iconBtn} onClick={onClose} aria-label="关闭">
@@ -219,6 +220,8 @@ export function PosterSheet({ open, onClose, data, heading = '生成海报' }: P
       )}
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 }
 
 export default PosterSheet;
