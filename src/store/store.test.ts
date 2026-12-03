@@ -78,3 +78,12 @@ describe('seed 演示数据', () => {
     expect(sessions.every((s) => s.date <= '2025-06-15' && s.endedAt)).toBe(true);
   });
 });
+
+describe('seed 本月保证有数据', () => {
+  it.each([new Date(2026, 11, 3), new Date(2025, 2, 1), new Date(2025, 5, 15)])('%s', (d) => {
+    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const s = generateDemoSessions(d).filter((x) => x.date.startsWith(ym));
+    expect(s.length).toBeGreaterThan(0);
+    expect(s.every((x) => x.date <= `${ym}-${String(d.getDate()).padStart(2, '0')}`)).toBe(true);
+  });
+});

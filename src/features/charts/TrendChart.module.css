@@ -1,0 +1,60 @@
+.root {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.bar {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: grow 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+.line {
+  stroke-dasharray: 1;
+  animation: draw 0.9s ease 0.3s both;
+}
+
+.dot {
+  opacity: 0;
+  animation: pop 0.3s ease forwards;
+  animation-delay: calc(0.55s + var(--i, 0) * 40ms);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .line,
+  .dot {
+    animation: none;
+    opacity: 1;
+  }
+}

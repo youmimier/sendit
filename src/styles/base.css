@@ -33,3 +33,80 @@ button, [role='button'], a { touch-action: manipulation; }
 }
 
 /* ===== W1 扩展区(以下由 W1 维护) ===== */
+
+/* 选中文字:荧光绿块 */
+::selection { background: var(--c-neon); color: var(--c-black); }
+
+/* 键盘可达性:只在键盘导航时出现,不影响触屏 */
+:focus-visible {
+  outline: 3px solid var(--c-neon);
+  outline-offset: 3px;
+}
+
+/* ---- 纹理工具类 ---- */
+
+/* 轻噪点:压在色块上做旧。用 feTurbulence data-URI,不上外部图片。 */
+.noise {
+  position: relative;
+  isolation: isolate;
+}
+.noise::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+}
+
+/* 半调网点:做背景散点,颜色跟 currentColor 走 */
+.halftone {
+  background-image: radial-gradient(currentColor 1.4px, transparent 1.5px);
+  background-size: 9px 9px;
+}
+
+/* 细网格:纸面/海报底纹 */
+.grid-paper {
+  background-image:
+    linear-gradient(to right, rgba(11, 11, 11, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 11, 11, 0.06) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* 隐藏滚动条(横向跑马灯/横向列表) */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* 视觉隐藏但读屏可见 */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* 页面主体:统一安全区(BottomNav 的留白由 AppShell 负责) */
+.page {
+  min-height: 100%;
+  padding: var(--sp-4) var(--page-pad) var(--sp-6);
+}
+
+/* 通用动画关键帧 */
+@keyframes sendit-slam {
+  0%   { transform: scale(2.4) rotate(var(--sticker-rot, -6deg)); opacity: 0; }
+  60%  { transform: scale(0.94) rotate(var(--sticker-rot, -6deg)); opacity: 1; }
+  100% { transform: scale(1) rotate(var(--sticker-rot, -6deg)); opacity: 1; }
+}
+@keyframes sendit-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes sendit-pop-in {
+  from { transform: translate3d(0, 18px, 0) scale(0.98); opacity: 0; }
+  to   { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+}
+@keyframes sendit-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}

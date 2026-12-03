@@ -1,9 +1,245 @@
-// 占位页 —— 由 W1 实现。保持默认导出与路由不变。
+import { useMemo } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useStore } from '@/store';
+import { currentYM, monthCn, monthEn, splitYM, toDateStr, weekdayCn } from '@/lib/date';
+import { monthStats } from '@/lib/stats';
+import Button from '@/ui/Button';
+import Card from '@/ui/Card';
+import GradeBadge from '@/ui/GradeBadge';
+import HoldIcon from '@/ui/HoldIcon';
+import Marquee from '@/ui/Marquee';
+import NumberStat from '@/ui/NumberStat';
+import Scribble from '@/ui/Scribble';
+import Sticker from '@/ui/Sticker';
+import Tape from '@/ui/Tape';
+import TornEdge from '@/ui/TornEdge';
+import { useToast } from '@/ui/Toast';
+import s from './Home.module.css';
+
+const QUIPS = [
+  '又没上去?明天继续磨。',
+  '这条线欠你一个 FLASH。',
+  '换个角度,手点会自己长出来。',
+  '别急着下来,先把呼吸找回来。',
+  '今天的失败,是明天的热身。',
+  '镁粉拍够了吗?开爬。',
+];
+
+const pct = (n: number) => `${Math.round(n * 100)}%`;
+
 export default function HomePage() {
+  const sessions = useStore((st) => st.sessions);
+  const activeId = useStore((st) => st.activeSessionId);
+  const startSession = useStore((st) => st.startSession);
+  const loadDemo = useStore((st) => st.loadDemo);
+  const navigate = useNavigate();
+  const toast = useToast();
+
+  const ym = currentYM();
+  const stat = useMemo(() => monthStats(sessions, ym), [sessions, ym]);
+  const active = sessions.find((x) => x.id === activeId && !x.endedAt);
+  const latest = sessions[0];
+  const hasData = sessions.length > 0;
+  const quip = useMemo(() => QUIPS[new Date().getDate() % QUIPS.length], []);
+  const monthLabel = `${splitYM(ym).year}.${String(splitYM(ym).month).padStart(2, '0')}`;
+
+  const onStart = () => {
+    startSession();
+    navigate('/log');
+  };
+
+  const onDemo = () => {
+    loadDemo();
+    toast('演示数据已载入 · 随便逛', { tone: 'orange' });
+  };
+
+  const rate = stat.climbs > 0 ? pct(stat.sendRate) : '—';
+  const hardest = stat.hardestSend;
+
   return (
-    <div style={{ padding: 'var(--page-pad)' }}>
-      <h1 style={{ fontFamily: 'var(--f-display)', fontSize: 40, color: 'var(--c-neon)', margin: 0 }}>HomePage</h1>
-      <p style={{ fontFamily: 'var(--f-mono)' }}>/ · 待 W1 实现</p>
+    <div className={s.page}>
+      {/* ---------- 品牌区 ---------- */}
+      <header className={s.hero}>
+        <div className={s.heroDots} aria-hidden="true" />
+        <HoldIcon shape="hive" size={118} color="var(--c-neon)" className={s.decoHold1} />
+
+        <div className={s.heroInner}>
+          <div className={s.topbar}>
+            <span className={s.kicker}>BOULDERING LOG · 战绩本</span>
+            <Link to="/settings" className={s.gear} aria-label="设置">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" strokeWidth="2.4" />
+                <path
+                  d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1M18.7 18.7l-2.1-2.1M7.4 7.4 5.3 5.3"
+                  stroke="currentColor" strokeWidth="2.4" strokeLinecap="square"
+                />
+              </svg>
+            </Link>
+          </div>
+
+          <div className={s.brand}>
+            <h1 className={s.brandLine}>
+              SEND<span className={s.brandDot}>.</span>
+            </h1>
+            <div className={s.brandRow}>
+              <h1 className={`${s.brandLine} ${s.brandLineAlt}`}>
+                IT<span className={s.brandBang}>!</span>
+              </h1>
+              <span className={s.cnStamp}>岩记</span>
+              <Sticker tone="orange" rotate={-7} className={s.heroSticker}>STICK IT!</Sticker>
+            </div>
+          </div>
+
+          <p className={s.heroSub}>
+            <span className={s.subLine}>记下每一条线。<Scribble kind="underline" color="var(--c-orange)" weight={5} /></span>
+            <span className={s.heroSubEm}>月底它自己长成战报。</span>
+          </p>
+        </div>
+
+        <Marquee
+          className={s.heroMarquee}
+          tone="neon"
+          rotate={-2}
+          speed={22}
+          items={['SEND IT', '抓稳再走', 'FLASH 或 BUST', '岩记']}
+        />
+      </header>
+
+      {/* ---------- 本月战绩 ---------- */}
+      <TornEdge edge="top" color="var(--c-paper)" height={13} />
+      <section className={s.monthBlock} aria-labelledby="month-title">
+        <div className={s.monthHead}>
+          <div>
+            <h2 id="month-title" className={s.monthTitle}>本月战绩</h2>
+            <span className={s.monthMeta}>{monthLabel} · {monthEn(ym)}</span>
+          </div>
+          {hasData && <Sticker tone="black" size="sm" rotate={6}>{monthCn(ym)}</Sticker>}
+        </div>
+
+        {stat.climbs > 0 ? (
+          <>
+            <div className={s.statGrid}>
+              <NumberStat value={stat.sessions} label="攀岩次数" tone="black" size="lg" />
+              <NumberStat value={stat.sends} label="完攀" tone="black" size="lg" scribble="underline" />
+              <NumberStat value={rate} label="完攀率" tone="orange" size="lg" scribble="circle" />
+              <div className={s.hardestCell}>
+                <div className={s.hardestNumWrap}>
+                  {hardest === null ? (
+                    <span className={s.hardestNum}>—</span>
+                  ) : (
+                    <GradeBadge grade={hardest} size="lg" />
+                  )}
+                </div>
+                <span className={s.hardestLabel}>本月最高</span>
+              </div>
+            </div>
+            <p className={s.monthFoot}>
+              {stat.flashes} 次 FLASH · {stat.attempts} 次尝试 · 平均每次 {(stat.climbs / stat.sessions).toFixed(1)} 条
+            </p>
+          </>
+        ) : (
+          <div className={s.emptyInline}>
+            <HoldIcon shape="sloper" size={54} color="var(--c-neon)" />
+            <div>
+              <p className={s.emptyTitle}>{hasData ? '这个月还没开张' : '这个月的格子还空着'}</p>
+              <p className={s.emptyText}>
+                {hasData ? '上次的记录在下面,去爬一条新的。' : '去爬一条,数字会自己填上来。'}
+              </p>
+            </div>
+          </div>
+        )}
+      </section>
+      <TornEdge edge="bottom" color="var(--c-paper)" height={13} />
+
+      {/* ---------- 开始攀岩 ---------- */}
+      <section className={s.ctaBlock}>
+        {active && (
+          <Link to="/log" className={s.activeStrip}>
+            <span className={s.activeDot} aria-hidden="true" />
+            <span>进行中 · 已记 {active.climbs.length} 条</span>
+            <span className={s.activeArrow} aria-hidden="true">→</span>
+          </Link>
+        )}
+        <Button
+          variant="neon"
+          size="lg"
+          full
+          shadow="blue"
+          onClick={onStart}
+          trailing={<span aria-hidden="true">↗</span>}
+        >
+          {active ? '继续攀岩' : '开始攀岩'}
+        </Button>
+        <p className={s.ctaNote}>
+          <span className={s.ctaHand}>3 秒一条线</span>
+          <span className={s.ctaHandSub}>难度 → 结果 → 记下</span>
+        </p>
+      </section>
+
+      {/* ---------- 本月战报 ---------- */}
+      <Link to={`/report/${ym}`} className={s.reportBanner}>
+        <div className={s.reportText}>
+          <span className={s.reportKicker}>MONTHLY REPORT</span>
+          <strong className={s.reportTitle}>{monthCn(ym)}战报</strong>
+          <span className={s.reportSub}>{stat.climbs > 0 ? '看看这个月你在墙上干了什么' : '先爬几次,战报才有料'}</span>
+        </div>
+        <span className={s.reportGo} aria-hidden="true">→</span>
+      </Link>
+
+      {/* ---------- 最近一次 ---------- */}
+      {latest ? (
+        <section className={s.recentBlock}>
+          <h2 className={s.secTitle}>最近一次</h2>
+          <Card tape="tr" rotate={-0.8} pad="sm" onClick={() => navigate(`/session/${latest.id}`)} className={s.recentCard}>
+            <div className={s.recentTop}>
+              <span className={s.recentGym}>{latest.gym ?? '不知名岩馆'}</span>
+              <span className={s.recentDate}>{latest.date} · {weekdayCn(latest.date)}</span>
+            </div>
+            <div className={s.recentNums}>
+              <div className={s.recentNum}>
+                <span className={s.recentVal}>{latest.climbs.length}</span>
+                <span className={s.recentLabel}>条线路</span>
+              </div>
+              <div className={s.recentNum}>
+                <span className={s.recentVal}>{latest.climbs.filter((c) => c.result !== 'project').length}</span>
+                <span className={s.recentLabel}>完攀</span>
+              </div>
+              <div className={s.recentNum}>
+                <span className={s.recentVal}>{latest.climbs.filter((c) => c.result === 'flash').length}</span>
+                <span className={s.recentLabel}>FLASH</span>
+              </div>
+              <span className={s.recentGo} aria-hidden="true">→</span>
+            </div>
+          </Card>
+        </section>
+      ) : (
+        <section className={s.emptyBlock}>
+          <Card tone="paper" pad="md" tape="tl" rotate={1} className={s.emptyCard}>
+            <div className={s.emptyCardTop}>
+              <Sticker tone="neon" rotate={-4}>START HERE</Sticker>
+              <span className={s.emptyDate}>{toDateStr()}</span>
+            </div>
+            <h2 className={s.emptyH}>战绩本还是空的</h2>
+            <p className={s.emptyP}>
+              没关系,谁的第一条线都很难看。
+              先从「开始攀岩」记第一条,或者先看看演示数据长什么样。
+            </p>
+            <div className={s.emptyActions}>
+              <Button variant="orange" size="md" shadow="black" onClick={onDemo}>先看演示数据</Button>
+            </div>
+            <Tape angle={-6} width={78} style={{ bottom: -12, right: 26 }} />
+          </Card>
+        </section>
+      )}
+
+      {/* ---------- 收尾 ---------- */}
+      <footer className={s.foot}>
+        <p className={s.quip}>「{quip}」</p>
+        <div className={s.footRow}>
+          <span className={s.footMono}>SEND IT. · 数据存在本机</span>
+          <Link to="/settings" className={s.footLink}>导出 / 设置 →</Link>
+        </div>
+      </footer>
     </div>
   );
 }

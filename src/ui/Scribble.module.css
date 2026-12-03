@@ -1,0 +1,38 @@
+.scribble {
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 2;
+}
+
+.circle {
+  inset: -26% -14%;
+  width: 128%;
+  height: 152%;
+}
+
+.underline {
+  left: -2%;
+  right: -2%;
+  bottom: -0.22em;
+  width: 104%;
+  height: 0.34em;
+}
+
+.arrow {
+  inset: -26% -8%;
+  width: 116%;
+  height: 152%;
+}
+
+.star {
+  inset: -18%;
+  width: 136%;
+  height: 136%;
+}
+
+.burst {
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+}

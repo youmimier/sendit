@@ -38,6 +38,13 @@ export function generateDemoSessions(today: Date = new Date()): Session[] {
       sessions.push(makeSession(date, w, t, rand));
     }
   }
+  // 保证"本月"一定有数据:首页/战报/月度统计的演示首屏不能是空状态
+  const ym = todayStr.slice(0, 7);
+  if (!sessions.some((s) => s.date.startsWith(ym))) {
+    sessions.push(makeSession(todayStr, 0, 9, rand));
+    const first = `${ym}-01`;
+    if (first < todayStr) sessions.push(makeSession(first, 0, 8, rand));
+  }
   // 一次爆发场次(≥10 条完攀)
   const big = sessions.find((s) => s.date >= addDays(todayStr, -30)) ?? sessions[sessions.length - 1];
   if (big) topUpBig(big, rand);
