@@ -23,6 +23,8 @@
 .title {
   margin: 0;
   font-family: var(--f-cn-display);
+  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
+  font-weight: 400;
   font-size: 56px;
   line-height: 0.95;
   letter-spacing: 0.02em;
@@ -111,6 +113,8 @@
 .h2 {
   margin: 0;
   font-family: var(--f-cn-display);
+  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
+  font-weight: 400;
   font-size: 24px;
   letter-spacing: 0.04em;
   color: var(--c-paper);

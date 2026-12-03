@@ -105,6 +105,8 @@
 .headTitle {
   margin: 0;
   font-family: var(--f-cn-display);
+  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
+  font-weight: 400;
   font-size: clamp(26px, 7.6vw, 36px);
   line-height: 1.1;
   letter-spacing: 0.01em;
@@ -149,6 +151,8 @@
   aspect-ratio: 120 / 100;
   transform: translate(-50%, -50%);
 }
+/* ZCOOL 只有 400 一个字重,<b> 默认 bolder 会被合成粗体糊掉;圈注本身已经是强调 */
+.markedCircle b { font-weight: 400; }
 .stickerRow { align-self: flex-start; }
 .bgWord {
   position: absolute;
@@ -356,6 +360,8 @@
 .titleName {
   margin: 0;
   font-family: var(--f-cn-display);
+  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
+  font-weight: 400;
   font-size: clamp(40px, 12vw, 58px);
   line-height: 1.05;
   color: var(--c-neon);

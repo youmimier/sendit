@@ -35,6 +35,8 @@
 .title {
   margin: var(--sp-2) 0 0;
   font-family: var(--f-display);
+  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
+  font-weight: 400;
   font-size: 76px;
   line-height: 0.86;
   color: var(--c-neon);
@@ -83,6 +85,8 @@
 .panelTitle {
   margin: 0;
   font-family: var(--f-cn-display);
+  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
+  font-weight: 400;
   font-size: 30px;
   line-height: 1;
 }
@@ -190,6 +194,8 @@
 .aboutTitle {
   margin: 0;
   font-family: var(--f-cn-display);
+  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
+  font-weight: 400;
   font-size: 34px;
   line-height: 1;
 }
