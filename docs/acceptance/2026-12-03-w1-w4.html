@@ -273,7 +273,7 @@
     <div class="eyebrow">ACCEPTANCE · SEND IT. 岩记</div>
     <h1>验收报告</h1>
     <div class="meta">
-      <span>HEAD <b>a390b15</b></span>
+      <span>HEAD <b>bbf9ebf</b></span>
       <span>分支 <b>main</b></span>
       <span>2026-12-03</span>
       <span>范围 <b>W1–W4 合并后全量</b></span>
@@ -286,7 +286,7 @@
 
     <div class="stats">
       <div class="stat"><b>16/16</b><span>路由 × 状态组合</span></div>
-      <div class="stat"><b>99</b><span>单测全部通过</span></div>
+      <div class="stat"><b>100</b><span>单测全部通过</span></div>
       <div class="stat"><b>0px</b><span>横向溢出</span></div>
     </div>
   </header>
@@ -299,7 +299,7 @@
         <thead><tr><th>检查项</th><th>结果</th><th>说明</th></tr></thead>
         <tbody>
           <tr><td>类型检查</td><td><span class="pill ok">PASS</span></td><td><code>npx tsc --noEmit</code></td></tr>
-          <tr><td>单元测试</td><td><span class="pill ok">PASS</span></td><td>7 个文件 · 99 条(store / 记录流 / 历史筛选 / 统计 / 徽章 / 海报标题)</td></tr>
+          <tr><td>单元测试</td><td><span class="pill ok">PASS</span></td><td>7 个文件 · 100 条(store / 记录流 / 历史筛选 / 统计 / 徽章 / 海报标题)</td></tr>
           <tr><td>生产构建</td><td><span class="pill ok">PASS</span></td><td><code>npm run build</code> 无 warning;preview 实测可加载</td></tr>
           <tr><td>控制台</td><td><span class="pill ok">PASS</span></td><td>16 个路由状态组合 error / warning 均为 0</td></tr>
           <tr><td>横向溢出</td><td><span class="pill ok">PASS</span></td><td>375×812 与 390×844 全部为 0px</td></tr>
@@ -349,7 +349,7 @@
       <article class="issue">
         <span class="owner">W3 · 待修</span>
         <h3>难度分布柱子的点击区域 20px 宽</h3>
-        <p>每根柱子是带 tooltip 的可点元素,宽度 20px、远低于 44px;手机上纵向好点、横向难命中。建议外扩命中区或改为整列可点。</p>
+        <p>每根柱子是带 tooltip 的可点元素,宽度 20px、远低于 44px;手机上纵向好点、横向难命中。建议外扩命中区或改为整列可点。W3 两轮视觉优化后本条未变。</p>
         <div class="where">/stats · src/features/charts/*</div>
       </article>
 
@@ -386,7 +386,7 @@
       <li><b>海报 3 套模板。</b>切换正常;保存得到 1080×1920 PNG;分享在无 Web Share 环境下自动降级为下载。</li>
       <li><b>底部导航。</b>进行中时中间按钮变橙并显示「记录中」,当前项荧光绿块高亮。</li>
     </ul>
-    <div class="note"><b>说明:</b>验收过程中 main 又进了 W4 返工与 W2 导航调整,上表已在最新 HEAD <code>a390b15</code> 上复跑一遍路由矩阵与海报导出。</div>
+    <div class="note"><b>说明:</b>本轮在 HEAD <code>bbf9ebf</code> 的生产构建(<code>vite preview</code>)上复跑:路由矩阵 16/16、390 宽度、极端数据、海报导出与分享降级全部复验;W2 的「Toast 遮挡弹层底部操作」已确认修复(弹层打开时 Toast 移到顶部,底部按钮无遮挡)。门禁 100 条单测通过。</div>
   </section>
 
   <section>
@@ -402,7 +402,7 @@
   <footer>
     验收环境 · Node 22 · Chromium(Playwright)375×812 @2x / 390×844 @2x<br>
     页面路由 · demo 9 + empty 7 + extreme 4;开发服务器与 vite preview 各一遍<br>
-    验收 HEAD a390b15 · 复检 HEAD 0984ff7(W3 优化后):W2/W3/W4 的 4 处触控与徽章标题问题仍在,结论不变<br>
+    验收 HEAD bbf9ebf(生产构建)· 复检 W3 两轮视觉优化后:W2/W3/W4 的 4 处触控、徽章标题与空战报页问题仍在,结论不变<br>
     工作区干净 · 复现:启动 dev 后用 docs/tools/shot.py 逐页截图
   </footer>
 </div>
