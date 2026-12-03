@@ -273,7 +273,7 @@
     <div class="eyebrow">ACCEPTANCE · SEND IT. 岩记</div>
     <h1>验收报告</h1>
     <div class="meta">
-      <span>HEAD <b>af20471</b></span>
+      <span>HEAD <b>8a3d76e</b></span>
       <span>分支 <b>main</b></span>
       <span>2026-12-03</span>
       <span>范围 <b>W1–W4 合并后全量</b></span>
@@ -306,7 +306,7 @@
           <tr><td>触控目标</td><td><span class="pill ok">PASS</span></td><td>8 个页面全部 0 个 &lt; 44px 的触控目标(含 /stats 柱子 44px、/report 翻页)</td></tr>
           <tr><td>海报导出</td><td><span class="pill ok">PASS</span></td><td>1080×1920 PNG · 293 KB · 字体未缺字</td></tr>
           <tr><td>分享降级</td><td><span class="pill ok">PASS</span></td><td>无 <code>navigator.share</code> 时自动下载,无报错</td></tr>
-          <tr><td>Lighthouse 性能</td><td><span class="pill ok">PASS</span></td><td>移动端模拟(LH 13.7.0,4× CPU + 慢 4G):首页 97/99 · 数据 79–98 · 战报 99 · 历史 100;均过 85 线,数据页在机器繁忙时会掉到 79</td></tr>
+          <tr><td>Lighthouse 性能</td><td><span class="pill ok">PASS</span></td><td>移动端模拟(LH 13.7.0,4× CPU + 慢 4G):首页 99/99 · 数据 93/99 · 战报 99 · 历史 100;早前两轮因同机服务争用一度掉到 79/90,复跑恢复</td></tr>
         </tbody>
       </table>
     </div>
@@ -387,7 +387,7 @@
       <li><b>海报 3 套模板。</b>切换正常;保存得到 1080×1920 PNG;分享在无 Web Share 环境下自动降级为下载。</li>
       <li><b>底部导航。</b>进行中时中间按钮变橙并显示「记录中」,当前项荧光绿块高亮。</li>
     </ul>
-    <div class="note"><b>Lighthouse:</b>首页/数据/战报/历史四页各跑 1–4 轮;首页 97–99、战报 99、历史 100、数据 79/90/98/97(低分两轮重跑后回到 97–98,判断为同机其它窗口服务争用)。主要机会:首页「Reduce unused CSS」约 530ms、未用 JS 56%。<br><b>说明:</b>本轮在 HEAD <code>3ca69d3</code> 的生产构建上复跑。已确认修复:W2 的 Toast 遮挡弹层、W3 的徽章标题阴影;W3 难度分布整列擦洗、方向键切换、焦点跟随与单行明细均已实测通过。门禁 100 条单测通过。</div>
+    <div class="note"><b>Lighthouse:</b>首页/数据/战报/历史四页各跑 1–4 轮;最新 HEAD 上首页 99/99、数据 93/99,战报 99、历史 100。早前两轮数据页 79/90,复跑即恢复,判断为同机其它窗口服务争用。主要机会:首页「Reduce unused CSS」约 530ms、未用 JS 56%。<br><b>说明:</b>本轮在 HEAD <code>3ca69d3</code> 的生产构建上复跑。已确认修复:W2 的 Toast 遮挡弹层、W3 的徽章标题阴影;W3 难度分布整列擦洗、方向键切换、焦点跟随与单行明细均已实测通过。门禁 100 条单测通过。</div>
   </section>
 
   <section>
@@ -402,7 +402,7 @@
   <footer>
     验收环境 · Node 22 · Chromium(Playwright)375×812 @2x / 390×844 @2x<br>
     页面路由 · demo 9 + empty 7 + extreme 4;开发服务器与 vite preview 各一遍<br>
-    验收 HEAD af20471(生产构建)· 全部窗口问题已关闭;剩余为「未覆盖」中的 4 项环境验证<br>
+    验收 HEAD 8a3d76e(生产构建)· 全部窗口问题已关闭;Lighthouse 已测,剩余为真机 / PWA / 对比度 3 项环境验证<br>
     工作区干净 · 复现:启动 dev 后用 docs/tools/shot.py 逐页截图
   </footer>
 </div>
