@@ -1,0 +1,191 @@
+.page {
+  padding: var(--sp-4) var(--page-pad) var(--sp-6);
+  overflow-x: hidden;
+}
+
+.head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-3);
+  border-bottom: 3px dashed rgba(242, 238, 227, 0.25);
+}
+
+.h1 {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 44px;
+  line-height: 0.9;
+  color: var(--c-neon);
+  letter-spacing: 0.01em;
+}
+
+.note {
+  width: 100%;
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--c-grey);
+}
+
+.section { margin-top: var(--sp-6); }
+
+.secHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+
+.secNum {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border: 2px solid var(--c-paper);
+  background: var(--c-black);
+  color: var(--c-neon);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.secTitle {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 22px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--c-paper);
+}
+
+.secBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  align-items: center;
+}
+
+.wrapRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.stickerRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4) var(--sp-5);
+  padding: var(--sp-4) var(--sp-2) var(--sp-3);
+}
+
+.tapeDemo {
+  position: relative;
+  padding: var(--sp-4);
+  background: var(--c-paper);
+  color: var(--c-black);
+  border: 3px solid var(--c-black);
+  margin-top: var(--sp-3);
+}
+
+.tapeText {
+  margin: 0;
+  font-family: var(--f-cn-display);
+  font-size: 18px;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-1);
+}
+
+.cardTitle {
+  font-family: var(--f-cn-display);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.cardBody {
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: 12px;
+}
+
+.tornDemo { margin-top: var(--sp-2); }
+
+.tornPaper {
+  background: var(--c-paper);
+  color: var(--c-black);
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.tornLabel {
+  font-family: var(--f-cn-display);
+  font-size: 20px;
+}
+
+.scribbleRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4) var(--sp-5);
+  align-items: center;
+}
+
+.scribbleBox {
+  position: relative;
+  min-width: 68px;
+  min-height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 2px 6px;
+}
+
+.scribbleWord {
+  font-family: var(--f-display);
+  font-size: 30px;
+  color: var(--c-paper);
+  line-height: 1;
+}
+
+.holdRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  align-items: center;
+}
+
+.paperPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  background: var(--c-ink);
+  color: var(--c-paper);
+  border: 3px solid var(--c-paper);
+  box-shadow: 4px 4px 0 var(--c-neon);
+}
+
+.mono {
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--c-grey);
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4) var(--sp-3);
+}

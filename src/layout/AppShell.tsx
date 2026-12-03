@@ -1,25 +1,31 @@
-// 占位外壳 —— W1 替换为带 BottomNav 的正式版本,保持默认导出名 AppShell 与 <Outlet/> 用法。
-import { NavLink, Outlet } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Outlet } from 'react-router-dom';
+import { ToastProvider } from '@/ui/Toast';
+import BottomNav from './BottomNav';
+import s from './AppShell.module.css';
 
-const items = [
-  ['/', '首页'], ['/history', '历史'], ['/log', '＋记录'], ['/stats', '数据'], ['/badges', '徽章'],
-] as const;
+// 开发态设计系统验收页:访问 /?ui 查看 src/ui 全部原语(不占正式路由,不进导航)。
+// DEV 条件在构建时静态替换为 false,生产包不会包含这份代码。
+const UiShowcase = import.meta.env.DEV ? lazy(() => import('@/ui/dev/UiShowcase')) : null;
+const showUi = !!UiShowcase && new URLSearchParams(window.location.search).has('ui');
 
+/** 全局外壳:内容区 + 噪点纹理 + 底部导航。默认导出名与 <Outlet/> 用法保持不变。 */
 export default function AppShell() {
   return (
-    <div style={{ minHeight: '100%', paddingBottom: 'calc(var(--nav-h) + var(--safe-b))' }}>
-      <Outlet />
-      <nav style={{
-        position: 'fixed', left: 0, right: 0, bottom: 0, height: 'calc(var(--nav-h) + var(--safe-b))',
-        paddingBottom: 'var(--safe-b)', display: 'flex', background: 'var(--c-ink)', borderTop: 'var(--bd-light)',
-      }}>
-        {items.map(([to, label]) => (
-          <NavLink key={to} to={to} end={to === '/'} style={({ isActive }) => ({
-            flex: 1, display: 'grid', placeItems: 'center', fontFamily: 'var(--f-mono)', fontSize: 12,
-            color: isActive ? 'var(--c-neon)' : 'var(--c-paper)',
-          })}>{label}</NavLink>
-        ))}
-      </nav>
-    </div>
+    <ToastProvider>
+      <div className={s.shell}>
+        <div className={s.grain} aria-hidden="true" />
+        <main className={s.main}>
+          {showUi && UiShowcase ? (
+            <Suspense fallback={null}>
+              <UiShowcase />
+            </Suspense>
+          ) : (
+            <Outlet />
+          )}
+        </main>
+        <BottomNav />
+      </div>
+    </ToastProvider>
   );
 }
