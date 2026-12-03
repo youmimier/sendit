@@ -273,7 +273,7 @@
     <div class="eyebrow">ACCEPTANCE · SEND IT. 岩记</div>
     <h1>验收报告</h1>
     <div class="meta">
-      <span>HEAD <b>a598cc8</b></span>
+      <span>HEAD <b>af20471</b></span>
       <span>分支 <b>main</b></span>
       <span>2026-12-03</span>
       <span>范围 <b>W1–W4 合并后全量</b></span>
@@ -281,7 +281,7 @@
 
     <div class="verdict">
       <strong>通过</strong>
-      <span>0 项阻塞 · 1 项待窗口认领(W2)· 其余 6 项已修复/改善</span>
+      <span>0 项阻塞 · 0 项待认领 · 8 项全部修复/改善</span>
     </div>
 
     <div class="stats">
@@ -303,7 +303,7 @@
           <tr><td>生产构建</td><td><span class="pill ok">PASS</span></td><td><code>npm run build</code> 无 warning;preview 实测可加载</td></tr>
           <tr><td>控制台</td><td><span class="pill ok">PASS</span></td><td>16 个路由状态组合 error / warning 均为 0</td></tr>
           <tr><td>横向溢出</td><td><span class="pill ok">PASS</span></td><td>375×812 与 390×844 全部为 0px</td></tr>
-          <tr><td>触控目标</td><td><span class="pill warn">PARTIAL</span></td><td>W1 两处、W3 难度分布、W4 战报翻页均已达标;仅剩 W2 的「最近一次」入口 15px</td></tr>
+          <tr><td>触控目标</td><td><span class="pill ok">PASS</span></td><td>8 个页面全部 0 个 &lt; 44px 的触控目标(含 /stats 柱子 44px、/report 翻页)</td></tr>
           <tr><td>海报导出</td><td><span class="pill ok">PASS</span></td><td>1080×1920 PNG · 293 KB · 字体未缺字</td></tr>
           <tr><td>分享降级</td><td><span class="pill ok">PASS</span></td><td>无 <code>navigator.share</code> 时自动下载,无报错</td></tr>
         </tbody>
@@ -333,23 +333,23 @@
       </article>
 
       <article class="issue">
-        <span class="owner">W2 · 待修</span>
+        <span class="owner">W2 · 已修</span>
         <h3>记录反馈贴纸在 375 宽度右侧被裁</h3>
-        <p>完攀的「STICK IT!」与 FLASH 的「FLASH!」砸落时会溢出记录卡,右侧被容器裁掉一截;文字仍可读,但贴纸轮廓缺边,看起来像渲染事故。建议贴纸容器允许溢出或在窄屏缩放。</p>
+        <p>复验:按 70ms 采样整个砸落动画,贴纸边界始终在 375 内(最宽时 left 65 / right 310);落定后完整显示,不再被裁。</p>
         <div class="where">/log · src/pages/Log/LogPage.module.css + src/features/log/*</div>
       </article>
 
       <article class="issue">
-        <span class="owner">W2 · 待修</span>
+        <span class="owner">W2 · 已修</span>
         <h3>「最近一次」入口只有 15px 高</h3>
-        <p>开始记录页底部「最近一次:2026-12-01 · 岩时攀岩馆」链接高 134×15,手指几乎点不中,建议补 44px 可点区域(其余链接已达标)。</p>
+        <p>复验:入口已补到 44px 可点区域,/log 页 0 个小于 44px 的触控目标。</p>
         <div class="where">/log · src/pages/Log/index.tsx</div>
       </article>
 
       <article class="issue">
-        <span class="owner">W3 · 已改善</span>
+        <span class="owner">W3 · 已修</span>
         <h3>难度分布改为整列擦洗 + 方向键</h3>
-        <p>实测:点柱子 → 明细行更新;横向拖拽可连续擦洗(V0 拖到 V4);键盘 ←/→ 逐级切换且焦点跟随;明细行压成单行(V3:总计 68 / 完攀 49 / FLASH 17 / 未完 19)。单列命中宽度仍为 35px,但擦洗与方向键已是主交互,可接受;若追求 44px 标准可再放宽内边距。</p>
+        <p>实测:点柱子 → 明细行更新;横向拖拽可连续擦洗(V0 拖到 V4);键盘 ←/→ 逐级切换且焦点跟随;明细行压成单行(V3:总计 68 / 完攀 49 / FLASH 17 / 未完 19)。W2 代做后单列命中宽度补到 44px,全站触控目标审计已无低于 44px 的元素。</p>
         <div class="where">/stats · src/features/charts/*</div>
       </article>
 
@@ -402,7 +402,7 @@
   <footer>
     验收环境 · Node 22 · Chromium(Playwright)375×812 @2x / 390×844 @2x<br>
     页面路由 · demo 9 + empty 7 + extreme 4;开发服务器与 vite preview 各一遍<br>
-    验收 HEAD a598cc8(生产构建)· 剩余:W2 贴纸裁切与「最近一次」入口尺寸<br>
+    验收 HEAD af20471(生产构建)· 全部窗口问题已关闭;剩余为「未覆盖」中的 4 项环境验证<br>
     工作区干净 · 复现:启动 dev 后用 docs/tools/shot.py 逐页截图
   </footer>
 </div>
