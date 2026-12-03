@@ -1,0 +1,72 @@
+.btn {
+  --btn-bg: var(--c-neon);
+  --btn-fg: var(--c-black);
+  --btn-bd: var(--c-black);
+  --btn-sh: var(--c-black);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-5);
+  min-height: 48px;
+  border: 3px solid var(--btn-bd);
+  border-radius: var(--r-sm);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--f-display);
+  font-size: 17px;
+  letter-spacing: 0.035em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-align: center;
+  box-shadow: 4px 4px 0 var(--btn-sh);
+  transition: transform 60ms linear, box-shadow 60ms linear;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.btn:active:not(:disabled) {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--btn-sh);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: 2px 2px 0 var(--btn-sh);
+}
+
+/* ---- size ---- */
+.md { min-height: 48px; font-size: 17px; padding: 0 var(--sp-5); }
+.lg {
+  min-height: 60px;
+  font-size: 22px;
+  padding: 0 var(--sp-5);
+  border-radius: var(--r-sm);
+  box-shadow: 5px 5px 0 var(--btn-sh);
+}
+.lg:active:not(:disabled) { transform: translate(5px, 5px); }
+
+.full { display: flex; width: 100%; }
+
+.noShadow { box-shadow: none; }
+.noShadow:active:not(:disabled) { transform: translate(2px, 2px); }
+
+/* ---- variant ---- */
+.neon  { --btn-bg: var(--c-neon);   --btn-fg: var(--c-black); --btn-bd: var(--c-black); }
+.orange{ --btn-bg: var(--c-orange); --btn-fg: var(--c-black); --btn-bd: var(--c-black); }
+.blue  { --btn-bg: var(--c-blue);   --btn-fg: var(--c-white); --btn-bd: var(--c-black); }
+.black { --btn-bg: var(--c-ink);    --btn-fg: var(--c-paper); --btn-bd: var(--c-paper); }
+/* ghost 跟随父级字色,黑底上是纸白、纸底上是黑 */
+.ghost {
+  --btn-bg: transparent;
+  --btn-fg: currentColor;
+  --btn-bd: currentColor;
+  box-shadow: none;
+}
+.ghost:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+
+.label { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon { display: inline-flex; align-items: center; flex: none; }

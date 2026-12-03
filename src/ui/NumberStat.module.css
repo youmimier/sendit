@@ -1,0 +1,51 @@
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.numWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.num {
+  font-family: var(--f-display);
+  line-height: 0.86;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.md { font-size: 30px; }
+.lg { font-size: 44px; }
+.xl { font-size: 60px; }
+
+.paper { color: var(--c-paper); }
+.black { color: var(--c-black); }
+.neon { color: var(--c-neon); }
+.orange { color: var(--c-orange); }
+.blue { color: var(--c-blue); }
+
+.suffix {
+  margin-left: 4px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.65;
+  color: var(--c-paper);
+}
+
+.label {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-grey);
+  white-space: nowrap;
+}
