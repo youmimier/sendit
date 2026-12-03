@@ -8,7 +8,7 @@
 全部断言通过退出码 0,否则 1 并打印失败项。
 只用 Playwright 断言(点击次数、落库字段、元素尺寸、横向溢出、控制台),不截图。
 """
-import re, sys, time, json
+import re, sys, time, json, math
 from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:5102'
@@ -195,14 +195,66 @@ def run(w, h):
         }""")
         check(f'{tag} 「记上去」在可点位置(不被底部导航遮挡)', hit['ok'] and hit['bottom'] <= h, json.dumps(hit))
 
-        # ---- 收工小结
+        # ---- 收工小结:逐项比对落库数据(不只看文案里有没有数字)
+        sess = pg.evaluate("""() => {
+          const st = window.__store.getState();
+          const s = st.sessions.find(x => !x.endedAt);
+          const cs = s.climbs;
+          const played = cs.filter(c => c.result !== 'project');
+          return {
+            climbs: cs.length,
+            sends: cs.filter(c => c.result === 'send' || c.result === 'flash').length,
+            flashes: cs.filter(c => c.result === 'flash').length,
+            projects: cs.filter(c => c.result === 'project').length,
+            attempts: cs.reduce((a, c) => a + Math.max(1, Math.floor(c.attempts)), 0),
+            hardestSend: played.length ? Math.max(...played.map(c => c.grade)) : null,
+          };
+        }""")
+        exp_rate = math.floor(sess['sends'] / sess['climbs'] * 100 + 0.5) if sess['climbs'] else 0
         pg.get_by_role('button', name='结束').first.click(); pg.wait_for_timeout(500)
         dlg = pg.get_by_role('dialog')
-        txt = dlg.inner_text() if dlg.count() else ''
-        check(f'{tag} 收工小结统计 / 徽章 / 三个出口',
-              '收工小结' in txt and '本次徽章' in txt and
-              all(dlg.get_by_role('button', name=re.compile(n)).count() > 0 for n in ('继续爬', '去看战绩', '结束并回首页')),
-              txt[:30].replace('\n', ' '))
+        ui = dlg.evaluate("""() => {
+          const d = document.querySelector('[role=dialog]');
+          if (!d) return null;
+          const spans = [...d.querySelectorAll('span')];
+          // 统计格:label 是父元素的最后一个子元素、且父元素只有两个子元素
+          const cell = (t) => {
+            const lab = spans.find(e => e.children.length === 0 && e.textContent.trim() === t
+                                        && e.parentElement.children.length === 2
+                                        && e.parentElement.lastElementChild === e);
+            return lab ? lab.parentElement.firstElementChild.textContent.trim() : null;
+          };
+          const hero = [...d.querySelectorAll('h3 > span')].map(e => e.textContent.trim());
+          const detail = ([...d.querySelectorAll('p')]
+            .map(e => e.textContent.replace(/\\s+/g, '').trim())
+            .find(t => t.startsWith('尝试'))) || '';
+          return {
+            hero,
+            climbs: cell('条数'), sends: cell('完攀'), flashes: cell('FLASH'),
+            hardest: cell('最高完攀'),
+            detail,
+            badges: [...d.querySelectorAll('li > b')].map(b => b.textContent.trim()),
+            hasBadgeBlock: !!spans.find(e => e.textContent.trim() === '本次徽章'),
+          };
+        }""")
+        check(f'{tag} 收工小结:弹层出现', ui is not None)
+        if ui:
+            check(f'{tag} 小结·条数 = 落库 {sess["climbs"]}', ui['climbs'] == str(sess['climbs']), str(ui['climbs']))
+            check(f'{tag} 小结·完攀(含 FLASH) = {sess["sends"]}', ui['sends'] == str(sess['sends']), str(ui['sends']))
+            check(f'{tag} 小结·FLASH = {sess["flashes"]}', ui['flashes'] == str(sess['flashes']), str(ui['flashes']))
+            want_hardest = '—' if sess['hardestSend'] is None else f"V{sess['hardestSend']}"
+            check(f'{tag} 小结·最高完攀 = {want_hardest}', ui['hardest'] == want_hardest, str(ui['hardest']))
+            want_detail = f'尝试{sess["attempts"]}次·完攀率{exp_rate}%·未完成{sess["projects"]}条'
+            check(f'{tag} 小结·尝试/完攀率/未完成 = {want_detail}', ui['detail'] == want_detail, ui['detail'])
+            want_hero = [str(sess['climbs']), '条线路', '/', str(sess['sends']), '完攀']
+            if sess['flashes'] > 0:
+                want_hero.append(f'{sess["flashes"]} FLASH')
+            check(f'{tag} 小结·标题数字一致', ui['hero'] == want_hero, json.dumps(ui['hero'], ensure_ascii=False))
+            check(f'{tag} 小结·徽章区块存在且条目不重复',
+                  ui['hasBadgeBlock'] and len(ui['badges']) == len(set(ui['badges'])),
+                  json.dumps(ui['badges'], ensure_ascii=False))
+        exits = all(dlg.get_by_role('button', name=re.compile(n)).count() > 0 for n in ('继续爬', '去看战绩', '结束并回首页'))
+        check(f'{tag} 小结三个出口都在', exits)
         pg.get_by_role('dialog').get_by_role('button', name='去看战绩').click(); pg.wait_for_timeout(700)
         st = pg.evaluate(STORE)
         check(f'{tag} 「去看战绩」结束会话并跳详情', st['active'] is None and f"/session/{st['first']['id']}" in pg.url)
@@ -211,12 +263,47 @@ def run(w, h):
         pg.goto(BASE + '/history', wait_until='load'); pg.wait_for_timeout(600)
         pg.evaluate("window.__store.getState().loadDemo()")
         pg.reload(wait_until='load'); pg.wait_for_timeout(900)
-        total = pg.evaluate("window.__store.getState().sessions.length")
+        # ---- 历史页筛选:按落库数据算出应有结果集,再和页面渲染的票根逐一比对
+        # 演示数据里每场都有 FLASH,四个筛选会退化成三档;补一场「无 FLASH 且无 V4+」的,
+        # 让四个筛选的结果集两两都不同,断言才有区分度
+        pg.evaluate("""() => {
+          const st = window.__store.getState();
+          const id = st.createPastSession('2025-06-15', '无闪场次');
+          window.__store.getState().addClimb(id, {grade: 1, attempts: 3, result: 'project'});
+          window.__store.getState().addClimb(id, {grade: 2, attempts: 2, result: 'send'});
+          window.__store.getState().endSession(id);
+        }""")
+        pg.reload(wait_until='load'); pg.wait_for_timeout(700)
+        data = pg.evaluate("""() => {
+          const st = window.__store.getState();
+          const d = new Date();
+          return {
+            ym: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'),
+            sessions: st.sessions.map(s => ({
+              id: s.id, ym: s.date.slice(0, 7),
+              flash: s.climbs.some(c => c.result === 'flash'),
+              v4: s.climbs.some(c => c.grade >= 4),
+            })),
+          };
+        }""")
+        expect = {
+            '全部': {s['id'] for s in data['sessions']},
+            '本月': {s['id'] for s in data['sessions'] if s['ym'] == data['ym']},
+            '含 FLASH': {s['id'] for s in data['sessions'] if s['flash']},
+            '含 V4+': {s['id'] for s in data['sessions'] if s['v4']},
+        }
         got = {}
         for label in ('本月', '含 FLASH', '含 V4+', '全部'):
             pg.get_by_role('button', name=label).first.click(); pg.wait_for_timeout(350)
-            got[label] = pg.locator('a[href^="/session/"]').count()
-        check(f'{tag} 历史筛选可用', got['全部'] == total and got['本月'] <= total and got['含 V4+'] <= total, json.dumps(got))
+            hrefs = pg.eval_on_selector_all('a[href^="/session/"]', 'els => els.map(e => e.getAttribute("href"))')
+            got[label] = {h.rsplit('/', 1)[-1] for h in hrefs}
+            check(f'{tag} 筛选「{label}」渲染出应有的 {len(expect[label])} 场',
+                  got[label] == expect[label],
+                  f'应为 {len(expect[label])} 场,实际 {len(got[label])} 场,'
+                  f'多了 {len(got[label] - expect[label])} 少了 {len(expect[label] - got[label])}')
+        check(f'{tag} 四个筛选的结果集两两不同(不是摆设)',
+              len({frozenset(v) for v in expect.values()}) == 4,
+              json.dumps({k: len(v) for k, v in expect.items()}, ensure_ascii=False))
         o = pg.evaluate(OVERFLOW)
         check(f'{tag} 历史页无横向溢出', o['docOver'] == 0 and not o['wide'])
 
