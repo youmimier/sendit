@@ -23,6 +23,9 @@
 .title {
   margin: 0;
   font-family: var(--f-cn-display);
+  /* ZCOOL QingKe HuangYou 只有 400 一个字重;h1/h2 默认 font-weight:bold 会让浏览器
+     合成粗体,笔画被拉宽糊在一起(「分布」看着像「分析」)。必须显式写 400。 */
+  font-weight: 400;
   font-size: 56px;
   line-height: 0.95;
   letter-spacing: 0.02em;
@@ -243,6 +246,8 @@
 .h2 {
   margin: 2px 0 0;
   font-family: var(--f-cn-display);
+  /* 同上:字体只有 400,不写就会被合成粗体糊掉 */
+  font-weight: 400;
   font-size: 28px;
   line-height: 1;
   letter-spacing: 0.02em;
