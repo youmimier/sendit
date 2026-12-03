@@ -494,6 +494,11 @@
 }
 
 .footLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -12px -4px;
+  padding: 0 4px;
   font-family: var(--f-mono);
   font-size: 10px;
   font-weight: 700;

@@ -20,7 +20,8 @@
 
 .chip:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--c-black); }
 
-.sm { min-height: 36px; padding: 0 10px; font-size: 13px; box-shadow: 2px 2px 0 var(--c-black); }
+/* sm 只收窄视觉尺寸,触控高度仍保持 44px(契约 §8) */
+.sm { min-height: 44px; padding: 0 10px; font-size: 13px; box-shadow: 2px 2px 0 var(--c-black); }
 
 .on {
   color: var(--c-black);
