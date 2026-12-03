@@ -1,7 +1,8 @@
 # SEND IT. 岩记
 
 抱石战绩本 + 月度战报 + 成绩海报。移动端优先的纯前端 PWA。
-方案见 `docs/PLAN.md`,共享契约见 `docs/CONTRACTS.md`,窗口任务书见 `docs/briefs/`。
+方案见 `docs/PLAN.md`,共享契约见 `docs/CONTRACTS.md`,**验收标准见 `docs/QUALITY.md`(必读)**,窗口任务书见 `docs/briefs/`。
+截图自测工具:`docs/tools/shot.py`。
 
 ## 环境
 - **Node 22 LTS**(不要用 Node 26:自带 npm 会崩)。本机已装在 `~/.local/node`,需要时:`export PATH=$HOME/.local/node/bin:$PATH`
