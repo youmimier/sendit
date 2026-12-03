@@ -1,0 +1,48 @@
+/* 设计 Token —— docs/CONTRACTS.md §7。冻结:需要新增请先告知主控。 */
+@import './fonts.css';
+
+:root {
+  /* 色彩:撞色成块,不用渐变 */
+  --c-black: #0b0b0b;
+  --c-ink: #161616;
+  --c-paper: #f2eee3;
+  --c-white: #ffffff;
+  --c-neon: #c6ff00;
+  --c-orange: #ff5a1f;
+  --c-blue: #2b4bff;
+  --c-neon-dark: #8db800;
+  --c-grey: #8a867b;
+
+  /* 描边与硬阴影 */
+  --bd: 3px solid var(--c-black);
+  --bd-light: 3px solid var(--c-paper);
+  --shadow-hard: 4px 4px 0 var(--c-black);
+  --shadow-hard-sm: 2px 2px 0 var(--c-black);
+  --shadow-hard-lg: 6px 6px 0 var(--c-black);
+
+  /* 圆角:克制,多直角 + 偶尔大圆 */
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-pill: 999px;
+
+  /* 间距 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+
+  /* 字体 */
+  --f-display: 'Anton', 'ZCOOL QingKe HuangYou', sans-serif;
+  --f-cn-display: 'ZCOOL QingKe HuangYou', 'Anton', sans-serif;
+  --f-hand: 'Permanent Marker', cursive;
+  --f-mono: 'Space Mono', monospace;
+  --f-body: 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+
+  /* 布局 */
+  --nav-h: 72px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --page-pad: 16px;
+}
