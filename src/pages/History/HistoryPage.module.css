@@ -1,9 +1,9 @@
 /* 历史页 */
 
 .page {
-  max-width: 560px;
+  max-width: 520px;
   margin: 0 auto;
-  padding: calc(16px + var(--safe-t)) 16px 32px;
+  padding: 16px 16px 32px;
 }
 
 .head { margin-bottom: 4px; }
@@ -32,7 +32,7 @@
 
 .filters {
   position: sticky;
-  top: 0;
+  top: var(--safe-t);
   z-index: 30;
   display: flex;
   gap: 8px;
@@ -42,26 +42,7 @@
   scrollbar-width: none;
 }
 .filters::-webkit-scrollbar { display: none; }
-.filter {
-  flex: 0 0 auto;
-  min-height: 44px;
-  padding: 0 16px;
-  background: transparent;
-  color: var(--c-paper);
-  border: 2px solid rgba(242, 238, 227, 0.6);
-  border-radius: var(--r-pill);
-  font-family: var(--f-body);
-  font-weight: 700;
-  font-size: 13px;
-  transition: transform 0.08s ease, background 0.12s ease, color 0.12s ease;
-}
-.filter:active { transform: translate(1px, 1px); }
-.filterOn {
-  background: var(--c-neon);
-  color: var(--c-black);
-  border-color: var(--c-black);
-  box-shadow: 2px 2px 0 var(--c-orange);
-}
+.filter { flex: 0 0 auto; }
 
 .group { margin-top: 18px; }
 .monthTitle {
@@ -97,18 +78,4 @@
 }
 .emptyTitle { margin: 0 0 8px; font-family: var(--f-hand); font-size: 24px; color: var(--c-neon); }
 .emptySub { margin: 0 0 20px; font-family: var(--f-mono); font-size: 11px; line-height: 1.6; color: var(--c-grey); }
-.cta {
-  display: inline-grid;
-  place-items: center;
-  min-height: 52px;
-  padding: 0 26px;
-  background: var(--c-neon);
-  color: var(--c-black);
-  border: 3px solid var(--c-black);
-  border-radius: var(--r-sm);
-  font-family: var(--f-cn-display);
-  font-size: 20px;
-  box-shadow: 4px 4px 0 var(--c-black);
-  cursor: pointer;
-}
-.cta:active { transform: translate(2px, 2px); box-shadow: none; }
+.emptyAction { display: flex; justify-content: center; }

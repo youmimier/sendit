@@ -3,6 +3,10 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { Climb, ClimbResult } from '@/types';
 import { useStore, type NewClimb } from '@/store';
 import { formatDuration, toDateStr, weekdayCn } from '@/lib/date';
+import Button from '@/ui/Button';
+import GradeBadge from '@/ui/GradeBadge';
+import Sheet from '@/ui/Sheet';
+import { useToast } from '@/ui/Toast';
 import {
   ArrowLeftIcon,
   ClimbComposer,
@@ -10,10 +14,8 @@ import {
   ClimbRow,
   EndSummary,
   Feedback,
-  GradeBadge,
   PencilIcon,
   RESULT_LABEL,
-  Sheet,
   StatGrid,
   UndoToast,
   badgesUnlockedBySession,
@@ -24,8 +26,6 @@ import {
   type FeedbackState,
 } from '@/features/log';
 import s from './LogPage.module.css';
-
-const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
 interface UndoState {
   sessionId: string;
@@ -59,6 +59,7 @@ function vibrate(kind: ClimbResult) {
 export default function LogPage() {
   useDemoPreview();
   const navigate = useNavigate();
+  const toast = useToast();
   const [params] = useSearchParams();
   const paramId = params.get('session');
 
@@ -152,6 +153,7 @@ export default function LogPage() {
     if (!undo) return;
     removeClimb(undo.sessionId, undo.climbId);
     setUndo(null);
+    toast('已撤销,那条线当没记过', { tone: 'paper' });
   };
 
   const openInfo = () => {
@@ -200,9 +202,9 @@ export default function LogPage() {
           <div className={s.notFound}>
             <h1 className={s.startTitle}>这次攀岩没找到</h1>
             <p className={s.startSub}>可能已经被删掉了,或者链接不完整。</p>
-            <Link className={s.startPrimary} to="/log">
+            <Button variant="neon" size="lg" shadow="blue" onClick={() => navigate('/log')}>
               回到记录
-            </Link>
+            </Button>
           </div>
         ) : (
           <>
@@ -238,21 +240,28 @@ export default function LogPage() {
 
               {pastMode ? (
                 <div className={s.startActions}>
-                  <button type="button" className={s.startPrimary} onClick={beginPast}>
-                    创建补录 →
-                  </button>
-                  <button type="button" className={s.startGhost} onClick={() => setPastMode(false)}>
+                  <Button variant="neon" size="lg" full shadow="blue" onClick={beginPast}>
+                    创建补录
+                  </Button>
+                  <Button variant="ghost" full onClick={() => setPastMode(false)}>
                     取消
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <div className={s.startActions}>
-                  <button type="button" className={s.startPrimary} onClick={begin}>
-                    开始攀岩 →
-                  </button>
-                  <button type="button" className={s.startGhost} onClick={() => setPastMode(true)}>
+                  <Button
+                    variant="neon"
+                    size="lg"
+                    full
+                    shadow="blue"
+                    trailing={<span aria-hidden="true">→</span>}
+                    onClick={begin}
+                  >
+                    开始攀岩
+                  </Button>
+                  <Button variant="ghost" full onClick={() => setPastMode(true)}>
                     补录过去的攀岩
-                  </button>
+                  </Button>
                 </div>
               )}
             </section>
@@ -279,7 +288,7 @@ export default function LogPage() {
   return (
     <div
       className={s.page}
-      style={{ paddingBottom: `calc(var(--nav-h) + var(--safe-b) + ${panelH}px + 20px)` }}
+      style={{ paddingBottom: `calc(var(--nav-h) + var(--safe-b) + 22px + ${panelH}px + 20px)` }}
     >
       <header className={s.topBar}>
         {isPast ? (
@@ -299,13 +308,13 @@ export default function LogPage() {
         </button>
 
         {isPast ? (
-          <button type="button" className={s.endBtn} onClick={() => navigate(`/session/${target.id}`)}>
+          <Button variant="black" shadow="orange" onClick={() => navigate(`/session/${target.id}`)}>
             完成
-          </button>
+          </Button>
         ) : (
-          <button type="button" className={s.endBtn} onClick={() => setEndOpen(true)}>
+          <Button variant="black" shadow="orange" onClick={() => setEndOpen(true)}>
             结束
-          </button>
+          </Button>
         )}
       </header>
 
@@ -351,21 +360,24 @@ export default function LogPage() {
 
       {isPast ? <p className={s.pastNote}>补录中:新增线路会写入这次攀岩。</p> : null}
 
-      <div className={cx(s.panelDock)} ref={panelRef}>
-        <ClimbComposer
-          key={target.id}
-          initialGrade={lastGrade}
-          lastClimb={lastClimb}
-          onSubmit={commit}
-          onCopyLast={copyLast}
-        />
+      <div className={s.panelDock}>
+        <div ref={panelRef}>
+          <ClimbComposer
+            key={target.id}
+            initialGrade={lastGrade}
+            lastClimb={lastClimb}
+            onSubmit={commit}
+            onCopyLast={copyLast}
+          />
+        </div>
+        <div className={s.panelGap} aria-hidden="true" />
       </div>
 
       {undo ? (
         <UndoToast
           message={`已记下 ${undo.label}`}
           extra="5 秒内可撤销"
-          bottom={`calc(var(--nav-h) + var(--safe-b) + ${panelH}px + 8px)`}
+          bottom={`calc(var(--nav-h) + var(--safe-b) + ${panelH}px + 30px)`}
           onAction={undoAdd}
         />
       ) : null}
@@ -394,9 +406,9 @@ export default function LogPage() {
         subtitle={`${target.date} · ${weekdayCn(target.date)}`}
         onClose={() => setInfoOpen(false)}
         footer={
-          <button type="button" className={s.sheetSave} onClick={saveInfo}>
+          <Button variant="neon" full onClick={saveInfo}>
             保存
-          </button>
+          </Button>
         }
       >
         <label className={s.sheetField}>

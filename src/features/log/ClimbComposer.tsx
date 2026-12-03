@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Climb } from '@/types';
 import type { NewClimb } from '@/store';
+import Button from '@/ui/Button';
+import SegmentedResult from '@/ui/SegmentedResult';
+import Stepper from '@/ui/Stepper';
 import {
-  bumpAttempts,
+  attemptsBounds,
   chooseGrade,
   chooseResult,
   createDraft,
@@ -10,13 +13,7 @@ import {
   toNewClimb,
   type ClimbDraft,
 } from './logic';
-import {
-  AttemptsStepper,
-  DotsIcon,
-  GradeChips,
-  HoldColorPicker,
-  SegmentedResult,
-} from './ui';
+import { DotsIcon, GradeChips, HoldColorPicker } from './ui';
 import s from './ClimbComposer.module.css';
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
@@ -85,9 +82,7 @@ export default function ClimbComposer({ lastClimb, onSubmit, onCopyLast, initial
     }, 500);
   };
 
-  const onPressEnd = () => clearPress();
-
-  const onClick = () => {
+  const onClickSubmit = () => {
     if (longFired.current) {
       longFired.current = false;
       return;
@@ -96,27 +91,34 @@ export default function ClimbComposer({ lastClimb, onSubmit, onCopyLast, initial
   };
 
   const attempts = normalizeAttempts(draft.result, draft.attempts);
+  const bounds = attemptsBounds(draft.result);
+  const locked = draft.result === 'flash';
   const ready = draft.result !== null;
-  const hint = !ready
-    ? '先选结果'
-    : draft.result === 'flash'
-      ? '一把过 · 长按复制'
-      : draft.result === 'project'
-        ? '下次一定 · 长按复制'
-        : `${attempts} 次 · 长按复制`;
+  const hint = notice ?? (locked ? 'FLASH 锁 1 次' : '长按记上去 = 复制上一条');
 
   return (
     <section className={s.panel} aria-label="记录一条线路">
       <div className={s.topRow}>
         <span className={s.panelLabel}>记一条</span>
         <span className={cx(s.panelHint, notice && s.notice)} aria-live="polite">
-          {notice ?? '难度已沿用上次'}
+          {hint}
         </span>
       </div>
 
       <GradeChips value={draft.grade} onChange={(g) => setDraft((d) => chooseGrade(d, g))} />
 
       <SegmentedResult value={draft.result} onChange={(r) => setDraft((d) => chooseResult(d, r))} />
+
+      <Stepper
+        value={attempts}
+        onChange={(next) => setDraft((d) => ({ ...d, attempts: normalizeAttempts(d.result, next) }))}
+        min={bounds.min}
+        max={bounds.max}
+        label=""
+        unit="次"
+        disabled={locked}
+        className={s.stepper}
+      />
 
       {moreOpen ? (
         <div className={s.moreFields}>
@@ -145,26 +147,22 @@ export default function ClimbComposer({ lastClimb, onSubmit, onCopyLast, initial
       ) : null}
 
       <div className={s.actionRow}>
-        <AttemptsStepper
-          result={draft.result}
-          attempts={attempts}
-          onStep={(delta) => setDraft((d) => bumpAttempts(d, delta))}
-        />
-        <button
-          type="button"
-          className={cx(s.submit, ready && s.submitReady)}
+        <Button
+          variant={ready ? 'neon' : 'black'}
+          size="lg"
+          shadow={ready ? 'orange' : 'none'}
+          className={s.submitBtn}
           aria-disabled={!ready}
           aria-label="记上去(长按复制上一条)"
           onPointerDown={onPressStart}
-          onPointerUp={onPressEnd}
-          onPointerLeave={onPressEnd}
-          onPointerCancel={onPressEnd}
+          onPointerUp={clearPress}
+          onPointerLeave={clearPress}
+          onPointerCancel={clearPress}
           onContextMenu={(e) => e.preventDefault()}
-          onClick={onClick}
+          onClick={onClickSubmit}
         >
-          <span className={s.submitMain}>记上去</span>
-          <span className={s.submitHint}>{hint}</span>
-        </button>
+          记上去
+        </Button>
         <button
           type="button"
           className={cx(s.moreBtn, moreOpen && s.moreBtnOn)}

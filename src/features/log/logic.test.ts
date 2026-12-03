@@ -106,7 +106,11 @@ describe('单次战绩统计', () => {
     expect(sessionDuration(null, 5000)).toBe(0);
   });
 
-  it('徽章桩实现下安全返回空数组', () => {
-    expect(badgesUnlockedBySession([s], 's1')).toEqual([]);
+  it('徽章前后对比:识别本场解锁的徽章', () => {
+    const unlocked = badgesUnlockedBySession([s], 's1');
+    expect(unlocked.map((b) => b.def.id)).toContain('first-send');
+    expect(unlocked.every((b) => b.unlocked)).toBe(true);
+    // 本场线路清空后,first-send 不再因为这场解锁
+    expect(badgesUnlockedBySession([{ ...s, climbs: [] }], 's1')).toEqual([]);
   });
 });

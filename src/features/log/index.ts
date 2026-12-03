@@ -1,4 +1,5 @@
-// W2 内部公共出口(记录流 + 历史 + 详情用)。不对外承诺稳定,合并时由主控决定哪些上收到 src/ui/。
+// W2 内部公共出口(记录流 + 历史 + 详情用)。
+// 通用原语已改用 @/ui;这里只保留 W2 领域组件与纯逻辑。
 
 export { default as ClimbComposer } from './ClimbComposer';
 export { default as ClimbRow } from './ClimbRow';
@@ -9,29 +10,21 @@ export { useDemoPreview } from './useDemoPreview';
 
 export {
   ArrowLeftIcon,
-  AttemptsStepper,
   BoltIcon,
-  CheckIcon,
-  ChevronDownIcon,
   ChevronRightIcon,
-  ClockIcon,
-  CloseIcon,
-  CrossIcon,
   DotsIcon,
-  GradeBadge,
   GradeChips,
   HoldColorPicker,
-  LockIcon,
   PencilIcon,
   ResultSticker,
-  SegmentedResult,
   ShareIcon,
-  Sheet,
   StatGrid,
   TrashIcon,
   UndoToast,
   formatClock,
+  holdColorCls,
   holdColorLabel,
+  type StatItem,
 } from './ui';
 
 export {

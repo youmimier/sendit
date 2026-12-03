@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Climb } from '@/types';
-import { ChevronRightIcon, formatClock, GradeBadge, holdColorCls, ResultSticker } from './ui';
+import GradeBadge from '@/ui/GradeBadge';
+import { ChevronRightIcon, formatClock, holdColorCls, ResultSticker } from './ui';
 import s from './ClimbRow.module.css';
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');

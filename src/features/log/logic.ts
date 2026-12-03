@@ -2,6 +2,7 @@ import type { Climb, ClimbResult, Grade, HoldColor, Session } from '@/types';
 import { MAX_GRADE } from '@/types';
 import type { NewClimb } from '@/store';
 import { evaluate, type BadgeState } from '@/lib/achievements';
+import { gradeDistribution, totals } from '@/lib/stats';
 
 // W2 私有逻辑:录入草稿的状态机 + 单次战绩统计。
 // 这里强制契约 §3 的不变量,UI 只通过本文件产生 Climb 数据。
@@ -123,32 +124,28 @@ export interface SessionStats {
 }
 
 export function sessionStats(session: Session | undefined | null): SessionStats {
-  const out: SessionStats = {
+  const empty: SessionStats = {
     climbs: 0, sends: 0, flashes: 0, projects: 0, attempts: 0,
     sendRate: 0, flashRate: 0, hardestSend: null, hardestFlash: null, gradeCounts: [],
   };
-  if (!session) return out;
-  const gradeMap = new Map<Grade, number>();
-  for (const c of session.climbs) {
-    out.climbs += 1;
-    out.attempts += c.attempts;
-    gradeMap.set(c.grade, (gradeMap.get(c.grade) ?? 0) + 1);
-    if (c.result === 'flash') {
-      out.flashes += 1;
-      if (out.hardestFlash === null || c.grade > out.hardestFlash) out.hardestFlash = c.grade;
-      // FLASH 也是完攀的一种:最高完攀要把它算进去
-      if (out.hardestSend === null || c.grade > out.hardestSend) out.hardestSend = c.grade;
-    } else if (c.result === 'send') {
-      if (out.hardestSend === null || c.grade > out.hardestSend) out.hardestSend = c.grade;
-    } else {
-      out.projects += 1;
-    }
-  }
-  out.sends = out.flashes + session.climbs.filter((c) => c.result === 'send').length;
-  out.sendRate = out.climbs ? out.sends / out.climbs : 0;
-  out.flashRate = out.climbs ? out.flashes / out.climbs : 0;
-  out.gradeCounts = [...gradeMap.entries()].sort((a, b) => a[0] - b[0]).map(([grade, total]) => ({ grade, total }));
-  return out;
+  if (!session) return empty;
+  // 单场统计复用 W3 的纯函数,保证与数据页/战报口径一致(完攀含 FLASH)
+  const list = [session];
+  const t = totals(list);
+  return {
+    climbs: t.climbs,
+    sends: t.sends,
+    flashes: t.flashes,
+    projects: t.climbs - t.sends,
+    attempts: t.attempts,
+    sendRate: t.sendRate,
+    flashRate: t.flashRate,
+    hardestSend: t.hardestSend,
+    hardestFlash: t.hardestFlash,
+    gradeCounts: gradeDistribution(list)
+      .filter((b) => b.total > 0)
+      .map((b) => ({ grade: b.grade, total: b.total })),
+  };
 }
 
 /** 本次小结的一句总评 */

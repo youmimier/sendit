@@ -1,17 +1,19 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import type { Climb, Session } from '@/types';
 import { useStore } from '@/store';
 import { formatDuration, toYM, weekdayCn } from '@/lib/date';
 import { gradeColor, gradeTier } from '@/lib/grades';
+import Button from '@/ui/Button';
+import ConfirmDialog from '@/ui/ConfirmDialog';
+import GradeBadge from '@/ui/GradeBadge';
+import Sheet from '@/ui/Sheet';
 import {
   ArrowLeftIcon,
   ClimbEditor,
   ClimbRow,
-  GradeBadge,
   PencilIcon,
   ShareIcon,
-  Sheet,
   StatGrid,
   TrashIcon,
   sessionStats,
@@ -42,9 +44,9 @@ export default function SessionDetailPage() {
       <div className={s.notFound}>
         <h1 className={s.nfTitle}>没有这次攀岩</h1>
         <p className={s.nfSub}>记录可能被删了,或者链接不对。</p>
-        <Link className={s.nfLink} to="/history">
+        <Button variant="neon" size="lg" shadow="blue" onClick={() => navigate('/history')}>
           回历史看看
-        </Link>
+        </Button>
       </div>
     );
   }
@@ -147,23 +149,26 @@ export default function SessionDetailPage() {
       ) : null}
 
       <div className={s.actions}>
-        {active ? (
-          <Link className={s.primaryAction} to="/log">
-            继续记录 →
-          </Link>
-        ) : (
-          <Link className={s.primaryAction} to={`/log?session=${session.id}`}>
-            补录线路 →
-          </Link>
-        )}
-        <button
-          type="button"
-          className={s.secondaryAction}
+        <Button
+          variant="neon"
+          size="lg"
+          shadow="orange"
+          className={s.actionBtn}
+          trailing={<span aria-hidden="true">→</span>}
+          onClick={() => navigate(active ? '/log' : `/log?session=${session.id}`)}
+        >
+          {active ? '继续记录' : '补录线路'}
+        </Button>
+        <Button
+          variant="black"
+          size="lg"
+          shadow="paper"
+          className={s.actionBtn}
+          leading={<ShareIcon size={18} />}
           onClick={() => navigate(`/report/${toYM(session.date)}`)}
         >
-          <ShareIcon size={18} />
-          分享这次战绩
-        </button>
+          分享战绩
+        </Button>
       </div>
 
       <div className={s.listHead}>
@@ -211,9 +216,9 @@ export default function SessionDetailPage() {
         subtitle="日期、岩馆、备注"
         onClose={() => setMetaOpen(false)}
         footer={
-          <button type="button" className={s.sheetSave} onClick={saveMeta}>
+          <Button variant="neon" full onClick={saveMeta}>
             保存
-          </button>
+          </Button>
         }
       >
         <label className={s.field}>
@@ -247,26 +252,16 @@ export default function SessionDetailPage() {
         </label>
       </Sheet>
 
-      <Sheet
+      <ConfirmDialog
         open={deleteOpen}
+        danger
         title="删除这次攀岩?"
-        subtitle={`${session.date} · ${session.climbs.length} 条线路`}
-        onClose={() => setDeleteOpen(false)}
-        footer={
-          <>
-            <button type="button" className={s.sheetCancel} onClick={() => setDeleteOpen(false)}>
-              留着
-            </button>
-            <button type="button" className={s.sheetDanger} onClick={confirmDeleteSession}>
-              删除
-            </button>
-          </>
-        }
-      >
-        <p className={s.confirmText}>
-          这次的所有线路会一起消失,不能撤销。确定要删就点下面。
-        </p>
-      </Sheet>
+        message={`${session.date} · ${session.climbs.length} 条线路会一起消失,不能撤销。`}
+        confirmText="删除"
+        cancelText="留着"
+        onConfirm={confirmDeleteSession}
+        onCancel={() => setDeleteOpen(false)}
+      />
     </div>
   );
 }

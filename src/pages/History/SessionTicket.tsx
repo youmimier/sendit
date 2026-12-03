@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import type { Session } from '@/types';
 import { gradeColor } from '@/lib/grades';
 import { parseDate, weekdayCn } from '@/lib/date';
-import { GradeBadge, sessionStats } from '@/features/log';
+import GradeBadge from '@/ui/GradeBadge';
+import { sessionStats } from '@/features/log';
 import s from './SessionTicket.module.css';
 
 export interface SessionTicketProps {

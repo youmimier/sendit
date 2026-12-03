@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { monthCn, monthEn, splitYM } from '@/lib/date';
+import Button from '@/ui/Button';
+import Chip from '@/ui/Chip';
 import { useDemoPreview } from '@/features/log';
 import SessionTicket from './SessionTicket';
 import { HISTORY_FILTERS, filterSessions, groupByMonth, type HistoryFilter } from './filters';
@@ -9,6 +11,7 @@ import s from './HistoryPage.module.css';
 
 export default function HistoryPage() {
   useDemoPreview();
+  const navigate = useNavigate();
   const sessions = useStore((st) => st.sessions);
   const [filter, setFilter] = useState<HistoryFilter>('all');
 
@@ -28,15 +31,15 @@ export default function HistoryPage() {
 
       <div className={s.filters} role="group" aria-label="筛选攀岩记录">
         {HISTORY_FILTERS.map((f) => (
-          <button
+          <Chip
             key={f.key}
-            type="button"
-            className={`${s.filter} ${filter === f.key ? s.filterOn : ''}`}
-            aria-pressed={filter === f.key}
+            selected={filter === f.key}
+            tone="neon"
+            className={s.filter}
             onClick={() => setFilter(f.key)}
           >
             {f.label}
-          </button>
+          </Chip>
         ))}
       </div>
 
@@ -46,17 +49,21 @@ export default function HistoryPage() {
             <>
               <p className={s.emptyTitle}>战绩本还是空的。</p>
               <p className={s.emptySub}>进馆,爬一条,这里就有东西了。</p>
-              <Link className={s.cta} to="/log">
-                去记一条 →
-              </Link>
+              <div className={s.emptyAction}>
+                <Button variant="neon" size="lg" shadow="blue" onClick={() => navigate('/log')}>
+                  去记一条
+                </Button>
+              </div>
             </>
           ) : (
             <>
               <p className={s.emptyTitle}>这个筛选下没有记录。</p>
               <p className={s.emptySub}>换个筛选,或者把这次的 FLASH 补上?</p>
-              <button type="button" className={s.cta} onClick={() => setFilter('all')}>
-                看全部记录
-              </button>
+              <div className={s.emptyAction}>
+                <Button variant="ghost" size="lg" onClick={() => setFilter('all')}>
+                  看全部记录
+                </Button>
+              </div>
             </>
           )}
         </div>

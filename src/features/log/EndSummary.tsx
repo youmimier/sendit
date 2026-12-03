@@ -1,8 +1,11 @@
 import type { Session } from '@/types';
 import type { BadgeState } from '@/lib/achievements';
-import { sessionDuration, sessionQuip, type SessionStats } from './logic';
-import { GradeBadge, Sheet, StatGrid } from './ui';
 import { formatDuration } from '@/lib/date';
+import Button from '@/ui/Button';
+import GradeBadge from '@/ui/GradeBadge';
+import NumberStat from '@/ui/NumberStat';
+import Sheet from '@/ui/Sheet';
+import { sessionDuration, sessionQuip, type SessionStats } from './logic';
 import s from './EndSummary.module.css';
 
 export interface EndSummaryProps {
@@ -26,12 +29,12 @@ export default function EndSummary({ open, session, stats, badges, now, onClose,
       onClose={onClose}
       footer={
         <>
-          <button type="button" className={s.secondary} onClick={onClose}>
+          <Button variant="ghost" onClick={onClose} className={s.footBtn}>
             继续爬
-          </button>
-          <button type="button" className={s.primary} onClick={onViewDetail}>
+          </Button>
+          <Button variant="neon" onClick={onViewDetail} className={s.footBtn}>
             去看战绩
-          </button>
+          </Button>
         </>
       }
     >
@@ -47,24 +50,23 @@ export default function EndSummary({ open, session, stats, badges, now, onClose,
         </h3>
       </div>
 
-      <StatGrid
-        items={[
-          { label: '条数', value: stats.climbs, accent: 'paper' },
-          { label: '完攀', value: stats.sends, accent: 'neon' },
-          { label: 'FLASH', value: stats.flashes, accent: 'orange' },
-          {
-            label: '最高完攀',
-            value: stats.hardestSend === null ? '—' : <GradeBadge grade={stats.hardestSend} size="sm" />,
-            accent: 'paper',
-          },
-        ]}
-      />
+      <div className={s.stats}>
+        <NumberStat value={stats.climbs} label="条数" tone="black" size="md" />
+        <NumberStat value={stats.sends} label="完攀" tone="black" size="md" />
+        <NumberStat value={stats.flashes} label="FLASH" tone="orange" size="md" />
+        <div className={s.hardest}>
+          {stats.hardestSend === null ? <span className={s.dash}>—</span> : <GradeBadge grade={stats.hardestSend} size="sm" />}
+          <span className={s.hardestLabel}>最高完攀</span>
+        </div>
+      </div>
 
       <p className={s.detail}>
         尝试 {stats.attempts} 次 · 完攀率 {Math.round(stats.sendRate * 100)}% · 未完成 {stats.projects} 条
       </p>
 
-      <p className={s.quip}>「{sessionQuip(stats)}」</p>
+      <p className={s.quipWrap}>
+        <span className={s.quip}>「{sessionQuip(stats)}」</span>
+      </p>
 
       <div className={s.badgeBlock}>
         <span className={s.badgeLabel}>本次徽章</span>
@@ -82,9 +84,9 @@ export default function EndSummary({ open, session, stats, badges, now, onClose,
         )}
       </div>
 
-      <button type="button" className={s.homeLink} onClick={onHome}>
+      <Button variant="ghost" full onClick={onHome} className={s.homeBtn}>
         结束并回首页 →
-      </button>
+      </Button>
     </Sheet>
   );
 }

@@ -1,7 +1,7 @@
 /* Session 详情 */
 
 .page {
-  max-width: 560px;
+  max-width: 520px;
   margin: 0 auto;
   padding: 0 16px 40px;
 }
@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: calc(10px + var(--safe-t)) 0 8px;
+  padding: 10px 0 8px;
 }
 .iconBtn {
   width: 44px;
@@ -92,35 +92,7 @@
 .gradeSegDark { box-shadow: inset 0 0 0 2px var(--c-neon); }
 
 .actions { display: flex; gap: 10px; margin: 18px 0 6px; }
-.primaryAction {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  min-height: 54px;
-  background: var(--c-neon);
-  color: var(--c-black);
-  border: 3px solid var(--c-black);
-  border-radius: var(--r-sm);
-  font-family: var(--f-cn-display);
-  font-size: 19px;
-  box-shadow: 3px 3px 0 var(--c-orange);
-}
-.primaryAction:active { transform: translate(2px, 2px); box-shadow: none; }
-.secondaryAction {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 54px;
-  background: transparent;
-  color: var(--c-paper);
-  border: 3px solid var(--c-paper);
-  border-radius: var(--r-sm);
-  font-family: var(--f-cn-display);
-  font-size: 16px;
-}
-.secondaryAction:active { background: rgba(242, 238, 227, 0.1); }
+.actionBtn { flex: 1; min-width: 0; padding: 0 10px; font-size: 18px; }
 
 .listHead { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 0 10px; }
 .listTitle { margin: 0; font-family: var(--f-cn-display);
@@ -139,59 +111,29 @@
 
 /* 弹层表单 */
 .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
-.fieldLabel { font-family: var(--f-mono); font-size: 9px; letter-spacing: 0.06em; color: var(--c-grey); }
+.fieldLabel { font-family: var(--f-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.06em; color: var(--c-grey); }
 .input {
   height: 46px;
   width: 100%;
   padding: 0 10px;
-  color-scheme: dark;
-  background: var(--c-black);
-  color: var(--c-paper);
-  border: 2px solid var(--c-paper);
+  background: var(--c-white);
+  color: var(--c-black);
+  border: 3px solid var(--c-black);
   border-radius: var(--r-sm);
   font-family: var(--f-body);
   font-size: 15px;
 }
 .input::placeholder { color: var(--c-grey); }
-.input:focus { outline: 3px solid var(--c-neon); outline-offset: 1px; }
-
-.sheetSave,
-.sheetCancel,
-.sheetDanger {
-  flex: 1;
-  min-height: 52px;
-  border: 3px solid var(--c-black);
-  border-radius: var(--r-sm);
-  font-family: var(--f-cn-display);
-  font-size: 18px;
-}
-.sheetSave { background: var(--c-neon); color: var(--c-black); box-shadow: var(--shadow-hard-sm); }
-.sheetSave:active { transform: translate(2px, 2px); box-shadow: none; }
-.sheetCancel { background: transparent; color: var(--c-paper); border-color: var(--c-paper); }
-.sheetDanger { background: var(--c-orange); color: var(--c-black); }
-.sheetDanger:active { transform: translate(2px, 2px); }
-.confirmText { margin: 0; font-size: 14px; line-height: 1.7; color: var(--c-paper); }
+.input:focus { outline: 3px solid var(--c-blue); outline-offset: 1px; }
 
 /* 未找到 */
 .notFound {
-  max-width: 560px;
+  max-width: 520px;
   margin: 0 auto;
-  padding: calc(64px + var(--safe-t)) 16px 40px;
+  padding: 64px 16px 40px;
   text-align: center;
 }
 .nfTitle { margin: 0 0 8px; font-family: var(--f-cn-display);
   font-weight: 400; font-size: clamp(30px, 9vw, 40px); color: var(--c-neon); }
 .nfSub { margin: 0 0 24px; font-size: 14px; color: var(--c-grey); }
-.nfLink {
-  display: inline-grid;
-  place-items: center;
-  min-height: 52px;
-  padding: 0 24px;
-  background: var(--c-neon);
-  color: var(--c-black);
-  border: 3px solid var(--c-black);
-  border-radius: var(--r-sm);
-  font-family: var(--f-cn-display);
-  font-size: 19px;
-  box-shadow: 4px 4px 0 var(--c-black);
-}
+
