@@ -1,0 +1,81 @@
+/* 历史页 */
+
+.page {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 16px 16px 32px;
+}
+
+.head { margin-bottom: 4px; }
+.kicker {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  color: var(--c-neon);
+}
+.title {
+  margin: 2px 0 4px;
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: clamp(54px, 16vw, 70px);
+  line-height: 0.92;
+  color: var(--c-paper);
+  letter-spacing: 0.01em;
+}
+.sub {
+  margin: 10px 0 0;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--c-grey);
+  letter-spacing: 0.04em;
+}
+
+.filters {
+  position: sticky;
+  top: var(--safe-t);
+  z-index: 30;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px 0;
+  background: var(--c-black);
+  scrollbar-width: none;
+}
+.filters::-webkit-scrollbar { display: none; }
+.filter { flex: 0 0 auto; }
+
+.group { margin-top: 18px; }
+.monthTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 3px solid var(--c-paper);
+}
+.monthEn {
+  font-family: var(--f-display);
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--c-neon);
+}
+.monthCn {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--c-grey);
+}
+
+.empty {
+  margin-top: 20px;
+  border: 3px dashed rgba(242, 238, 227, 0.3);
+  border-radius: var(--r-md);
+  padding: 34px 18px;
+  text-align: center;
+  background: rgba(242, 238, 227, 0.03);
+}
+.emptyTitle { margin: 0 0 8px; font-family: var(--f-hand); font-size: 24px; color: var(--c-neon); }
+.emptySub { margin: 0 0 20px; font-family: var(--f-mono); font-size: 11px; line-height: 1.6; color: var(--c-grey); }
+.emptyAction { display: flex; justify-content: center; }

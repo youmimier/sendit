@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest';
+import type { Climb, Session } from '@/types';
+import {
+  badgesUnlockedBySession,
+  bumpAttempts,
+  chooseResult,
+  createDraft,
+  draftFromClimb,
+  normalizeAttempts,
+  sessionDuration,
+  sessionQuip,
+  sessionStats,
+  toNewClimb,
+} from './logic';
+
+const climb = (over: Partial<Climb> = {}): Climb => ({
+  id: 'c1', sessionId: 's1', grade: 3, attempts: 2, result: 'send', createdAt: 0, ...over,
+});
+
+const session = (climbs: Climb[]): Session => ({
+  id: 's1', date: '2025-03-01', startedAt: 1000, endedAt: 61000, climbs,
+});
+
+describe('录入草稿:UI 层不产生非法组合', () => {
+  it('选 FLASH 把尝试次数锁为 1', () => {
+    const d = chooseResult(createDraft(3), 'flash');
+    expect(d.attempts).toBe(1);
+    expect(bumpAttempts(d, 1)).toBe(d);
+  });
+
+  it('选完攀时尝试次数自动 ≥2', () => {
+    expect(chooseResult(createDraft(3), 'send').attempts).toBe(2);
+    expect(normalizeAttempts('send', 1)).toBe(2);
+  });
+
+  it('完攀的减号不会降到 1', () => {
+    const d = chooseResult(createDraft(3), 'send');
+    expect(bumpAttempts(d, -1).attempts).toBe(2);
+    expect(bumpAttempts(d, 2).attempts).toBe(4);
+  });
+
+  it('未完成允许 1 次,且下限 1', () => {
+    const d = chooseResult(createDraft(3), 'project');
+    expect(d.attempts).toBe(1);
+    expect(bumpAttempts(d, -1).attempts).toBe(1);
+    expect(bumpAttempts(d, 1).attempts).toBe(2);
+  });
+
+  it('未选结果不能提交', () => {
+    expect(toNewClimb(createDraft(3))).toBeNull();
+  });
+
+  it('toNewClimb 修正非法数据并丢弃空字段', () => {
+    const d = { ...createDraft(3), result: 'flash' as const, attempts: 7, name: '  黄线  ', note: '   ' };
+    expect(toNewClimb(d)).toEqual({ grade: 3, result: 'flash', attempts: 1, name: '黄线' });
+  });
+
+  it('编辑非法历史数据时会被规范化', () => {
+    const d = draftFromClimb(climb({ result: 'flash', attempts: 5 }));
+    expect(d.attempts).toBe(1);
+  });
+
+  it('难度被夹在 0..12', () => {
+    expect(toNewClimb({ ...createDraft(99), result: 'send', attempts: 2 })?.grade).toBe(12);
+    expect(toNewClimb({ ...createDraft(-4), result: 'send', attempts: 2 })?.grade).toBe(0);
+  });
+});
+
+describe('单次战绩统计', () => {
+  const s = session([
+    climb({ id: 'a', grade: 2, attempts: 1, result: 'flash' }),
+    climb({ id: 'b', grade: 4, attempts: 3, result: 'send' }),
+    climb({ id: 'c', grade: 5, attempts: 6, result: 'project' }),
+  ]);
+
+  it('条数/完攀/FLASH/尝试/最高难度', () => {
+    const st = sessionStats(s);
+    expect(st).toMatchObject({
+      climbs: 3, sends: 2, flashes: 1, projects: 1, attempts: 10,
+      hardestSend: 4, hardestFlash: 2,
+    });
+    expect(st.sendRate).toBeCloseTo(2 / 3);
+    expect(st.gradeCounts).toEqual([
+      { grade: 2, total: 1 },
+      { grade: 4, total: 1 },
+      { grade: 5, total: 1 },
+    ]);
+  });
+
+  it('空场次不除零', () => {
+    const st = sessionStats(session([]));
+    expect(st.sendRate).toBe(0);
+    expect(st.climbs).toBe(0);
+    expect(sessionQuip(st)).toBeTruthy();
+  });
+
+  it('最高完攀包含 FLASH(flash 也是完攀)', () => {
+    const st = sessionStats(session([climb({ grade: 7, attempts: 1, result: 'flash' })]));
+    expect(st.hardestSend).toBe(7);
+    expect(st.hardestFlash).toBe(7);
+  });
+
+  it('时长:已结束用 endedAt,进行中用 now', () => {
+    expect(sessionDuration(s, 999999)).toBe(60000);
+    expect(sessionDuration({ ...s, endedAt: undefined }, 5000)).toBe(4000);
+    expect(sessionDuration(null, 5000)).toBe(0);
+  });
+
+  it('徽章前后对比:识别本场解锁的徽章', () => {
+    const unlocked = badgesUnlockedBySession([s], 's1');
+    expect(unlocked.map((b) => b.def.id)).toContain('first-send');
+    expect(unlocked.every((b) => b.unlocked)).toBe(true);
+    // 本场线路清空后,first-send 不再因为这场解锁
+    expect(badgesUnlockedBySession([{ ...s, climbs: [] }], 's1')).toEqual([]);
+  });
+});

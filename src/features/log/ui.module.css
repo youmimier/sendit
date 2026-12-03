@@ -1,0 +1,126 @@
+/* W2 领域组合样式 —— 原语本身用 @/ui,这里只保留难度选择、战绩格、色点、撤销条 */
+
+/* ===== 难度 chips(官方 Chip 的排布与 gradeColor 选中) ===== */
+.gradeChips {
+  display: flex;
+  gap: var(--sp-2);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 2px 8px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+.gradeChips::-webkit-scrollbar { display: none; }
+.gradeChip {
+  flex: 0 0 auto;
+  scroll-snap-align: center;
+  font-family: var(--f-display);
+  font-size: 18px;
+  letter-spacing: 0.02em;
+}
+.gradeChipDark {
+  border-color: var(--c-paper) !important;
+  box-shadow: 3px 3px 0 var(--c-paper) !important;
+}
+
+/* ===== 战绩格:NumberStat 等分 ===== */
+.statGrid {
+  display: grid;
+  gap: 4px;
+  border: 3px solid var(--c-paper);
+  border-radius: var(--r-sm);
+  background: var(--c-ink);
+  padding: 10px 4px;
+  box-shadow: 4px 4px 0 var(--c-grey);
+}
+.statCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-right: 2px dashed rgba(242, 238, 227, 0.22);
+  min-width: 0;
+}
+.statCell:last-child { border-right: 0; }
+.statGrid[data-cols='3'] .statCell:nth-child(3n) { border-right: 0; }
+.statGrid[data-cols='2'] .statCell:nth-child(2n) { border-right: 0; }
+.statCell > div { align-items: center; }
+
+/* ===== 岩点颜色 ===== */
+.holdRow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.holdLabel { font-family: var(--f-mono); font-size: 10px; color: var(--c-grey); flex: 0 0 auto; letter-spacing: 0.06em; }
+.holdSwatches {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px;
+  scrollbar-width: none;
+}
+.holdSwatches::-webkit-scrollbar { display: none; }
+.holdChip {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+}
+.holdDot {
+  display: block;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--c-black);
+  box-shadow: 2px 2px 0 var(--c-paper);
+  transition: transform 0.08s ease;
+}
+.holdChipOn .holdDot { outline: 2px solid var(--c-paper); outline-offset: 2px; transform: scale(1.12); }
+.holdGreen { background: var(--c-neon); }
+.holdOrange { background: var(--c-orange); }
+.holdBlue { background: var(--c-blue); }
+.holdBlack { background: var(--c-black); border-color: var(--c-paper); }
+.holdWhite { background: var(--c-white); }
+.holdPink { background: #ff7bd5; }
+.holdYellow { background: #ffd400; }
+.holdPurple { background: #8b5cf6; }
+.holdRed { background: #e11d2e; }
+
+/* ===== 撤销条(视觉对齐官方 Toast,带行动按钮) ===== */
+.toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 32px), 420px);
+  z-index: 850;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  background: var(--c-paper);
+  color: var(--c-black);
+  border: 3px solid var(--c-black);
+  border-radius: var(--r-sm);
+  box-shadow: 3px 3px 0 var(--c-black);
+  animation: sendit-pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.toastText { flex: 1; min-width: 0; font-family: var(--f-body); font-weight: 700; font-size: 14px; line-height: 1.25; }
+.toastExtra { display: block; font-style: normal; font-family: var(--f-mono); font-size: 10px; color: var(--c-grey); font-weight: 400; }
+.toastAction {
+  min-height: 44px;
+  padding: 0 14px;
+  background: var(--c-neon);
+  color: var(--c-black);
+  border: 3px solid var(--c-black);
+  border-radius: var(--r-sm);
+  font-family: var(--f-display);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  box-shadow: 2px 2px 0 var(--c-black);
+  flex: 0 0 auto;
+}
+.toastAction:active { transform: translate(2px, 2px); box-shadow: none; }

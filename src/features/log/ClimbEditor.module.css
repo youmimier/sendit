@@ -1,0 +1,59 @@
+/* 编辑线路弹层(官方 Sheet 的纸白内容) */
+
+.footBtn { flex: 1; }
+
+.group { margin-bottom: 14px; }
+.groupLabel {
+  display: block;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--c-grey);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.darkPanel {
+  padding: var(--sp-3);
+  background: var(--c-ink);
+  color: var(--c-paper);
+  border: 3px solid var(--c-paper);
+  border-radius: var(--r-sm);
+  box-shadow: 4px 4px 0 var(--c-neon);
+}
+.darkDivider {
+  height: 0;
+  border-top: 2px dashed rgba(242, 238, 227, 0.22);
+  margin: var(--sp-3) 0;
+}
+
+.fields {
+  border-top: 2px dashed rgba(11, 11, 11, 0.25);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.field { display: flex; flex-direction: column; gap: 4px; }
+.fieldLabel {
+  font-family: var(--f-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--c-grey);
+  text-transform: uppercase;
+}
+.input {
+  height: 44px;
+  width: 100%;
+  padding: 0 10px;
+  background: var(--c-white);
+  color: var(--c-black);
+  border: 3px solid var(--c-black);
+  border-radius: var(--r-sm);
+  font-family: var(--f-body);
+  font-size: 15px;
+}
+.input::placeholder { color: var(--c-grey); }
+.input:focus { outline: 3px solid var(--c-blue); outline-offset: 1px; }

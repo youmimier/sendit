@@ -1,9 +1,448 @@
-// 占位页 —— 由 W2 实现。保持默认导出与路由不变。
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import type { Climb, ClimbResult } from '@/types';
+import { useStore, type NewClimb } from '@/store';
+import { formatDuration, toDateStr, weekdayCn } from '@/lib/date';
+import Button from '@/ui/Button';
+import GradeBadge from '@/ui/GradeBadge';
+import Sheet from '@/ui/Sheet';
+import { useToast } from '@/ui/Toast';
+import {
+  ArrowLeftIcon,
+  ClimbComposer,
+  ClimbEditor,
+  ClimbRow,
+  EndSummary,
+  Feedback,
+  PencilIcon,
+  RESULT_LABEL,
+  StatGrid,
+  UndoToast,
+  badgesUnlockedBySession,
+  copyDraft,
+  sessionStats,
+  toNewClimb,
+  useDemoPreview,
+  type FeedbackState,
+} from '@/features/log';
+import s from './LogPage.module.css';
+
+interface UndoState {
+  sessionId: string;
+  climbId: string;
+  label: string;
+}
+
+function useNow(active: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return;
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [active]);
+  return now;
+}
+
+function vibrate(kind: ClimbResult) {
+  try {
+    const nav = navigator as Navigator & { vibrate?: (pattern: number | number[]) => boolean };
+    if (typeof nav.vibrate !== 'function') return;
+    // 没有用户激活(如脚本点击)时浏览器会拒绝并打警告,直接跳过
+    if (nav.userActivation && !nav.userActivation.isActive) return;
+    nav.vibrate(kind === 'flash' ? [10, 40, 10] : kind === 'send' ? [14] : [8]);
+  } catch {
+    /* 部分浏览器不支持震动,忽略 */
+  }
+}
+
 export default function LogPage() {
+  useDemoPreview();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const [params] = useSearchParams();
+  const paramId = params.get('session');
+
+  const sessions = useStore((st) => st.sessions);
+  const activeSessionId = useStore((st) => st.activeSessionId);
+  const lastGrade = useStore((st) => st.lastGrade);
+  const startSession = useStore((st) => st.startSession);
+  const endSession = useStore((st) => st.endSession);
+  const addClimb = useStore((st) => st.addClimb);
+  const updateClimb = useStore((st) => st.updateClimb);
+  const removeClimb = useStore((st) => st.removeClimb);
+  const updateSession = useStore((st) => st.updateSession);
+  const createPastSession = useStore((st) => st.createPastSession);
+
+  const [editing, setEditing] = useState<Climb | null>(null);
+  const [fx, setFx] = useState<FeedbackState | null>(null);
+  const [undo, setUndo] = useState<UndoState | null>(null);
+  const [endOpen, setEndOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [gymDraft, setGymDraft] = useState('');
+  const [noteDraft, setNoteDraft] = useState('');
+  const [panelH, setPanelH] = useState(240);
+
+  const [date, setDate] = useState(() => toDateStr());
+  const [gym, setGym] = useState('');
+  const [pastMode, setPastMode] = useState(false);
+
+  const panelRef = useRef<HTMLDivElement>(null);
+  const fxNonce = useRef(0);
+
+  const target = useMemo(() => {
+    if (paramId) return sessions.find((x) => x.id === paramId) ?? null;
+    const byActive = sessions.find((x) => x.id === activeSessionId);
+    return byActive ?? sessions.find((x) => !x.endedAt) ?? null;
+  }, [sessions, paramId, activeSessionId]);
+
+  const notFound = Boolean(paramId) && !target;
+  const isPast = Boolean(target?.endedAt);
+  const now = useNow(Boolean(target && !isPast));
+  const stats = useMemo(() => sessionStats(target), [target]);
+  const badges = useMemo(
+    () => (endOpen && target ? badgesUnlockedBySession(sessions, target.id) : []),
+    [endOpen, sessions, target],
+  );
+  const lastClimb = target?.climbs[target.climbs.length - 1];
+
+  // 面板高度变化时给列表留出空间
+  useEffect(() => {
+    const el = panelRef.current;
+    if (!el) return;
+    const update = () => setPanelH(el.getBoundingClientRect().height);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [target?.id, isPast]);
+
+  // 撤销 Toast 5 秒后自动消失
+  useEffect(() => {
+    if (!undo) return;
+    const t = window.setTimeout(() => setUndo(null), 5000);
+    return () => window.clearTimeout(t);
+  }, [undo]);
+
+  const commit = useCallback(
+    (payload: NewClimb): Climb | null => {
+      if (!target) return null;
+      const created = addClimb(target.id, payload);
+      fxNonce.current += 1;
+      setFx({ kind: payload.result, nonce: fxNonce.current });
+      vibrate(payload.result);
+      setUndo({
+        sessionId: target.id,
+        climbId: created.id,
+        label: `V${created.grade} ${RESULT_LABEL[payload.result]}`,
+      });
+      return created;
+    },
+    [addClimb, target],
+  );
+
+  const copyLast = useCallback(
+    (climb: Climb) => {
+      const payload = toNewClimb(copyDraft(climb));
+      if (payload) commit(payload);
+    },
+    [commit],
+  );
+
+  const undoAdd = () => {
+    if (!undo) return;
+    removeClimb(undo.sessionId, undo.climbId);
+    setUndo(null);
+    toast('已撤销,那条线当没记过', { tone: 'paper' });
+  };
+
+  const openInfo = () => {
+    if (!target) return;
+    setGymDraft(target.gym ?? '');
+    setNoteDraft(target.note ?? '');
+    setInfoOpen(true);
+  };
+
+  const saveInfo = () => {
+    if (!target) return;
+    updateSession(target.id, {
+      gym: gymDraft.trim() || undefined,
+      note: noteDraft.trim() || undefined,
+    });
+    setInfoOpen(false);
+  };
+
+  const finish = (dest: 'detail' | 'home') => {
+    if (!target) return;
+    endSession(target.id);
+    setEndOpen(false);
+    navigate(dest === 'detail' ? `/session/${target.id}` : '/');
+  };
+
+  const begin = () => {
+    startSession({ date: date || undefined, gym: gym.trim() || undefined });
+    setGym('');
+  };
+
+  const beginPast = () => {
+    if (!date) return;
+    const id = createPastSession(date, gym.trim() || undefined);
+    setGym('');
+    setPastMode(false);
+    navigate(`/log?session=${id}`);
+  };
+
+  const onFxDone = useCallback(() => setFx(null), []);
+
+  /* ---------- 没有进行中的场次:开始 / 补录 ---------- */
+  if (!target) {
+    return (
+      <div className={s.startPage}>
+        {notFound ? (
+          <div className={s.notFound}>
+            <h1 className={s.startTitle}>这次攀岩没找到</h1>
+            <p className={s.startSub}>可能已经被删掉了,或者链接不完整。</p>
+            <Button variant="neon" size="lg" shadow="blue" onClick={() => navigate('/log')}>
+              回到记录
+            </Button>
+          </div>
+        ) : (
+          <>
+            <header className={s.hero}>
+              <span className={s.heroKicker}>ROCK LOG / 岩记</span>
+              <h1 className={s.heroTitle}>
+                SEND IT<span className={s.heroDot}>.</span>
+              </h1>
+              <p className={s.heroSub}>记一条线,最多三下。</p>
+            </header>
+
+            <section className={s.startCard}>
+              <label className={s.startField}>
+                <span className={s.startLabel}>{pastMode ? '补录日期' : '哪天'}</span>
+                <input
+                  className={s.startInput}
+                  type="date"
+                  value={date}
+                  max={toDateStr()}
+                  onChange={(e) => setDate(e.target.value)}
+                />
+              </label>
+              <label className={s.startField}>
+                <span className={s.startLabel}>哪家岩馆(可选)</span>
+                <input
+                  className={s.startInput}
+                  value={gym}
+                  maxLength={24}
+                  placeholder="不填也行"
+                  onChange={(e) => setGym(e.target.value)}
+                />
+              </label>
+
+              {pastMode ? (
+                <div className={s.startActions}>
+                  <Button variant="neon" size="lg" full shadow="blue" onClick={beginPast}>
+                    创建补录
+                  </Button>
+                  <Button variant="ghost" full onClick={() => setPastMode(false)}>
+                    取消
+                  </Button>
+                </div>
+              ) : (
+                <div className={s.startActions}>
+                  <Button
+                    variant="neon"
+                    size="lg"
+                    full
+                    shadow="blue"
+                    trailing={<span aria-hidden="true">→</span>}
+                    onClick={begin}
+                  >
+                    开始攀岩
+                  </Button>
+                  <Button variant="ghost" full onClick={() => setPastMode(true)}>
+                    补录过去的攀岩
+                  </Button>
+                </div>
+              )}
+            </section>
+
+            {sessions.length === 0 ? (
+              <p className={s.startHint}>
+                还没有数据?去 <Link to="/settings">设置</Link> 载入演示数据,或者直接开始。
+              </p>
+            ) : (
+              <p className={s.startHint}>
+                最近一次:
+                <Link to={`/session/${sessions[0].id}`}> {sessions[0].date}{sessions[0].gym ? ` · ${sessions[0].gym}` : ''}</Link>
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    );
+  }
+
+  /* ---------- 进行中 / 补录 ---------- */
+  const reversed = [...target.climbs].reverse();
+
   return (
-    <div style={{ padding: 'var(--page-pad)' }}>
-      <h1 style={{ fontFamily: 'var(--f-display)', fontSize: 40, color: 'var(--c-neon)', margin: 0 }}>LogPage</h1>
-      <p style={{ fontFamily: 'var(--f-mono)' }}>/log · 待 W2 实现</p>
+    <div
+      className={s.page}
+      style={{ paddingBottom: `calc(var(--nav-h) + var(--safe-b) + 22px + ${panelH}px + 20px)` }}
+    >
+      <header className={s.topBar}>
+        {isPast ? (
+          <button type="button" className={s.iconBtn} onClick={() => navigate(`/session/${target.id}`)} aria-label="返回详情">
+            <ArrowLeftIcon size={20} />
+          </button>
+        ) : (
+          <span className={s.timer}>
+            <span className={s.liveDot} aria-hidden="true" />
+            <span className={s.timerText} aria-label="已进行时间">{formatDuration(now - target.startedAt)}</span>
+          </span>
+        )}
+
+        <button type="button" className={s.gymBtn} onClick={openInfo}>
+          <span className={s.gymName}>{target.gym || '未命名岩馆'}</span>
+          <PencilIcon size={12} />
+        </button>
+
+        {isPast ? (
+          <Button variant="black" shadow="orange" onClick={() => navigate(`/session/${target.id}`)}>
+            完成
+          </Button>
+        ) : (
+          <Button variant="black" shadow="orange" onClick={() => setEndOpen(true)}>
+            结束
+          </Button>
+        )}
+      </header>
+
+      <div className={s.dateStrip}>
+        <span className={s.dateText}>
+          {target.date.slice(5).replace('-', '.')} · {weekdayCn(target.date)}
+        </span>
+        {isPast ? <span className={s.pastTag}>补录模式</span> : <span className={s.liveTag}>LIVE</span>}
+      </div>
+
+      <section className={s.statWrap} aria-label="本次实时战绩">
+        <StatGrid
+          items={[
+            { label: '条数', value: stats.climbs, accent: 'paper' },
+            { label: '完攀', value: stats.sends, accent: 'neon' },
+            { label: 'FLASH', value: stats.flashes, accent: 'orange' },
+            {
+              label: '最高完攀',
+              value: stats.hardestSend === null ? '—' : <GradeBadge grade={stats.hardestSend} size="sm" />,
+              accent: 'paper',
+            },
+          ]}
+        />
+      </section>
+
+      <div className={s.listHead}>
+        <h2 className={s.listTitle}>本次线路</h2>
+        <span className={s.listHint}>{stats.climbs > 0 ? '点开编辑 · 左滑删除' : ''}</span>
+      </div>
+
+      {reversed.length === 0 ? (
+        <div className={s.emptyList}>
+          <p className={s.emptyTitle}>墙在上面,记录在下面。</p>
+          <p className={s.emptySub}>选难度 → 选结果 → 记上去,三步搞定。</p>
+        </div>
+      ) : (
+        <div className={s.list}>
+          {reversed.map((c) => (
+            <ClimbRow key={c.id} climb={c} onOpen={setEditing} onDelete={(cl) => removeClimb(target.id, cl.id)} />
+          ))}
+        </div>
+      )}
+
+      {isPast ? <p className={s.pastNote}>补录中:新增线路会写入这次攀岩。</p> : null}
+
+      <div className={s.panelDock}>
+        <div ref={panelRef}>
+          <ClimbComposer
+            key={target.id}
+            initialGrade={lastGrade}
+            lastClimb={lastClimb}
+            onSubmit={commit}
+            onCopyLast={copyLast}
+          />
+        </div>
+        <div className={s.panelGap} aria-hidden="true" />
+      </div>
+
+      {undo ? (
+        <UndoToast
+          message={`已记下 ${undo.label}`}
+          extra="5 秒内可撤销"
+          bottom={`calc(var(--nav-h) + var(--safe-b) + ${panelH}px + 30px)`}
+          onAction={undoAdd}
+        />
+      ) : null}
+
+      <Feedback fx={fx} onDone={onFxDone} />
+
+      {editing ? (
+        <ClimbEditor
+          key={editing.id}
+          climb={editing}
+          onClose={() => setEditing(null)}
+          onSave={(patch) => {
+            updateClimb(target.id, editing.id, patch);
+            setEditing(null);
+          }}
+          onDelete={() => {
+            removeClimb(target.id, editing.id);
+            setEditing(null);
+          }}
+        />
+      ) : null}
+
+      <Sheet
+        open={infoOpen}
+        title="岩馆 / 备注"
+        subtitle={`${target.date} · ${weekdayCn(target.date)}`}
+        onClose={() => setInfoOpen(false)}
+        footer={
+          <Button variant="neon" full onClick={saveInfo}>
+            保存
+          </Button>
+        }
+      >
+        <label className={s.sheetField}>
+          <span className={s.sheetLabel}>岩馆</span>
+          <input
+            className={s.sheetInput}
+            value={gymDraft}
+            maxLength={24}
+            placeholder="今天在哪爬?"
+            onChange={(e) => setGymDraft(e.target.value)}
+          />
+        </label>
+        <label className={s.sheetField}>
+          <span className={s.sheetLabel}>这次的状态(可选)</span>
+          <input
+            className={s.sheetInput}
+            value={noteDraft}
+            maxLength={80}
+            placeholder="比如 手感一般,但很开心"
+            onChange={(e) => setNoteDraft(e.target.value)}
+          />
+        </label>
+      </Sheet>
+
+      <EndSummary
+        open={endOpen}
+        session={target}
+        stats={stats}
+        badges={badges}
+        now={now}
+        onClose={() => setEndOpen(false)}
+        onViewDetail={() => finish('detail')}
+        onHome={() => finish('home')}
+      />
     </div>
   );
 }
