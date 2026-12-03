@@ -1,0 +1,84 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.grid {
+  display: grid;
+  gap: 4px 5px;
+  align-items: center;
+}
+
+.weekday {
+  font-family: var(--f-mono);
+  font-size: 9px;
+  color: rgba(242, 238, 227, 0.5);
+  text-align: center;
+}
+
+.cell {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  min-height: 10px;
+  /* 不规则岩点外形 */
+  clip-path: polygon(28% 0%, 76% 6%, 100% 36%, 90% 78%, 54% 100%, 14% 88%, 0% 48%);
+  background: rgba(242, 238, 227, 0.12);
+  animation: fadeIn 0.35s ease both;
+}
+
+.cell[data-level='1'] {
+  background: rgba(198, 255, 0, 0.35);
+}
+
+.cell[data-level='2'] {
+  background: rgba(198, 255, 0, 0.6);
+}
+
+.cell[data-level='3'] {
+  background: var(--c-neon);
+}
+
+.cell[data-level='4'] {
+  background: var(--c-orange);
+}
+
+.today {
+  filter: drop-shadow(0 0 2px var(--c-paper)) drop-shadow(0 0 1px var(--c-paper));
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.legend .cell {
+  width: 12px;
+  min-height: 12px;
+  flex: 0 0 auto;
+}
+
+.legendLabel {
+  font-family: var(--f-mono);
+  font-size: 9px;
+  color: rgba(242, 238, 227, 0.5);
+  margin: 0 2px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell {
+    animation: none;
+  }
+}

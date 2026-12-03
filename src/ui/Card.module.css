@@ -1,0 +1,29 @@
+.card {
+  position: relative;
+  border: 3px solid var(--c-black);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-hard);
+  transform: rotate(var(--card-rot, 0deg));
+  color: var(--c-black);
+}
+
+.paper { background: var(--c-paper); }
+.black { background: var(--c-ink); color: var(--c-paper); border-color: var(--c-paper); box-shadow: 4px 4px 0 var(--c-neon); }
+.neon { background: var(--c-neon); color: var(--c-black); }
+.orange { background: var(--c-orange); color: var(--c-black); }
+.blue { background: var(--c-blue); color: var(--c-white); border-color: var(--c-black); }
+
+.pad-none { padding: 0; }
+.pad-sm { padding: var(--sp-3); }
+.pad-md { padding: var(--sp-4); }
+
+.clickable {
+  cursor: pointer;
+  transition: transform 70ms linear, box-shadow 70ms linear;
+  user-select: none;
+}
+.clickable:active {
+  transform: rotate(var(--card-rot, 0deg)) translate(4px, 4px);
+  box-shadow: 0 0 0 var(--c-black);
+}
+.black.clickable:active { box-shadow: 0 0 0 var(--c-neon); }
