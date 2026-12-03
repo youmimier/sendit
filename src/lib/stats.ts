@@ -51,11 +51,6 @@ export interface ProgressPoint { ym: string; hardestSend: Grade | null; sendRate
 export interface HeatCell { date: string; count: number }
 export interface Streaks { currentWeeks: number; bestWeeks: number }
 
-const emptyTotals = (): Totals => ({
-  sessions: 0, climbs: 0, sends: 0, flashes: 0, attempts: 0,
-  sendRate: 0, flashRate: 0, hardestSend: null, hardestFlash: null,
-});
-
 /** 完攀 = send 或 flash */
 const isSend = (r: string) => r === 'send' || r === 'flash';
 
@@ -125,7 +120,6 @@ export function gradeDistribution(sessions: Session[]): GradeBucket[] {
   for (const c of climbs) {
     const grade = Math.max(0, Math.min(maxGrade, Math.floor(c.grade)));
     const b = buckets[grade];
-    if (!b) continue;
     b.total += 1;
     if (c.result === 'flash') { b.flashes += 1; b.sends += 1; }
     else if (c.result === 'send') b.sends += 1;
@@ -222,14 +216,9 @@ export function monthStats(sessions: Session[], ym: string): MonthStats {
 export function progressSeries(sessions: Session[]): ProgressPoint[] {
   if (sessions.length === 0) return [];
 
-  let first: string | null = null;
-  let last: string | null = null;
-  for (const s of sessions) {
-    const ym = toYM(s.date);
-    if (first === null || ym < first) first = ym;
-    if (last === null || ym > last) last = ym;
-  }
-  if (first === null || last === null) return [];
+  const months = sessions.map((s) => toYM(s.date)).sort();
+  const first = months[0];
+  const last = months[months.length - 1];
 
   const out: ProgressPoint[] = [];
   for (let ym = first; ym <= last; ym = addMonths(ym, 1)) {

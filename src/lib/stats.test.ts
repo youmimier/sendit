@@ -117,8 +117,10 @@ describe('totals', () => {
     expect(Number.isNaN(t.sendRate)).toBe(false);
   });
 
-  it('attempts 异常值按 1 计', () => {
+  it('attempts 异常值(0 / NaN / 小数)按 1 计', () => {
     expect(totals([session('2025-02-03', [climb('project', 3, 0)])]).attempts).toBe(1);
+    expect(totals([session('2025-02-03', [climb('project', 3, NaN)])]).attempts).toBe(1);
+    expect(totals([session('2025-02-03', [climb('project', 3, 2.7)])]).attempts).toBe(2);
   });
 });
 
@@ -142,6 +144,12 @@ describe('gradeDistribution', () => {
     const dist = gradeDistribution([session('2025-01-01', [climb('project', 1, 3)])]);
     expect(dist).toHaveLength(2);
     expect(dist[1]).toEqual({ grade: 1, total: 1, sends: 0, flashes: 0 });
+  });
+
+  it('超出 V12 的脏数据会被并进 V12 桶', () => {
+    const dist = gradeDistribution([session('2025-01-01', [climb('send', 20, 2)])]);
+    expect(dist).toHaveLength(13);
+    expect(dist[12]).toEqual({ grade: 12, total: 1, sends: 1, flashes: 0 });
   });
 });
 
@@ -199,6 +207,14 @@ describe('monthStats', () => {
   it('bestDay 取当日线路最多的一天(同日多场累加)', () => {
     const jan = monthStats(sessions, '2025-01');
     expect(jan.bestDay).toEqual({ date: '2025-01-05', climbs: 4, sends: 3 });
+  });
+
+  it('bestDay 线路数相同时取完攀更多的一天', () => {
+    const tie = [
+      session('2025-06-01', [climb('project', 4, 2), climb('project', 4, 2)]),
+      session('2025-06-02', [climb('flash', 4, 1), climb('send', 4, 3)]),
+    ];
+    expect(monthStats(tie, '2025-06').bestDay).toEqual({ date: '2025-06-02', climbs: 2, sends: 2 });
   });
 
   it('grindiest 取完攀线路里尝试最多的一条,project 不算', () => {
@@ -271,6 +287,11 @@ describe('heatmap', () => {
   it('窗口外的记录不计入', () => {
     const cells = heatmap([session(addDays(today, -100), [climb('send', 1, 2)])], 14);
     expect(cells.every((c) => c.count === 0)).toBe(true);
+  });
+
+  it('空场次不产生格子数据', () => {
+    const cells = heatmap([session(today, [])], 7);
+    expect(cells[6]).toEqual({ date: today, count: 0 });
   });
 });
 
