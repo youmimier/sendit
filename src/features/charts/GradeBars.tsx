@@ -123,6 +123,18 @@ export default function GradeBars({
                 : undefined
             }
           >
+            {/* 命中区:整列(含柱顶岩点与底部 V 级标签)都可点,不只是柱子本身 */}
+            {onSelect && (
+              <rect
+                x={padX + slot * i}
+                y={2}
+                width={slot}
+                height={height - 4}
+                fill="transparent"
+                className={styles.hit}
+              />
+            )}
+
             {/* 柱体,自下而上堆叠 */}
             <g
               className={styles.bar}
