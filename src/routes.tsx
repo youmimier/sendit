@@ -1,4 +1,5 @@
 // 路由表 —— 主控维护,Phase 0 后冻结。各页面默认导出自 src/pages/*/index.tsx。
+import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import AppShell from '@/layout/AppShell';
 import HomePage from '@/pages/Home';
@@ -9,6 +10,9 @@ import SessionDetailPage from '@/pages/SessionDetail';
 import StatsPage from '@/pages/Stats';
 import BadgesPage from '@/pages/Badges';
 import ReportPage from '@/pages/Report';
+
+// W1 设计系统验收页(不进底部导航)。懒加载成独立 chunk,不影响首屏包体积。
+const DevUiPage = lazy(() => import('@/ui/dev/UiShowcase'));
 
 export const router = createBrowserRouter([
   {
@@ -22,6 +26,7 @@ export const router = createBrowserRouter([
       { path: '/session/:id', element: <SessionDetailPage /> },
       { path: '/report/:ym', element: <ReportPage /> },
       { path: '/settings', element: <SettingsPage /> },
+      { path: '/dev/ui', element: <Suspense fallback={null}><DevUiPage /></Suspense> },
     ],
   },
 ], {

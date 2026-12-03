@@ -1,5 +1,5 @@
-// 临时验收页:开发态访问 /?ui(路由表冻结,W1 不改 routes.tsx;主控可加 /dev/ui 指向本组件)。
-// 不进正式导航。内容按"品牌手册"组织:色彩 / 字体 / 原语规格。
+// 设计系统验收页 /dev/ui(路由见 src/routes.tsx,懒加载、不进底部导航)。
+// 内容按"品牌手册"组织:色彩 / 字体 / 16 个原语的规格与状态。
 import { useState } from 'react';
 import type { ClimbResult } from '@/types';
 import Button from '../Button';
