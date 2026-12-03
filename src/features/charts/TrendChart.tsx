@@ -22,7 +22,7 @@ export default function TrendChart({
   data,
   height = 200,
   barColor = 'var(--c-neon)',
-  lineColor = 'var(--c-orange)',
+  lineColor = 'var(--c-paper)',
 }: TrendChartProps) {
   if (data.length === 0 || data.every((d) => d.sessions === 0)) {
     return <ChartEmpty label="还没有月度数据" hint="记几次攀岩,趋势就出来了" height={height} />;

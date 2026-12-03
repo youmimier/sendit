@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import type { BadgeState } from '@/lib/achievements';
 import BadgeIcon from './BadgeIcon';
 import styles from './BadgeUnlock.module.css';
@@ -21,7 +22,8 @@ export default function BadgeUnlock({ state, onClose, autoHideMs = 2800 }: Badge
 
   const tier = state.def.tier;
 
-  return (
+  // 挂到 body:AppShell 的 <main> 自带 stacking context,页面内 fixed 会压不过底部导航
+  return createPortal(
     <div
       className={styles.overlay}
       role="dialog"
@@ -43,6 +45,7 @@ export default function BadgeUnlock({ state, onClose, autoHideMs = 2800 }: Badge
           </button>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
