@@ -119,6 +119,14 @@ describe('解锁判定', () => {
     expect(byId(list, 'century').progress).toBeGreaterThanOrEqual(100);
   });
 
+  it('岩馆房东 LOCAL 的第 50 场解锁,日期为攒满的那一场', () => {
+    const sessions = Array.from({ length: 50 }, (_, i) => session(addDays('2025-01-01', i), []));
+    const local = byId(evaluate(sessions), 'local');
+    expect(local).toMatchObject({ unlocked: true, progress: 50, unlockedOn: '2025-02-19' });
+    // 49 场时还差一场
+    expect(byId(evaluate(sessions.slice(0, 49)), 'local')).toMatchObject({ unlocked: false, progress: 49 });
+  });
+
   it('常客按场次计数,空场次也算一次攀岩', () => {
     const list = evaluate(Array.from({ length: 10 }, (_, i) => session(addDays(today, -i), [])));
     expect(byId(list, 'regular')).toMatchObject({ unlocked: true, progress: 10 });

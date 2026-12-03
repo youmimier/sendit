@@ -307,8 +307,8 @@
   background: rgba(11, 11, 11, 0.14);
 }
 
-.swatchOrangeRound {
-  background: var(--c-orange);
+.swatchPaperRound {
+  background: var(--c-paper);
   border-radius: 50%;
 }
 

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useStore } from '@/store';
 import { evaluate, type BadgeState } from '@/lib/achievements';
@@ -105,7 +106,8 @@ export default function BadgesPage() {
 
       <p className={styles.footnote}>徽章由本地数据实时计算 · 换设备请先导出 JSON</p>
 
-      {selected && (
+      {/* 挂到 body:AppShell 的 <main> 是 stacking context,放页面里会被底部导航盖住 */}
+      {selected && createPortal(
         <div className={styles.sheetOverlay} onClick={() => setSelected(null)} role="presentation">
           <div
             className={styles.sheet}
@@ -142,15 +144,19 @@ export default function BadgesPage() {
               </span>
             </div>
 
-            <button
-              type="button"
-              className={styles.previewBtn}
-              onClick={() => setPreview(selected)}
-            >
-              预览解锁动效
-            </button>
+            {/* 开发期自测入口,生产构建里不渲染 */}
+            {import.meta.env.DEV && (
+              <button
+                type="button"
+                className={styles.previewBtn}
+                onClick={() => setPreview(selected)}
+              >
+                预览解锁动效
+              </button>
+            )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
       {preview && <BadgeUnlock state={preview} onClose={() => setPreview(null)} />}

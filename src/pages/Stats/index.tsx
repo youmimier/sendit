@@ -141,7 +141,7 @@ export default function StatsPage() {
         <TrendChart data={buckets} height={200} />
         <div className={styles.legend}>
           <span className={styles.legendItem}><i className={styles.swatchNeon} />线路数</span>
-          <span className={styles.legendItem}><i className={styles.swatchOrangeRound} />完攀率</span>
+          <span className={styles.legendItem}><i className={styles.swatchPaperRound} />完攀率</span>
         </div>
       </section>
 

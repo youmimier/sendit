@@ -240,7 +240,8 @@
 .sheetOverlay {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  /* 与 W1 的层级表对齐:BottomNav 500 / ui.Sheet 900 / Confirm 950 / Toast 1000 */
+  z-index: 900;
   display: flex;
   align-items: flex-end;
   background: rgba(11, 11, 11, 0.72);

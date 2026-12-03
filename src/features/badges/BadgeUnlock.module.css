@@ -1,7 +1,8 @@
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  /* 高于 BottomNav(500)与详情 Sheet(900),低于 Toast(1000) */
+  z-index: 960;
   display: grid;
   place-items: center;
   padding: var(--sp-5);
