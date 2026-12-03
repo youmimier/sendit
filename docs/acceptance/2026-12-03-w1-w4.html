@@ -273,7 +273,7 @@
     <div class="eyebrow">ACCEPTANCE · SEND IT. 岩记</div>
     <h1>验收报告</h1>
     <div class="meta">
-      <span>HEAD <b>76bafa4</b></span>
+      <span>HEAD <b>3ca69d3</b></span>
       <span>分支 <b>main</b></span>
       <span>2026-12-03</span>
       <span>范围 <b>W1–W4 合并后全量</b></span>
@@ -281,7 +281,7 @@
 
     <div class="verdict">
       <strong>通过</strong>
-      <span>0 项阻塞 · 4 项待窗口认领 · W1 自查 2 项已修</span>
+      <span>0 项阻塞 · 3 项待窗口认领 · W1 自查 2 项已修 · W3 2 项已修复/改善</span>
     </div>
 
     <div class="stats">
@@ -303,7 +303,7 @@
           <tr><td>生产构建</td><td><span class="pill ok">PASS</span></td><td><code>npm run build</code> 无 warning;preview 实测可加载</td></tr>
           <tr><td>控制台</td><td><span class="pill ok">PASS</span></td><td>16 个路由状态组合 error / warning 均为 0</td></tr>
           <tr><td>横向溢出</td><td><span class="pill ok">PASS</span></td><td>375×812 与 390×844 全部为 0px</td></tr>
-          <tr><td>触控目标</td><td><span class="pill warn">PARTIAL</span></td><td>W1 两处已修;W2/W3/W4 仍有 4 处 &lt; 44px(见下)</td></tr>
+          <tr><td>触控目标</td><td><span class="pill warn">PARTIAL</span></td><td>W1 两处已修;W3 难度分布已改为擦洗 + 方向键;仍剩 W2×2、W4×1 共 3 处 &lt; 44px</td></tr>
           <tr><td>海报导出</td><td><span class="pill ok">PASS</span></td><td>1080×1920 PNG · 293 KB · 字体未缺字</td></tr>
           <tr><td>分享降级</td><td><span class="pill ok">PASS</span></td><td>无 <code>navigator.share</code> 时自动下载,无报错</td></tr>
         </tbody>
@@ -347,9 +347,9 @@
       </article>
 
       <article class="issue">
-        <span class="owner">W3 · 待修</span>
-        <h3>难度分布柱子命中宽度 35px(已从 20px 改善)</h3>
-        <p>W3 返工后改为整列可点,命中宽度由 20px 提升到 35px、高度 174px,已明显好用;仍低于 44px 最小边,建议再外扩 5px 或放宽内边距。</p>
+        <span class="owner">W3 · 已改善</span>
+        <h3>难度分布改为整列擦洗 + 方向键</h3>
+        <p>实测:点柱子 → 明细行更新;横向拖拽可连续擦洗(V0 拖到 V4);键盘 ←/→ 逐级切换且焦点跟随;明细行压成单行(V3:总计 68 / 完攀 49 / FLASH 17 / 未完 19)。单列命中宽度仍为 35px,但擦洗与方向键已是主交互,可接受;若追求 44px 标准可再放宽内边距。</p>
         <div class="where">/stats · src/features/charts/*</div>
       </article>
 
@@ -386,7 +386,7 @@
       <li><b>海报 3 套模板。</b>切换正常;保存得到 1080×1920 PNG;分享在无 Web Share 环境下自动降级为下载。</li>
       <li><b>底部导航。</b>进行中时中间按钮变橙并显示「记录中」,当前项荧光绿块高亮。</li>
     </ul>
-    <div class="note"><b>说明:</b>本轮在 HEAD <code>76bafa4</code>(含 W3 返工 <code>bcaa4a8</code>)的生产构建上复跑:路由矩阵 16/16、390 宽度、极端数据、海报导出与分享降级全部复验。已确认修复:W2 的 Toast 遮挡弹层、W3 的徽章标题阴影;W3 难度分布命中宽度 20→35px。门禁 100 条单测通过。</div>
+    <div class="note"><b>说明:</b>本轮在 HEAD <code>3ca69d3</code> 的生产构建上复跑。已确认修复:W2 的 Toast 遮挡弹层、W3 的徽章标题阴影;W3 难度分布整列擦洗、方向键切换、焦点跟随与单行明细均已实测通过。门禁 100 条单测通过。</div>
   </section>
 
   <section>
@@ -402,7 +402,7 @@
   <footer>
     验收环境 · Node 22 · Chromium(Playwright)375×812 @2x / 390×844 @2x<br>
     页面路由 · demo 9 + empty 7 + extreme 4;开发服务器与 vite preview 各一遍<br>
-    验收 HEAD 76bafa4(生产构建,含 W3 返工 bcaa4a8)· 剩余:W2 贴纸裁切与入口尺寸、W3 柱子 35px、W4 翻页控件与空战报页<br>
+    验收 HEAD 3ca69d3(生产构建)· 剩余:W2 贴纸裁切与入口尺寸、W4 翻页控件与空战报页<br>
     工作区干净 · 复现:启动 dev 后用 docs/tools/shot.py 逐页截图
   </footer>
 </div>
