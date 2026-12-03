@@ -1,0 +1,408 @@
+<title>SEND IT 验收报告</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+SC:wght@400;700&family=Space+Mono:wght@400;700&family=ZCOOL+QingKe+HuangYou&display=swap">
+<style>
+  /* 设计计划:沿用产品自身的黑底 / 纸白 / 荧光绿 / 橙 / 蓝,Anton + Space Mono + Noto Sans SC;
+     单主题(品牌是深色),直角 + 3px 硬描边,报告按"检查单"排版,不做营销页。 */
+  :root {
+    --black: #0B0B0B;
+    --ink: #161616;
+    --paper: #F2EEE3;
+    --white: #FFFFFF;
+    --neon: #C6FF00;
+    --orange: #FF5A1F;
+    --blue: #2B4BFF;
+    --muted: #A9A396;
+    --dim: #6F6B61;
+    --line: rgba(242, 238, 227, 0.18);
+    --display: 'Anton', 'ZCOOL QingKe HuangYou', 'Noto Sans SC', sans-serif;
+    --mono: 'Space Mono', ui-monospace, monospace;
+    --body: 'Noto Sans SC', system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--black);
+    color: var(--paper);
+    font-family: var(--body);
+    font-size: 15px;
+    line-height: 1.65;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 40px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .mono { font-family: var(--mono); }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  header.top {
+    padding-block: 34px 22px;
+    border-bottom: 3px solid var(--paper);
+  }
+  h1 {
+    margin: 10px 0 0;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(52px, 13vw, 84px);
+    line-height: 0.86;
+    color: var(--neon);
+    text-shadow: 4px 4px 0 var(--blue);
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 18px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .meta b { color: var(--paper); font-weight: 700; }
+
+  .verdict {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 20px;
+    margin-top: 24px;
+    padding: 16px 18px;
+    border: 3px solid var(--black);
+    background: var(--neon);
+    color: var(--black);
+    box-shadow: 5px 5px 0 var(--blue);
+  }
+  .verdict strong {
+    font-family: var(--display);
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    line-height: 1;
+  }
+  .verdict span { font-size: 13px; font-weight: 700; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .stat {
+    padding: 12px 12px 10px;
+    border: 3px solid var(--paper);
+    background: var(--ink);
+  }
+  .stat b {
+    display: block;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 34px;
+    line-height: 0.9;
+    color: var(--neon);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat span {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  section { margin-top: 40px; }
+  h2 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 30px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--paper);
+  }
+  h2 .cn {
+    font-family: var(--body);
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-left: 8px;
+    letter-spacing: 0;
+  }
+  .sub { margin: 6px 0 18px; font-size: 13px; color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .tablewrap { overflow-x: auto; border: 3px solid var(--paper); }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--ink);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { white-space: nowrap; }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px 1px;
+    border: 2px solid var(--black);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .ok { background: var(--neon); color: var(--black); }
+  .warn { background: var(--orange); color: var(--black); }
+  .info { background: var(--blue); color: var(--white); }
+  .fix { background: var(--paper); color: var(--black); }
+  .mutedpill { background: var(--ink); color: var(--muted); border-color: var(--muted); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips span {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 8px;
+    border: 2px solid var(--line);
+    color: var(--paper);
+  }
+  .chips span.done { border-color: var(--neon); }
+
+  .issues { display: grid; gap: 14px; }
+  .issue {
+    position: relative;
+    padding: 14px 16px 14px;
+    background: var(--paper);
+    color: var(--black);
+    border: 3px solid var(--black);
+    box-shadow: 4px 4px 0 var(--orange);
+  }
+  .issue.fixed { box-shadow: 4px 4px 0 var(--blue); }
+  .issue .owner {
+    display: inline-block;
+    margin-bottom: 6px;
+    padding: 2px 8px 1px;
+    background: var(--black);
+    color: var(--neon);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+  .issue h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.35; }
+  .issue p { margin: 0; font-size: 13px; line-height: 1.6; color: #2A2723; }
+  .issue .where {
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #5A554B;
+    overflow-wrap: anywhere;
+  }
+
+  ul.check { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  ul.check li {
+    position: relative;
+    padding-left: 28px;
+    font-size: 14px;
+  }
+  ul.check li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--neon);
+  }
+  ul.check li.no::before { content: '×'; color: var(--orange); }
+  ul.check li b { color: var(--paper); }
+
+  .note {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-left: 6px solid var(--orange);
+    background: var(--ink);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .note b { color: var(--paper); }
+
+  footer {
+    margin-top: 48px;
+    padding-top: 16px;
+    border-top: 2px dashed var(--line);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.8;
+    color: var(--dim);
+  }
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: rgba(242, 238, 227, 0.1);
+    padding: 1px 5px;
+  }
+  @media (max-width: 560px) {
+    .stats { grid-template-columns: repeat(3, 1fr); }
+    .stat b { font-size: 28px; }
+    th, td { padding: 9px 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">ACCEPTANCE · SEND IT. 岩记</div>
+    <h1>验收报告</h1>
+    <div class="meta">
+      <span>HEAD <b>a390b15</b></span>
+      <span>分支 <b>main</b></span>
+      <span>2026-12-03</span>
+      <span>范围 <b>W1–W4 合并后全量</b></span>
+    </div>
+
+    <div class="verdict">
+      <strong>通过</strong>
+      <span>0 项阻塞 · 4 项待窗口认领 · W1 自查 2 项已修</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>16/16</b><span>路由 × 状态组合</span></div>
+      <div class="stat"><b>99</b><span>单测全部通过</span></div>
+      <div class="stat"><b>0px</b><span>横向溢出</span></div>
+    </div>
+  </header>
+
+  <section>
+    <h2>门禁<span class="cn">工程与质量底线</span></h2>
+    <p class="sub">在 main 上直接执行,开发服务器与 production preview 各验一遍。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>检查项</th><th>结果</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>类型检查</td><td><span class="pill ok">PASS</span></td><td><code>npx tsc --noEmit</code></td></tr>
+          <tr><td>单元测试</td><td><span class="pill ok">PASS</span></td><td>7 个文件 · 99 条(store / 记录流 / 历史筛选 / 统计 / 徽章 / 海报标题)</td></tr>
+          <tr><td>生产构建</td><td><span class="pill ok">PASS</span></td><td><code>npm run build</code> 无 warning;preview 实测可加载</td></tr>
+          <tr><td>控制台</td><td><span class="pill ok">PASS</span></td><td>16 个路由状态组合 error / warning 均为 0</td></tr>
+          <tr><td>横向溢出</td><td><span class="pill ok">PASS</span></td><td>375×812 与 390×844 全部为 0px</td></tr>
+          <tr><td>触控目标</td><td><span class="pill warn">PARTIAL</span></td><td>W1 两处已修;W2/W3/W4 仍有 4 处 &lt; 44px(见下)</td></tr>
+          <tr><td>海报导出</td><td><span class="pill ok">PASS</span></td><td>1080×1920 PNG · 293 KB · 字体未缺字</td></tr>
+          <tr><td>分享降级</td><td><span class="pill ok">PASS</span></td><td>无 <code>navigator.share</code> 时自动下载,无报错</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>覆盖<span class="cn">页面与状态</span></h2>
+    <p class="sub">每个页面都跑了演示数据与空数据;首页、历史、场次详情、数据页额外跑了极端数据(137 条线路 / V12 / 超长岩馆名 / 进行中)。</p>
+    <div class="chips">
+      <span class="done">/ 首页</span><span class="done">/history</span><span class="done">/log</span>
+      <span class="done">/stats</span><span class="done">/badges</span><span class="done">/settings</span>
+      <span class="done">/session/:id</span><span class="done">/report/:ym</span><span class="done">/dev/ui</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>发现<span class="cn">按窗口认领</span></h2>
+    <p class="sub">没有阻塞项。下面按严重度排列,证据是验收时的截图。</p>
+    <div class="issues">
+      <article class="issue fixed">
+        <span class="owner">W1 · 已修</span>
+        <h3>触控目标不足 44px(2 处)</h3>
+        <p>首页页脚「导出 / 设置」高 14px;<code>Chip size="sm"</code> 高 36px。已分别补足可点区域与触控高度,视觉尺寸不变。提交 <code>a390b15</code>。</p>
+        <div class="where">src/pages/Home/Home.module.css · src/ui/Chip.module.css</div>
+      </article>
+
+      <article class="issue">
+        <span class="owner">W2 · 待修</span>
+        <h3>记录反馈贴纸在 375 宽度右侧被裁</h3>
+        <p>完攀的「STICK IT!」与 FLASH 的「FLASH!」砸落时会溢出记录卡,右侧被容器裁掉一截;文字仍可读,但贴纸轮廓缺边,看起来像渲染事故。建议贴纸容器允许溢出或在窄屏缩放。</p>
+        <div class="where">/log · src/pages/Log/LogPage.module.css + src/features/log/*</div>
+      </article>
+
+      <article class="issue">
+        <span class="owner">W2 · 待修</span>
+        <h3>「最近一次」入口只有 15px 高</h3>
+        <p>开始记录页底部「最近一次:2026-12-01 · 岩时攀岩馆」链接高 134×15,手指几乎点不中,建议补 44px 可点区域(其余链接已达标)。</p>
+        <div class="where">/log · src/pages/Log/index.tsx</div>
+      </article>
+
+      <article class="issue">
+        <span class="owner">W3 · 待修</span>
+        <h3>难度分布柱子的点击区域 20px 宽</h3>
+        <p>每根柱子是带 tooltip 的可点元素,宽度 20px、远低于 44px;手机上纵向好点、横向难命中。建议外扩命中区或改为整列可点。</p>
+        <div class="where">/stats · src/features/charts/*</div>
+      </article>
+
+      <article class="issue">
+        <span class="owner">W4 · 待修</span>
+        <h3>战报翻页控件尺寸偏小</h3>
+        <p>左右箭头 36×44、页码点 47×16,都低于 44px 最小边;战报页本身可用(滑动、键盘都正常),只是点的命中面积不够。</p>
+        <div class="where">/report/2026-12 · src/pages/Report/*</div>
+      </article>
+
+      <article class="issue">
+        <span class="owner">W3 · 打磨</span>
+        <h3>徽章页标题像重影</h3>
+        <p>「徽章」两字的橙色错位阴影偏移偏大,和正文副标题贴得太近,读起来像字没对齐。缩小阴影或加行距即可。</p>
+        <div class="where">/badges · src/pages/Badges/*</div>
+      </article>
+
+      <article class="issue">
+        <span class="owner">W4 · 打磨</span>
+        <h3>空战报页偏空</h3>
+        <p>无数据时整页只有一段文案和一个「返回」按钮,没有贴纸/岩点/涂鸦这类记忆点,和其余页面的密度落差明显。</p>
+        <div class="where">/report/2026-12(空数据)</div>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>交互<span class="cn">关键链路实测</span></h2>
+    <ul class="check">
+      <li><b>记一条线 = 3 次点击。</b>难度 → 结果 → 记上去;V4 完攀落库 attempts=2,V6 FLASH 落库 attempts=1,V7 未完成落库 1,三条不变量全部正确。</li>
+      <li><b>完攀 / FLASH / 未完成各有独立反馈。</b>贴纸、5 秒撤销条、文案均出现且互不相同。</li>
+      <li><b>收工小结。</b>结束 Session 后弹出 THAT'S A WRAP 小结,统计、徽章、三个出口均可用。</li>
+      <li><b>战报 7 张故事卡。</b>键盘右箭头逐张翻完,无报错、无溢出,第 4 张难度柱状与第 7 张称号页构图独立。</li>
+      <li><b>海报 3 套模板。</b>切换正常;保存得到 1080×1920 PNG;分享在无 Web Share 环境下自动降级为下载。</li>
+      <li><b>底部导航。</b>进行中时中间按钮变橙并显示「记录中」,当前项荧光绿块高亮。</li>
+    </ul>
+    <div class="note"><b>说明:</b>验收过程中 main 又进了 W4 返工与 W2 导航调整,上表已在最新 HEAD <code>a390b15</code> 上复跑一遍路由矩阵与海报导出。</div>
+  </section>
+
+  <section>
+    <h2>未覆盖<span class="cn">本轮没测到的</span></h2>
+    <ul class="check">
+      <li class="no"><b>Lighthouse 移动端性能 ≥ 85。</b>环境里没有 lighthouse,未跑;字体分片体积是最大变数。</li>
+      <li class="no"><b>真机 / iOS Safari。</b>全部在 Chromium 375/390 视口完成,Web Share、震动、安全区未验。</li>
+      <li class="no"><b>PWA 安装与离线。</b>构建产物包含 manifest 与 service worker,但没在浏览器里装一次。</li>
+      <li class="no"><b>对比度自动化。</b>靠肉眼,无 axe 类工具结果。</li>
+    </ul>
+  </section>
+
+  <footer>
+    验收环境 · Node 22 · Chromium(Playwright)375×812 @2x / 390×844 @2x<br>
+    页面路由 · demo 9 + empty 7 + extreme 4;开发服务器与 vite preview 各一遍<br>
+    验收 HEAD a390b15 · 复检 HEAD 0984ff7(W3 优化后):W2/W3/W4 的 4 处触控与徽章标题问题仍在,结论不变<br>
+    工作区干净 · 复现:启动 dev 后用 docs/tools/shot.py 逐页截图
+  </footer>
+</div>
