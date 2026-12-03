@@ -152,3 +152,44 @@ export function MiniGradeBars({ dist, color = 'var(--c-black)' }: { dist: DistIt
     </div>
   );
 }
+
+/** 攀爬柱:竖向难度柱,最高的一根插旗(战报第 4 张的主角) */
+export function GradeColumns({ dist, highlight = null }: { dist: DistItem[]; highlight?: Grade | null }) {
+  const rows = dist.filter((d) => d.total > 0);
+  if (rows.length === 0) return <p className={s.barsEmpty}>这个月一条都没记。</p>;
+  const max = Math.max(...rows.map((d) => d.total));
+  return (
+    <div className={s.cols} role="img" aria-label="本月难度分布">
+      {rows.map((d) => {
+        const isTop = d.total === max;
+        return (
+          <div key={d.grade} className={cx(s.colSlot, highlight === d.grade && s.colHot)}>
+            <div
+              className={s.colBar}
+              style={{
+                height: `${Math.max(10, (d.total / max) * 82)}%`,
+                background: gradeColor(d.grade),
+                color: gradeTextColor(d.grade),
+              }}
+            >
+              <span className={s.colCount}>{d.total}</span>
+              {isTop && (
+                <svg className={s.flag} viewBox="0 0 40 44" aria-hidden="true">
+                  <path d="M7 42V5" stroke="var(--c-black)" strokeWidth="4" strokeLinecap="round" />
+                  <path
+                    d="M9 6h22l-6 8 6 8H9z"
+                    fill="var(--c-orange)"
+                    stroke="var(--c-black)"
+                    strokeWidth="3.5"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              )}
+            </div>
+            <span className={s.colGrade}>{gradeLabel(d.grade)}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

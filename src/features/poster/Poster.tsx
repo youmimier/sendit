@@ -74,15 +74,15 @@ function StickerTemplate({ data, nickname }: { data: PosterData; nickname: strin
       <div className={p.t1Sub}>{data.subline}</div>
 
       <div className={p.t1Hero}>
+        <span className={p.t1Label}>LINES CLIMBED</span>
         <span className={p.t1HeroNum}>{data.climbs}</span>
-        <div className={p.t1HeroSide}>
-          <span className={p.t1Label}>LINES CLIMBED</span>
-          <span className={p.t1RateWrap}>
-            <span className={p.t1Rate}>{pct(data.sendRate)}</span>
-            <Scribble kind="circle" color="var(--c-neon)" weight={6} />
-          </span>
-          <span className={p.t1LabelSm}>SEND RATE</span>
-        </div>
+      </div>
+      <div className={p.t1RateRow}>
+        <span className={p.t1RateWrap}>
+          <span className={p.t1Rate}>{pct(data.sendRate)}</span>
+          <Scribble kind="circle" color="var(--c-neon)" weight={6} />
+        </span>
+        <span className={p.t1LabelSm}>SEND RATE</span>
       </div>
 
       <div className={p.t1PaperWrap}>
@@ -215,23 +215,27 @@ function CatalogTemplate({ data, nickname }: { data: PosterData; nickname: strin
 
 function RouteArt() {
   const holds = [
-    { x: 70, y: 282, c: 'var(--c-orange)', r: 17 },
-    { x: 220, y: 202, c: 'var(--c-black)', r: 14 },
-    { x: 386, y: 224, c: 'var(--c-orange)', r: 19 },
-    { x: 530, y: 92, c: 'var(--c-black)', r: 16 },
+    { x: 62, y: 392, c: 'var(--c-orange)', r: 19 },
+    { x: 148, y: 330, c: 'var(--c-black)', r: 15 },
+    { x: 118, y: 248, c: 'var(--c-orange)', r: 16 },
+    { x: 250, y: 212, c: 'var(--c-black)', r: 18 },
+    { x: 360, y: 252, c: 'var(--c-orange)', r: 15 },
+    { x: 452, y: 168, c: 'var(--c-black)', r: 19 },
+    { x: 536, y: 104, c: 'var(--c-orange)', r: 16 },
   ];
   return (
-    <svg viewBox="0 0 600 340" className={p.t3Route} aria-hidden="true">
+    <svg viewBox="0 0 600 440" className={p.t3Route} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      {/* 攀爬路线:从底下磨到顶上 */}
       <path
-        d="M70 282 C 130 282 160 202 220 202 S 322 244 386 224 S 470 122 530 92"
+        d="M62 392 C 96 386 120 356 148 330 C 176 304 108 276 118 248 C 130 220 214 226 250 212 C 288 198 320 268 360 252 C 400 236 420 190 452 168 C 486 144 512 128 536 104"
         fill="none"
-        stroke="rgba(11, 11, 11, 0.35)"
-        strokeWidth="5"
-        strokeDasharray="14 12"
+        stroke="rgba(11, 11, 11, 0.32)"
+        strokeWidth="6"
+        strokeDasharray="16 13"
         strokeLinecap="round"
       />
       {holds.map((h, i) => (
-        <g key={i} transform={`rotate(${28 - i * 18} ${h.x} ${h.y})`}>
+        <g key={i} transform={`rotate(${26 - i * 14} ${h.x} ${h.y})`}>
           <rect
             x={h.x - h.r}
             y={h.y - h.r * 0.7}
@@ -245,6 +249,17 @@ function RouteArt() {
           <circle cx={h.x} cy={h.y} r={3.5} fill="var(--c-black)" opacity="0.5" />
         </g>
       ))}
+      {/* 顶上插旗 */}
+      <g transform="rotate(8 570 76)">
+        <path d="M566 128V38" stroke="var(--c-black)" strokeWidth="7" strokeLinecap="round" />
+        <path
+          d="M570 40h28l-7 11 7 11h-28z"
+          fill="var(--c-neon)"
+          stroke="var(--c-black)"
+          strokeWidth="5"
+          strokeLinejoin="round"
+        />
+      </g>
     </svg>
   );
 }
