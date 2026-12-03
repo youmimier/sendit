@@ -97,6 +97,28 @@ describe('解锁判定', () => {
     expect(byId(evaluate([session('2025-02-01', [climb('flash', 1, 1)], 22)]), 'night-owl').unlocked).toBe(true);
   });
 
+  it('一份"老手"数据能把除 LOCAL 外的徽章全部点亮', () => {
+    const sessions: Session[] = [];
+    // 连续 4 周、每周 3 场、每场 10 条完攀(含 3 个 Flash、1 条 V7、1 条磨 12 次的)
+    for (let w = 0; w < 4; w++) {
+      for (let d = 0; d < 3; d++) {
+        const date = addDays(weekAgo(w), d);
+        const climbs = [
+          climb('flash', 3, 1), climb('flash', 4, 1), climb('flash', 5, 1),
+          climb('send', 5, 3), climb('send', 6, 2), climb('send', 6, 4),
+          climb('send', 7, 2), climb('send', 7, 12), climb('send', 4, 2),
+          ...(w === 0 && d === 0 ? [climb('flash', 6, 1)] : []),
+        ];
+        sessions.push(session(date, climbs, w === 0 && d === 0 ? 21 : 19));
+      }
+    }
+    const list = evaluate(sessions);
+    const locked = list.filter((b) => !b.unlocked).map((b) => b.def.id);
+    expect(locked).toEqual(['local']);
+    expect(byId(list, 'night-owl').unlocked).toBe(true);
+    expect(byId(list, 'century').progress).toBeGreaterThanOrEqual(100);
+  });
+
   it('常客按场次计数,空场次也算一次攀岩', () => {
     const list = evaluate(Array.from({ length: 10 }, (_, i) => session(addDays(today, -i), [])));
     expect(byId(list, 'regular')).toMatchObject({ unlocked: true, progress: 10 });
