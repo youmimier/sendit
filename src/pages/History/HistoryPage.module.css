@@ -56,6 +56,8 @@
 }
 .monthEn {
   font-family: var(--f-display);
+  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
+  font-weight: 400;
   font-size: 32px;
   line-height: 1;
   letter-spacing: 0.02em;
