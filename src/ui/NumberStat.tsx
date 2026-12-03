@@ -3,7 +3,7 @@ import { cx } from './cx';
 import Scribble, { type ScribbleKind } from './Scribble';
 import s from './NumberStat.module.css';
 
-export type StatTone = 'paper' | 'neon' | 'orange' | 'blue';
+export type StatTone = 'paper' | 'neon' | 'orange' | 'blue' | 'black';
 
 export interface NumberStatProps {
   value: ReactNode;

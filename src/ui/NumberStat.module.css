@@ -26,6 +26,7 @@
 .xl { font-size: 60px; }
 
 .paper { color: var(--c-paper); }
+.black { color: var(--c-black); }
 .neon { color: var(--c-neon); }
 .orange { color: var(--c-orange); }
 .blue { color: var(--c-blue); }

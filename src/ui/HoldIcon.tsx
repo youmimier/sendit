@@ -25,6 +25,16 @@ const SHAPES: Record<HoldShape, string> = {
   pinch: 'M37 9c8-5 18-5 26 0l-4 41c-1 8-5 12-9 12s-8-4-9-12Z',
 };
 
+// 每块岩点的高光走势,贴合各自形状;没有就不画。
+const HIGHLIGHTS: Partial<Record<HoldShape, string>> = {
+  round: 'M34 30c5-6 13-10 21-10',
+  hive: 'M40 22c5-3 11-3 15 0',
+  jug: 'M32 27c7-4 18-5 26-3',
+  sloper: 'M30 46c7-11 19-15 30-11',
+  crimp: 'M24 45c16-2 34-1 46 2',
+  pinch: 'M41 17c3-2 7-3 11-2',
+};
+
 /** 岩点图形:6 种抱石 hold 形状,可作为图标、散点、空状态插画。 */
 export default function HoldIcon({ shape = 'round', color = 'var(--c-neon)', size = 40, flat, className, title }: HoldIconProps) {
   return (
@@ -45,7 +55,9 @@ export default function HoldIcon({ shape = 'round', color = 'var(--c-neon)', siz
         strokeWidth={6}
         strokeLinejoin="round"
       />
-      <path d="M34 30c5-6 13-10 21-10" fill="none" stroke="var(--c-white)" strokeOpacity={0.45} strokeWidth={6} strokeLinecap="round" />
+      {!flat && HIGHLIGHTS[shape] && (
+        <path d={HIGHLIGHTS[shape]} fill="none" stroke="var(--c-white)" strokeOpacity={0.4} strokeWidth={5} strokeLinecap="round" />
+      )}
     </svg>
   );
 }

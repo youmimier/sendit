@@ -6,9 +6,9 @@
 }
 
 .circle {
-  inset: -14% -10%;
-  width: 120%;
-  height: 128%;
+  inset: -26% -14%;
+  width: 128%;
+  height: 152%;
 }
 
 .underline {
@@ -20,9 +20,9 @@
 }
 
 .arrow {
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: -26% -8%;
+  width: 116%;
+  height: 152%;
 }
 
 .star {
