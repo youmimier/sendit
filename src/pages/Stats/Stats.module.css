@@ -269,6 +269,54 @@
   letter-spacing: 0.02em;
 }
 
+/* 选中某一级时的明细:一行排下,数字用展示字,不折行 */
+.detailRow {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 24px;
+  overflow: hidden;
+}
+
+.detailGrade {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  font-family: var(--f-display);
+  font-size: 19px;
+  line-height: 1.05;
+  color: var(--c-black);
+  background: var(--c-neon);
+  border: 2px solid var(--c-black);
+}
+
+.detailItem {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.detailItem i {
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  opacity: 0.6;
+}
+
+.detailItem em {
+  font-style: normal;
+  font-family: var(--f-display);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.detailHint {
+  font-size: 10px;
+  opacity: 0.65;
+  white-space: nowrap;
+}
+
 /* ---------- 图例 ---------- */
 .legend {
   display: flex;
