@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { currentYM, monthCn, splitYM } from '@/lib/date';
+import { HoldIcon, Marquee, Scribble, Sticker } from '@/ui';
 import { PosterSheet, posterDataFromMonth } from '@/features/poster';
 import { monthStats } from '@/lib/stats';
 import { monthTitle } from './title';
@@ -207,20 +208,48 @@ export function MonthReport({ ymParam }: MonthReportProps) {
         </div>
       ) : (
         <div className={s.empty}>
-          <span className={s.emptyKicker}>NO RECORDS · {ym}</span>
-          <h1 className={s.emptyTitle}>这个月墙上没有你</h1>
-          <p className={s.emptyText}>
-            一条都没记?没关系,岩点不会跑。去补录一次,或者等下个月把场子找回来。
-          </p>
-          <div className={s.emptyActions}>
-            {months[0] && months[0] !== ym && (
-              <button type="button" className={s.emptyBtn} onClick={() => switchMonth(months[0])}>
-                看 {splitYM(months[0]).year} 年 {splitYM(months[0]).month} 月的战报
+          <div className={s.emptyBody}>
+            <div className={s.emptyArt} aria-hidden="true">
+              <span className={s.emptyZeroWrap}>
+                <span className={s.emptyZero}>0</span>
+                <Scribble kind="circle" color="var(--c-orange)" weight={7} className={s.emptyZeroCircle} />
+              </span>
+              <span className={s.emptyHoldA}>
+                <HoldIcon shape="hive" color="var(--c-blue)" size={64} />
+              </span>
+              <span className={s.emptyHoldB}>
+                <HoldIcon shape="sloper" color="var(--c-blue)" size={44} />
+              </span>
+              <span className={s.emptySticker}>
+                <Sticker tone="paper" rotate={-7}>
+                  本月空手
+                </Sticker>
+              </span>
+            </div>
+
+            <span className={s.emptyKicker}>NO RECORDS · {ym}</span>
+            <h1 className={s.emptyTitle}>这个月墙上没有你</h1>
+            <p className={s.emptyText}>
+              岩点不会跑。去补录一次,或者等下个月把场子找回来 —— 反正墙一直在。
+            </p>
+            <div className={s.emptyActions}>
+              <button type="button" className={s.emptyBtn} onClick={() => navigate('/log')}>
+                去记录一条
               </button>
-            )}
-            <button type="button" className={s.emptyBtnGhost} onClick={back}>
-              返回
-            </button>
+              {months[0] && months[0] !== ym ? (
+                <button type="button" className={s.emptyBtnGhost} onClick={() => switchMonth(months[0])}>
+                  看 {splitYM(months[0]).year} 年 {splitYM(months[0]).month} 月
+                </button>
+              ) : (
+                <button type="button" className={s.emptyBtnGhost} onClick={back}>
+                  返回
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className={s.emptyTape}>
+            <Marquee tone="neon" rotate={-2} speed={18} items={['NO CLIMBS', 'SEND IT. 岩记', '下个月见']} />
           </div>
         </div>
       )}

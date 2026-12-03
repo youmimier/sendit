@@ -40,7 +40,8 @@
   gap: 4px;
 }
 .monthArrow {
-  width: 36px;
+  /* 视觉只有 ‹ › 两个字符:按钮本身就是透明命中区,补到 44×44 */
+  width: 44px;
   height: 44px;
   background: transparent;
   border: none;
@@ -74,16 +75,21 @@
 /* ---- 分段进度 ---- */
 .segments {
   flex: none;
+  position: relative;
+  z-index: 2; /* 命中区向下溢出到卡片上方,必须盖在 viewport 之上才收得到点击 */
   display: flex;
   gap: 4px;
   padding: 2px 12px 8px;
 }
 .segBtn {
   flex: 1;
-  padding: 6px 0;
+  padding: 6px 0 0;
   background: transparent;
   border: none;
-  min-height: 16px;
+  /* 视觉线条保持 3px;命中区补到 44px 高,用负 margin 吃掉多余高度,不改版式 */
+  min-height: 44px;
+  margin-bottom: -28px;
+  display: block;
 }
 .seg {
   display: block;
@@ -118,11 +124,70 @@
 /* ---- 空月份 ---- */
 .empty {
   flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 22px calc(14px + var(--safe-b));
+  overflow-y: auto;
+}
+.emptyBody {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 16px;
-  padding: 24px 24px calc(40px + var(--safe-b));
+  gap: 14px;
+}
+.emptyArt {
+  position: relative;
+  height: clamp(200px, 29vh, 240px);
+  margin: 0 0 10px;
+}
+.emptyZeroWrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+}
+.emptyZero {
+  font-family: var(--f-display);
+  font-size: clamp(140px, 40vw, 180px);
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+  color: var(--c-neon);
+}
+/* 涂鸦圈:ui/Scribble 按 120×100 画,这里按宽度定尺寸再居中,避免被 max-width 压扁 */
+.emptyZeroWrap svg {
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  width: 158%;
+  height: auto;
+  max-width: none;
+  aspect-ratio: 120 / 100;
+  transform: translate(-50%, -50%);
+}
+.emptyHoldA {
+  position: absolute;
+  left: 20%;
+  top: 0;
+  display: block;
+  transform: rotate(14deg);
+}
+.emptyHoldB {
+  position: absolute;
+  right: 18%;
+  top: 58%;
+  display: block;
+  transform: rotate(-16deg);
+}
+.emptySticker {
+  position: absolute;
+  left: 58%;
+  bottom: 2%;
 }
 .emptyKicker {
   font-family: var(--f-mono);
@@ -133,7 +198,7 @@
 .emptyTitle {
   margin: 0;
   font-family: var(--f-cn-display);
-  font-size: clamp(34px, 10vw, 46px);
+  font-size: clamp(32px, 9.6vw, 44px);
   line-height: 1.1;
   color: var(--c-paper);
 }
@@ -141,10 +206,10 @@
   margin: 0;
   font-size: 14px;
   line-height: 1.7;
-  opacity: 0.75;
+  opacity: 0.78;
   max-width: 30em;
 }
-.emptyActions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.emptyActions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
 .emptyBtn,
 .emptyBtnGhost {
   min-height: 48px;
@@ -159,3 +224,4 @@
 .emptyBtnGhost { background: transparent; color: var(--c-paper); border-color: var(--c-paper); }
 .emptyBtn:active,
 .emptyBtnGhost:active { transform: translate(2px, 2px); box-shadow: none; }
+.emptyTape { flex: none; padding-top: 10px; }
