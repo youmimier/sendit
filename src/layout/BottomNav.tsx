@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
+import { useStore } from '@/store';
 import { cx } from '@/ui/cx';
 import s from './BottomNav.module.css';
 
@@ -46,8 +47,14 @@ const items: Item[] = [
   { to: '/badges', label: '徽章', icon: BadgeIcon },
 ];
 
-/** 底部导航:5 项,中间「＋」凸起荧光绿大按钮。 */
+/** 底部导航:5 项,中间「＋」凸起大按钮;进行中时变橙并显示「记录中」。 */
 export default function BottomNav() {
+  // 状态来自数据(activeSessionId + 未结束),不是当前路由
+  const hasActive = useStore((st) => {
+    const id = st.activeSessionId;
+    return Boolean(id) && st.sessions.some((x) => x.id === id && !x.endedAt);
+  });
+
   return (
     <nav className={s.nav} aria-label="主导航">
       <div className={s.inner}>
@@ -56,19 +63,15 @@ export default function BottomNav() {
             <NavLink
               key={item.to}
               to={item.to}
-              className={({ isActive }) => cx(s.slot, s.centerSlot, isActive && s.centerOn)}
-              aria-label="记录一条线路"
+              className={cx(s.slot, s.centerSlot, hasActive && s.centerOn)}
+              aria-label={hasActive ? '继续记录 · 进行中' : '记录一条线路'}
             >
-              {({ isActive }) => (
-                <>
-                  <span className={s.centerBtn} aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="30" height="30">
-                      <path d="M12 4.5v15M4.5 12h15" stroke="currentColor" strokeWidth="4" strokeLinecap="square" />
-                    </svg>
-                  </span>
-                  <span className={s.centerLabel}>{isActive ? '记录中' : '记录'}</span>
-                </>
-              )}
+              <span className={s.centerBtn} aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="30" height="30">
+                  <path d="M12 4.5v15M4.5 12h15" stroke="currentColor" strokeWidth="4" strokeLinecap="square" />
+                </svg>
+              </span>
+              <span className={s.centerLabel}>{hasActive ? '记录中' : '记录'}</span>
             </NavLink>
           ) : (
             <NavLink
