@@ -39,8 +39,9 @@
   transition: fill 0.15s ease, stroke 0.15s ease, transform 0.1s ease;
 }
 
-/* 按下反馈:岩点缩一下 */
-.slot:active .rock {
+/* 按下反馈:岩点缩一下。命中区外扩后相邻列会重叠,`:active` 会落到后绘制的邻居上,
+   所以按下态由 React 状态驱动(见 GradeBars.tsx 的 pressedGrade)。 */
+.slotPressed .rock {
   transform: scale(0.86);
 }
 
