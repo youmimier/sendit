@@ -110,3 +110,9 @@ button, [role='button'], a { touch-action: manipulation; }
   from { opacity: 0; }
   to   { opacity: 1; }
 }
+
+/* ===== 主控:标题字重全局重置 =====
+   Anton / ZCOOL QingKe HuangYou / Permanent Marker / Bebas Neue 都只有 400 一个字重。
+   h1–h6、b、strong 默认 bold,浏览器会"合成粗体"把笔画拉糊(如「分布」糊成「分析」)。
+   统一归 400;确实需要加粗的正文,在自己的选择器里显式写 700(Noto Sans SC / Space Mono 有 700)。 */
+h1, h2, h3, h4, h5, h6, b, strong { font-weight: 400; }
