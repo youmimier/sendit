@@ -273,7 +273,7 @@
     <div class="eyebrow">ACCEPTANCE · SEND IT. 岩记</div>
     <h1>验收报告</h1>
     <div class="meta">
-      <span>HEAD <b>bbf9ebf</b></span>
+      <span>HEAD <b>76bafa4</b></span>
       <span>分支 <b>main</b></span>
       <span>2026-12-03</span>
       <span>范围 <b>W1–W4 合并后全量</b></span>
@@ -348,8 +348,8 @@
 
       <article class="issue">
         <span class="owner">W3 · 待修</span>
-        <h3>难度分布柱子的点击区域 20px 宽</h3>
-        <p>每根柱子是带 tooltip 的可点元素,宽度 20px、远低于 44px;手机上纵向好点、横向难命中。建议外扩命中区或改为整列可点。W3 两轮视觉优化后本条未变。</p>
+        <h3>难度分布柱子命中宽度 35px(已从 20px 改善)</h3>
+        <p>W3 返工后改为整列可点,命中宽度由 20px 提升到 35px、高度 174px,已明显好用;仍低于 44px 最小边,建议再外扩 5px 或放宽内边距。</p>
         <div class="where">/stats · src/features/charts/*</div>
       </article>
 
@@ -361,9 +361,9 @@
       </article>
 
       <article class="issue">
-        <span class="owner">W3 · 打磨</span>
+        <span class="owner">W3 · 已修</span>
         <h3>徽章页标题像重影</h3>
-        <p>「徽章」两字的橙色错位阴影偏移偏大,和正文副标题贴得太近,读起来像字没对齐。缩小阴影或加行距即可。</p>
+        <p>W3 返工后标题阴影统一为纸白字 + 蓝色错位投影,重影感消失;与其余页面标题处理一致。复验通过。</p>
         <div class="where">/badges · src/pages/Badges/*</div>
       </article>
 
@@ -386,7 +386,7 @@
       <li><b>海报 3 套模板。</b>切换正常;保存得到 1080×1920 PNG;分享在无 Web Share 环境下自动降级为下载。</li>
       <li><b>底部导航。</b>进行中时中间按钮变橙并显示「记录中」,当前项荧光绿块高亮。</li>
     </ul>
-    <div class="note"><b>说明:</b>本轮在 HEAD <code>bbf9ebf</code> 的生产构建(<code>vite preview</code>)上复跑:路由矩阵 16/16、390 宽度、极端数据、海报导出与分享降级全部复验;W2 的「Toast 遮挡弹层底部操作」已确认修复(弹层打开时 Toast 移到顶部,底部按钮无遮挡)。门禁 100 条单测通过。</div>
+    <div class="note"><b>说明:</b>本轮在 HEAD <code>76bafa4</code>(含 W3 返工 <code>bcaa4a8</code>)的生产构建上复跑:路由矩阵 16/16、390 宽度、极端数据、海报导出与分享降级全部复验。已确认修复:W2 的 Toast 遮挡弹层、W3 的徽章标题阴影;W3 难度分布命中宽度 20→35px。门禁 100 条单测通过。</div>
   </section>
 
   <section>
@@ -402,7 +402,7 @@
   <footer>
     验收环境 · Node 22 · Chromium(Playwright)375×812 @2x / 390×844 @2x<br>
     页面路由 · demo 9 + empty 7 + extreme 4;开发服务器与 vite preview 各一遍<br>
-    验收 HEAD bbf9ebf(生产构建)· 复检 W3 两轮视觉优化后:W2/W3/W4 的 4 处触控、徽章标题与空战报页问题仍在,结论不变<br>
+    验收 HEAD 76bafa4(生产构建,含 W3 返工 bcaa4a8)· 剩余:W2 贴纸裁切与入口尺寸、W3 柱子 35px、W4 翻页控件与空战报页<br>
     工作区干净 · 复现:启动 dev 后用 docs/tools/shot.py 逐页截图
   </footer>
 </div>
