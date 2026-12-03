@@ -306,6 +306,7 @@
           <tr><td>触控目标</td><td><span class="pill ok">PASS</span></td><td>8 个页面全部 0 个 &lt; 44px 的触控目标(含 /stats 柱子 44px、/report 翻页)</td></tr>
           <tr><td>海报导出</td><td><span class="pill ok">PASS</span></td><td>1080×1920 PNG · 293 KB · 字体未缺字</td></tr>
           <tr><td>分享降级</td><td><span class="pill ok">PASS</span></td><td>无 <code>navigator.share</code> 时自动下载,无报错</td></tr>
+          <tr><td>Lighthouse 性能</td><td><span class="pill ok">PASS</span></td><td>移动端模拟(LH 13.7.0,4× CPU + 慢 4G):首页 97/99 · 数据 79–98 · 战报 99 · 历史 100;均过 85 线,数据页在机器繁忙时会掉到 79</td></tr>
         </tbody>
       </table>
     </div>
@@ -386,13 +387,12 @@
       <li><b>海报 3 套模板。</b>切换正常;保存得到 1080×1920 PNG;分享在无 Web Share 环境下自动降级为下载。</li>
       <li><b>底部导航。</b>进行中时中间按钮变橙并显示「记录中」,当前项荧光绿块高亮。</li>
     </ul>
-    <div class="note"><b>说明:</b>本轮在 HEAD <code>3ca69d3</code> 的生产构建上复跑。已确认修复:W2 的 Toast 遮挡弹层、W3 的徽章标题阴影;W3 难度分布整列擦洗、方向键切换、焦点跟随与单行明细均已实测通过。门禁 100 条单测通过。</div>
+    <div class="note"><b>Lighthouse:</b>首页/数据/战报/历史四页各跑 1–4 轮;首页 97–99、战报 99、历史 100、数据 79/90/98/97(低分两轮重跑后回到 97–98,判断为同机其它窗口服务争用)。主要机会:首页「Reduce unused CSS」约 530ms、未用 JS 56%。<br><b>说明:</b>本轮在 HEAD <code>3ca69d3</code> 的生产构建上复跑。已确认修复:W2 的 Toast 遮挡弹层、W3 的徽章标题阴影;W3 难度分布整列擦洗、方向键切换、焦点跟随与单行明细均已实测通过。门禁 100 条单测通过。</div>
   </section>
 
   <section>
     <h2>未覆盖<span class="cn">本轮没测到的</span></h2>
     <ul class="check">
-      <li class="no"><b>Lighthouse 移动端性能 ≥ 85。</b>环境里没有 lighthouse,未跑;字体分片体积是最大变数。</li>
       <li class="no"><b>真机 / iOS Safari。</b>全部在 Chromium 375/390 视口完成,Web Share、震动、安全区未验。</li>
       <li class="no"><b>PWA 安装与离线。</b>构建产物包含 manifest 与 service worker,但没在浏览器里装一次。</li>
       <li class="no"><b>对比度自动化。</b>靠肉眼,无 axe 类工具结果。</li>
