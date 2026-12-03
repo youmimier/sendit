@@ -1,4 +1,4 @@
-import { useId, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import type { GradeBucket } from '@/lib/stats';
 import { gradeLabel } from '@/lib/grades';
 import ChartEmpty from './ChartEmpty';
@@ -39,6 +39,10 @@ const labelStyle: CSSProperties = {
 
 const W = 360;
 const PAD_X = 8;
+/** 命中区最小宽度(CSS px)。13 级 × 44px 在 375 屏上放不下,所以列距不足时
+ *  命中区允许与相邻列重叠;选中判定走 gradeAt 的「最近列中心」,不受重叠影响。
+ *  +0.5 是给 viewBox→px 换算留的取整余量,避免量出来是 43.99。 */
+const HIT_MIN_PX = 44.5;
 
 interface Gesture {
   pointerId: number;
@@ -51,7 +55,7 @@ interface Gesture {
 
 /**
  * 难度分布「攀爬柱」:每级一根柱,自下而上堆叠 完攀 / Flash / 未完成,柱顶落一颗岩点。
- * 交互:整列平铺命中(列宽受 375px 限制,靠平铺 + 横向擦洗弥补,不追求 44px);
+ * 交互:整列平铺命中,命中区最小 44 CSS px(列距不足时与相邻列重叠,选中仍按最近列中心判定);
  * 按住拖动会按 x 坐标实时切换选中列,纵向滑动仍交给页面滚动;左右方向键也能切换。
  * 纯展示组件,不依赖 store。
  */
@@ -67,6 +71,25 @@ export default function GradeBars({
   const hatchId = `hatch-${useId().replace(/:/g, '')}`;
   const svgRef = useRef<SVGSVGElement>(null);
   const gesture = useRef<Gesture | null>(null);
+  /** 1 个 viewBox 单位对应多少 CSS px;0 = 还没量到 */
+  const [pxPerUnit, setPxPerUnit] = useState(0);
+  /** 按下中的列。命中区外扩后相邻列会重叠,`:active` 会落到后绘制的邻居身上,
+   *  所以按下反馈改由 React 状态驱动,始终跟着真正选中的那一列 */
+  const [pressedGrade, setPressedGrade] = useState<number | null>(null);
+
+  // 命中区按 CSS 像素定尺(44px),而 svg 是等比缩放的,所以先量出缩放比
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const update = () => {
+      const w = el.getBoundingClientRect().width;
+      if (w > 0) setPxPerUnit(w / W);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [data.length]);
 
   if (data.length === 0) {
     return <ChartEmpty label="还没有线路记录" hint="去爬一条,这里就长出来了" height={height} />;
@@ -77,6 +100,8 @@ export default function GradeBars({
   const bottom = 24;
   const plotH = height - top - bottom;
   const slot = (W - padX * 2) / data.length;
+  // 命中区宽度:至少 44 CSS px;量到缩放比之前先退回列距
+  const hitW = pxPerUnit > 0 ? Math.max(slot, HIT_MIN_PX / pxPerUnit) : slot;
   const barW = Math.max(6, Math.min(slot - 6, 24));
   const maxTotal = Math.max(1, ...data.map((d) => d.total));
   const showTotals = data.length <= 9;
@@ -88,7 +113,8 @@ export default function GradeBars({
     (el as SVGGElement | null)?.focus?.({ preventScroll: true });
   };
 
-  /** 屏幕坐标 → 第几级;整列命中,不区分柱体 */
+  /** 屏幕坐标 → 第几级;整列命中,不区分柱体。左右边缘的 px 内边距夹到首/末列,
+   *  这样命中区外扩到 44px 后,贴边点击不会落空 */
   const gradeAt = (clientX: number): number | null => {
     const svg = svgRef.current;
     if (!svg) return null;
@@ -96,8 +122,8 @@ export default function GradeBars({
     if (rect.width === 0) return null;
     const vbX = ((clientX - rect.left) / rect.width) * W;
     const index = Math.floor((vbX - padX) / slot);
-    if (index < 0 || index >= data.length) return null;
-    return data[index].grade;
+    if (!Number.isFinite(index)) return null;
+    return data[Math.min(data.length - 1, Math.max(0, index))].grade;
   };
 
   const onPointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
@@ -116,6 +142,7 @@ export default function GradeBars({
     };
     // 按下即选中:手指还没抬起就能看到反馈
     if (!wasSelected) onSelect(grade);
+    setPressedGrade(grade);
     focusGrade(grade);
   };
 
@@ -149,6 +176,7 @@ export default function GradeBars({
       g.grade = grade;
       g.wasSelected = false;
       onSelect?.(grade);
+      setPressedGrade(grade);
       // 焦点跟着选中列走,否则拖完再按方向键会从按下时那一列起跳
       focusGrade(grade);
     }
@@ -160,10 +188,12 @@ export default function GradeBars({
     // 原地轻点已选中的那一列 = 取消选中;拖动过则保持
     if (g.mode === 'pending' && g.wasSelected) onClear?.();
     gesture.current = null;
+    setPressedGrade(null);
   };
 
   const cancelGesture = (e: ReactPointerEvent<SVGSVGElement>) => {
     if (gesture.current?.pointerId === e.pointerId) gesture.current = null;
+    setPressedGrade(null);
   };
 
   return (
@@ -178,6 +208,10 @@ export default function GradeBars({
       onPointerMove={onPointerMove}
       onPointerUp={endGesture}
       onPointerCancel={cancelGesture}
+      onPointerLeave={() => {
+        // 没进入拖动就离开(不算这次按下),避免按下态卡住
+        if (!gesture.current || gesture.current.mode !== 'drag') setPressedGrade(null);
+      }}
     >
       <defs>
         <pattern
@@ -223,7 +257,7 @@ export default function GradeBars({
           <g
             key={d.grade}
             data-grade={d.grade}
-            className={styles.slot}
+            className={`${styles.slot}${pressedGrade === d.grade ? ` ${styles.slotPressed}` : ''}`}
             style={{ opacity: dim ? 0.4 : 1 }}
             role={onSelect ? 'button' : undefined}
             tabIndex={onSelect ? 0 : undefined}
@@ -246,12 +280,13 @@ export default function GradeBars({
                 : undefined
             }
           >
-            {/* 命中区:整列与左右相邻列无缝平铺,覆盖岩点、柱体和底部 V 级标签 */}
+            {/* 命中区:整列平铺,最小 44 CSS px,覆盖岩点、柱体和底部 V 级标签。
+                列距不足 44 时会与左右相邻列重叠,选中由 gradeAt 按最近列中心判定。 */}
             {onSelect && (
               <rect
-                x={padX + slot * i}
+                x={cx - hitW / 2}
                 y={2}
-                width={slot}
+                width={hitW}
                 height={height - 4}
                 fill="transparent"
                 className={styles.hit}
