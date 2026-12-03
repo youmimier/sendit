@@ -3,7 +3,10 @@
   width: 100%;
   height: auto;
   overflow: visible;
-  touch-action: manipulation;
+  /* 纵向滑动仍交给页面滚动,横向手势留给擦洗选中 */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .slot {

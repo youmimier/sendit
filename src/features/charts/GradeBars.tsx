@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from 'react';
+import { useId, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import type { GradeBucket } from '@/lib/stats';
 import { gradeLabel } from '@/lib/grades';
 import ChartEmpty from './ChartEmpty';
@@ -11,6 +11,8 @@ export interface GradeBarsProps {
   /** 当前高亮的难度;null = 不高亮 */
   selectedGrade?: number | null;
   onSelect?: (grade: number) => void;
+  /** 轻点已经选中的那一列时回调(用于取消选中) */
+  onClear?: () => void;
   /** 完攀段颜色 */
   sendColor?: string;
   /** Flash 段颜色 */
@@ -35,8 +37,22 @@ const labelStyle: CSSProperties = {
   letterSpacing: '0.02em',
 };
 
+const W = 360;
+const PAD_X = 8;
+
+interface Gesture {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  mode: 'pending' | 'drag' | 'cancel';
+  grade: number;
+  wasSelected: boolean;
+}
+
 /**
  * 难度分布「攀爬柱」:每级一根柱,自下而上堆叠 完攀 / Flash / 未完成,柱顶落一颗岩点。
+ * 交互:整列平铺命中(列宽受 375px 限制,靠平铺 + 横向擦洗弥补,不追求 44px);
+ * 按住拖动会按 x 坐标实时切换选中列,纵向滑动仍交给页面滚动;左右方向键也能切换。
  * 纯展示组件,不依赖 store。
  */
 export default function GradeBars({
@@ -44,15 +60,19 @@ export default function GradeBars({
   height = 210,
   selectedGrade = null,
   onSelect,
+  onClear,
   sendColor = 'var(--c-neon)',
   flashColor = 'var(--c-orange)',
 }: GradeBarsProps) {
+  const hatchId = `hatch-${useId().replace(/:/g, '')}`;
+  const svgRef = useRef<SVGSVGElement>(null);
+  const gesture = useRef<Gesture | null>(null);
+
   if (data.length === 0) {
     return <ChartEmpty label="还没有线路记录" hint="去爬一条,这里就长出来了" height={height} />;
   }
 
-  const W = 360;
-  const padX = 8;
+  const padX = PAD_X;
   const top = 30;
   const bottom = 24;
   const plotH = height - top - bottom;
@@ -61,16 +81,94 @@ export default function GradeBars({
   const maxTotal = Math.max(1, ...data.map((d) => d.total));
   const showTotals = data.length <= 9;
   const baseY = height - bottom;
-  // 「未完成」用斜线纹理,和实心色块区分;id 唯一,避免同页多图表互相覆盖
-  const hatchId = `hatch-${useId().replace(/:/g, '')}`;
+
+  /** 屏幕坐标 → 第几级;整列命中,不区分柱体 */
+  const gradeAt = (clientX: number): number | null => {
+    const svg = svgRef.current;
+    if (!svg) return null;
+    const rect = svg.getBoundingClientRect();
+    if (rect.width === 0) return null;
+    const vbX = ((clientX - rect.left) / rect.width) * W;
+    const index = Math.floor((vbX - padX) / slot);
+    if (index < 0 || index >= data.length) return null;
+    return data[index].grade;
+  };
+
+  const onPointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
+    if (!onSelect) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const grade = gradeAt(e.clientX);
+    if (grade === null) return;
+    const wasSelected = grade === selectedGrade;
+    gesture.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      mode: 'pending',
+      grade,
+      wasSelected,
+    };
+    // 按下即选中:手指还没抬起就能看到反馈
+    if (!wasSelected) onSelect(grade);
+  };
+
+  const onPointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
+    const g = gesture.current;
+    if (!g || g.pointerId !== e.pointerId) return;
+
+    const dx = Math.abs(e.clientX - g.startX);
+    const dy = Math.abs(e.clientY - g.startY);
+
+    if (g.mode === 'pending') {
+      // 水平位移占优才接管;纵向留给页面滚动(touch-action: pan-y)
+      if (dx > 8 && dx > dy) {
+        g.mode = 'drag';
+        try {
+          svgRef.current?.setPointerCapture?.(e.pointerId);
+        } catch {
+          /* 合成就绪前/浏览器接管滚动时可能抛,忽略即可 */
+        }
+      } else if (dy > 8 && dy > dx) {
+        g.mode = 'cancel';
+        return;
+      } else {
+        return;
+      }
+    }
+    if (g.mode !== 'drag') return;
+
+    const grade = gradeAt(e.clientX);
+    if (grade !== null && grade !== g.grade) {
+      g.grade = grade;
+      g.wasSelected = false;
+      onSelect?.(grade);
+    }
+  };
+
+  const endGesture = (e: ReactPointerEvent<SVGSVGElement>) => {
+    const g = gesture.current;
+    if (!g || g.pointerId !== e.pointerId) return;
+    // 原地轻点已选中的那一列 = 取消选中;拖动过则保持
+    if (g.mode === 'pending' && g.wasSelected) onClear?.();
+    gesture.current = null;
+  };
+
+  const cancelGesture = (e: ReactPointerEvent<SVGSVGElement>) => {
+    if (gesture.current?.pointerId === e.pointerId) gesture.current = null;
+  };
 
   return (
     <svg
+      ref={svgRef}
       viewBox={`0 0 ${W} ${height}`}
       width="100%"
       role="group"
-      aria-label="难度分布:每个 V 级的线路数量"
+      aria-label="难度分布:每个 V 级的线路数量,可横向滑动或按方向键切换"
       className={styles.root}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={endGesture}
+      onPointerCancel={cancelGesture}
     >
       <defs>
         <pattern
@@ -102,28 +200,42 @@ export default function GradeBars({
         const dim = selectedGrade !== null && selectedGrade !== d.grade;
         const active = selectedGrade === d.grade;
 
+        const moveSelection = (delta: number) => {
+          const next = data[Math.min(data.length - 1, Math.max(0, i + delta))];
+          if (!next || next.grade === d.grade) return;
+          onSelect?.(next.grade);
+          const el = svgRef.current?.querySelector(`[data-grade="${next.grade}"]`);
+          (el as SVGGElement | null)?.focus?.();
+        };
+
         return (
           <g
             key={d.grade}
+            data-grade={d.grade}
             className={styles.slot}
             style={{ opacity: dim ? 0.4 : 1 }}
             role={onSelect ? 'button' : undefined}
             tabIndex={onSelect ? 0 : undefined}
             aria-label={`${gradeLabel(d.grade)}:共 ${d.total} 条,完攀 ${d.sends} 条,Flash ${d.flashes} 条`}
             aria-pressed={onSelect ? active : undefined}
-            onClick={onSelect ? () => onSelect(d.grade) : undefined}
             onKeyDown={
               onSelect
                 ? (e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
                       onSelect(d.grade);
+                    } else if (e.key === 'ArrowRight') {
+                      e.preventDefault();
+                      moveSelection(1);
+                    } else if (e.key === 'ArrowLeft') {
+                      e.preventDefault();
+                      moveSelection(-1);
                     }
                   }
                 : undefined
             }
           >
-            {/* 命中区:整列(含柱顶岩点与底部 V 级标签)都可点,不只是柱子本身 */}
+            {/* 命中区:整列与左右相邻列无缝平铺,覆盖岩点、柱体和底部 V 级标签 */}
             {onSelect && (
               <rect
                 x={padX + slot * i}

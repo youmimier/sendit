@@ -102,13 +102,22 @@ export default function StatsPage() {
             data={dist}
             height={215}
             selectedGrade={selGrade}
-            onSelect={(g) => setSelGrade((cur) => (cur === g ? null : g))}
+            onSelect={(g) => setSelGrade(g)}
+            onClear={() => setSelGrade(null)}
           />
         </div>
-        <p className={styles.detail} aria-live="polite">
-          {selected
-            ? `${gradeLabel(selected.grade)} · 共 ${selected.total} 条 / 完攀 ${selected.sends} / FLASH ${selected.flashes} / 未完成 ${selected.total - selected.sends}`
-            : '点一根柱子看这一级的细节'}
+        <p className={`${styles.detail} ${styles.detailRow}`} aria-live="polite">
+          {selected ? (
+            <>
+              <b className={styles.detailGrade}>{gradeLabel(selected.grade)}</b>
+              <span className={styles.detailItem}><i>总计</i><em>{selected.total}</em></span>
+              <span className={styles.detailItem}><i>完攀</i><em>{selected.sends}</em></span>
+              <span className={styles.detailItem}><i>FLASH</i><em>{selected.flashes}</em></span>
+              <span className={styles.detailItem}><i>未完</i><em>{selected.total - selected.sends}</em></span>
+            </>
+          ) : (
+            <span className={styles.detailHint}>点或横向滑过柱子,看这一级的细节</span>
+          )}
         </p>
         <div className={styles.legend}>
           <span className={styles.legendItem}><i className={styles.swatchNeon} />完攀</span>
