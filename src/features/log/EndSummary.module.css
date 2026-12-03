@@ -1,0 +1,132 @@
+/* 收工小结 */
+
+.hero { margin-bottom: 14px; }
+.kicker {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--c-orange);
+}
+.heroTitle {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-family: var(--f-body);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.1;
+  color: var(--c-paper);
+}
+.heroBig {
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: 42px;
+  line-height: 0.9;
+  color: var(--c-paper);
+}
+.heroUnit { font-family: var(--f-body); font-weight: 700; font-size: 16px; }
+.heroDot { font-family: var(--f-mono); font-size: 18px; color: var(--c-grey); }
+.heroFlash {
+  font-family: var(--f-mono);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--c-orange);
+  margin-left: 2px;
+}
+
+.detail {
+  margin: 12px 0 0;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--c-grey);
+  line-height: 1.6;
+}
+.quip {
+  margin: 14px 0 0;
+  font-family: var(--f-hand);
+  font-size: 20px;
+  line-height: 1.35;
+  color: var(--c-neon);
+  transform: rotate(-1deg);
+  border-left: 4px solid var(--c-neon);
+  padding-left: 10px;
+}
+
+.badgeBlock {
+  margin-top: 18px;
+  border-top: 2px dashed rgba(242, 238, 227, 0.22);
+  padding-top: 12px;
+}
+.badgeLabel {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--c-grey);
+}
+.badgeList {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.badge {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  background: var(--c-paper);
+  color: var(--c-black);
+  border: 3px solid var(--c-black);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-hard-sm);
+  transform: rotate(-2deg);
+}
+.badge b { font-family: var(--f-cn-display); font-size: 15px; font-weight: 400; }
+.badge i { font-family: var(--f-mono); font-style: normal; font-size: 9px; letter-spacing: 0.06em; color: #555; }
+.badgeEmpty {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--c-grey);
+  line-height: 1.5;
+}
+
+.homeLink {
+  margin-top: 18px;
+  width: 100%;
+  min-height: 48px;
+  background: transparent;
+  color: var(--c-paper);
+  border: 2px dashed rgba(242, 238, 227, 0.45);
+  border-radius: var(--r-sm);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+.homeLink:active { background: rgba(242, 238, 227, 0.1); }
+
+.secondary,
+.primary {
+  flex: 1;
+  min-height: 52px;
+  border-radius: var(--r-sm);
+  font-family: var(--f-cn-display);
+  font-size: 19px;
+  border: 3px solid var(--c-black);
+}
+.secondary {
+  background: transparent;
+  color: var(--c-paper);
+  border-color: var(--c-paper);
+}
+.secondary:active { background: rgba(242, 238, 227, 0.12); }
+.primary {
+  background: var(--c-neon);
+  color: var(--c-black);
+  box-shadow: var(--shadow-hard-sm);
+}
+.primary:active { transform: translate(2px, 2px); box-shadow: none; }

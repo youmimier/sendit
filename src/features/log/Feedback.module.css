@@ -1,0 +1,87 @@
+/* 录入即时反馈:贴纸砸落 / 闪电爆裂 / 俏皮抖动 */
+
+.fx {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  padding: 24px;
+}
+.fx_flash { animation: screenFlash 0.5s ease-out; }
+
+.slam {
+  font-family: var(--f-display);
+  font-size: clamp(52px, 16vw, 76px);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  color: var(--c-black);
+  background: var(--c-neon);
+  border: 4px solid var(--c-black);
+  border-radius: var(--r-sm);
+  padding: 14px 22px;
+  box-shadow: 8px 8px 0 var(--c-black);
+  transform: rotate(-8deg);
+  animation: slam 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
+  text-align: center;
+}
+
+.burst {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  animation: burst 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+  transform: rotate(-4deg);
+}
+.bolt {
+  color: var(--c-orange);
+  filter: drop-shadow(3px 3px 0 var(--c-black));
+}
+.flashText {
+  font-family: var(--f-display);
+  font-size: clamp(56px, 17vw, 84px);
+  line-height: 0.9;
+  color: var(--c-orange);
+  -webkit-text-stroke: 3px var(--c-black);
+  text-shadow: 5px 5px 0 var(--c-paper);
+  letter-spacing: 0.02em;
+}
+
+.miss {
+  font-family: var(--f-hand);
+  font-size: clamp(22px, 6.5vw, 30px);
+  color: var(--c-paper);
+  background: var(--c-ink);
+  border: 3px solid var(--c-orange);
+  border-radius: var(--r-sm);
+  padding: 12px 18px;
+  box-shadow: 5px 5px 0 var(--c-orange);
+  transform: rotate(2deg);
+  animation: wobble 0.5s ease-in-out;
+  text-align: center;
+}
+
+@keyframes slam {
+  0% { transform: scale(2.6) rotate(-20deg); opacity: 0; }
+  55% { transform: scale(0.93) rotate(-6deg); opacity: 1; }
+  80% { transform: scale(1.04) rotate(-9deg); }
+  100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+}
+@keyframes burst {
+  0% { transform: scale(0.2) rotate(-20deg); opacity: 0; }
+  50% { transform: scale(1.18) rotate(-2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-4deg); opacity: 1; }
+}
+@keyframes wobble {
+  0%, 100% { transform: translateX(0) rotate(2deg); }
+  20% { transform: translateX(-8px) rotate(-2deg); }
+  40% { transform: translateX(8px) rotate(3deg); }
+  60% { transform: translateX(-5px) rotate(1deg); }
+  80% { transform: translateX(5px) rotate(-1deg); }
+}
+@keyframes screenFlash {
+  0% { background: rgba(255, 90, 31, 0.55); }
+  100% { background: rgba(255, 90, 31, 0); }
+}
