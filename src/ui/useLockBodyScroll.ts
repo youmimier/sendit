@@ -1,13 +1,27 @@
 import { useEffect } from 'react';
 
-/** 弹层打开时锁住页面滚动;复原时保留原有 overflow。 */
+let lockCount = 0;
+let prevOverflow = '';
+
+/**
+ * 弹层打开时锁住页面滚动;复原时保留原有 overflow。
+ * 同时在 body 上标记 data-sheet-open,供 Toast 等全局浮层避让弹层底部操作。
+ */
 export function useLockBodyScroll(locked: boolean) {
   useEffect(() => {
     if (!locked || typeof document === 'undefined') return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (lockCount === 0) {
+      prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      document.body.dataset.sheetOpen = 'true';
+    }
+    lockCount += 1;
     return () => {
-      document.body.style.overflow = prev;
+      lockCount = Math.max(0, lockCount - 1);
+      if (lockCount === 0) {
+        document.body.style.overflow = prevOverflow;
+        delete document.body.dataset.sheetOpen;
+      }
     };
   }, [locked]);
 }

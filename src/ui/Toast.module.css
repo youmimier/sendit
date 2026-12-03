@@ -12,6 +12,14 @@
   pointer-events: none;
 }
 
+/* 弹层打开时移到顶部:Toast 仍在最上层,但不遮挡弹层底部的操作按钮 */
+:global(body[data-sheet-open]) .stack,
+:global(body:has([role='dialog'])) .stack,
+:global(body:has([role='alertdialog'])) .stack {
+  top: calc(var(--safe-t) + 14px);
+  bottom: auto;
+}
+
 .toast {
   max-width: 100%;
   padding: 10px 16px;
