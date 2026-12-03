@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useId, type CSSProperties } from 'react';
 import type { GradeBucket } from '@/lib/stats';
 import { gradeLabel } from '@/lib/grades';
 import ChartEmpty from './ChartEmpty';
@@ -60,6 +60,9 @@ export default function GradeBars({
   const barW = Math.max(6, Math.min(slot - 6, 24));
   const maxTotal = Math.max(1, ...data.map((d) => d.total));
   const showTotals = data.length <= 9;
+  const baseY = height - bottom;
+  // 「未完成」用斜线纹理,和实心色块区分;id 唯一,避免同页多图表互相覆盖
+  const hatchId = `hatch-${useId().replace(/:/g, '')}`;
 
   return (
     <svg
@@ -69,17 +72,29 @@ export default function GradeBars({
       aria-label="难度分布:每个 V 级的线路数量"
       className={styles.root}
     >
+      <defs>
+        <pattern
+          id={hatchId}
+          width={7}
+          height={7}
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <line x1={0} y1={0} x2={0} y2={7} stroke="rgba(242,238,227,0.5)" strokeWidth={2.5} />
+        </pattern>
+      </defs>
+
       {/* 基线 */}
       <line
         x1={padX} x2={W - padX}
-        y1={height - bottom} y2={height - bottom}
+        y1={baseY} y2={baseY}
         stroke="rgba(242,238,227,0.45)" strokeWidth={1.5}
       />
 
       {data.map((d, i) => {
         const cx = padX + slot * i + slot / 2;
-        const h = d.total === 0 ? 3 : Math.max(4, (d.total / maxTotal) * plotH);
-        const y = height - bottom - h;
+        const h = d.total === 0 ? 0 : Math.max(4, (d.total / maxTotal) * plotH);
+        const y = baseY - h;
         const sendsOnly = Math.max(0, d.sends - d.flashes);
         const sendH = d.total > 0 ? (sendsOnly / d.total) * h : 0;
         const flashH = d.total > 0 ? (d.flashes / d.total) * h : 0;
@@ -117,8 +132,8 @@ export default function GradeBars({
                 <rect
                   x={cx - barW / 2} y={y}
                   width={barW} height={projH}
-                  fill="rgba(242,238,227,0.16)"
-                  stroke="rgba(242,238,227,0.35)"
+                  fill={`url(#${hatchId})`}
+                  stroke="rgba(242,238,227,0.32)"
                   strokeWidth={1}
                 />
               )}
@@ -136,21 +151,16 @@ export default function GradeBars({
                   fill={flashColor}
                 />
               )}
-              {d.total === 0 && (
-                <rect
-                  x={cx - barW / 2} y={height - bottom - 3}
-                  width={barW} height={3}
-                  fill="rgba(242,238,227,0.3)"
-                />
-              )}
             </g>
 
-            {/* 柱顶岩点 */}
+            {/* 柱顶岩点;0 条的等级让岩点直接坐在基线上,不留半截空墩 */}
             <path
-              d={rockPath(cx, y - 10, active ? 9 : 7)}
+              d={rockPath(cx, d.total === 0 ? baseY - (active ? 9 : 7) : y - 10, active ? 9 : 7)}
               className={styles.rock}
               fill={active ? 'var(--c-paper)' : 'var(--c-black)'}
-              stroke={active ? 'var(--c-neon)' : 'var(--c-paper)'}
+              stroke={
+                active ? 'var(--c-neon)' : d.total === 0 ? 'rgba(242,238,227,0.35)' : 'var(--c-paper)'
+              }
               strokeWidth={2}
             />
 

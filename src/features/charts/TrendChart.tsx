@@ -78,22 +78,35 @@ export default function TrendChart({
         );
       })}
 
-      {/* 完攀率折线:空月断线 */}
-      {runs.map((run, ri) =>
-        run.length > 1 ? (
-          <path
-            key={`run${ri}`}
-            d={`M${run.map((p) => `${cx(p.index).toFixed(2)},${rateY(p.rate).toFixed(2)}`).join('L')}`}
-            pathLength={1}
-            className={styles.line}
-            fill="none"
-            stroke={lineColor}
-            strokeWidth={2.5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        ) : null,
-      )}
+      {/* 完攀率折线:空月断线;黑描边打底,压过荧光柱时也能看清 */}
+      {runs.map((run, ri) => {
+        if (run.length < 2) return null;
+        const d = `M${run.map((p) => `${cx(p.index).toFixed(2)},${rateY(p.rate).toFixed(2)}`).join('L')}`;
+        return (
+          <g key={`run${ri}`}>
+            <path
+              d={d}
+              pathLength={1}
+              className={styles.line}
+              fill="none"
+              stroke="var(--c-black)"
+              strokeWidth={5.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d={d}
+              pathLength={1}
+              className={styles.line}
+              fill="none"
+              stroke={lineColor}
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </g>
+        );
+      })}
       {runs.map((run) =>
         run.map((p) => (
           <circle
