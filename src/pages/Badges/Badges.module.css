@@ -1,0 +1,404 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding: calc(var(--safe-t) + 22px) var(--page-pad) var(--sp-6);
+  overflow-x: hidden;
+}
+
+/* ---------- 页头 ---------- */
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kicker {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--c-neon);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--f-cn-display);
+  font-size: 56px;
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  color: var(--c-paper);
+  text-shadow: 4px 4px 0 var(--c-orange);
+}
+
+.sub {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(242, 238, 227, 0.65);
+}
+
+/* ---------- 进度卡 ---------- */
+.summary {
+  position: relative;
+  padding: 16px;
+  background: var(--c-paper);
+  color: var(--c-black);
+  border: 3px solid var(--c-black);
+  box-shadow: 6px 6px 0 var(--c-neon);
+  transform: rotate(-0.7deg);
+}
+
+.summaryTop {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.summaryNum {
+  font-family: var(--f-display);
+  font-size: 46px;
+  line-height: 0.9;
+}
+
+.summaryNum small {
+  font-family: var(--f-mono);
+  font-size: 14px;
+}
+
+.summaryLabel {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  opacity: 0.7;
+}
+
+.summaryBar {
+  height: 12px;
+  background: rgba(11, 11, 11, 0.12);
+  border: 2px solid var(--c-black);
+}
+
+.summaryBar i {
+  display: block;
+  height: 100%;
+  background: var(--c-neon);
+  transition: width 0.6s ease;
+}
+
+.summaryHint {
+  margin: var(--sp-3) 0 0;
+  font-size: 12px;
+}
+
+.link {
+  margin-left: 4px;
+  font-family: var(--f-mono);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* ---------- 分区 ---------- */
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-3);
+  padding-bottom: 6px;
+  border-bottom: 2px solid rgba(242, 238, 227, 0.16);
+}
+
+.h2 {
+  margin: 0;
+  font-family: var(--f-cn-display);
+  font-size: 24px;
+  letter-spacing: 0.04em;
+  color: var(--c-paper);
+}
+
+.count {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  padding: 2px 8px;
+  color: var(--c-black);
+  background: var(--c-paper);
+  border-radius: var(--r-pill);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-height: 128px;
+  padding: 12px 6px 10px;
+  background: var(--c-paper);
+  color: var(--c-black);
+  border: 3px solid var(--c-black);
+  border-radius: 2px;
+  box-shadow: 3px 3px 0 rgba(242, 238, 227, 0.28);
+  text-align: center;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.card.common {
+  background: var(--c-neon);
+}
+
+.card.rare {
+  background: var(--c-blue);
+  color: var(--c-white);
+}
+
+.card.epic {
+  background: var(--c-orange);
+  color: var(--c-black);
+}
+
+.card.locked {
+  background: var(--c-ink);
+  color: rgba(242, 238, 227, 0.45);
+  border-color: rgba(242, 238, 227, 0.22);
+  box-shadow: none;
+}
+
+.card:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.cardIcon {
+  display: grid;
+  place-items: center;
+  margin-bottom: 2px;
+}
+
+.card.locked .cardIcon {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.cardName {
+  font-family: var(--f-cn-display);
+  font-size: 14px;
+  line-height: 1.15;
+}
+
+.cardEn {
+  font-family: var(--f-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  opacity: 0.65;
+  text-transform: uppercase;
+}
+
+.cardDate {
+  margin-top: auto;
+  font-family: var(--f-mono);
+  font-size: 8px;
+  opacity: 0.7;
+}
+
+.cardBar {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: auto;
+  background: rgba(242, 238, 227, 0.14);
+  border: 1px solid rgba(242, 238, 227, 0.22);
+}
+
+.cardBar i {
+  display: block;
+  height: 100%;
+  background: var(--c-neon);
+}
+
+.placeholder {
+  margin: 0;
+  padding: var(--sp-4);
+  border: 2px dashed rgba(242, 238, 227, 0.3);
+  color: rgba(242, 238, 227, 0.55);
+  font-size: 13px;
+}
+
+.footnote {
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  color: rgba(242, 238, 227, 0.4);
+  text-align: center;
+}
+
+/* ---------- 详情 Sheet ---------- */
+.sheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(11, 11, 11, 0.72);
+  animation: fade 0.18s ease both;
+}
+
+.sheet {
+  position: relative;
+  width: 100%;
+  max-height: 82vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: var(--sp-5) var(--sp-4) calc(var(--sp-5) + var(--safe-b));
+  background: var(--c-paper);
+  color: var(--c-black);
+  border-top: 3px solid var(--c-black);
+  border-radius: 18px 18px 0 0;
+  animation: rise 0.25s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.grip {
+  width: 44px;
+  height: 5px;
+  background: rgba(11, 11, 11, 0.25);
+  border-radius: var(--r-pill);
+  margin-bottom: var(--sp-2);
+}
+
+.sheetClose {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: none;
+  font-family: var(--f-display);
+  font-size: 26px;
+  line-height: 1;
+  color: var(--c-black);
+}
+
+.sheetIcon {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border: 3px solid var(--c-black);
+  border-radius: var(--r-pill);
+  margin: var(--sp-2) 0;
+}
+
+.icon_common {
+  background: var(--c-neon);
+  color: var(--c-black);
+}
+
+.icon_rare {
+  background: var(--c-blue);
+  color: var(--c-white);
+}
+
+.icon_epic {
+  background: var(--c-orange);
+  color: var(--c-black);
+}
+
+.sheetName {
+  margin: 0;
+  font-family: var(--f-cn-display);
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.sheetEn {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  opacity: 0.6;
+}
+
+.tierTag {
+  margin-top: 2px;
+  padding: 2px 10px;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  border: 2px solid var(--c-black);
+  border-radius: var(--r-pill);
+}
+
+.sheetDesc {
+  margin: var(--sp-3) 0 var(--sp-2);
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.sheetProgress {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.sheetBar {
+  width: 100%;
+  height: 12px;
+  background: rgba(11, 11, 11, 0.1);
+  border: 2px solid var(--c-black);
+}
+
+.sheetBar i {
+  display: block;
+  height: 100%;
+  background: var(--c-neon);
+}
+
+.sheetProgressText {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.previewBtn {
+  margin-top: var(--sp-3);
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  background: transparent;
+  color: var(--c-black);
+  border: 2px solid var(--c-black);
+  border-radius: var(--r-sm);
+  font-family: var(--f-mono);
+  font-size: 12px;
+}
+
+.previewBtn:active {
+  transform: translate(2px, 2px);
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes rise {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheetOverlay,
+  .sheet {
+    animation: none;
+  }
+}
