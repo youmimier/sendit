@@ -273,7 +273,7 @@
     <div class="eyebrow">ACCEPTANCE · SEND IT. 岩记</div>
     <h1>验收报告</h1>
     <div class="meta">
-      <span>HEAD <b>3ca69d3</b></span>
+      <span>HEAD <b>a598cc8</b></span>
       <span>分支 <b>main</b></span>
       <span>2026-12-03</span>
       <span>范围 <b>W1–W4 合并后全量</b></span>
@@ -281,7 +281,7 @@
 
     <div class="verdict">
       <strong>通过</strong>
-      <span>0 项阻塞 · 3 项待窗口认领 · W1 自查 2 项已修 · W3 2 项已修复/改善</span>
+      <span>0 项阻塞 · 1 项待窗口认领(W2)· 其余 6 项已修复/改善</span>
     </div>
 
     <div class="stats">
@@ -303,7 +303,7 @@
           <tr><td>生产构建</td><td><span class="pill ok">PASS</span></td><td><code>npm run build</code> 无 warning;preview 实测可加载</td></tr>
           <tr><td>控制台</td><td><span class="pill ok">PASS</span></td><td>16 个路由状态组合 error / warning 均为 0</td></tr>
           <tr><td>横向溢出</td><td><span class="pill ok">PASS</span></td><td>375×812 与 390×844 全部为 0px</td></tr>
-          <tr><td>触控目标</td><td><span class="pill warn">PARTIAL</span></td><td>W1 两处已修;W3 难度分布已改为擦洗 + 方向键;仍剩 W2×2、W4×1 共 3 处 &lt; 44px</td></tr>
+          <tr><td>触控目标</td><td><span class="pill warn">PARTIAL</span></td><td>W1 两处、W3 难度分布、W4 战报翻页均已达标;仅剩 W2 的「最近一次」入口 15px</td></tr>
           <tr><td>海报导出</td><td><span class="pill ok">PASS</span></td><td>1080×1920 PNG · 293 KB · 字体未缺字</td></tr>
           <tr><td>分享降级</td><td><span class="pill ok">PASS</span></td><td>无 <code>navigator.share</code> 时自动下载,无报错</td></tr>
         </tbody>
@@ -354,9 +354,9 @@
       </article>
 
       <article class="issue">
-        <span class="owner">W4 · 待修</span>
+        <span class="owner">W4 · 已修</span>
         <h3>战报翻页控件尺寸偏小</h3>
-        <p>左右箭头 36×44、页码点 47×16,都低于 44px 最小边;战报页本身可用(滑动、键盘都正常),只是点的命中面积不够。</p>
+        <p>复验:左右箭头与页码点均已达到 44px,战报页 0 个小于 44px 的触控目标。</p>
         <div class="where">/report/2026-12 · src/pages/Report/*</div>
       </article>
 
@@ -368,9 +368,9 @@
       </article>
 
       <article class="issue">
-        <span class="owner">W4 · 打磨</span>
+        <span class="owner">W4 · 已修</span>
         <h3>空战报页偏空</h3>
-        <p>无数据时整页只有一段文案和一个「返回」按钮,没有贴纸/岩点/涂鸦这类记忆点,和其余页面的密度落差明显。</p>
+        <p>复验:空态已加岩点、涂鸦圈、贴纸、底部跑马灯与「去记录一条」主按钮,记忆点齐全,不再是单薄文案页。</p>
         <div class="where">/report/2026-12(空数据)</div>
       </article>
     </div>
@@ -402,7 +402,7 @@
   <footer>
     验收环境 · Node 22 · Chromium(Playwright)375×812 @2x / 390×844 @2x<br>
     页面路由 · demo 9 + empty 7 + extreme 4;开发服务器与 vite preview 各一遍<br>
-    验收 HEAD 3ca69d3(生产构建)· 剩余:W2 贴纸裁切与入口尺寸、W4 翻页控件与空战报页<br>
+    验收 HEAD a598cc8(生产构建)· 剩余:W2 贴纸裁切与「最近一次」入口尺寸<br>
     工作区干净 · 复现:启动 dev 后用 docs/tools/shot.py 逐页截图
   </footer>
 </div>
