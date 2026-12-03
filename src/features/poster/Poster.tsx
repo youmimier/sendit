@@ -1,6 +1,7 @@
-import { forwardRef, type CSSProperties } from 'react';
+import { forwardRef } from 'react';
 import { gradeLabel } from '@/lib/grades';
-import { MarkerCircle, MiniGradeBars } from '@/features/report/parts';
+import { Scribble, TornEdge } from '@/ui';
+import { MiniGradeBars } from '@/features/report/parts';
 import type { PosterData, PosterTemplateId } from './types';
 import { POSTER_H, POSTER_W } from './types';
 import p from './Poster.module.css';
@@ -50,17 +51,6 @@ function Barcode({
   );
 }
 
-function Tear({ flip = false, color = 'var(--c-paper)', style }: { flip?: boolean; color?: string; style?: CSSProperties }) {
-  return (
-    <svg className={cx(p.tear, flip && p.tearFlip)} viewBox="0 0 1080 44" preserveAspectRatio="none" style={style} aria-hidden="true">
-      <path
-        d="M0 44 L0 26 L54 14 L128 30 L206 12 L284 28 L366 10 L452 26 L536 14 L620 32 L704 12 L790 28 L872 14 L952 30 L1030 16 L1080 26 L1080 44 Z"
-        fill={color}
-      />
-    </svg>
-  );
-}
-
 /* ---------------- T1 街头贴纸 ---------------- */
 
 function StickerTemplate({ data, nickname }: { data: PosterData; nickname: string }) {
@@ -88,16 +78,15 @@ function StickerTemplate({ data, nickname }: { data: PosterData; nickname: strin
         <div className={p.t1HeroSide}>
           <span className={p.t1Label}>LINES CLIMBED</span>
           <span className={p.t1RateWrap}>
-            <MarkerCircle color="var(--c-neon)">
-              <span className={p.t1Rate}>{pct(data.sendRate)}</span>
-            </MarkerCircle>
+            <span className={p.t1Rate}>{pct(data.sendRate)}</span>
+            <Scribble kind="circle" color="var(--c-neon)" weight={6} />
           </span>
           <span className={p.t1LabelSm}>SEND RATE</span>
         </div>
       </div>
 
       <div className={p.t1PaperWrap}>
-        <Tear style={{ top: -30 }} />
+        <TornEdge edge="top" height={30} color="var(--c-paper)" />
         <div className={p.t1Paper}>
           <div className={p.t1Stats}>
             <div>
@@ -121,7 +110,7 @@ function StickerTemplate({ data, nickname }: { data: PosterData; nickname: strin
             <MiniGradeBars dist={data.gradeDist} color="var(--c-black)" />
           </div>
         </div>
-        <Tear flip style={{ bottom: -30 }} />
+        <TornEdge edge="bottom" height={30} color="var(--c-paper)" />
       </div>
 
       <div className={p.t1TitleRow}>

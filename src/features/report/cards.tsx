@@ -4,7 +4,8 @@ import type { Grade, Session } from '@/types';
 import { gradeLabel } from '@/lib/grades';
 import { monthEn, splitYM } from '@/lib/date';
 import { evaluate } from '@/lib/achievements';
-import { GradeBars, Hold, MarkerCircle, MonthHeat, Sticker, useCountUp } from './parts';
+import { HoldIcon, Scribble, Sticker, type HoldShape } from '@/ui';
+import { GradeBars, MonthHeat, useCountUp } from './parts';
 import type { MonthTitle } from './title';
 import s from './cards.module.css';
 
@@ -65,17 +66,19 @@ const md = (date: string) => {
 function CoverCard({ view }: { view: ReportView }) {
   const { ym, st } = view;
   const { year } = splitYM(ym);
-  const holds: { v: number; c: string; st: CSSProperties }[] = [
-    { v: 0, c: 'var(--c-neon)', st: { top: '18%', right: '-4%', width: '38%', transform: 'rotate(14deg)' } },
-    { v: 2, c: 'var(--c-orange)', st: { top: '54%', left: '-6%', width: '34%', transform: 'rotate(-18deg)' } },
-    { v: 3, c: 'var(--c-blue)', st: { bottom: '4%', right: '8%', width: '26%', transform: 'rotate(24deg)' } },
-    { v: 1, c: 'var(--c-paper)', st: { top: '34%', left: '8%', width: '16%', transform: 'rotate(-8deg)' } },
+  const holds: { shape: HoldShape; c: string; st: CSSProperties }[] = [
+    { shape: 'round', c: 'var(--c-neon)', st: { top: '18%', right: '-4%', width: '38%', transform: 'rotate(14deg)' } },
+    { shape: 'hive', c: 'var(--c-orange)', st: { top: '54%', left: '-6%', width: '34%', transform: 'rotate(-18deg)' } },
+    { shape: 'sloper', c: 'var(--c-blue)', st: { bottom: '4%', right: '8%', width: '26%', transform: 'rotate(24deg)' } },
+    { shape: 'jug', c: 'var(--c-paper)', st: { top: '34%', left: '8%', width: '16%', transform: 'rotate(-8deg)' } },
   ];
   return (
     <div className={cx(s.card, s.cover)}>
       <div className={s.collage} aria-hidden="true">
         {holds.map((h, i) => (
-          <Hold key={i} variant={h.v} color={h.c} style={{ position: 'absolute', ...h.st }} />
+          <span key={i} className={s.holdWrap} style={h.st}>
+            <HoldIcon shape={h.shape} color={h.c} size={200} />
+          </span>
         ))}
       </div>
       <div className={s.coverTop}>
@@ -141,9 +144,10 @@ function VolumeCard({ view }: { view: ReportView }) {
         <span className={s.heroUnit}>条</span>
       </div>
       <div className={s.markerRow}>
-        <MarkerCircle color="var(--c-neon)">
+        <span className={s.markedUnder}>
           <span className={s.rateText}>完攀率 {pct(st.sendRate)}</span>
-        </MarkerCircle>
+          <Scribble kind="underline" color="var(--c-neon)" weight={7} />
+        </span>
       </div>
       <p className={s.caption}>
         {st.sends} 条被你收掉{st.flashes > 0 ? `,其中 ${st.flashes} 条一把过` : ''}。尝试了 {st.attempts} 次。
@@ -170,9 +174,10 @@ function GradeCard({ view }: { view: ReportView }) {
         {main.grade !== null ? (
           <>
             你的主战场是{' '}
-            <MarkerCircle color="var(--c-orange)">
+            <span className={s.markedCircle}>
               <b>{gradeLabel(main.grade)}</b>
-            </MarkerCircle>
+              <Scribble kind="circle" color="var(--c-orange)" weight={5} />
+            </span>
           </>
         ) : (
           '这个月没有留下难度记录。'

@@ -27,7 +27,15 @@
   pointer-events: none;
   opacity: 0.92;
 }
-.collage > svg { height: auto; }
+.holdWrap {
+  position: absolute;
+  display: block;
+}
+.holdWrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .coverTop {
   display: flex;
   align-items: center;
@@ -120,6 +128,25 @@
 
 .hero { display: flex; align-items: baseline; gap: 10px; position: relative; z-index: 1; }
 .markerRow { align-self: flex-start; position: relative; z-index: 1; }
+.markedUnder,
+.markedCircle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+/* ui/Scribble 的圆按 120×100 画、用 meet 等比缩放:在窄高的数字框里会被缩得很小,
+   这里改为按宽度定尺寸(等比 1.2)再居中,才能把 V4 整个圈住 */
+.markedCircle > svg {
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  width: 190%;
+  height: auto;
+  max-width: none; /* base.css 的 img,svg { max-width:100% } 会把圈压回文字宽度 */
+  aspect-ratio: 120 / 100;
+  transform: translate(-50%, -50%);
+}
 .stickerRow { align-self: flex-start; }
 .bgWord {
   position: absolute;

@@ -1,52 +1,5 @@
 /* W4 私有原语样式(纯色 + SVG,无 filter / mix-blend-mode,可安全进海报导出) */
 
-.hold {
-  display: block;
-  width: 1em;
-  height: 1em;
-}
-
-/* ---- 贴纸 ---- */
-.sticker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border: 3px solid var(--c-black);
-  box-shadow: 4px 4px 0 var(--c-black);
-  font-family: var(--f-mono);
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  line-height: 1.2;
-}
-.tone_neon { background: var(--c-neon); color: var(--c-black); }
-.tone_orange { background: var(--c-orange); color: var(--c-black); }
-.tone_blue { background: var(--c-blue); color: var(--c-white); }
-.tone_paper { background: var(--c-paper); color: var(--c-black); }
-.tone_black { background: var(--c-black); color: var(--c-neon); }
-
-/* ---- 涂鸦圈 ---- */
-.marker {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.06em 0.3em;
-}
-.markerSvg {
-  position: absolute;
-  left: -8%;
-  top: -26%;
-  width: 116%;
-  height: 152%;
-  pointer-events: none;
-  overflow: visible;
-}
-.markerInner { position: relative; }
-
 /* ---- 热力日历 ---- */
 .heat { width: 100%; }
 .heatHead {
