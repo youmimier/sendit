@@ -1,0 +1,70 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: var(--safe-b) 0 0;
+}
+.backdrop { position: absolute; inset: 0; background: rgba(11, 11, 11, 0.72); }
+.sheet {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--c-ink);
+  color: var(--c-paper);
+  border-top: var(--bd-light);
+  padding: 18px 16px calc(18px + var(--safe-b));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.head { display: flex; flex-direction: column; gap: 4px; }
+.kicker { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.16em; color: var(--c-neon); }
+.title { margin: 0; font-family: var(--f-cn-display); font-size: 26px; line-height: 1.15; }
+.note { margin: 0; font-size: 12px; line-height: 1.5; opacity: 0.65; }
+.pickRow { display: flex; gap: 10px; flex-wrap: wrap; }
+.fileBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--c-paper);
+  background: rgba(242, 238, 227, 0.05);
+}
+.fileBoxWarn { border-color: var(--c-orange); }
+.fileName { font-family: var(--f-mono); font-size: 13px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fileSize { font-family: var(--f-mono); font-size: 12px; opacity: 0.7; }
+.warn { flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; }
+.warn p { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
+.check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-family: var(--f-mono); font-size: 12px; }
+.check input { width: 20px; height: 20px; accent-color: var(--c-neon); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > span { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; opacity: 0.7; }
+.field select {
+  min-height: 44px;
+  padding: 0 10px;
+  background: var(--c-black);
+  color: var(--c-paper);
+  border: 2px solid var(--c-paper);
+  border-radius: var(--r-sm);
+  font-family: var(--f-mono);
+  font-size: 13px;
+}
+.error { margin: 0; font-size: 13px; color: var(--c-orange); }
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0 2px;
+  background: var(--c-ink);
+}
+.actions > * { flex: 1; }
+.noSession { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.noSession p { margin: 0; font-size: 14px; opacity: 0.8; }
