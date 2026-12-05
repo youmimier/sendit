@@ -4,7 +4,7 @@ import { addDays, toDateStr, weekStart } from '@/lib/date';
 import {
   SCORE_CONFIG, scoreClimb, scoreClimbs, scoreSession, scoreDay, sendCoef, projectEffortMul,
   climbKey, dailyScores, ratingAt, ratingSample, ratingSeries, currentRating, isTooThin,
-  normalizeGrade, normalizeAttempts,
+  ratingConfidence, normalizeGrade, normalizeAttempts,
 } from './score';
 
 let seq = 0;
@@ -216,8 +216,8 @@ describe('按攀岩日计分', () => {
     const b = [3, 4].map((i) => climb('flash', 4, 1, { routeId: `p${i}` }));
     const c = [5, 6, 7, 8].map((i) => climb('flash', 2, 1, { routeId: `q${i}` }));
 
-    const split = ratingAt([session(date, a), session(date, b), session(date, c)], date);
-    const merged = ratingAt([session(date, [...a, ...b, ...c])], date);
+    const split = ratingSample([session(date, a), session(date, b), session(date, c)], date).value;
+    const merged = ratingSample([session(date, [...a, ...b, ...c])], date).value;
     expect(split).toBe(merged);
   });
 
@@ -227,7 +227,7 @@ describe('按攀岩日计分', () => {
       session(date, Array.from({ length: 5 }, (_, i) => climb('flash', 3, 1, { routeId: `s${k}-${i}` }))),
     );
     expect(scoreDay(sessions)).toBe(SCORE_CONFIG.gradeBase[3] * 5);
-    expect(ratingAt(sessions, date)).toBe(SCORE_CONFIG.gradeBase[3] * 5);
+    expect(ratingSample(sessions, date).value).toBe(SCORE_CONFIG.gradeBase[3] * 5);
   });
 });
 
@@ -242,9 +242,9 @@ describe('个人评分', () => {
 
   it('纯 project 的评分有天花板:5 条最难的未完成,仍低于一条 V6 flash', () => {
     const day = session(daysAgo(1), [0, 1, 2, 3, 4].map((i) => climb('project', 12, 5, { routeId: `pj${i}` })));
-    const rating = ratingAt([day], today);
-    expect(rating).toBe((SCORE_CONFIG.projectBase + SCORE_CONFIG.projectPerGrade * 12) * 1.5 * 5); // 360
-    expect(rating).toBeLessThan(SCORE_CONFIG.gradeBase[6]); // < 500
+    const value = ratingSample([day], today).value;
+    expect(value).toBe((SCORE_CONFIG.projectBase + SCORE_CONFIG.projectPerGrade * 12) * 1.5 * 5); // 360
+    expect(value).toBeLessThan(SCORE_CONFIG.gradeBase[6]); // < 500
   });
 
   it('取窗口内最好的 6 天的平均,不是求和', () => {
@@ -264,16 +264,17 @@ describe('个人评分', () => {
 
   it('窗口外的老记录不参与评分', () => {
     const old = session(daysAgo(SCORE_CONFIG.rollingWeeks * 7), [climb('flash', 12, 1, { routeId: 'old' })]);
-    expect(ratingAt([old], today)).toBeNull();
+    expect(ratingSample([old], today)).toMatchObject({ rating: null, value: null, days: 0 });
+
     const inside = session(daysAgo(SCORE_CONFIG.rollingWeeks * 7 - 1), [climb('flash', 4, 1, { routeId: 'in' })]);
-    expect(ratingAt([inside], today)).toBe(SCORE_CONFIG.gradeBase[4]);
+    expect(ratingSample([inside], today)).toMatchObject({ value: SCORE_CONFIG.gradeBase[4], days: 1 });
   });
 
   it('窗口内同一条线重复完攀只计一次,被去空的日期不计入天数', () => {
     const sessions = [1, 2, 3].map((d) => session(daysAgo(d), [climb('flash', 6, 1, { routeId: 'same' })]));
     const sample = ratingSample(sessions, today);
     expect(sample.days).toBe(1);
-    expect(sample.rating).toBe(SCORE_CONFIG.gradeBase[6]);
+    expect(sample.value).toBe(SCORE_CONFIG.gradeBase[6]);
   });
 
   it('同一条线取分最高的那次(后一天 flash 优于前一天磨上去)', () => {
@@ -283,7 +284,7 @@ describe('个人评分', () => {
     ];
     const kept = ratingSample(sessions, today);
     expect(kept.days).toBe(1);
-    expect(kept.rating).toBe(SCORE_CONFIG.gradeBase[6]);
+    expect(kept.value).toBe(SCORE_CONFIG.gradeBase[6]);
   });
 
   it('不同线路在不同天正常累加', () => {
@@ -308,31 +309,66 @@ describe('评级时间线', () => {
     expect(series[2].weekStart).toBe(addDays(weekStart(today), -7));
   });
 
-  it('越早的点看到的记录越少:20 天前的一次攀岩,近几周有点、最早几周是 null', () => {
-    const sessions = [session(daysAgo(20), [climb('flash', 2, 1, { routeId: 'h1' })])];
+  it('越早的点看到的记录越少:7 周前那一点是 null,本周有值', () => {
+    const sessions = [1, 2, 3].map((d) => session(daysAgo(d), [climb('flash', 2, 1, { routeId: `h${d}` })]));
     const series = ratingSeries(sessions);
-    expect(series[series.length - 1].rating).toBe(SCORE_CONFIG.gradeBase[2]); // 本周的窗口覆盖到它
-    expect(series[0].rating).toBeNull(); // 7 周前那一点,窗口终点在它之前
+    expect(series[series.length - 1].rating).toBe(SCORE_CONFIG.gradeBase[2]);
+    expect(series[0].rating).toBeNull();
   });
 });
 
-describe('样本门槛', () => {
-  it('1 次 1 天 → 太薄', () => {
-    expect(isTooThin([session(daysAgo(1), [climb('flash', 3, 1, { routeId: 'a' })])])).toBe(true);
-  });
+describe('样本门槛(只看窗口内的攀岩日数)', () => {
+  /** 造 n 个不同日期的攀岩日 */
+  const nDays = (n: number) =>
+    Array.from({ length: n }, (_, i) => session(daysAgo(i + 1), [climb('flash', 3, 1, { routeId: `t${i}` })]));
 
-  it('2 次 2 天 → 仍然太薄(天数不够)', () => {
-    const sessions = [1, 2].map((d) => session(daysAgo(d), [climb('flash', 3, 1, { routeId: `b${d}` })]));
-    expect(isTooThin(sessions)).toBe(true);
-  });
-
-  it('3 次 3 天 → 通过', () => {
-    const sessions = [1, 2, 3].map((d) => session(daysAgo(d), [climb('flash', 3, 1, { routeId: `c${d}` })]));
-    expect(isTooThin(sessions)).toBe(false);
-  });
-
-  it('空数据 → 太薄', () => {
+  it('0 天 → none,没有评分', () => {
+    expect(ratingSample([], today)).toMatchObject({ rating: null, value: null, days: 0, confidence: 'none' });
+    expect(ratingConfidence([])).toBe('none');
     expect(isTooThin([])).toBe(true);
+  });
+
+  it('1 天 → none:不给评分,但原始值算得出来', () => {
+    const sample = ratingSample(nDays(1), today);
+    expect(sample.days).toBe(1);
+    expect(sample.confidence).toBe('none');
+    expect(sample.rating).toBeNull();
+    expect(sample.value).toBe(SCORE_CONFIG.gradeBase[3]);
+    expect(ratingAt(nDays(1), today)).toBeNull();
+    expect(currentRating(nDays(1))).toBeNull();
+    expect(isTooThin(nDays(1))).toBe(true);
+  });
+
+  it('2 天 → provisional:给暂估,不是 null', () => {
+    const sample = ratingSample(nDays(2), today);
+    expect(sample.days).toBe(2);
+    expect(sample.confidence).toBe('provisional');
+    expect(sample.rating).toBe(SCORE_CONFIG.gradeBase[3]);
+    expect(sample.rating).toBe(sample.value);
+    expect(ratingConfidence(nDays(2))).toBe('provisional');
+    expect(isTooThin(nDays(2))).toBe(false);
+  });
+
+  it('3 天 → official', () => {
+    const sample = ratingSample(nDays(3), today);
+    expect(sample.days).toBe(3);
+    expect(sample.confidence).toBe('official');
+    expect(sample.rating).toBe(SCORE_CONFIG.gradeBase[3]);
+    expect(ratingConfidence(nDays(3))).toBe('official');
+    expect(isTooThin(nDays(3))).toBe(false);
+  });
+
+  it('一天开多场不算多天:3 场同一天 → 只有 1 天,仍然 none', () => {
+    const date = daysAgo(1);
+    const sessions = [0, 1, 2].map((k) => session(date, [climb('flash', 3, 1, { routeId: `same-day-${k}` })]));
+    expect(ratingSample(sessions, today)).toMatchObject({ days: 1, confidence: 'none', rating: null });
+  });
+
+  it('窗口外的日子不计数:2 天在窗口内 + 5 天在窗口外 → 2 天', () => {
+    const outside = Array.from({ length: 5 }, (_, i) =>
+      session(daysAgo(SCORE_CONFIG.rollingWeeks * 7 + i), [climb('flash', 3, 1, { routeId: `out${i}` })]));
+    const inside = [1, 2].map((d) => session(daysAgo(d), [climb('flash', 3, 1, { routeId: `in${d}` })]));
+    expect(ratingSample([...outside, ...inside], today)).toMatchObject({ days: 2, confidence: 'provisional' });
   });
 });
 

@@ -38,9 +38,13 @@ export const SCORE_CONFIG = {
   /** 窗口内取最好的几天求平均 */
   ratingTopDays: 6,
 
-  /** 样本门槛:不足则页面文案走「再爬几次就能看出趋势」 */
-  tooThinMinDays: 3,
-  tooThinMinSessions: 2,
+  /**
+   * 样本门槛,只按**窗口内的攀岩日数**判:
+   * < minDays → 不给评分(none);minDays ~ officialDays → 暂估(provisional);≥ officialDays → 正式(official)。
+   * 不再看「场次」——一天开几场由按日合并处理,不该影响评分可不可信。
+   */
+  ratingMinDays: 2,
+  ratingOfficialDays: 3,
 
   attemptsMin: 1,
   attemptsMax: 999,
@@ -197,11 +201,20 @@ export function dailyScores(sessions: Session[]): { date: string; score: number 
 
 // ===================== 个人评分 =====================
 
+/** 样本够不够撑起一个评分 */
+export type RatingConfidence = 'none' | 'provisional' | 'official';
+
 export interface RatingSample {
-  /** 窗口内没有记录时为 null,不是 0 */
+  /**
+   * 窗口内没有记录、或天数不足 ratingMinDays 时是 null,不是 0。
+   * 天数为 minDays ~ officialDays 之间时是「暂估」,UI 要标出来,不能当正式分。
+   */
   rating: number | null;
+  /** 算出来的值,不受样本门槛屏蔽。给「暂估」展示、调参工具和测试用;别直接当正式评分 */
+  value: number | null;
   /** 窗口内有效的攀岩日数 */
   days: number;
+  confidence: RatingConfidence;
   windowStart: string;
   windowEnd: string;
 }
@@ -250,15 +263,24 @@ export function ratingSample(sessions: Session[], endDate: string = toDateStr())
     .map((climbs) => scoreClimbs(climbs))
     .sort((a, b) => b - a);
 
-  if (dayScores.length === 0) {
-    return { rating: null, days: 0, windowStart, windowEnd };
+  const days = dayScores.length;
+  const confidence: RatingConfidence =
+    days >= SCORE_CONFIG.ratingOfficialDays ? 'official'
+      : days >= SCORE_CONFIG.ratingMinDays ? 'provisional'
+        : 'none';
+
+  if (days === 0) {
+    return { rating: null, value: null, days, confidence, windowStart, windowEnd };
   }
 
   const top = dayScores.slice(0, SCORE_CONFIG.ratingTopDays);
-  const sum = top.reduce((s, x) => s + x, 0);
+  const value = Math.round(top.reduce((s, x) => s + x, 0) / top.length);
   return {
-    rating: Math.round(sum / top.length),
-    days: dayScores.length,
+    // 天数不够时不给数字:1 天的「评分」就是那天的日分,拿它当水平分会误导
+    rating: confidence === 'none' ? null : value,
+    value,
+    days,
+    confidence,
     windowStart,
     windowEnd,
   };
@@ -291,9 +313,12 @@ export function currentRating(sessions: Session[]): number | null {
   return ratingAt(sessions, toDateStr());
 }
 
-/** 样本够不够支撑一个正式评分 */
+/** 样本等级:none 不给评分 / provisional 暂估 / official 正式 */
+export function ratingConfidence(sessions: Session[], endDate: string = toDateStr()): RatingConfidence {
+  return ratingSample(sessions, endDate).confidence;
+}
+
+/** 窗口内天数不足,连暂估都给不了 —— 页面走「再爬几次就能看出趋势」 */
 export function isTooThin(sessions: Session[]): boolean {
-  const sample = ratingSample(sessions);
-  const sessionCount = sessions.filter((s) => Array.isArray(s.climbs) && s.climbs.length > 0).length;
-  return sample.days < SCORE_CONFIG.tooThinMinDays || sessionCount < SCORE_CONFIG.tooThinMinSessions;
+  return ratingConfidence(sessions) === 'none';
 }

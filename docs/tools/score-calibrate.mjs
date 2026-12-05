@@ -127,10 +127,15 @@ try {
     const sample = ratingSample(sessions);
     const thin = isTooThin(sessions);
     console.log('');
-    console.log(`当前表现评分  ${rating === null ? 'null(窗口内没有记录)' : rating}`);
+    const label = { none: 'none(天数不足,不给评分)', provisional: 'provisional(暂估)', official: 'official(正式)' };
+    console.log(`当前表现评分  ${rating === null ? 'null' : rating}   样本 ${label[sample.confidence]}`);
     console.log(`  窗口        ${sample.windowStart} → ${sample.windowEnd}(近 ${SCORE_CONFIG.rollingWeeks} 周)`);
     console.log(`  有效攀岩日  ${sample.days} 天(取最好的 ${SCORE_CONFIG.ratingTopDays} 天平均)`);
-    console.log(`  样本        ${thin ? '偏薄 —— 页面会走「再爬几次就能看出趋势」' : '够用'}`);
+    if (sample.confidence === 'none') {
+      console.log(`  门槛        <${SCORE_CONFIG.ratingMinDays} 天不给评分,${SCORE_CONFIG.ratingMinDays}–${SCORE_CONFIG.ratingOfficialDays - 1} 天暂估,≥${SCORE_CONFIG.ratingOfficialDays} 天正式`);
+      if (sample.value !== null) console.log(`  原始值      ${sample.value}(仅供参考,页面不会显示)`);
+    }
+    if (thin) console.log('  提示        页面会走「再爬几次就能看出趋势」');
 
     // —— 周评分 ——
     console.log('');
