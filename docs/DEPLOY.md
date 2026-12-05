@@ -8,7 +8,7 @@
 - 环境变量 `SITE_URL=https://你的域名`(无尾斜杠)。用来生成微信/小红书分享卡片里的绝对图片地址,不设则分享预览没有图
 
 ## 已备好的配置
-- `public/_redirects`、`public/_headers`:Cloudflare Pages / Netlify 的 SPA 回退与缓存头
+- `wrangler.jsonc`:Cloudflare 的 SPA 回退(`not_found_handling: single-page-application`);`public/_headers`:缓存头
 - `vercel.json`:Vercel 的同等配置
 - 缓存策略:字体/带指纹资源一年强缓存;`index.html`、`sw.js`、`manifest` 不缓存(否则发版后手机拿旧版)
 
