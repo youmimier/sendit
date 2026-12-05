@@ -212,11 +212,16 @@ export function ruleMainGrade(sessions: Session[]): Insight | null {
   }
   evidence.push({ label: '覆盖难度', value: `${grades.size} 个级别` });
 
+  const nextRate = nextSends.length / Math.max(1, nextClimbs.length);
+
+  // 「下一级」说得多重,取决于你在那一级已经走多远 —— 拿下过半就别再喊「摸到门口」了
   const body = nextClimbs.length === 0
     ? `你的主战场是 ${gradeLabel(mainGrade)},${mainCount} 条完攀里占 ${pct(mainCount / sends.length)}。${gradeLabel(next)} 你还没碰过——看起来是时候上去试试了。`
-    : nextSends.length > 0
-      ? `你的主战场是 ${gradeLabel(mainGrade)},${mainCount} 条完攀里占 ${pct(mainCount / sends.length)}。${gradeLabel(next)} 你也拿下过 ${nextSends.length} 条,但花了 ${nextAttempts} 次尝试——看起来已经摸到门口了。`
-      : `你的主战场是 ${gradeLabel(mainGrade)},${mainCount} 条完攀里占 ${pct(mainCount / sends.length)}。${gradeLabel(next)} 你试了 ${nextAttempts} 次还没拿下——看起来下一级就是你的门槛线。`;
+    : nextSends.length === 0
+      ? `你的主战场是 ${gradeLabel(mainGrade)},${mainCount} 条完攀里占 ${pct(mainCount / sends.length)}。${gradeLabel(next)} 你试了 ${nextAttempts} 次还没拿下——看起来下一级就是你的门槛线。`
+      : nextRate >= 0.5
+        ? `你的主战场是 ${gradeLabel(mainGrade)},${mainCount} 条完攀里占 ${pct(mainCount / sends.length)}。${gradeLabel(next)} 你也拿下过 ${nextSends.length} 条(这一级完攀率 ${pct(nextRate)})——看起来 ${gradeLabel(mainGrade)} 已经不是什么难关了。`
+        : `你的主战场是 ${gradeLabel(mainGrade)},${mainCount} 条完攀里占 ${pct(mainCount / sends.length)}。${gradeLabel(next)} 你试了 ${nextClimbs.length} 条、拿下 ${nextSends.length} 条,花了 ${nextAttempts} 次尝试——看起来已经摸到门口了。`;
 
   return {
     id: 'main-grade',
@@ -498,6 +503,8 @@ export interface Report {
   /** 未按样本门槛屏蔽的计算值 */
   ratingValue: number | null;
   confidence: RatingConfidence;
+  /** 窗口内有效攀岩日数(同一天多场算一天) */
+  days: number;
   series: { weekStart: string; rating: number | null }[];
   insights: Insight[];
   /** 连暂估都给不了:页面只显示引导 */
@@ -534,6 +541,7 @@ export function buildReport(sessions: Session[]): Report {
     rating: sample.rating,
     ratingValue: sample.value,
     confidence: sample.confidence,
+    days: sample.days,
     series: ratingSeries(sessions),
     insights: collectInsights(sessions),
     tooThin: sample.confidence === 'none',
