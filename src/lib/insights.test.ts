@@ -322,6 +322,26 @@ describe('本月 vs 上月', () => {
     expect(insight.body).toContain('倍');
   });
 
+  it('次数差 ≥2 倍时,最高完攀掉了也不下「掉了」的判断(爬得少本来就碰不到更高的线)', () => {
+    const sessions = [
+      ...['02', '04', '06'].map((d) => session(`2025-06-${d}`, [climb('flash', 3, 1)])),
+      ...['01', '03', '05', '07', '09', '11'].map((d, i) =>
+        session(`2025-05-${d}`, [climb('flash', i === 0 ? 6 : 3, 1)])),
+    ];
+    const insight = ruleMonthCompare(sessions, '2025-06-20')!;
+    expect(insight).not.toBeNull();
+    expect(insight.body).not.toContain('掉到');
+  });
+
+  it('次数接近时,最高完攀掉了照常提示', () => {
+    const sessions = [
+      ...['02', '04', '06'].map((d) => session(`2025-06-${d}`, [climb('flash', 3, 1)])),
+      ...['01', '03', '05'].map((d, i) => session(`2025-05-${d}`, [climb('flash', i === 0 ? 6 : 3, 1)])),
+    ];
+    const insight = ruleMonthCompare(sessions, '2025-06-20')!;
+    expect(insight.body).toContain('掉到');
+  });
+
   it('次数接近、完攀率也接近 → 才可以说「差不多」', () => {
     const sessions = [
       ...['01', '03', '05'].map((d) => session(`2025-06-${d}`, [climb('flash', 4, 1)])),

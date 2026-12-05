@@ -466,17 +466,19 @@ export function ruleMonthCompare(sessions: Session[], today: string = toDateStr(
     : delta <= -INSIGHT_CONFIG.monthRateDeltaPp ? 'watch'
       : 'info';
 
+  // 次数差得太多时,「差不多」会盖掉真正重要的信息(量变了),
+  // 「最高完攀掉了」也解释不了:爬得少本来就更难碰到更高的线
+  const volumeMismatch = prevDays > 0
+    && (curDays / prevDays >= INSIGHT_CONFIG.monthVolumeRatio || prevDays / curDays >= INSIGHT_CONFIG.monthVolumeRatio);
+
   const harderUp = curHardest !== null && prevHardest !== null && curHardest > prevHardest;
-  const harderDown = curHardest !== null && prevHardest !== null && curHardest < prevHardest;
+  const harderDown = !volumeMismatch && curHardest !== null && prevHardest !== null && curHardest < prevHardest;
 
   const trend = harderUp ? `最高完攀从 ${gradeLabel(prevHardest)} 爬到 ${gradeLabel(curHardest)}。`
     : harderDown ? `最高完攀从 ${gradeLabel(prevHardest)} 掉到 ${gradeLabel(curHardest)},可能是这批线路的问题。`
       : '';
 
   const rateFlat = Math.abs(delta) < INSIGHT_CONFIG.monthRateDeltaPp;
-  // 次数差得太多时,「差不多」这句话会盖掉真正重要的信息(量变了)
-  const volumeMismatch = prevDays > 0
-    && (curDays / prevDays >= INSIGHT_CONFIG.monthVolumeRatio || prevDays / curDays >= INSIGHT_CONFIG.monthVolumeRatio);
 
   const verdict = rateFlat
     ? volumeMismatch
