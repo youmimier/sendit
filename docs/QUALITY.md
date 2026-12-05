@@ -43,7 +43,7 @@ export PATH=$HOME/.local/node/bin:$PATH
 # 1) 在你的 worktree 启动开发服务(端口:W1=5101 W2=5102 W3=5103 W4=5104)
 nohup npx vite --port 510N --host 127.0.0.1 > /tmp/vite-wN.log 2>&1 &  echo $! > /tmp/vite-wN.pid
 # 2) 截图:路由 输出文件 [数据: demo|empty] [整页: full]
-python3 /home/h-youmimier/code/sendit/docs/tools/shot.py http://127.0.0.1:510N/stats /tmp/wN-stats.png demo full
+python3 docs/tools/shot.py http://127.0.0.1:510N/stats /tmp/wN-stats.png demo full
 # 3) 用 Read 工具打开 png 检查;改完再截,直到满意
 # 4) 收工时 kill $(cat /tmp/vite-wN.pid)
 ```

@@ -1,6 +1,6 @@
 # V2 · W4 视频 — 交接文档
 
-分支 `feat/v2-video`(worktree `/home/h-youmimier/code/sendit-w4`)
+分支 `feat/v2-video`(worktree `../sendit-w4`)
 目录:`src/lib/videoStore.ts`(+ 测试)、`src/features/video/`、`src/pages/Videos/`
 任务书:`docs/briefs/V2-W4-video.md` · 契约:`docs/CONTRACTS.md` §10
 
@@ -204,8 +204,8 @@ createIdbBackend(factory?: IDBFactory): VideoBackend     // 第三个参数 back
 
 ```bash
 export PATH=$HOME/.local/node/bin:$PATH
-cd /home/h-youmimier/code/sendit-w4
+cd ../sendit-w4
 npx vite --port 5104 --host 127.0.0.1 &
-python3 /home/h-youmimier/code/sendit/docs/tools/shot.py http://127.0.0.1:5104/videos /tmp/v.png empty
+python3 docs/tools/shot.py http://127.0.0.1:5104/videos /tmp/v.png empty
 ```
 构造带封面的数据:在控制台用 `canvas.captureStream() + MediaRecorder` 生成 blob,或直接 `useStore.getState().addVideo({...})` 塞元数据(封面给一个 data URL)。
