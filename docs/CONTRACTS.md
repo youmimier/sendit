@@ -196,3 +196,12 @@ newVideoId(): string                                                 // 先取 i
 | 评分窗口 | `lib/score.ts`、`lib/insights.ts`、`pages/Insights/` |
 | 换线日历 | `pages/Calendar/`、`features/routes/`(只调用上面的 store 方法,不改 store) |
 - 需要新字段/新方法 → 写进交接文档提需求,不要自己改 `types.ts` / `store`。
+
+### 10.5 存储修订(主控,覆盖 10.2 / 10.3 中相关描述)
+实测发现:200 条视频元数据(含封面)使 `localStorage['sendit.v1']` 达到约 1.17M 字符,localStorage 写满时战绩会静默写失败。因此:
+- **`videos` 元数据不再进 localStorage**,改存 IndexedDB 库 `sendit-video-meta`(`lib/videoMeta.ts`)。`sendit.v1` 只含 sessions / routeSets / routes 等,加 200 条视频后仍约 48K 字符。
+- store 新增 `videosReady: boolean`:启动时异步读回元数据,读回前为 `false`。**相册页读回前必须显示加载中,不能当成「没有视频」**。浏览器不支持 IndexedDB 时 `videosReady` 初始即为 `true`,`videos` 只在内存。
+- 旧的 v2-dev 构建遗留在 localStorage 里的 `videos` 会在读回时与 IndexedDB 按 id 取并集,不丢。
+- 导出备份的 `videos` **去掉 `thumbDataUrl`**(200 条约 1MB),其余元数据保留;导入仍不从文件恢复视频(见 10.3)。
+- **存储写失败不再静默**:`localStorage` 写失败(含 `QuotaExceededError`)和视频元数据写失败,都会派发 `sendit:storage-error` 事件(`reportStorageError`),`layout/StorageWatcher` 弹出提示,本地写失败时引导去设置导出备份。内存里的数据不丢。
+- 设置页文案已写明「备份不含视频文件」。

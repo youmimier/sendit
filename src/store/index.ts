@@ -1,8 +1,9 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Climb, ClimbResult, Grade, Route, RouteSet, Session, VideoClip } from '@/types';
 import { toDateStr } from '@/lib/date';
 import { generateDemoSessions } from '@/lib/seed';
+import { loadVideoMeta, saveVideoMeta, videoMetaSupported } from '@/lib/videoMeta';
 
 // Store 契约 —— 见 docs/CONTRACTS.md §4。冻结:只用不改。
 
@@ -15,7 +16,9 @@ interface State {
   // —— V2 增补(只增不改)——
   routeSets: RouteSet[];
   routes: Route[];
-  videos: VideoClip[]; // 仅元数据;文件本体在 IndexedDB
+  videos: VideoClip[]; // 仅元数据;文件本体在 IndexedDB,元数据本身也存 IndexedDB(不进 localStorage)
+  /** videos 是否已从 IndexedDB 读回。false 时相册页应显示加载中,别当成「没有视频」 */
+  videosReady: boolean;
 
   startSession(init?: { date?: string; gym?: string }): string;
   endSession(id: string): void;
@@ -92,6 +95,29 @@ function isValidSession(s: any): s is Session {
   return s && typeof s.id === 'string' && typeof s.date === 'string' && typeof s.startedAt === 'number' && Array.isArray(s.climbs);
 }
 
+/** localStorage / IndexedDB 写失败时广播,AppShell 监听并提示用户去导出备份 */
+export const STORAGE_ERROR_EVENT = 'sendit:storage-error';
+
+export function reportStorageError(where: 'local' | 'video-meta', err: unknown) {
+  if (typeof window === 'undefined') return;
+  const name = (err as { name?: string } | null)?.name ?? '';
+  const quota = name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED';
+  window.dispatchEvent(new CustomEvent(STORAGE_ERROR_EVENT, { detail: { where, quota } }));
+}
+
+/** 包一层 localStorage:写失败不抛(否则 zustand 会静默吞掉),改为广播事件 */
+const safeLocalStorage = {
+  getItem: (k: string) => localStorage.getItem(k),
+  setItem: (k: string, v: string) => {
+    try {
+      localStorage.setItem(k, v);
+    } catch (err) {
+      reportStorageError('local', err);
+    }
+  },
+  removeItem: (k: string) => localStorage.removeItem(k),
+};
+
 export const useStore = create<State>()(
   persist(
     (set, get) => ({
@@ -101,6 +127,7 @@ export const useStore = create<State>()(
       routeSets: [],
       routes: [],
       videos: [],
+      videosReady: !videoMetaSupported(),
 
       startSession(init) {
         const { sessions, activeSessionId } = get();
@@ -186,8 +213,10 @@ export const useStore = create<State>()(
       exportJSON() {
         const { sessions, lastGrade, routeSets, routes, videos } = get();
         // version 2 = V2 增补。videos 只有元数据,不含视频文件本体(太大),恢复时见 importJSON
+        // 备份里的 videos 去掉封面(thumbDataUrl):200 条封面约 1MB,而导入时本来就不从文件恢复视频
+        const videosLite = videos.map(({ thumbDataUrl: _t, ...rest }) => rest);
         return JSON.stringify(
-          { app: 'sendit', version: 2, exportedAt: Date.now(), lastGrade, sessions, routeSets, routes, videos },
+          { app: 'sendit', version: 2, exportedAt: Date.now(), lastGrade, sessions, routeSets, routes, videos: videosLite },
           null, 2,
         );
       },
@@ -283,14 +312,36 @@ export const useStore = create<State>()(
     }),
     {
       name: 'sendit.v1',
-      // 老用户本地没有 routeSets/routes/videos:persist 合并时保留初始值 [],无需迁移
+      storage: createJSONStorage(() => safeLocalStorage),
+      // 老用户本地没有 routeSets/routes:persist 合并时保留初始值 [],无需迁移。
+      // videos 不在这里:它走 IndexedDB(见文件末尾的 hydrate / subscribe)
       partialize: (s) => ({
         sessions: s.sessions, activeSessionId: s.activeSessionId, lastGrade: s.lastGrade,
-        routeSets: s.routeSets, routes: s.routes, videos: s.videos,
+        routeSets: s.routeSets, routes: s.routes,
       }),
     },
   ),
 );
+
+// ---- 视频元数据:IndexedDB 持久化 ----
+// 启动时异步读回;读回前不写(避免用空数组覆盖掉库里的数据)。
+// 兼容旧的 v2-dev 构建:若 localStorage 里残留 videos,会被 persist 合并进来,读回后按 id 并集再写入 IndexedDB。
+if (typeof window !== 'undefined' && videoMetaSupported()) {
+  void loadVideoMeta().then((stored) => {
+    const mem = useStore.getState().videos;
+    const ids = new Set(mem.map((v) => v.id));
+    const merged = [...mem, ...(stored ?? []).filter((v) => !ids.has(v.id))].sort(byVideoDesc);
+    useStore.setState({ videos: merged, videosReady: true });
+    // 读回之后才开始监听变化并落盘
+    let last = useStore.getState().videos;
+    useStore.subscribe((st) => {
+      if (st.videos === last) return;
+      last = st.videos;
+      saveVideoMeta(st.videos).catch((err) => reportStorageError('video-meta', err));
+    });
+    if (stored === null && mem.length > 0) saveVideoMeta(merged).catch((err) => reportStorageError('video-meta', err));
+  });
+}
 
 // 开发调试:控制台 window.__store.getState().loadDemo()
 if (typeof window !== 'undefined') (window as any).__store = useStore;

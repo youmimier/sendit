@@ -213,3 +213,44 @@ describe('V2 增补:换线 / 线路 / 视频', () => {
     expect(S().videos).toEqual([]);
   });
 });
+
+describe('V2 存储:视频元数据不进 localStorage;写失败会广播', () => {
+  beforeEach(() => S().clearAll());
+
+  it('persist 的 localStorage 内容里不含 videos', () => {
+    const sid = S().startSession();
+    S().addVideo({ id: 'v1', sessionId: sid, sizeBytes: 1, mime: 'video/mp4', thumbDataUrl: 'data:image/jpeg;base64,' + 'A'.repeat(5000) });
+    const raw = mem.get('sendit.v1') ?? '';
+    expect(raw).not.toContain('thumbDataUrl');
+    expect(raw).not.toContain('"videos"');
+    expect(JSON.parse(raw).state.sessions).toHaveLength(1);
+  });
+
+  it('导出的备份里 videos 去掉封面,但保留元数据', () => {
+    const sid = S().startSession();
+    S().addVideo({ id: 'v1', sessionId: sid, sizeBytes: 123, mime: 'video/mp4', thumbDataUrl: 'data:image/jpeg;base64,' + 'A'.repeat(5000) });
+    const out = JSON.parse(S().exportJSON());
+    expect(out.videos).toHaveLength(1);
+    expect(out.videos[0].sizeBytes).toBe(123);
+    expect(out.videos[0]).not.toHaveProperty('thumbDataUrl');
+    expect(S().videos[0].thumbDataUrl).toBeTruthy(); // 内存里的没被动
+  });
+
+  it('localStorage 写满(QuotaExceededError)不抛,并广播 storage-error', () => {
+    const events: any[] = [];
+    const g = globalThis as any;
+    g.window = g.window ?? { dispatchEvent: (e: any) => events.push(e), addEventListener() {} };
+    g.CustomEvent = g.CustomEvent ?? class { type: string; detail: any; constructor(t: string, i: any) { this.type = t; this.detail = i?.detail } };
+    const realSet = g.localStorage.setItem;
+    g.localStorage.setItem = () => { const e: any = new Error('full'); e.name = 'QuotaExceededError'; throw e; };
+    try {
+      expect(() => { const id = S().startSession(); S().addClimb(id, { grade: 3, attempts: 1, result: 'flash' }); }).not.toThrow();
+      expect(S().sessions[0].climbs).toHaveLength(1); // 内存里的数据还在
+    } finally {
+      g.localStorage.setItem = realSet;
+    }
+    expect(events.length).toBeGreaterThan(0);
+    expect(events[0].type).toBe('sendit:storage-error');
+    expect(events[0].detail).toMatchObject({ where: 'local', quota: true });
+  });
+});
