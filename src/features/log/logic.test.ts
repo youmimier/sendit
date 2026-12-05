@@ -51,6 +51,12 @@ describe('录入草稿:UI 层不产生非法组合', () => {
     expect(toNewClimb(createDraft(3))).toBeNull();
   });
 
+  it('toNewClimb 带上 routeId,没挂线路时不写这个字段', () => {
+    const base = { ...createDraft(5), result: 'send' as const, attempts: 2 };
+    expect(toNewClimb({ ...base, routeId: 'r1' })?.routeId).toBe('r1');
+    expect(toNewClimb(base)).not.toHaveProperty('routeId');
+  });
+
   it('toNewClimb 修正非法数据并丢弃空字段', () => {
     const d = { ...createDraft(3), result: 'flash' as const, attempts: 7, name: '  黄线  ', note: '   ' };
     expect(toNewClimb(d)).toEqual({ grade: 3, result: 'flash', attempts: 1, name: '黄线' });

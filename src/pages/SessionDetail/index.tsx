@@ -19,6 +19,7 @@ import {
   sessionStats,
   useDemoPreview,
 } from '@/features/log';
+import SessionFilmStrip from '@/features/video/SessionFilmStrip';
 import s from './SessionDetailPage.module.css';
 
 export default function SessionDetailPage() {
@@ -193,6 +194,8 @@ export default function SessionDetailPage() {
           ))}
         </div>
       )}
+
+      <SessionFilmStrip session={session} />
 
       {editing ? (
         <ClimbEditor

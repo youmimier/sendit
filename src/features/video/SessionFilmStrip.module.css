@@ -1,0 +1,58 @@
+.wrap { margin: 20px 0 4px; }
+.head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.title { margin: 0; font-family: var(--f-cn-display); font-weight: 400; font-size: 20px; color: var(--c-paper); }
+.hint { font-family: var(--f-mono); font-size: 9px; color: var(--c-grey); }
+
+/* 横向滚动;上下留白给拍立得的旋转和硬阴影,不被 overflow 裁掉 */
+.strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 8px 6px 12px;
+  margin: 0 -6px;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+}
+.card {
+  flex: 0 0 auto;
+  width: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 6px 7px;
+  background: var(--c-paper);
+  color: var(--c-black);
+  border: 3px solid var(--c-black);
+  box-shadow: var(--shadow-hard-sm);
+  text-align: left;
+  scroll-snap-align: start;
+  min-height: 44px;
+}
+.card:active { box-shadow: none; }
+.thumb { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; background: var(--c-ink); overflow: hidden; }
+.img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fallback { display: grid; place-items: center; width: 100%; height: 100%; }
+.dur {
+  position: absolute; right: 4px; bottom: 4px;
+  font-family: var(--f-mono); font-style: normal; font-size: 10px;
+  padding: 1px 5px; background: var(--c-black); color: var(--c-paper);
+}
+.sub { font-family: var(--f-mono); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.add {
+  flex: 0 0 auto;
+  width: 96px;
+  min-height: 44px;
+  align-self: stretch;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border: 3px dashed rgba(242, 238, 227, 0.4);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--c-neon);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.add:disabled { opacity: 0.4; }
+.add:active:not(:disabled) { background: rgba(198, 255, 0, 0.12); }
+.plus { font-family: var(--f-display); font-size: 30px; line-height: 1; }

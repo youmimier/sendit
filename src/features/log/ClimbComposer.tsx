@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Climb } from '@/types';
 import type { NewClimb } from '@/store';
 import Button from '@/ui/Button';
+import Sheet from '@/ui/Sheet';
 import SegmentedResult from '@/ui/SegmentedResult';
 import Stepper from '@/ui/Stepper';
 import {
@@ -13,6 +14,8 @@ import {
   toNewClimb,
   type ClimbDraft,
 } from './logic';
+import { RoutePicker } from '@/features/routes';
+import { useStore } from '@/store';
 import { DotsIcon, GradeChips, HoldColorPicker } from './ui';
 import s from './ClimbComposer.module.css';
 
@@ -26,15 +29,19 @@ export interface ClimbComposerProps {
   /** 长按「记上去」= 复制上一条 */
   onCopyLast: (climb: Climb) => void;
   initialGrade: number;
+  /** 当前岩馆,用来只列这家馆墙上的线路 */
+  gym?: string;
 }
 
 /**
  * 底部固定录入面板。主路径:难度(默认 lastGrade)→ 结果 → 记上去,最多 3 击。
  * 不变量由 logic.ts 保证:FLASH 恒 1 次,完攀恒 ≥2 次。
  */
-export default function ClimbComposer({ lastClimb, onSubmit, onCopyLast, initialGrade }: ClimbComposerProps) {
+export default function ClimbComposer({ lastClimb, onSubmit, onCopyLast, initialGrade, gym }: ClimbComposerProps) {
+  const routes = useStore((st) => st.routes);
   const [draft, setDraft] = useState<ClimbDraft>(() => createDraft(initialGrade));
   const [moreOpen, setMoreOpen] = useState(false);
+  const [routeOpen, setRouteOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const noticeTimer = useRef<number | null>(null);
   const pressTimer = useRef<number | null>(null);
@@ -63,6 +70,24 @@ export default function ClimbComposer({ lastClimb, onSubmit, onCopyLast, initial
     setDraft(createDraft(payload.grade));
     setMoreOpen(false);
     setNotice(null);
+  };
+
+  /** 选线路:顺手带上难度 / 颜色 / 名字,少点几下;再点一次取消挂载 */
+  const pickRoute = (routeId: string | null) => {
+    if (!routeId) {
+      setDraft((d) => ({ ...d, routeId: undefined }));
+      return;
+    }
+    const r = routes.find((x) => x.id === routeId);
+    if (!r) return;
+    setRouteOpen(false);
+    setDraft((d) => ({
+      ...d,
+      routeId,
+      grade: r.grade,
+      holdColor: r.holdColor ?? d.holdColor,
+      name: r.label,
+    }));
   };
 
   const clearPress = () => {
@@ -132,6 +157,26 @@ export default function ClimbComposer({ lastClimb, onSubmit, onCopyLast, initial
               onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
             />
           </label>
+          <div className={s.field}>
+            <span className={s.fieldLabel}>挂到哪条线(可选,来自「换线日历」)</span>
+            <button type="button" className={s.routeBtn} onClick={() => setRouteOpen(true)}>
+              <span className={s.routeBtnText}>
+                {draft.routeId ? `已挂:${routes.find((x) => x.id === draft.routeId)?.label ?? '这条线'}` : '选一条线路 ›'}
+              </span>
+              {draft.routeId ? (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  className={s.routeClear}
+                  aria-label="取消挂线路"
+                  onClick={(e) => { e.stopPropagation(); pickRoute(null); }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); pickRoute(null); } }}
+                >
+                  ×
+                </span>
+              ) : null}
+            </button>
+          </div>
           <HoldColorPicker value={draft.holdColor} onChange={(c) => setDraft((d) => ({ ...d, holdColor: c }))} />
           <label className={s.field}>
             <span className={s.fieldLabel}>备注(可选)</span>
@@ -173,6 +218,9 @@ export default function ClimbComposer({ lastClimb, onSubmit, onCopyLast, initial
           <DotsIcon size={22} />
         </button>
       </div>
+      <Sheet open={routeOpen} title="挂到哪条线" subtitle={gym ? `${gym} · 墙上现有的线` : '墙上现有的线'} onClose={() => setRouteOpen(false)}>
+        <RoutePicker gym={gym} value={draft.routeId ?? null} onPick={pickRoute} />
+      </Sheet>
     </section>
   );
 }
