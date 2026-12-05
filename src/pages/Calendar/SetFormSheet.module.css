@@ -1,0 +1,95 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-2);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.label {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgba(11, 11, 11, 0.55);
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--sp-3);
+  border: 3px solid var(--c-black);
+  border-radius: var(--r-sm);
+  background: var(--c-white);
+  color: var(--c-black);
+  font-family: var(--f-body);
+  font-size: 15px;
+  font-weight: 700;
+  appearance: none;
+}
+
+.input:focus-visible {
+  outline: 3px solid var(--c-blue);
+  outline-offset: 1px;
+}
+
+.input::placeholder {
+  font-weight: 400;
+  color: rgba(11, 11, 11, 0.35);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 0 4px;
+}
+
+.dateRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+
+.clearDate {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 var(--sp-2);
+  border: 0;
+  background: transparent;
+  color: var(--c-blue);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border: 3px solid var(--c-black);
+  border-radius: var(--r-sm);
+  background: var(--c-orange);
+  color: var(--c-black);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.footer {
+  display: flex;
+  gap: var(--sp-2);
+  width: 100%;
+}
+
+.footer > button {
+  flex: 1 1 0;
+  min-width: 0;
+}
