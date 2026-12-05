@@ -259,7 +259,10 @@ currentRating(sessions: Session[]): number | null
 
 ## 12. 改动范围
 
-- 新增 `src/lib/score.ts` + `src/lib/score.test.ts`
-- 新增 `docs/tools/score-calibrate.ts`(读 `sendit-*.json`,打印每场分与周评分)
+- 新增 `src/lib/score.ts` + `src/lib/score.test.ts` ✅
+- 新增 `docs/tools/score-calibrate.mjs`(读 `sendit-*.json`,打印每场分与周评分)✅
+  - 用法:`node docs/tools/score-calibrate.mjs ~/Downloads/sendit-2025-03-01.json`
+  - 调参:`--dailyClimbLimit=3 --ratingTopDays=8 --sendCoefDecay=0.2`,可反复试算对比
+  - 用 vite 的 `ssrLoadModule` 加载**真的** `score.ts`,公式只有一份,不会和代码漂移;不需要装任何依赖
 - **不动** `types.ts` / `store/index.ts` / `routes.tsx` / `BottomNav` / `stats.ts`
 - 不新增依赖
