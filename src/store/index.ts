@@ -19,6 +19,11 @@ interface State {
   videos: VideoClip[]; // 仅元数据;文件本体在 IndexedDB,元数据本身也存 IndexedDB(不进 localStorage)
   /** videos 是否已从 IndexedDB 读回。false 时相册页应显示加载中,别当成「没有视频」 */
   videosReady: boolean;
+  /**
+   * 读回的结果:'pending' 还没读完;'ok' 读回成功(videos 为空就是真的没有);
+   * 'failed' 读回失败(videos 为空不可信,**绝不能据此清理视频文件**)。
+   */
+  videosLoad: 'pending' | 'ok' | 'failed';
 
   startSession(init?: { date?: string; gym?: string }): string;
   endSession(id: string): void;
@@ -128,6 +133,7 @@ export const useStore = create<State>()(
       routes: [],
       videos: [],
       videosReady: !videoMetaSupported(),
+      videosLoad: videoMetaSupported() ? 'pending' : 'failed',
 
       startSession(init) {
         const { sessions, activeSessionId } = get();
@@ -331,7 +337,7 @@ if (typeof window !== 'undefined' && videoMetaSupported()) {
     const mem = useStore.getState().videos;
     const ids = new Set(mem.map((v) => v.id));
     const merged = [...mem, ...(stored ?? []).filter((v) => !ids.has(v.id))].sort(byVideoDesc);
-    useStore.setState({ videos: merged, videosReady: true });
+    useStore.setState({ videos: merged, videosReady: true, videosLoad: stored === null ? 'failed' : 'ok' });
     // 读回之后才开始监听变化并落盘
     let last = useStore.getState().videos;
     useStore.subscribe((st) => {

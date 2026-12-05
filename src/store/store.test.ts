@@ -254,3 +254,10 @@ describe('V2 存储:视频元数据不进 localStorage;写失败会广播', () =
     expect(events[0].detail).toMatchObject({ where: 'local', quota: true });
   });
 });
+
+describe('V2 存储:videosLoad 区分「读回成功但为空」与「读回失败」', () => {
+  it('初始/不支持 IndexedDB 的环境:不是 ok(node 无 indexedDB → failed),清理方不得据此动手', () => {
+    expect(['pending', 'failed']).toContain(S().videosLoad);
+    expect(S().videosLoad).not.toBe('ok');
+  });
+});

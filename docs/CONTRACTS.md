@@ -205,3 +205,5 @@ newVideoId(): string                                                 // 先取 i
 - 导出备份的 `videos` **去掉 `thumbDataUrl`**(200 条约 1MB),其余元数据保留;导入仍不从文件恢复视频(见 10.3)。
 - **存储写失败不再静默**:`localStorage` 写失败(含 `QuotaExceededError`)和视频元数据写失败,都会派发 `sendit:storage-error` 事件(`reportStorageError`),`layout/StorageWatcher` 弹出提示,本地写失败时引导去设置导出备份。内存里的数据不丢。
 - 设置页文案已写明「备份不含视频文件」。
+
+**10.5 补充**:store 另有 `videosLoad: 'pending' | 'ok' | 'failed'`。`videosReady=true` 只代表「读回流程结束」,**不代表 `videos` 为空是可信的**:读回失败时 `videosReady=true`、`videos=[]`、`videosLoad='failed'`。任何会「据 videos 删文件」的逻辑,必须要求 `videosLoad==='ok'`。视频窗口现有的「有效集合为空不清」是更保守的兜底,可保留。
