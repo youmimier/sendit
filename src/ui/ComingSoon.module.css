@@ -1,0 +1,34 @@
+.page {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--sp-5) var(--page-pad) var(--sp-6);
+}
+.kicker {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  color: var(--c-neon);
+}
+.title {
+  margin: 2px 0 var(--sp-3);
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: clamp(54px, 16vw, 70px);
+  line-height: 0.92;
+  color: var(--c-paper);
+}
+.note {
+  margin: 0 0 var(--sp-4);
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(242, 238, 227, 0.75);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-neon);
+}

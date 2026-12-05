@@ -10,6 +10,9 @@ import SessionDetailPage from '@/pages/SessionDetail';
 import StatsPage from '@/pages/Stats';
 import BadgesPage from '@/pages/Badges';
 import ReportPage from '@/pages/Report';
+import CalendarPage from '@/pages/Calendar';
+import VideosPage from '@/pages/Videos';
+import InsightsPage from '@/pages/Insights';
 
 // W1 设计系统验收页(不进底部导航)。懒加载成独立 chunk,不影响首屏包体积。
 const DevUiPage = lazy(() => import('@/ui/dev/UiShowcase'));
@@ -25,6 +28,9 @@ export const router = createBrowserRouter([
       { path: '/badges', element: <BadgesPage /> },
       { path: '/session/:id', element: <SessionDetailPage /> },
       { path: '/report/:ym', element: <ReportPage /> },
+      { path: '/calendar', element: <CalendarPage /> },
+      { path: '/videos', element: <VideosPage /> },
+      { path: '/insights', element: <InsightsPage /> },
       { path: '/settings', element: <SettingsPage /> },
       { path: '/dev/ui', element: <Suspense fallback={null}><DevUiPage /></Suspense> },
     ],

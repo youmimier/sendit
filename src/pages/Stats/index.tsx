@@ -10,6 +10,8 @@ import TrendChart from '@/features/charts/TrendChart';
 import GrowthLine from '@/features/charts/GrowthLine';
 import Heatmap from '@/features/charts/Heatmap';
 import BadgeIcon from '@/features/badges/BadgeIcon';
+import SubNav from '@/ui/SubNav';
+import { evaluate } from '@/lib/achievements';
 import ConfirmDialog from '@/ui/ConfirmDialog';
 import Sheet from '@/ui/Sheet';
 import { weekdayCn } from '@/lib/date';
@@ -38,6 +40,8 @@ export default function StatsPage() {
   const st = useMemo(() => streaks(sessions), [sessions]);
 
   const hasData = sessions.length > 0;
+  const badgeStates = useMemo(() => evaluate(sessions), [sessions]);
+  const badgeHint = `${badgeStates.filter((b) => b.unlocked).length}/${badgeStates.length}`;
   const daySessions = useMemo(
     () => (pickedDay ? sessions.filter((x) => x.date === pickedDay) : []),
     [sessions, pickedDay],
@@ -56,6 +60,13 @@ export default function StatsPage() {
         <span className={styles.heroKicker}>SEND IT. / STATS</span>
         <h1 className={styles.title}>数据</h1>
         <p className={styles.sub}>岩壁不说谎。你练了多少,它都记着。</p>
+        <SubNav
+          label="数据页入口"
+          items={[
+            { to: '/insights', label: '分析报告' },
+            { to: '/badges', label: '徽章', hint: badgeHint },
+          ]}
+        />
       </header>
 
       {!hasData && (

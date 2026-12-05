@@ -4,6 +4,7 @@ import { useStore } from '@/store';
 import { monthCn, monthEn, splitYM } from '@/lib/date';
 import Button from '@/ui/Button';
 import Chip from '@/ui/Chip';
+import SubNav from '@/ui/SubNav';
 import { useDemoPreview } from '@/features/log';
 import SessionTicket from './SessionTicket';
 import { HISTORY_FILTERS, filterSessions, groupByMonth, type HistoryFilter } from './filters';
@@ -27,6 +28,7 @@ export default function HistoryPage() {
         <p className={s.sub}>
           {sessions.length} 次攀岩 · {climbTotal} 条线路
         </p>
+        <SubNav label="历史页入口" items={[{ to: '/calendar', label: '换线日历' }]} />
       </header>
 
       <div className={s.filters} role="group" aria-label="筛选攀岩记录">
