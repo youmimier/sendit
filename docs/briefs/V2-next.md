@@ -22,6 +22,15 @@
 4. 注意:记录页已经接了 `RoutePicker`(见 `src/features/log/ClimbComposer.tsx`),改它的 props 或行为前先看那边怎么用;**不要改 `features/log/`**。
 验收:`logic.test.ts` 补解析的边界(空行、全角空格、未知颜色、V 级越界、超长);小屏 375×667 截图确认弹层不超视口。
 
+#### T2 追加单 · 月历未来日期看不清(T3 体检 P1,主控 2026-12-05 派工)
+分支:从最新 `origin/v2-dev` 拉**新分支**(不要再用已合并的 `feat/v2-cal-2`)。目录同 T2(`src/pages/Calendar/`)。
+- **现象**:`/calendar` 里未来日期的数字对比度只有 **1.83:1** —— `rgba(242,238,227,.42)` 又叠了 `.future{opacity:.5}`,在深底上 15–31 号基本读不出来。axe 在 `/calendar` 抓到 20 格同因。
+- **涉及文件**:`src/pages/Calendar/MonthGrid.module.css`(`.num`、`.future`)、`src/pages/Calendar/MonthGrid.tsx`。
+- **复现**:`/calendar` → `window.__calSeed('multi')` → reload,看 12/15 之后的日期数字。
+- **这一处不等 P2 的 muted 档位、先单独修**(主控已定);但别写成魔法色值,用现有 token,确实缺档位就写进交接文档提需求。
+- 验收:375×812 截图里未来日期肉眼可读;axe 在 `/calendar` 的 `color-contrast` 里不再有 `.num` 相关条目;其它日历样式与 `prefers-reduced-motion` 不回退。
+- 背景:报告全文见 `docs/handoff/v2-audit.md`(P1)。
+
 ## 第二批(等第一批合并后再开)
 
 ### T3 · 质量体检(评分窗口 `sendit-6b`,只读 + 报告,不改代码)
