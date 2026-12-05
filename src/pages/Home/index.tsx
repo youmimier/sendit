@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { currentYM, monthCn, monthEn, splitYM, toDateStr, weekdayCn } from '@/lib/date';
@@ -12,6 +12,7 @@ import Scribble from '@/ui/Scribble';
 import Sticker from '@/ui/Sticker';
 import Tape from '@/ui/Tape';
 import TornEdge from '@/ui/TornEdge';
+import ConfirmDialog from '@/ui/ConfirmDialog';
 import { useToast } from '@/ui/Toast';
 import s from './Home.module.css';
 
@@ -33,6 +34,7 @@ export default function HomePage() {
   const loadDemo = useStore((st) => st.loadDemo);
   const navigate = useNavigate();
   const toast = useToast();
+  const [demoAsk, setDemoAsk] = useState(false);
 
   const ym = currentYM();
   const stat = useMemo(() => monthStats(sessions, ym), [sessions, ym]);
@@ -47,7 +49,8 @@ export default function HomePage() {
     navigate('/log');
   };
 
-  const onDemo = () => {
+  const onDemoConfirm = () => {
+    setDemoAsk(false);
     loadDemo();
     toast('演示数据已载入 · 随便逛', { tone: 'orange' });
   };
@@ -237,7 +240,7 @@ export default function HomePage() {
               先从「开始攀岩」记第一条,或者先看看演示数据长什么样。
             </p>
             <div className={s.emptyActions}>
-              <Button variant="orange" size="md" shadow="black" onClick={onDemo}>先看演示数据</Button>
+              <Button variant="orange" size="md" shadow="black" onClick={() => setDemoAsk(true)}>先看演示数据</Button>
             </div>
             <Tape angle={-6} width={78} style={{ bottom: -12, right: 26 }} />
           </Card>
@@ -252,6 +255,15 @@ export default function HomePage() {
           <Link to="/settings" className={s.footLink}>导出 / 设置 →</Link>
         </div>
       </footer>
+
+      <ConfirmDialog
+        open={demoAsk}
+        title="载入演示数据?"
+        message="会用一份 16 周的示例战绩替换掉当前记录。想留着的话,先去设置里导出。"
+        confirmText="载入演示"
+        onCancel={() => setDemoAsk(false)}
+        onConfirm={onDemoConfirm}
+      />
     </div>
   );
 }

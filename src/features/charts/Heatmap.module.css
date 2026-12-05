@@ -82,3 +82,16 @@
     animation: none;
   }
 }
+
+/* 可点:有记录的格子给手指反馈;空白日保持默认光标 */
+.pickable .cell[data-has='1'] {
+  cursor: pointer;
+  transition: transform 90ms linear;
+}
+.pickable .cell[data-has='1']:active {
+  transform: scale(0.8);
+}
+.pickable .cell[data-has='1']:focus-visible {
+  outline: 2px solid var(--c-paper);
+  outline-offset: 2px;
+}

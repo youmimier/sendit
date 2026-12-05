@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import {
   totals, gradeDistribution, monthlyBuckets, progressSeries, heatmap, streaks,
@@ -10,6 +10,10 @@ import TrendChart from '@/features/charts/TrendChart';
 import GrowthLine from '@/features/charts/GrowthLine';
 import Heatmap from '@/features/charts/Heatmap';
 import BadgeIcon from '@/features/badges/BadgeIcon';
+import ConfirmDialog from '@/ui/ConfirmDialog';
+import Sheet from '@/ui/Sheet';
+import { weekdayCn } from '@/lib/date';
+import { useToast } from '@/ui/Toast';
 import styles from './Stats.module.css';
 
 const pct = (r: number) => `${Math.round(r * 100)}%`;
@@ -18,6 +22,12 @@ export default function StatsPage() {
   const sessions = useStore((s) => s.sessions);
   const [months, setMonths] = useState<number>(6);
   const [selGrade, setSelGrade] = useState<number | null>(null);
+  const [demoAsk, setDemoAsk] = useState(false);
+  /** 点中的日期;当天多场时弹出列表让用户选 */
+  const [pickedDay, setPickedDay] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const loadDemo = useStore((st) => st.loadDemo);
+  const toast = useToast();
 
   const t = useMemo(() => totals(sessions), [sessions]);
   const dist = useMemo(() => gradeDistribution(sessions), [sessions]);
@@ -28,6 +38,16 @@ export default function StatsPage() {
   const st = useMemo(() => streaks(sessions), [sessions]);
 
   const hasData = sessions.length > 0;
+  const daySessions = useMemo(
+    () => (pickedDay ? sessions.filter((x) => x.date === pickedDay) : []),
+    [sessions, pickedDay],
+  );
+  /** 点日历:当天只有一场 → 直接进详情;多场 → 弹选择列表 */
+  const onPickDay = (date: string) => {
+    const list = sessions.filter((x) => x.date === date);
+    if (list.length === 1) navigate(`/session/${list[0].id}`);
+    else if (list.length > 1) setPickedDay(date);
+  };
   const selected = selGrade === null ? null : dist.find((d) => d.grade === selGrade) ?? null;
 
   return (
@@ -47,7 +67,7 @@ export default function StatsPage() {
             <button
               type="button"
               className={styles.btnGhost}
-              onClick={() => useStore.getState().loadDemo()}
+              onClick={() => setDemoAsk(true)}
             >
               载入演示数据
             </button>
@@ -177,7 +197,8 @@ export default function StatsPage() {
           </div>
           <span className={styles.sectionMeta}>近 12 周</span>
         </div>
-        <Heatmap cells={heat} />
+        <Heatmap cells={heat} onPickDay={onPickDay} />
+        <p className={styles.detail}>点亮着的岩点,看那天爬了什么</p>
       </section>
 
       {/* 连击 */}
@@ -196,6 +217,47 @@ export default function StatsPage() {
       </section>
 
       <p className={styles.footnote}>数据都存在这台设备上 · 没有上传过任何地方</p>
+
+      <ConfirmDialog
+        open={demoAsk}
+        title="载入演示数据?"
+        message="会用一份 16 周的示例战绩替换掉当前记录。想留着的话,先去设置里导出。"
+        confirmText="载入演示"
+        onCancel={() => setDemoAsk(false)}
+        onConfirm={() => {
+          setDemoAsk(false);
+          loadDemo();
+          toast('演示数据已载入 · 随便逛', { tone: 'orange' });
+        }}
+      />
+
+      <Sheet
+        open={pickedDay !== null && daySessions.length > 1}
+        onClose={() => setPickedDay(null)}
+        title={pickedDay ? `${pickedDay} · ${weekdayCn(pickedDay)}` : ''}
+        subtitle={`这天去了 ${daySessions.length} 次,看哪一次?`}
+      >
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
+          {daySessions.map((x) => {
+            const sends = x.climbs.filter((c) => c.result !== 'project').length;
+            return (
+              <li key={x.id}>
+                <button
+                  type="button"
+                  onClick={() => { setPickedDay(null); navigate(`/session/${x.id}`); }}
+                  style={{
+                    width: '100%', minHeight: 56, padding: '10px 14px', textAlign: 'left',
+                    border: '3px solid var(--c-black)', background: 'var(--c-white)', color: 'var(--c-black)',
+                    boxShadow: 'var(--shadow-hard-sm)', fontFamily: 'var(--f-body)', fontWeight: 700,
+                  }}
+                >
+                  {x.gym ?? '未命名岩馆'} · {x.climbs.length} 条 · 完攀 {sends}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </Sheet>
     </div>
   );
 }
