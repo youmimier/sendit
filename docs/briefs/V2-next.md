@@ -1,0 +1,44 @@
+# V2 收尾 · 下一批任务单(主控维护)
+
+**基线**:`v2-dev`(含视频、评分、换线日历三块 + 记录页/详情页接入)。每个窗口从最新 `origin/v2-dev` 拉**新分支**,不要在旧的 `feat/v2-*` 分支上接着改。
+**通用规矩**:先读 `docs/QUALITY.md`、`docs/CONTRACTS.md` §10/10.5。只动自己目录;缺 API 写进交接文档。`types.ts`、`store/index.ts`、`routes.tsx`、`BottomNav` 归主控。门禁:`tsc` 干净、`npm run build` 无 warning、`npm test` 全绿。窗口只在自己的分支提交,**不推 `main`**。
+**预算**:截图克制,合成联系图看;卡住两轮就写进交接文档并停下来问主控。
+
+## 第一批(互不重叠,可同时开)
+
+### T1 · 视频窗口(`sendit-de`)—— 补掉视频的数据风险
+分支:`git fetch origin && git switch -c feat/v2-video-2 origin/v2-dev`。目录:`src/lib/videoStore.ts`、`src/lib/videoMeta.ts`、`src/features/video/`、`src/pages/Videos/`。
+1. **孤儿清理加宽限期**(最重要,它是唯一会丢数据的路径):只清「写入超过 N 分钟且没有元数据」的文件,消掉多标签页竞态(另一个标签刚 `putVideo`、还没 `addVideo` 就被误删)。宽限期的写入时间自己在存储层记。
+2. **删光所有视频后残留文件**:有了宽限期之后,`videosLoad === 'ok'` 且有效集合为空时也可以清理,去掉「空集合一律不动」的副作用。必须保留 `videosLoad !== 'ok'` 时一律不删,并补测试。
+3. **`metaDurable === false` 的自动重试**:页面重新可见或空间释放后重试 `saveVideoMeta`,并给「再试一次」按钮。
+4. 选做:封面单独存(不要每次整份元数据带 200 张图重写)。
+验收:`videoStore.test.ts` 补宽限期、空集合、读回失败三类用例;用真实 IndexedDB(esbuild 打包)端到端各验一遍;交接文档更新 `docs/handoff/v2-video.md` ⑤。
+
+### T2 · 日历窗口(`sendit-52`)—— 换线录入提效
+分支:`git switch -c feat/v2-cal-2 origin/v2-dev`。目录:`src/features/routes/`、`src/pages/Calendar/`。
+1. **批量粘贴录线路**:一个入口粘「V4 红 / V5 蓝 / V3 黄」这类文本,解析出线路列表,先预览再确认写入;解析失败的行要指出是哪一行、给出口,不许悄悄丢掉。
+2. **墙卡片突出「这批还剩 N 条没上」**(第二个大数字)。
+3. 选做:标记拆线时的反馈动效(要遵守 `prefers-reduced-motion`)。
+4. 注意:记录页已经接了 `RoutePicker`(见 `src/features/log/ClimbComposer.tsx`),改它的 props 或行为前先看那边怎么用;**不要改 `features/log/`**。
+验收:`logic.test.ts` 补解析的边界(空行、全角空格、未知颜色、V 级越界、超长);小屏 375×667 截图确认弹层不超视口。
+
+## 第二批(等第一批合并后再开)
+
+### T3 · 质量体检(评分窗口 `sendit-6b`,只读 + 报告,不改代码)
+分支:`git switch -c chore/v2-audit origin/v2-dev`。只许新增 `docs/handoff/v2-audit.md`。
+- axe 对比度与可访问性扫描全部 8 个路由(375×812);Lighthouse 移动端(目标性能 ≥85,字体分片是最大变数);
+- 控制台警告、横向溢出、触摸目标 <44px 的清单;
+- 输出按严重程度排序的问题清单,每条写文件和复现步骤,**由主控决定谁修**。
+
+### T4 · UI 一致性上收(新开窗口,目录 `src/ui/`)
+把各页私有的 Sheet / Chip / 按钮样式、重复的颜色表(`features/routes/colors.ts` 与 `features/log/ui.tsx` 各一份)上收到 `src/ui/`。**必须在 T1/T2 合并之后**,否则会和它们抢文件。
+
+## 暂不开(需要你先决定)
+- **评分「基数说明」**:要等评分公式用真实数据校准过;你没导出数据,所以先不动。
+- **V2.1 后端 / V2.2 排行榜 / 搭档**:要先定账号方式、隐私政策、存储与流量费用,见 `ROADMAP-V2.md` §6、§8。
+- **V3 视频 AI**:不排期。
+
+## 主控自己做
+- iPhone 实测通过后把 V2 合进 `main`(会同时更新 Cloudflare 与 github.io);
+- 本地 `main` 与 `origin/main` 分叉的整理;
+- Actions 里的 Node 20 弃用提醒;旧 worktree(w1~w3)清理;Toast 的 action 槽位。
