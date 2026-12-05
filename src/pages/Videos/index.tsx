@@ -3,6 +3,7 @@ import { useStore } from '@/store';
 import { gradeLabel } from '@/lib/grades';
 import { monthCn, monthEn, splitYM, weekdayCn } from '@/lib/date';
 import { cleanupOrphansWhenReady, estimateUsage, type StorageUsage } from '@/lib/videoStore';
+import { loadVideoMeta, saveVideoMeta } from '@/lib/videoMeta';
 import { HoldIcon, Marquee, Sticker } from '@/ui';
 import Button from '@/ui/Button';
 import AddVideoSheet from '@/features/video/AddVideoSheet';
@@ -18,6 +19,7 @@ const PAGE_SIZE = 24;
 export default function VideosPage() {
   const videos = useStore((st) => st.videos);
   const videosReady = useStore((st) => st.videosReady);
+  const videosLoad = useStore((st) => st.videosLoad);
   const sessions = useStore((st) => st.sessions);
 
   const [usage, setUsage] = useState<StorageUsage | null>(null);
@@ -25,6 +27,7 @@ export default function VideosPage() {
   const [adding, setAdding] = useState(false);
   const [viewingId, setViewingId] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
+  const [metaPendingId, setMetaPendingId] = useState<string | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   const refreshUsage = useCallback(() => {
@@ -32,19 +35,55 @@ export default function VideosPage() {
   }, []);
 
   useEffect(() => {
-    if (!videosReady) return; // 元数据还没读回,此刻 store.videos 是空的
+    if (videosLoad === 'pending') return; // 元数据还没读回,此刻 store.videos 是空的
     refreshUsage();
-    // 清掉"有文件没记录"的孤儿(删过攀岩 / 导入过备份)。
-    // 读回前、或有效集合为空时,cleanupOrphansWhenReady 一律不动手 —— 见它的注释。
+    // 清掉"有文件没记录"的过期孤儿(删过攀岩 / 导入过备份)。
+    // videosLoad !== 'ok' 时一律不清;有效集合为空(用户真删光了)时才允许清,
+    // 刚写入的文件由宽限期保护,不会误删另一个标签页正在导入的视频。
     const ids = useStore.getState().videos.map((v) => v.id);
-    cleanupOrphansWhenReady(videosReady, ids).catch(() => undefined);
-  }, [refreshUsage, videosReady]);
+    cleanupOrphansWhenReady(videosLoad, ids).catch(() => undefined);
+  }, [refreshUsage, videosLoad]);
 
   useEffect(() => {
-    if (!flash) return;
+    // 元数据没落盘的提示要一直留着(带「再试一次」),不能被自动消失的 flash 带走
+    if (!flash || metaPendingId) return;
     const t = window.setTimeout(() => setFlash(null), 4200);
     return () => window.clearTimeout(t);
-  }, [flash]);
+  }, [flash, metaPendingId]);
+
+  /** 元数据没写进 IndexedDB 时的补救:再写一次并读回校验 */
+  const retryMeta = useCallback(async () => {
+    if (!metaPendingId) return false;
+    try {
+      await saveVideoMeta(useStore.getState().videos);
+    } catch {
+      // 写失败也继续读回校验,下面按结果给文案
+    }
+    const list = await loadVideoMeta();
+    const ok = !!list?.some((v) => v.id === metaPendingId);
+    if (ok) {
+      setMetaPendingId(null);
+      setFlash('记录补存成功了。');
+    } else {
+      setFlash('记录还是没写进手机存储。先删几段旧的,再点「再试一次」。');
+    }
+    return ok;
+  }, [metaPendingId]);
+
+  // 页面重新可见 / 回到前台时自动再试一次(用户可能刚去清理了空间)
+  useEffect(() => {
+    if (!metaPendingId) return;
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void retryMeta();
+    };
+    const onFocus = () => void retryMeta();
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [metaPendingId, retryMeta]);
 
   const months = useMemo(() => groupVideos(videos, sessions), [videos, sessions]);
   const total = videos.length;
@@ -71,11 +110,13 @@ export default function VideosPage() {
   const viewing = videos.find((v) => v.id === viewingId) ?? null;
   const usedPct = usage && usage.quota > 0 ? usage.usage / usage.quota : 0;
 
-  const onImported = (_clip: VideoClip, info: { persisted: boolean; metaDurable: boolean }) => {
+  const onImported = (clip: VideoClip, info: { persisted: boolean; metaDurable: boolean }) => {
     refreshUsage();
     if (!info.metaDurable) {
-      setFlash('视频进相册了,但记录没写进手机存储。别急着关页面,先删几段旧的腾点空间。');
+      setMetaPendingId(clip.id);
+      setFlash('视频进相册了,但记录没写进手机存储。先删几段旧的腾点空间,再点「再试一次」。');
     } else {
+      setMetaPendingId(null);
       setFlash(
         info.persisted
           ? '视频存好了,只在这台手机上。'
@@ -117,6 +158,11 @@ export default function VideosPage() {
       {flash && (
         <div className={s.flash} role="status">
           {flash}
+          {metaPendingId && (
+            <button type="button" className={s.retryBtn} onClick={() => void retryMeta()}>
+              再试一次
+            </button>
+          )}
         </div>
       )}
 
