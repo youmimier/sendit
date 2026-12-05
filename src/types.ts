@@ -21,6 +21,8 @@ export interface Climb {
   name?: string;
   holdColor?: HoldColor;
   note?: string;
+  /** V2:这条记录对应的线路(换线日历里的 Route)。老数据没有此字段 */
+  routeId?: string;
   /** ms 时间戳,用于排序 */
   createdAt: number;
 }
@@ -39,3 +41,44 @@ export interface Session {
 }
 
 export const MAX_GRADE = 12;
+
+// ===================== V2 增补(只增不改;老数据没有这些字段/集合) =====================
+
+/** 换线批次:某岩馆某面墙的一批线,从 setDate 上墙,teardownDate 拆线(空 = 还在墙上) */
+export interface RouteSet {
+  id: string;
+  gym: string;
+  wall?: string;
+  /** 'YYYY-MM-DD' 上墙日期 */
+  setDate: string;
+  /** 'YYYY-MM-DD' 拆线日期;空 = 还在墙上 */
+  teardownDate?: string;
+  note?: string;
+}
+
+/** 一条线路,属于某个换线批次 */
+export interface Route {
+  id: string;
+  routeSetId: string;
+  /** 如「红 12 号」 */
+  label: string;
+  grade: Grade;
+  holdColor?: HoldColor;
+}
+
+/**
+ * 视频元数据。文件本体在 IndexedDB(由 lib/videoStore.ts 管理),按 id 取。
+ * 视频 ↔ 线路的关系只存在这里(climbId),Climb 上不存 videoIds,避免两头不一致。
+ */
+export interface VideoClip {
+  id: string;
+  sessionId: string;
+  /** 挂到某条线路记录上;空 = 只属于这次攀岩 */
+  climbId?: string;
+  createdAt: number;
+  sizeBytes: number;
+  mime: string;
+  durationSec?: number;
+  /** 小封面(data URL,压到几 KB),相册列表用 */
+  thumbDataUrl?: string;
+}

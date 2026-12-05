@@ -87,3 +87,129 @@ describe('seed 本月保证有数据', () => {
     expect(s.every((x) => x.date <= `${ym}-${String(d.getDate()).padStart(2, '0')}`)).toBe(true);
   });
 });
+
+describe('V2 增补:换线 / 线路 / 视频', () => {
+  beforeEach(() => S().clearAll());
+
+  const mkClip = (sessionId: string, id: string, climbId?: string) =>
+    S().addVideo({ id, sessionId, climbId, sizeBytes: 1000, mime: 'video/mp4' });
+
+  it('老数据兼容:v1 导出文件(无 routeSets/routes/videos)能导入,V2 集合为空', () => {
+    const v1 = JSON.stringify({ app: 'sendit', version: 1, lastGrade: 3, sessions: generateDemoSessions(new Date(2025, 5, 15)) });
+    expect(S().importJSON(v1)).toEqual({ ok: true });
+    expect(S().routeSets).toEqual([]);
+    expect(S().routes).toEqual([]);
+    expect(S().sessions.length).toBeGreaterThan(10);
+  });
+
+  it('导出 version=2,含换线与线路,但不含视频文件(只有元数据)', () => {
+    const rs = S().addRouteSet({ gym: '岩时', wall: 'A墙', setDate: '2026-12-01' });
+    S().addRoute({ routeSetId: rs.id, label: '红 12 号', grade: 4 });
+    const out = JSON.parse(S().exportJSON());
+    expect(out.version).toBe(2);
+    expect(out.routeSets).toHaveLength(1);
+    expect(out.routes).toHaveLength(1);
+    expect(Array.isArray(out.videos)).toBe(true);
+  });
+
+  it('导出再导入:换线与线路原样恢复', () => {
+    const rs = S().addRouteSet({ gym: '岩时', setDate: '2026-12-01' });
+    const r = S().addRoute({ routeSetId: rs.id, label: '蓝 3 号', grade: 3 });
+    const sid = S().startSession();
+    S().addClimb(sid, { grade: 3, attempts: 2, result: 'send', routeId: r.id });
+    const json = S().exportJSON();
+    S().clearAll();
+    expect(S().importJSON(json)).toEqual({ ok: true });
+    expect(S().routeSets).toHaveLength(1);
+    expect(S().routes).toHaveLength(1);
+    expect(S().sessions[0].climbs[0].routeId).toBe(r.id);
+  });
+
+  it('导入时丢弃悬空引用:Climb.routeId 指向不存在的线路 → 清掉;孤儿 Route 被丢', () => {
+    const sid = S().startSession();
+    S().addClimb(sid, { grade: 2, attempts: 2, result: 'send', routeId: 'ghost' });
+    const data = JSON.parse(S().exportJSON());
+    data.routes = [{ id: 'r-orphan', routeSetId: 'no-such-set', label: 'x', grade: 1 }];
+    data.routeSets = [];
+    S().clearAll();
+    expect(S().importJSON(JSON.stringify(data))).toEqual({ ok: true });
+    expect(S().routes).toEqual([]);
+    expect(S().sessions[0].climbs[0].routeId).toBeUndefined();
+  });
+
+  it('removeRouteSet 级联:删线路,并清掉 Climb 上的 routeId', () => {
+    const rs = S().addRouteSet({ gym: '岩时', setDate: '2026-12-01' });
+    const r = S().addRoute({ routeSetId: rs.id, label: '黄 1 号', grade: 2 });
+    const sid = S().startSession();
+    S().addClimb(sid, { grade: 2, attempts: 1, result: 'flash', routeId: r.id });
+    S().removeRouteSet(rs.id);
+    expect(S().routeSets).toEqual([]);
+    expect(S().routes).toEqual([]);
+    expect(S().sessions[0].climbs[0].routeId).toBeUndefined();
+    expect(S().sessions[0].climbs).toHaveLength(1); // 记录本身还在
+  });
+
+  it('removeRoute 只清自己的 routeId,不影响别的线路', () => {
+    const rs = S().addRouteSet({ gym: '岩时', setDate: '2026-12-01' });
+    const a = S().addRoute({ routeSetId: rs.id, label: 'A', grade: 1 });
+    const b = S().addRoute({ routeSetId: rs.id, label: 'B', grade: 2 });
+    const sid = S().startSession();
+    S().addClimb(sid, { grade: 1, attempts: 1, result: 'flash', routeId: a.id });
+    S().addClimb(sid, { grade: 2, attempts: 2, result: 'send', routeId: b.id });
+    S().removeRoute(a.id);
+    const [c1, c2] = S().sessions[0].climbs;
+    expect(c1.routeId).toBeUndefined();
+    expect(c2.routeId).toBe(b.id);
+  });
+
+  it('换线批次按上墙日期降序', () => {
+    S().addRouteSet({ gym: 'g', setDate: '2026-10-01' });
+    S().addRouteSet({ gym: 'g', setDate: '2026-12-01' });
+    S().addRouteSet({ gym: 'g', setDate: '2026-11-01' });
+    expect(S().routeSets.map((x) => x.setDate)).toEqual(['2026-12-01', '2026-11-01', '2026-10-01']);
+  });
+
+  it('removeSession 级联删除该次攀岩的视频元数据,别的不动', () => {
+    const a = S().startSession(); S().endSession(a);
+    const b = S().startSession();
+    mkClip(a, 'v-a'); mkClip(b, 'v-b');
+    S().removeSession(a);
+    expect(S().videos.map((v) => v.id)).toEqual(['v-b']);
+  });
+
+  it('removeClimb 不删视频,只解除挂接', () => {
+    const sid = S().startSession();
+    const c = S().addClimb(sid, { grade: 3, attempts: 2, result: 'send' });
+    mkClip(sid, 'v1', c.id);
+    S().removeClimb(sid, c.id);
+    expect(S().videos).toHaveLength(1);
+    expect(S().videos[0].climbId).toBeUndefined();
+  });
+
+  it('同一设备恢复备份:本机视频元数据保留(所属攀岩还在);所属攀岩不在则丢弃', () => {
+    const keep = S().startSession(); S().endSession(keep);
+    mkClip(keep, 'v-keep');
+    const json = S().exportJSON();
+    mkClip('gone-session', 'v-orphan');
+    expect(S().importJSON(json)).toEqual({ ok: true });
+    expect(S().videos.map((v) => v.id)).toEqual(['v-keep']);
+  });
+
+  it('addVideo 同 id 覆盖而不是重复;按时间降序', () => {
+    const sid = S().startSession();
+    S().addVideo({ id: 'v1', sessionId: sid, sizeBytes: 1, mime: 'video/mp4', createdAt: 100 });
+    S().addVideo({ id: 'v2', sessionId: sid, sizeBytes: 1, mime: 'video/mp4', createdAt: 200 });
+    S().addVideo({ id: 'v1', sessionId: sid, sizeBytes: 9, mime: 'video/mp4', createdAt: 100 });
+    expect(S().videos.map((v) => v.id)).toEqual(['v2', 'v1']);
+    expect(S().videos.find((v) => v.id === 'v1')?.sizeBytes).toBe(9);
+  });
+
+  it('loadDemo / clearAll 会清空 V2 集合', () => {
+    const rs = S().addRouteSet({ gym: 'g', setDate: '2026-12-01' });
+    S().addRoute({ routeSetId: rs.id, label: 'x', grade: 1 });
+    S().loadDemo();
+    expect(S().routeSets).toEqual([]);
+    expect(S().routes).toEqual([]);
+    expect(S().videos).toEqual([]);
+  });
+});

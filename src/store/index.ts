@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Climb, ClimbResult, Grade, Session } from '@/types';
+import type { Climb, ClimbResult, Grade, Route, RouteSet, Session, VideoClip } from '@/types';
 import { toDateStr } from '@/lib/date';
 import { generateDemoSessions } from '@/lib/seed';
 
@@ -12,6 +12,10 @@ interface State {
   sessions: Session[]; // 按 startedAt 降序
   activeSessionId: string | null;
   lastGrade: Grade;
+  // —— V2 增补(只增不改)——
+  routeSets: RouteSet[];
+  routes: Route[];
+  videos: VideoClip[]; // 仅元数据;文件本体在 IndexedDB
 
   startSession(init?: { date?: string; gym?: string }): string;
   endSession(id: string): void;
@@ -25,10 +29,27 @@ interface State {
   importJSON(json: string): { ok: boolean; error?: string };
   loadDemo(): void;
   clearAll(): void;
+
+  // —— V2:换线日历 ——
+  addRouteSet(init: Omit<RouteSet, 'id'>): RouteSet;
+  updateRouteSet(id: string, patch: Partial<Omit<RouteSet, 'id'>>): void;
+  /** 级联:删掉它名下的 Route,并清掉 Climb 上指向这些 Route 的 routeId */
+  removeRouteSet(id: string): void;
+  addRoute(init: Omit<Route, 'id'>): Route;
+  updateRoute(id: string, patch: Partial<Omit<Route, 'id' | 'routeSetId'>>): void;
+  /** 级联:清掉 Climb 上的 routeId */
+  removeRoute(id: string): void;
+
+  // —— V2:视频元数据(文件本体由 lib/videoStore.ts 管;先写文件成功,再 addVideo) ——
+  addVideo(v: Omit<VideoClip, 'createdAt'> & { createdAt?: number }): VideoClip;
+  updateVideo(id: string, patch: Partial<Omit<VideoClip, 'id' | 'sessionId'>>): void;
+  removeVideo(id: string): void;
 }
 
 let seq = 0;
 const uid = (p: string) => `${p}${Date.now().toString(36)}${(seq++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+/** 视频 id 要在写入 IndexedDB 之前就确定(文件和元数据共用同一个 id) */
+export const newVideoId = () => uid('v');
 
 /** 强制不变量:flash⇒attempts=1;send⇒attempts≥2;project⇒attempts≥1 */
 export function normalizeClimb<T extends { result: ClimbResult; attempts: number }>(c: T): T {
@@ -48,6 +69,25 @@ function activeOf(sessions: Session[]): string | null {
   return sessions.find((s) => !s.endedAt)?.id ?? null;
 }
 
+const bySetDateDesc = (a: RouteSet, b: RouteSet) => b.setDate.localeCompare(a.setDate);
+const byVideoDesc = (a: VideoClip, b: VideoClip) => b.createdAt - a.createdAt;
+
+function unlinkRoutes(sessions: Session[], gone: Set<string>): Session[] {
+  if (gone.size === 0) return sessions;
+  return sessions.map((s) =>
+    s.climbs.some((c) => c.routeId && gone.has(c.routeId))
+      ? { ...s, climbs: s.climbs.map((c) => (c.routeId && gone.has(c.routeId) ? { ...c, routeId: undefined } : c)) }
+      : s,
+  );
+}
+
+function isValidRouteSet(x: any): x is RouteSet {
+  return x && typeof x.id === 'string' && typeof x.gym === 'string' && typeof x.setDate === 'string';
+}
+function isValidRoute(x: any): x is Route {
+  return x && typeof x.id === 'string' && typeof x.routeSetId === 'string' && typeof x.label === 'string' && typeof x.grade === 'number';
+}
+
 function isValidSession(s: any): s is Session {
   return s && typeof s.id === 'string' && typeof s.date === 'string' && typeof s.startedAt === 'number' && Array.isArray(s.climbs);
 }
@@ -58,6 +98,9 @@ export const useStore = create<State>()(
       sessions: [],
       activeSessionId: null,
       lastGrade: 2,
+      routeSets: [],
+      routes: [],
+      videos: [],
 
       startSession(init) {
         const { sessions, activeSessionId } = get();
@@ -112,6 +155,8 @@ export const useStore = create<State>()(
           sessions: st.sessions.map((s) =>
             s.id === sessionId ? { ...s, climbs: s.climbs.filter((c) => c.id !== climbId) } : s,
           ),
+          // 视频保留在这次攀岩里,只是不再挂到已删除的线路上
+          videos: st.videos.map((v) => (v.climbId === climbId ? { ...v, climbId: undefined } : v)),
         }));
       },
 
@@ -125,7 +170,8 @@ export const useStore = create<State>()(
       removeSession(id) {
         set((st) => {
           const sessions = st.sessions.filter((s) => s.id !== id);
-          return { sessions, activeSessionId: activeOf(sessions) };
+          // 级联:这次攀岩的视频元数据一并删除(IndexedDB 里的文件由 videoStore 孤儿清理回收)
+          return { sessions, videos: st.videos.filter((v) => v.sessionId !== id), activeSessionId: activeOf(sessions) };
         });
       },
 
@@ -138,8 +184,12 @@ export const useStore = create<State>()(
       },
 
       exportJSON() {
-        const { sessions, lastGrade } = get();
-        return JSON.stringify({ app: 'sendit', version: 1, exportedAt: Date.now(), lastGrade, sessions }, null, 2);
+        const { sessions, lastGrade, routeSets, routes, videos } = get();
+        // version 2 = V2 增补。videos 只有元数据,不含视频文件本体(太大),恢复时见 importJSON
+        return JSON.stringify(
+          { app: 'sendit', version: 2, exportedAt: Date.now(), lastGrade, sessions, routeSets, routes, videos },
+          null, 2,
+        );
       },
 
       importJSON(json) {
@@ -150,7 +200,20 @@ export const useStore = create<State>()(
           const sessions: Session[] = list
             .map((s: Session) => ({ ...s, climbs: s.climbs.map((c) => ({ ...normalizeClimb(c), sessionId: s.id })).sort(byCreatedAsc) }))
             .sort(byStartDesc);
-          set({ sessions, activeSessionId: activeOf(sessions) });
+          const ids = new Set(sessions.map((s) => s.id));
+          // 换线数据:文件里有就覆盖,没有(v1 老文件)视为空。结构不对的条目直接丢弃
+          const rawSets: unknown[] = !Array.isArray(data) && Array.isArray(data?.routeSets) ? data.routeSets : [];
+          const rawRoutes: unknown[] = !Array.isArray(data) && Array.isArray(data?.routes) ? data.routes : [];
+          const routeSets = rawSets.filter(isValidRouteSet);
+          const setIds = new Set(routeSets.map((x) => x.id));
+          const routes = rawRoutes.filter(isValidRoute).filter((r) => setIds.has(r.routeSetId));
+          const routeIds = new Set(routes.map((r) => r.id));
+          // Climb.routeId 指向不存在的线路 → 清掉,避免悬空引用
+          for (const s of sessions) for (const c of s.climbs) if (c.routeId && !routeIds.has(c.routeId)) delete c.routeId;
+          // 视频文件不在备份里:不从文件恢复 videos。只保留"本机现有、且所属攀岩仍在"的元数据,
+          // 这样同一台手机上恢复备份,视频还能回看;换手机则视频不会回来(设置页必须写明)
+          const videos = get().videos.filter((v) => ids.has(v.sessionId));
+          set({ sessions, routeSets, routes, videos, activeSessionId: activeOf(sessions) });
           return { ok: true };
         } catch {
           return { ok: false, error: '不是合法的 JSON 文件' };
@@ -159,16 +222,72 @@ export const useStore = create<State>()(
 
       loadDemo() {
         const sessions = generateDemoSessions();
-        set({ sessions, activeSessionId: null, lastGrade: 3 });
+        // 演示数据只有 Session;换线与视频清空(视频文件由 videoStore 孤儿清理回收)
+        set({ sessions, routeSets: [], routes: [], videos: [], activeSessionId: null, lastGrade: 3 });
       },
 
       clearAll() {
-        set({ sessions: [], activeSessionId: null, lastGrade: 2 });
+        set({ sessions: [], routeSets: [], routes: [], videos: [], activeSessionId: null, lastGrade: 2 });
+      },
+
+      addRouteSet(init) {
+        const rs: RouteSet = { ...init, id: uid('rs') };
+        set((st) => ({ routeSets: [rs, ...st.routeSets].sort(bySetDateDesc) }));
+        return rs;
+      },
+
+      updateRouteSet(id, patch) {
+        set((st) => ({
+          routeSets: st.routeSets.map((x) => (x.id === id ? { ...x, ...patch, id: x.id } : x)).sort(bySetDateDesc),
+        }));
+      },
+
+      removeRouteSet(id) {
+        set((st) => {
+          const gone = new Set(st.routes.filter((r) => r.routeSetId === id).map((r) => r.id));
+          return {
+            routeSets: st.routeSets.filter((x) => x.id !== id),
+            routes: st.routes.filter((r) => r.routeSetId !== id),
+            sessions: unlinkRoutes(st.sessions, gone),
+          };
+        });
+      },
+
+      addRoute(init) {
+        const r: Route = { ...init, id: uid('r') };
+        set((st) => ({ routes: [...st.routes, r] }));
+        return r;
+      },
+
+      updateRoute(id, patch) {
+        set((st) => ({ routes: st.routes.map((r) => (r.id === id ? { ...r, ...patch, id: r.id, routeSetId: r.routeSetId } : r)) }));
+      },
+
+      removeRoute(id) {
+        set((st) => ({ routes: st.routes.filter((r) => r.id !== id), sessions: unlinkRoutes(st.sessions, new Set([id])) }));
+      },
+
+      addVideo(v) {
+        const clip: VideoClip = { ...v, createdAt: v.createdAt ?? Date.now() };
+        set((st) => ({ videos: [clip, ...st.videos.filter((x) => x.id !== clip.id)].sort(byVideoDesc) }));
+        return clip;
+      },
+
+      updateVideo(id, patch) {
+        set((st) => ({ videos: st.videos.map((v) => (v.id === id ? { ...v, ...patch, id: v.id, sessionId: v.sessionId } : v)) }));
+      },
+
+      removeVideo(id) {
+        set((st) => ({ videos: st.videos.filter((v) => v.id !== id) }));
       },
     }),
     {
       name: 'sendit.v1',
-      partialize: (s) => ({ sessions: s.sessions, activeSessionId: s.activeSessionId, lastGrade: s.lastGrade }),
+      // 老用户本地没有 routeSets/routes/videos:persist 合并时保留初始值 [],无需迁移
+      partialize: (s) => ({
+        sessions: s.sessions, activeSessionId: s.activeSessionId, lastGrade: s.lastGrade,
+        routeSets: s.routeSets, routes: s.routes, videos: s.videos,
+      }),
     },
   ),
 );

@@ -148,3 +148,51 @@ evaluate(sessions): {def:BadgeDef; progress:number; unlocked:boolean}[]
 2. 完成后:`npx tsc --noEmit && npm run build` 通过 → 提交 → 在 `docs/handoff/wN.md` 写交接(做了什么 / 对外暴露了什么 / 需要主控处理什么 / 已知问题)→ 通知主控合并
 3. 遇到契约缺口(缺字段、缺函数)→ **不要自己改契约**,写进交接文档"需求"一栏,先在本目录内绕过
 4. 开发期数据:进 `/settings` 点「载入演示数据」,或控制台 `useStore.getState().loadDemo()`
+
+
+## 10. V2 增补契约(主控冻结,`adcf24f` 之后)
+
+> 只增不改:第 3、4 节的原有字段与函数**不变**。老数据没有下面的任何字段/集合,必须照常工作。
+
+### 10.1 类型(`src/types.ts`)
+- `Climb.routeId?: string` —— 指向 `Route.id`。
+- `RouteSet { id, gym, wall?, setDate, teardownDate?, note? }` —— 一批换线;`teardownDate` 为空 = 还在墙上。
+- `Route { id, routeSetId, label, grade, holdColor? }` —— 属于某个 `RouteSet`。
+- `VideoClip { id, sessionId, climbId?, createdAt, sizeBytes, mime, durationSec?, thumbDataUrl? }` —— **仅元数据**。
+- **视频 ↔ 线路的关系只存在 `VideoClip.climbId`**,`Climb` 上不存 `videoIds`(避免两头不一致)。
+
+### 10.2 Store(`useStore`)
+```ts
+routeSets: RouteSet[]   // 按 setDate 降序
+routes: Route[]
+videos: VideoClip[]     // 按 createdAt 降序
+
+addRouteSet(init) / updateRouteSet(id, patch) / removeRouteSet(id)   // 删批次 → 级联删 Route,并清 Climb.routeId
+addRoute(init) / updateRoute(id, patch) / removeRoute(id)            // 删线路 → 清 Climb.routeId
+addVideo(v) / updateVideo(id, patch) / removeVideo(id)               // addVideo 同 id 覆盖;不删文件
+newVideoId(): string                                                 // 先取 id → 写 IndexedDB → 再 addVideo
+```
+**级联规则(store 内强制,UI 不用管):**
+| 操作 | 结果 |
+|---|---|
+| `removeSession` | 该次攀岩的 `videos` 元数据一并删除 |
+| `removeClimb` | 视频**保留**,只清掉 `climbId` |
+| `removeRouteSet` / `removeRoute` | 清掉 `Climb.routeId`,攀岩记录本身保留 |
+| `loadDemo` / `clearAll` | 清空 `routeSets` / `routes` / `videos` |
+
+### 10.3 导入导出(`exportJSON` / `importJSON`)
+- 导出 `version: 2`,新增 `routeSets`、`routes`、`videos`。**`videos` 只有元数据,不含视频文件。**
+- 导入 v1 老文件(无这些字段)→ 换线与线路视为空,正常成功。
+- 导入时丢弃悬空数据:`routeId` 指向不存在的线路则清掉;`routeSetId` 对不上的线路丢弃。
+- **导入不会从文件恢复 `videos`。** 只保留「本机已有、且所属攀岩在导入后仍存在」的视频元数据。结论:
+  - 同一台手机恢复备份 → 视频还能回看;
+  - 换手机 → 视频回不来。**设置页与导出提示必须明说「备份不含视频文件」。**
+
+### 10.4 窗口边界
+| 归属 | 内容 |
+|---|---|
+| 主控 | `types.ts`、`store/index.ts`、`routes.tsx`、底部导航、导入导出 |
+| 视频窗口 | `lib/videoStore.ts`(IndexedDB 读写、孤儿清理、空间占用)、`features/video/`、视频相关页面 |
+| 评分窗口 | `lib/score.ts`、`lib/insights.ts`、`pages/Insights/` |
+| 换线日历 | `pages/Calendar/`、`features/routes/`(只调用上面的 store 方法,不改 store) |
+- 需要新字段/新方法 → 写进交接文档提需求,不要自己改 `types.ts` / `store`。
