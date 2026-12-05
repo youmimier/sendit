@@ -19,12 +19,15 @@ import {
   StatGrid,
   UndoToast,
   badgesUnlockedBySession,
+  newlyUnlockedBadges,
   copyDraft,
   sessionStats,
   toNewClimb,
   useDemoPreview,
   type FeedbackState,
 } from '@/features/log';
+import BadgeUnlock from '@/features/badges/BadgeUnlock';
+import type { BadgeState } from '@/lib/achievements';
 import s from './LogPage.module.css';
 
 interface UndoState {
@@ -77,6 +80,8 @@ export default function LogPage() {
   const [editing, setEditing] = useState<Climb | null>(null);
   const [fx, setFx] = useState<FeedbackState | null>(null);
   const [undo, setUndo] = useState<UndoState | null>(null);
+  /** 刚解锁、等着弹的徽章队列(队首正在展示) */
+  const [badgeQueue, setBadgeQueue] = useState<BadgeState[]>([]);
   const [endOpen, setEndOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   const [gymDraft, setGymDraft] = useState('');
@@ -127,7 +132,19 @@ export default function LogPage() {
   const commit = useCallback(
     (payload: NewClimb): Climb | null => {
       if (!target) return null;
+      const before = useStore.getState().sessions;
       const created = addClimb(target.id, payload);
+      const unlocked = newlyUnlockedBadges(before, useStore.getState().sessions);
+      if (unlocked.length > 0) {
+        // 等砸落贴纸演完(≈0.9s)再弹徽章,两个动效不叠在一起。
+        // 弹之前再确认这条线还在:1 秒内点了「撤销」就不该再发奖励
+        const sid = target.id;
+        const cid = created.id;
+        window.setTimeout(() => {
+          const still = useStore.getState().sessions.find((x) => x.id === sid)?.climbs.some((c) => c.id === cid);
+          if (still) setBadgeQueue((q) => [...q, ...unlocked]);
+        }, 1000);
+      }
       fxNonce.current += 1;
       setFx({ kind: payload.result, nonce: fxNonce.current });
       vibrate(payload.result);
@@ -383,6 +400,14 @@ export default function LogPage() {
       ) : null}
 
       <Feedback fx={fx} onDone={onFxDone} />
+      {badgeQueue[0] && (
+        <BadgeUnlock
+          key={badgeQueue[0].def.id}
+          state={badgeQueue[0]}
+          autoHideMs={0}
+          onClose={() => setBadgeQueue((q) => q.slice(1))}
+        />
+      )}
 
       {editing ? (
         <ClimbEditor

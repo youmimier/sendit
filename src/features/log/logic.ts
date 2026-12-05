@@ -171,6 +171,20 @@ export function badgesUnlockedBySession(sessions: Session[], sessionId: string):
   return after.filter((b) => b.unlocked && !before.has(b.def.id));
 }
 
+/**
+ * 刚刚添加/修改一条线之后,新解锁了哪些徽章。
+ * 对比"变更前"和"变更后"两份完整数据的解锁集合,只返回差集(按档位从高到低,稀有的先弹)。
+ * 与 badgesUnlockedBySession 的区别:那个是"整场相对空场"的差集,给结束小结用;
+ * 这个是"单次变更前后"的差集,给完攀那一刻的即时提醒用。
+ */
+export function newlyUnlockedBadges(before: Session[], after: Session[]): BadgeState[] {
+  const had = new Set(evaluate(before).filter((b) => b.unlocked).map((b) => b.def.id));
+  const tierRank = { epic: 0, rare: 1, common: 2 } as const;
+  return evaluate(after)
+    .filter((b) => b.unlocked && !had.has(b.def.id))
+    .sort((a, b) => tierRank[a.def.tier] - tierRank[b.def.tier]);
+}
+
 /** 场次时长(ms):已结束用 endedAt,进行中用到 now;异常数据回退 0 */
 export function sessionDuration(session: Session | undefined | null, now: number): number {
   if (!session) return 0;

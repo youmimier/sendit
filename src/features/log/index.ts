@@ -31,6 +31,7 @@ export {
   ATTEMPTS_MAX,
   RESULT_LABEL,
   badgesUnlockedBySession,
+  newlyUnlockedBadges,
   bumpAttempts,
   canSubmit,
   chooseGrade,

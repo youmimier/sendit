@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Climb, Session } from '@/types';
 import {
   badgesUnlockedBySession,
+  newlyUnlockedBadges,
   bumpAttempts,
   chooseResult,
   createDraft,
@@ -112,5 +113,42 @@ describe('单次战绩统计', () => {
     expect(unlocked.every((b) => b.unlocked)).toBe(true);
     // 本场线路清空后,first-send 不再因为这场解锁
     expect(badgesUnlockedBySession([{ ...s, climbs: [] }], 's1')).toEqual([]);
+  });
+
+  describe('newlyUnlockedBadges(单次变更前后的差集)', () => {
+    const base = (climbs: ReturnType<typeof climb>[]) => ({ ...s, climbs });
+
+    it('第一条完攀 -> 解锁「初次登场」', () => {
+      const before = [base([])];
+      const after = [base([climb({ grade: 2, attempts: 3, result: 'send' })])];
+      expect(newlyUnlockedBadges(before, after).map((b) => b.def.id)).toContain('first-send');
+    });
+
+    it('已经解锁过的不会再弹', () => {
+      const had = [base([climb({ grade: 2, attempts: 3, result: 'send' })])];
+      const more = [base([climb({ grade: 2, attempts: 3, result: 'send' }), climb({ grade: 1, attempts: 2, result: 'send' })])];
+      expect(newlyUnlockedBadges(had, more).map((b) => b.def.id)).not.toContain('first-send');
+    });
+
+    it('记录未完成的线路不触发完攀类徽章', () => {
+      const after = [base([climb({ grade: 4, attempts: 5, result: 'project' })])];
+      expect(newlyUnlockedBadges([base([])], after)).toEqual([]);
+    });
+
+    it('同时解锁多枚时按档位从高到低排序', () => {
+      const after = [base([climb({ grade: 7, attempts: 1, result: 'flash' })])];
+      const out = newlyUnlockedBadges([base([])], after);
+      const rank = { epic: 0, rare: 1, common: 2 } as const;
+      expect(out.length).toBeGreaterThan(1);
+      for (let i = 1; i < out.length; i++) {
+        expect(rank[out[i - 1].def.tier]).toBeLessThanOrEqual(rank[out[i].def.tier]);
+      }
+      expect(out.every((b) => b.unlocked)).toBe(true);
+    });
+
+    it('前后数据相同 -> 没有新徽章', () => {
+      const same = [base([climb({ grade: 3, attempts: 2, result: 'send' })])];
+      expect(newlyUnlockedBadges(same, same)).toEqual([]);
+    });
   });
 });

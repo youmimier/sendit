@@ -4,7 +4,7 @@
 
 ## 跨窗口功能
 - [ ] **热力日历点某天 → 跳该日 Session 详情**。归 W3(回填点击)。`/session/:id` 已在 main(W2),依赖已满足。一天多场时的处理要定:跳最近一场,或弹小列表。
-- [ ] **徽章解锁全局提醒**:完攀后比对 `evaluate()` 前后差集,记录流/首页角标提示新徽章。逻辑归 W2 + 主控统一;`BadgeUnlock` 已备好(`src/features/badges/`,props `{ state, onClose?, autoHideMs? }`)。
+- [x] **徽章解锁全局提醒**(主控完成:完攀后 1s 弹 BadgeUnlock,多枚按稀有度排队,撤销不发奖)。原描述::完攀后比对 `evaluate()` 前后差集,记录流/首页角标提示新徽章。逻辑归 W2 + 主控统一;`BadgeUnlock` 已备好(`src/features/badges/`,props `{ state, onClose?, autoHideMs? }`)。
 
 ## 一致性
 - [x] 首页返工(CTA 上移首屏、战绩拼贴、涂鸦压字):主控代 W1 完成
