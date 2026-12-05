@@ -28,12 +28,22 @@ export interface VideoBackend {
   get(id: string): Promise<Blob | null>;
   remove(id: string): Promise<void>;
   keys(): Promise<string[]>;
+  /** 文件写入时间(ms)。老数据 / 读不到返回 null */
+  storedAt(id: string): Promise<number | null>;
   usage(): Promise<StorageUsage | null>;
 }
 
 export const VIDEO_DB_NAME = 'sendit-video';
 const STORE_NAME = 'blobs';
-const DB_VERSION = 1;
+/** v2:每条记录从裸 Blob 改成 { blob, at },at 用于孤儿清理的宽限期 */
+const DB_VERSION = 2;
+/** 孤儿清理宽限期:写入不到 5 分钟的文件不删,避免误删另一个标签页刚写、还没来及写元数据的文件 */
+export const ORPHAN_GRACE_MS = 5 * 60_000;
+
+interface StoredRecord {
+  blob: Blob;
+  at: number;
+}
 
 /** 把浏览器原生错误归一成可识别的种类 */
 export function wrapStorageError(err: unknown): VideoStoreError {
@@ -66,9 +76,24 @@ function openDb(factory?: IDBFactory): Promise<IDBDatabase> {
       reject(wrapStorageError(err));
       return;
     }
-    req.onupgradeneeded = () => {
+    req.onupgradeneeded = (event) => {
       const db = req.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME);
+        return;
+      }
+      // v1 → v2:把裸 Blob 包成 { blob, at }。老文件的 at 记成升级时刻,
+      // 这样它们会走一遍宽限期再成为可清理的孤儿(宁可晚清,不能误删)。
+      if ((event as IDBVersionChangeEvent).oldVersion < 2 && req.transaction) {
+        const store = req.transaction.objectStore(STORE_NAME);
+        const cursor = store.openCursor();
+        cursor.onsuccess = () => {
+          const cur = cursor.result;
+          if (!cur) return;
+          if (cur.value instanceof Blob) cur.update({ blob: cur.value, at: Date.now() });
+          cur.continue();
+        };
+      }
     };
     req.onsuccess = () => {
       const db = req.result;
@@ -124,12 +149,14 @@ export function createIdbBackend(factory?: IDBFactory): VideoBackend {
   return {
     async put(id, blob) {
       if (!idbFactoryOrNull(factory)) throw new VideoStoreError('unsupported', '这个浏览器不支持 IndexedDB');
-      await withStore('readwrite', (store) => store.put(blob, id), factory);
+      const record: StoredRecord = { blob, at: Date.now() };
+      await withStore('readwrite', (store) => store.put(record, id), factory);
     },
     async get(id) {
       if (!idbFactoryOrNull(factory)) throw new VideoStoreError('unsupported', '这个浏览器不支持 IndexedDB');
-      const blob = await withStore<Blob | undefined>('readonly', (store) => store.get(id), factory);
-      return blob ?? null;
+      const record = await withStore<StoredRecord | Blob | undefined>('readonly', (store) => store.get(id), factory);
+      if (!record) return null;
+      return record instanceof Blob ? record : record.blob;
     },
     async remove(id) {
       if (!idbFactoryOrNull(factory)) throw new VideoStoreError('unsupported', '这个浏览器不支持 IndexedDB');
@@ -139,6 +166,12 @@ export function createIdbBackend(factory?: IDBFactory): VideoBackend {
       if (!idbFactoryOrNull(factory)) throw new VideoStoreError('unsupported', '这个浏览器不支持 IndexedDB');
       const keys = await withStore<IDBValidKey[]>('readonly', (store) => store.getAllKeys(), factory);
       return keys.map(String);
+    },
+    async storedAt(id) {
+      if (!idbFactoryOrNull(factory)) throw new VideoStoreError('unsupported', '这个浏览器不支持 IndexedDB');
+      const record = await withStore<StoredRecord | Blob | undefined>('readonly', (store) => store.get(id), factory);
+      if (!record || record instanceof Blob) return null;
+      return typeof record.at === 'number' ? record.at : null;
     },
     usage() {
       return readUsage();
@@ -181,6 +214,11 @@ export async function listStoredIds(backend?: VideoBackend): Promise<string[]> {
   return guard(() => backendOf(backend).keys());
 }
 
+/** 某个文件写进 IndexedDB 的时间(ms)。读不到 / 老数据返回 null。 */
+export async function getVideoStoredAt(id: string, backend?: VideoBackend): Promise<number | null> {
+  return guard(() => backendOf(backend).storedAt(id));
+}
+
 /**
  * 写入顺序:先落文件,再写元数据。
  * 元数据写失败会回滚删除刚写的文件 —— 不留下"有文件没记录"的孤儿。
@@ -201,13 +239,40 @@ export async function saveVideo(
   }
 }
 
-/** 删掉 IndexedDB 里有文件、但 store 里已没有元数据的条目(删攀岩 / 导入备份后)。 */
-export async function cleanupOrphans(validIds: Set<string>, backend?: VideoBackend): Promise<string[]> {
-  const b = backendOf(backend);
+export type VideoLoadState = 'pending' | 'ok' | 'failed';
+
+export interface CleanupOptions {
+  /** 判定时间,默认 Date.now();测试用 */
+  now?: number;
+  /** 宽限期,默认 ORPHAN_GRACE_MS */
+  graceMs?: number;
+  backend?: VideoBackend;
+}
+
+/**
+ * 删掉 IndexedDB 里有文件、但 store 里已没有元数据的条目(删攀岩 / 导入备份后)。
+ * 只删「写入超过宽限期」的文件:另一个标签页可能刚 putVideo、还没 addVideo,
+ * 这段时间里它看起来就是孤儿,删了就是丢用户的视频。
+ */
+export async function cleanupOrphans(
+  validIds: Set<string>,
+  opts: CleanupOptions = {},
+): Promise<string[]> {
+  const b = backendOf(opts.backend);
+  const now = opts.now ?? Date.now();
+  const graceMs = opts.graceMs ?? ORPHAN_GRACE_MS;
   const stored = await guard(() => b.keys());
-  const orphans = stored.filter((id) => !validIds.has(id));
   const removed: string[] = [];
-  for (const id of orphans) {
+  for (const id of stored) {
+    if (validIds.has(id)) continue;
+    let at: number | null;
+    try {
+      at = await guard(() => b.storedAt(id));
+    } catch {
+      continue; // 读不到时间就不动它
+    }
+    if (at === null) continue; // 老数据 / 时间未知:宁可不删
+    if (now - at < graceMs) continue; // 宽限期内:可能是别的标签页正在导入
     try {
       await b.remove(id);
       removed.push(id);
@@ -219,21 +284,18 @@ export async function cleanupOrphans(validIds: Set<string>, backend?: VideoBacke
 }
 
 /**
- * 只有在视频元数据已经从 IndexedDB 读回(`videosReady`)之后才允许清理孤儿。
- * 两道保险,都是为了不在"有效集合其实是空的"时把用户视频删光:
- * ① 读回前 `validIds` 是空的;
- * ② 元数据读回**失败**(loadVideoMeta 返回 null)时 store 也会把 videosReady 置 true,
- *    此时 videos 同样是空的 —— 所以有效集合为空时一律不清。
+ * 会「据 videos 删文件」的入口,必须走这里。
+ * `videosLoad !== 'ok'`(还没读回 / 读回失败)时一个都不删:
+ * 读回失败时 store 也可能 videosReady=true 且 videos 为空,直接清等于删光用户所有视频。
+ * 读回成功但集合为空是可信的(用户真的删光了),此时允许清 —— 宽限期会保住刚写入的文件。
  */
 export async function cleanupOrphansWhenReady(
-  videosReady: boolean,
+  videosLoad: VideoLoadState,
   validIds: Iterable<string>,
-  backend?: VideoBackend,
+  opts: CleanupOptions = {},
 ): Promise<string[]> {
-  if (!videosReady) return [];
-  const ids = [...validIds];
-  if (ids.length === 0) return [];
-  return cleanupOrphans(new Set(ids), backend);
+  if (videosLoad !== 'ok') return [];
+  return cleanupOrphans(new Set(validIds), opts);
 }
 
 async function readUsage(): Promise<StorageUsage | null> {

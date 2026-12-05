@@ -39,6 +39,20 @@
   font-size: 13px;
   line-height: 1.5;
 }
+.retryBtn {
+  display: block;
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--c-black);
+  background: var(--c-black);
+  color: var(--c-paper);
+  font-family: var(--f-cn-display);
+  font-size: 15px;
+}
+.retryBtn:active {
+  transform: translate(2px, 2px);
+}
 
 /* ---- 元数据从 IndexedDB 读回之前 ---- */
 .loading {

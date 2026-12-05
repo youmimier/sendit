@@ -52,13 +52,17 @@ listStoredIds(): Promise<string[]>
 estimateUsage(): Promise<StorageUsage | null>          // 不支持 → null,不抛错
 requestPersistence(): Promise<boolean>                 // 不支持/被拒 → false,不抛错
 saveVideo(id, blob, writeMeta: () => void | Promise<void>): Promise<void>
-cleanupOrphans(validIds: Set<string>): Promise<string[]>  // 返回删除的 id
-cleanupOrphansWhenReady(videosReady: boolean, validIds: Iterable<string>): Promise<string[]>
-                                                          // 读回前 / 有效集合为空时一律不删
+getVideoStoredAt(id, backend?): Promise<number | null>   // 文件写入时间;老数据/读不到 → null
+cleanupOrphans(validIds: Set<string>, opts?: { now?, graceMs?, backend? }): Promise<string[]>
+                                                          // 只删超过宽限期的孤儿,返回删除的 id
+cleanupOrphansWhenReady(videosLoad: 'pending' | 'ok' | 'failed', validIds: Iterable<string>,
+                        opts?): Promise<string[]>         // videosLoad !== 'ok' 时一律不删;
+                                                          // ok 时允许空集合(用户删光)但受宽限期保护
+ORPHAN_GRACE_MS = 5 * 60_000                              // 孤儿宽限期
 wrapStorageError(err: unknown): VideoStoreError
-createIdbBackend(factory?: IDBFactory): VideoBackend     // 第三个参数 backend 仅测试注入
+createIdbBackend(factory?: IDBFactory): VideoBackend     // 第二个参数 backend 仅测试注入
 ```
-`backend` 注入参数是给单测用的;业务代码不要传。
+`backend` 注入参数是给单测用的;业务代码不要传。**IndexedDB 版本 v2**:每条记录从裸 `Blob` 变成 `{ blob, at }`,`at` 是写入时间;v1 老数据在升级事务里就地迁移,`at` 记成升级时刻(先走一遍宽限期,不误删)。
 
 ### `src/features/video/`
 | 导出 | 说明 |
@@ -133,6 +137,16 @@ createIdbBackend(factory?: IDBFactory): VideoBackend     // 第三个参数 back
 
 ---
 
+### ③-3 T1 复测:孤儿宽限期、空集合、读回失败(第二轮)
+
+- **单测**(`src/lib/videoStore.test.ts`,20 条):宽限期内不删;边界差 1ms 保留、刚好到期删;`storedAt` 未知不删;`videosLoad` 为 `pending` / `failed` 时零调用;`ok` + 空集合时清过期孤儿、留新文件;`ok` 时保留有效 id。
+- **真实 IndexedDB 端到端**(esbuild 把 `videoStore.ts` 打成 IIFE,在 Chromium 里跑,脚本在 `/tmp` 不进仓库):
+  - 迁移:v1 裸 `Blob` → 打完 v2 后 `getVideoBlob` 仍能读出内容、`getVideoStoredAt` 有值、`ok`+空集合不清它。
+  - 时序:`pending` / `failed` → 三个文件全在;`ok`+`keep-old` → 只删 2 小时前的 `old-orphan`,`fresh-orphan` 留着;`ok`+空集合 → 删 `keep-old`、留 `fresh-orphan`;把 `fresh-orphan` 时间改成 2 小时前后,`ok`+空集合 → 删掉。全部符合预期,控制台 0 报错。
+- **元数据重试**:用 `indexedDB.open` 打桩让 `sendit-video-meta` 打不开 → 导入后提示「记录没写进手机存储」并出现「再试一次」;恢复后点按钮 → 「记录补存成功了」,读回元数据里能看到该 id;再失败一次后用 `visibilitychange` 触发自动重试 → 同样补存成功(两条 id 都在)。
+- 截图:`/tmp/w4-meta-retry.png`(提示 + 再试一次 + StorageWatcher 全局提示)。
+- 门禁:`tsc` 0、`npm run build` 无 warning、`npm test` 14 文件 285 用例全绿。
+
 ## ④ 契约缺口(需要主控/别的窗口做)
 
 1. **`Settings` 的导出/导入提示**:契约 10.3 要求"设置页与导出提示必须明说备份不含视频文件"。我这边只能在相册/导入弹层说;设置页归主控,请确认是否已加。
@@ -146,13 +160,17 @@ createIdbBackend(factory?: IDBFactory): VideoBackend     // 第三个参数 back
 ## ⑤ 已知问题(诚实)
 
 - ~~200 条时 localStorage 接近一半~~ → **契约 §10.5 后元数据迁到 IndexedDB,`sendit.v1` 回到约 48K 字符**;封面不再进 localStorage。视频元数据现在和文件一样,只有 IndexedDB 一份(内存是镜像)。
-- **无元数据时孤儿不会被清**:为防"读回失败=空集合"误删,有效集合为空时 `cleanupOrphansWhenReady` 一律不动手。副作用:用户把**所有**视频删光后,`removeSession` 留下的文件要等到他再导入至少 1 条视频、下次进相册时才会被清掉(删除单条视频时文件是当场删的,不受影响)。
-- **`metaDurable === false` 的会话**:视频文件在盘上、记录只在内存,刷新后记录丢失,文件会在下一次进相册时按孤儿清掉。已给用户提示,但没有"重试落盘"按钮 —— 见 ⑥-2。
+- **孤儿清理按宽限期清理(5 分钟)**:`videosLoad === 'ok'` 时,有效集合为空也可以清(用户删光视频后的残留文件会被回收);但**写入不到 `ORPHAN_GRACE_MS`(5 分钟)的文件一律不删**,所以刚被删记录的文件最多再留 5 分钟,空间不会立刻回落。`videosLoad !== 'ok'`(读回中/读回失败)时仍然一个都不删。
+- **写入时间未知的老记录永不自动清理**:`storedAt` 为 `null` 时保守跳过。v1→v2 迁移会把老文件的 `at` 记成升级时刻,所以正常升级后不会有这种记录;只有写入时间被外部改坏/丢失才会命中。
+- **`metaDurable === false` 的会话**:视频文件在盘上、记录只在内存,刷新后记录丢失,文件会在下次进相册时按孤儿清掉(受宽限期约束)。相册页会显示带「再试一次」的提示,并在页面重新可见 / 回到前台时自动重试;自动重试成功/失败都会更新提示。
+- **多标签页 + 元数据写失败 > 5 分钟**:另一个标签页的元数据一直没落盘、文件写入又超过宽限期时,本标签页按 `ok`+空集合清理仍会删掉那个文件(内存记录还在,刷新后丢)。这是「宽限期 + 空集合可清」换来的取舍,概率很低。
+- **写放大没解决(选做项未做)**:每次 `videos` 变化都会把整份数组(含所有封面)重写进 `sendit-video-meta`,条数多时是 O(n) 写。
 - **分页不是虚拟化**:一次 24 条、`IntersectionObserver` 增量加载,200 条滚动实测不卡;但如果做到 1000 条,需要真虚拟列表。
 - **封面全都不合格时没有封面**:极端噪点/格式怪异时 `probeVideo` 返回 `undefined`,卡片显示岩点占位。这是设计内的降级,但用户会看到"没有封面"。
 - **时长读不到**:无 duration 元数据的 webm/录屏 `durationSec` 为空,卡片不显示时长角标(实测生成器产出的 webm 都是这样;手机拍的 mp4/mov 正常情况下有)。
 - **删除时文件删失败会被吞掉**:先把元数据删了,文件留给下次进相册的 `cleanupOrphans` 兜底;期间 `estimateUsage` 仍算着它,用户可能觉得"删了空间没降"。
-- **`cleanupOrphans` 在每次进入相册时跑一次**:多标签页同时开着,另一个标签页刚 `putVideo` 还没 `addVideo` 的瞬间理论上会被误删。概率低,但存在。
+- ~~`cleanupOrphans` 多标签页竞态~~ → **已由写入时间 + 5 分钟宽限期解决**:另一个标签页刚 `putVideo`、还没 `addVideo` 的文件不会再被误删。
+- **宽限期依赖设备时钟**:如果系统时间被往回调,`now - at` 可能一直是负数,孤儿会长期不被清理(不会误删,只是不回收)。
 - **空间警示统计的是整个站点**:包含战绩、徽章图等,不是"视频占了多少"(视频合计单独显示在下面)。
 - **`requestPersistence()` 在写入之后调用**:如果浏览器要用户手势才给持久化,首次导入这一下可能拿不到(会走"添加到主屏幕"的温和提示)。顺序是刻意的——先保证视频存进去。
 - **播放器全屏 `z-index` 从 1000 降到 900**:如果以后有页面用了 900 层级,需要再对一次。Toast(1000)现在能盖住播放器,这是想要的。
@@ -163,7 +181,7 @@ createIdbBackend(factory?: IDBFactory): VideoBackend     // 第三个参数 back
 ## ⑥ 还可以更好的 3 件事
 
 1. **封面单独存,别整份元数据每写一次都带 200 张图**:现在每次 `videos` 变化都会把整份数组(含所有封面)重写一遍 IndexedDB;条数多时是 O(n) 写放大。把封面拆成按 id 的单条记录、或按需懒加载,能显著降低写入开销。
-2. **`metaDurable === false` 时给一个"再试一次"**:现在只能提示用户腾空间;更好的做法是检测到空间释放/页面可见时自动重试 `saveVideoMeta`,把"文件在、记录丢"的窗口缩到最小。
+2. **把封面和元数据分开存**:现在每次 `videos` 变化都把整份数组(含封面)重写一遍;封面拆成按 id 的单条记录后,导入一条视频只写一条,200 条时写入量从 MB 级降到 KB 级。
 2. **`cleanupOrphans` 加宽限期**:只在"文件写入超过 N 分钟且无元数据"时才删,消掉多标签页竞态;顺便在删除失败时给用户一句"文件还在,下次进相册会自动清掉"。
 3. **相册加"按线路/难度"第二视角 + 播放进度**:现在只有时间线。对攀岩者,"这条 V5 我磨了三次"的多段视频放在一起比按月更有用;播放器里记住上次看到的位置,回看长视频体验会好很多。
 

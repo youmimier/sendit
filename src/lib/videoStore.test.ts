@@ -6,6 +6,7 @@ import {
   estimateUsage,
   getVideoBlob,
   listStoredIds,
+  ORPHAN_GRACE_MS,
   putVideo,
   requestPersistence,
   saveVideo,
@@ -21,18 +22,30 @@ function namedError(name: string, message = name): Error {
   return err;
 }
 
-/** 内存假实现:记录调用顺序,便于断言写入顺序与回滚 */
-function memBackend(init: Record<string, Blob> = {}) {
-  const map = new Map<string, Blob>(Object.entries(init));
+interface MemRecord {
+  blob: Blob;
+  at: number;
+}
+
+const AN_HOUR_AGO = 60 * 60_000;
+
+/**
+ * 内存假实现:记录调用顺序,便于断言写入顺序与回滚。
+ * init 里的文件默认「一小时前写入」,即已经过了孤儿清理的宽限期。
+ */
+function memBackend(init: Record<string, Blob> = {}, storedAt = Date.now() - AN_HOUR_AGO) {
+  const map = new Map<string, MemRecord>(
+    Object.entries(init).map(([id, blob]) => [id, { blob, at: storedAt }]),
+  );
   const calls: string[] = [];
   const backend: VideoBackend = {
     async put(id, blob) {
       calls.push(`put:${id}`);
-      map.set(id, blob);
+      map.set(id, { blob, at: Date.now() });
     },
     async get(id) {
       calls.push(`get:${id}`);
-      return map.get(id) ?? null;
+      return map.get(id)?.blob ?? null;
     },
     async remove(id) {
       calls.push(`remove:${id}`);
@@ -41,11 +54,18 @@ function memBackend(init: Record<string, Blob> = {}) {
     async keys() {
       return [...map.keys()];
     },
+    async storedAt(id) {
+      return map.get(id)?.at ?? null;
+    },
     async usage(): Promise<StorageUsage | null> {
       return null;
     },
   };
-  return { backend, map, calls };
+  const setAt = (id: string, at: number) => {
+    const rec = map.get(id);
+    if (rec) rec.at = at;
+  };
+  return { backend, map, calls, setAt };
 }
 
 describe('videoStore 基本读写', () => {
@@ -105,6 +125,9 @@ describe('saveVideo 写入顺序与回滚', () => {
       async keys() {
         return [];
       },
+      async storedAt() {
+        return null;
+      },
       async usage() {
         return null;
       },
@@ -120,7 +143,7 @@ describe('saveVideo 写入顺序与回滚', () => {
   });
 });
 
-describe('cleanupOrphans', () => {
+describe('cleanupOrphans:只删过期的孤儿', () => {
   it('只删没有元数据的文件,返回被删 id', async () => {
     const { backend, map, calls } = memBackend({
       keep1: new Blob(['a']),
@@ -128,7 +151,7 @@ describe('cleanupOrphans', () => {
       keep2: new Blob(['c']),
       orphan2: new Blob(['d']),
     });
-    const removed = await cleanupOrphans(new Set(['keep1', 'keep2']), backend);
+    const removed = await cleanupOrphans(new Set(['keep1', 'keep2']), { backend });
     expect(removed.sort()).toEqual(['orphan1', 'orphan2']);
     expect([...map.keys()].sort()).toEqual(['keep1', 'keep2']);
     expect(calls).toEqual(['remove:orphan1', 'remove:orphan2']);
@@ -136,33 +159,71 @@ describe('cleanupOrphans', () => {
 
   it('全部有效时什么都不删', async () => {
     const { backend, map } = memBackend({ a: new Blob(['a']) });
-    expect(await cleanupOrphans(new Set(['a']), backend)).toEqual([]);
+    expect(await cleanupOrphans(new Set(['a']), { backend })).toEqual([]);
     expect(map.size).toBe(1);
+  });
+
+  it('宽限期内写的新文件不删(另一个标签页可能正在导入)', async () => {
+    const { backend, map } = memBackend();
+    const now = Date.now();
+    await backend.put('fresh', new Blob(['x']));
+    expect(await cleanupOrphans(new Set<string>(), { backend, now })).toEqual([]);
+    expect(map.has('fresh')).toBe(true);
+  });
+
+  it('宽限期边界:差 1ms 保留,刚好到期才删', async () => {
+    const now = 1_000_000_000;
+    const { backend, map, setAt } = memBackend({ young: new Blob(['a']), old: new Blob(['b']) }, now);
+    setAt('young', now - ORPHAN_GRACE_MS + 1);
+    setAt('old', now - ORPHAN_GRACE_MS);
+    expect(await cleanupOrphans(new Set<string>(), { backend, now })).toEqual(['old']);
+    expect(map.has('young')).toBe(true);
+  });
+
+  it('写入时间未知的老记录不删(宁可不删)', async () => {
+    const broken: VideoBackend = {
+      async put() {},
+      async get() {
+        return null;
+      },
+      async remove() {},
+      async keys() {
+        return ['unknown'];
+      },
+      async storedAt() {
+        return null;
+      },
+      async usage() {
+        return null;
+      },
+    };
+    expect(await cleanupOrphans(new Set<string>(), { backend: broken })).toEqual([]);
   });
 });
 
-describe('cleanupOrphansWhenReady(元数据读回前绝不清)', () => {
-  it('videosReady=false 时一个都不删,也不读存储', async () => {
+describe('cleanupOrphansWhenReady:读回失败绝不清', () => {
+  it.each(['pending', 'failed'] as const)('videosLoad=%s 时一个都不删,也不读存储', async (state) => {
     const { backend, map, calls } = memBackend({
       v1: new Blob(['a']),
       v2: new Blob(['b']),
     });
-    // 读回前 store.videos 还是空的 —— 这就是会删光全部文件的危险输入
-    expect(await cleanupOrphansWhenReady(false, new Set<string>(), backend)).toEqual([]);
+    expect(await cleanupOrphansWhenReady(state, new Set<string>(), { backend })).toEqual([]);
     expect(calls).toEqual([]);
     expect(map.size).toBe(2);
   });
 
-  it('videosReady=true 但有效集合为空(读回失败 / 真的没有视频)时也不删', async () => {
-    const { backend, map, calls } = memBackend({ v1: new Blob(['a']), v2: new Blob(['b']) });
-    expect(await cleanupOrphansWhenReady(true, [], backend)).toEqual([]);
-    expect(calls).toEqual([]);
-    expect(map.size).toBe(2);
+  it('videosLoad=ok 但有效集合为空(用户真的删光了)→ 清理过期孤儿,新建的留着', async () => {
+    const { backend, map, calls } = memBackend({ old: new Blob(['a']), older: new Blob(['b']) });
+    await backend.put('fresh', new Blob(['c']));
+    calls.length = 0;
+    expect((await cleanupOrphansWhenReady('ok', [], { backend })).sort()).toEqual(['old', 'older']);
+    expect([...map.keys()]).toEqual(['fresh']);
+    expect(calls).not.toContain('remove:fresh');
   });
 
-  it('videosReady=true 时才真正清理', async () => {
+  it('videosLoad=ok 时保留有效 id,只清过期孤儿', async () => {
     const { backend, map } = memBackend({ keep: new Blob(['a']), orphan: new Blob(['b']) });
-    expect(await cleanupOrphansWhenReady(true, ['keep'], backend)).toEqual(['orphan']);
+    expect(await cleanupOrphansWhenReady('ok', ['keep'], { backend })).toEqual(['orphan']);
     expect([...map.keys()]).toEqual(['keep']);
   });
 });
