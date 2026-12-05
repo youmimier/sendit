@@ -15,7 +15,7 @@ export default defineConfig({
       transformIndexHtml: (html: string) => html.replaceAll('%SITE_URL%', SITE_URL),
     },
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: ['icons/*.svg', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'],
       manifest: {
         name: 'SEND IT. 岩记',

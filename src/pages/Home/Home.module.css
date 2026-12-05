@@ -596,3 +596,47 @@
   letter-spacing: 0.08em;
   color: var(--c-neon);
 }
+
+/* ================= 备份提醒 ================= */
+.backup {
+  margin: var(--sp-5) var(--page-pad) 0;
+  padding: var(--sp-4);
+  border: 3px dashed var(--c-neon);
+  transform: rotate(-0.6deg);
+}
+
+.backupTitle {
+  margin: 0;
+  font-family: var(--f-cn-display);
+  font-size: 22px;
+  line-height: 1.15;
+  color: var(--c-neon);
+}
+
+.backupText {
+  margin: var(--sp-2) 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(242, 238, 227, 0.8);
+}
+
+.backupActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  margin-top: var(--sp-3);
+}
+
+.backupLater {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(242, 238, 227, 0.6);
+  text-decoration: underline;
+}

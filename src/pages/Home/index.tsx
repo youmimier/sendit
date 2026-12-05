@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { currentYM, monthCn, monthEn, splitYM, toDateStr, weekdayCn } from '@/lib/date';
 import { monthStats } from '@/lib/stats';
+import { downloadBackup, readBackupMeta, shouldRemindBackup, writeBackupMeta } from '@/lib/backup';
 import Button from '@/ui/Button';
 import Card from '@/ui/Card';
 import GradeBadge from '@/ui/GradeBadge';
@@ -35,6 +36,8 @@ export default function HomePage() {
   const navigate = useNavigate();
   const toast = useToast();
   const [demoAsk, setDemoAsk] = useState(false);
+  const exportJSON = useStore((st) => st.exportJSON);
+  const [backupMeta, setBackupMeta] = useState(() => readBackupMeta());
 
   const ym = currentYM();
   const stat = useMemo(() => monthStats(sessions, ym), [sessions, ym]);
@@ -43,6 +46,16 @@ export default function HomePage() {
   const hasData = sessions.length > 0;
   const quip = useMemo(() => QUIPS[new Date().getDate() % QUIPS.length], []);
   const monthLabel = `${splitYM(ym).year}.${String(splitYM(ym).month).padStart(2, '0')}`;
+
+  const totalClimbs = useMemo(() => sessions.reduce((n, x) => n + x.climbs.length, 0), [sessions]);
+  const isDemo = sessions.some((x) => x.id.startsWith('demo-'));
+  const remindBackup = shouldRemindBackup({ climbs: totalClimbs, isDemo, now: Date.now() }, backupMeta);
+
+  const onBackup = () => {
+    setBackupMeta(downloadBackup(exportJSON(), `sendit-${toDateStr()}.json`, totalClimbs));
+    toast('已备份 · 文件存好,换手机也不怕');
+  };
+  const onSnooze = () => setBackupMeta(writeBackupMeta({ dismissedAt: Date.now() }));
 
   const onStart = () => {
     startSession();
@@ -200,6 +213,18 @@ export default function HomePage() {
         </div>
         <span className={s.reportGo} aria-hidden="true">→</span>
       </Link>
+
+      {/* ---------- 备份提醒 ---------- */}
+      {remindBackup && (
+        <aside className={s.backup} aria-label="备份提醒">
+          <p className={s.backupTitle}>{totalClimbs} 条线路只存在这台手机里</p>
+          <p className={s.backupText}>手机清缓存或换机,记录就没了。导出一份 JSON 放进文件 App 或发给自己。</p>
+          <div className={s.backupActions}>
+            <Button variant="neon" size="md" shadow="black" onClick={onBackup}>现在备份</Button>
+            <button type="button" className={s.backupLater} onClick={onSnooze}>7 天后再提醒</button>
+          </div>
+        </aside>
+      )}
 
       {/* ---------- 最近一次 ---------- */}
       {latest ? (

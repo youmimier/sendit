@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { toDateStr } from '@/lib/date';
+import { describeLastBackup, downloadBackup, readBackupMeta, type BackupMeta } from '@/lib/backup';
 import Button from '@/ui/Button';
 import ConfirmDialog from '@/ui/ConfirmDialog';
 import Sticker from '@/ui/Sticker';
@@ -47,6 +48,7 @@ export default function SettingsPage() {
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [confirm, setConfirm] = useState<ConfirmKind>(null);
+  const [backupMeta, setBackupMeta] = useState<BackupMeta>(() => readBackupMeta());
   const [pendingJson, setPendingJson] = useState<string | null>(null);
 
   const counts = useMemo(() => {
@@ -56,16 +58,8 @@ export default function SettingsPage() {
   const hasData = sessions.length > 0;
 
   const doExport = () => {
-    const json = exportJSON();
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `sendit-${toDateStr()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    const meta = downloadBackup(exportJSON(), `sendit-${toDateStr()}.json`, counts.climbs);
+    setBackupMeta(meta);
     toast('已导出 json · 存好它');
   };
 
@@ -154,7 +148,11 @@ export default function SettingsPage() {
             <span className={`${s.rowIcon} ${s.icNeon}`}>{ICONS.export}</span>
             <span className={s.rowText}>
               <span className={s.rowTitle}>导出 JSON</span>
-              <span className={s.rowDesc}>{hasData ? '下载备份文件,随时能带走' : '还没有数据可以导出'}</span>
+              <span className={s.rowDesc}>{!hasData
+                  ? '还没有数据可以导出'
+                  : describeLastBackup(backupMeta)
+                    ? `上次备份:${describeLastBackup(backupMeta)}`
+                    : '还没备份过 · 下载文件随时带走'}</span>
             </span>
             <span className={s.chev} aria-hidden="true">→</span>
           </button>
