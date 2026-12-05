@@ -68,6 +68,18 @@
   text-decoration: underline;
 }
 
+.notice {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border: 3px solid var(--c-black);
+  border-radius: var(--r-sm);
+  background: var(--c-neon);
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 700;
+  color: var(--c-black);
+}
+
 .error {
   display: flex;
   align-items: center;

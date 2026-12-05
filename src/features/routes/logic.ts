@@ -8,7 +8,7 @@
 //    (那天才拆),所以用 >= 判断。
 
 import type { Climb, ClimbResult, Grade, HoldColor, Route, RouteSet, Session } from '@/types';
-import { daysInMonth, parseDate, splitYM, toDateStr } from '@/lib/date';
+import { addDays, daysInMonth, parseDate, splitYM, toDateStr } from '@/lib/date';
 
 /** 成绩好坏排序:flash > send > project;null = 没爬过 */
 export const RESULT_RANK: Record<ClimbResult, number> = { flash: 3, send: 2, project: 1 };
@@ -288,6 +288,43 @@ export function wallStatus(routeSets: RouteSet[], today: string = todayStr()): W
     if ((a.current !== null) !== (b.current !== null)) return a.current ? -1 : 1;
     return a.key.localeCompare(b.key);
   });
+}
+
+/**
+ * 这批数据里哪个字段有问题。给「修正日期」用:打开表单时直接聚焦到该改的那个框。
+ * 拆线早于上墙时两个日期本身都合法,按最常见的笔误场景指向拆线日期
+ * (表单两个框都会预填、都还能改)。
+ */
+export function suspectField(rs: Pick<RouteSet, 'setDate' | 'teardownDate'>): 'setDate' | 'teardownDate' | null {
+  if (!isValidDateStr(rs.setDate)) return 'setDate';
+  const td = rs.teardownDate;
+  if (td !== undefined && td !== '') {
+    if (!isValidDateStr(td)) return 'teardownDate';
+    if (td < rs.setDate) return 'teardownDate';
+  }
+  return null;
+}
+
+export interface OverlapFixItem {
+  set: RouteSet;
+  /** 建议的拆线日:新一批上墙的前一天;不会早于这批自己的上墙日(否则 checkRouteSet 会拦) */
+  teardownDate: string;
+}
+
+/**
+ * 同一面墙上有 ≥2 批都没标拆线(「忘了标拆线」)。
+ * 给出把旧的几批标成已拆的方案:拆线日 = 最新一批上墙日的前一天。
+ * 返回 null = 没有问题。
+ */
+export function overlapFix(group: WallGroup): OverlapFixItem[] | null {
+  const live = group.onWall;
+  if (live.length < 2) return null;
+  const newest = live[0].set;
+  const before = addDays(newest.setDate, -1);
+  return live.slice(1).map((b) => ({
+    set: b.set,
+    teardownDate: before < b.set.setDate ? b.set.setDate : before,
+  }));
 }
 
 /** 墙上现在还有什么:给 RoutePicker 和「加线路」用 */

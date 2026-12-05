@@ -10,8 +10,10 @@ import {
   isValidDateStr,
   monthGrid,
   monthMarks,
+  overlapFix,
   routeProgress,
   setProgress,
+  suspectField,
   wallKey,
   wallStatus,
 } from './logic';
@@ -217,6 +219,45 @@ describe('墙的状态', () => {
     const g = wallStatus(sets, '2025-03-10')[0];
     expect(g.onWall.map((b) => b.set.id)).toEqual(['new', 'old']);
     expect(g.current?.set.id).toBe('new');
+  });
+
+  it('忘了标拆线:给出把旧批次标成已拆的方案(拆线日 = 新一批上墙前一天)', () => {
+    const sets = [
+      set({ id: 'old', setDate: '2025-01-01' }),
+      set({ id: 'mid', setDate: '2025-02-01' }),
+      set({ id: 'new', setDate: '2025-03-01' }),
+    ];
+    const g = wallStatus(sets, '2025-03-10')[0];
+    const fix = overlapFix(g)!;
+    expect(fix.map((f) => f.set.id)).toEqual(['mid', 'old']);
+    expect(fix.every((f) => f.teardownDate === '2025-02-28')).toBe(true);
+    // 修完之后只剩一批在墙上,且改动都过 checkRouteSet
+    for (const f of fix) {
+      expect(checkRouteSet({ gym: g.gym, setDate: f.set.setDate, teardownDate: f.teardownDate }).ok).toBe(true);
+    }
+    const after = sets.map((x) => (x.id === 'new' ? x : { ...x, teardownDate: '2025-02-28' }));
+    expect(wallStatus(after, '2025-03-10')[0].onWall).toHaveLength(1);
+  });
+
+  it('同一批同一天上墙重叠时,拆线日不会被推到上墙日之前', () => {
+    const sets = [set({ id: 'a', setDate: '2025-03-01' }), set({ id: 'b', setDate: '2025-03-01' })];
+    const fix = overlapFix(wallStatus(sets, '2025-03-05')[0])!;
+    expect(fix[0].teardownDate).toBe('2025-03-01');
+    expect(checkRouteSet({ gym: '岩时', setDate: '2025-03-01', teardownDate: '2025-03-01' }).ok).toBe(true);
+  });
+
+  it('只有一批在墙上 / 空墙 时不报重叠', () => {
+    expect(overlapFix(wallStatus([set()], '2025-03-10')[0])).toBeNull();
+    const gone = wallStatus([set({ setDate: '2025-01-01', teardownDate: '2025-02-01' })], '2025-03-10')[0];
+    expect(overlapFix(gone)).toBeNull();
+  });
+
+  it('suspectField 指到该改的那个字段', () => {
+    expect(suspectField({ setDate: '2025-03-10', teardownDate: '2025-03-09' })).toBe('teardownDate');
+    expect(suspectField({ setDate: '2025-03-10', teardownDate: '2025-03-xx' })).toBe('teardownDate');
+    expect(suspectField({ setDate: '2025-13-10' })).toBe('setDate');
+    expect(suspectField({ setDate: '2025-03-10', teardownDate: '2025-04-01' })).toBeNull();
+    expect(suspectField({ setDate: '2025-03-10' })).toBeNull();
   });
 
   it('availableRoutes 只给还在墙上的线路,按难度降序', () => {

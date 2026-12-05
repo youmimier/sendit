@@ -299,15 +299,39 @@
   list-style: none;
 }
 
+.deadItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  border-bottom: 2px dashed rgba(242, 238, 227, 0.16);
+}
+
+.deadFix {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 var(--sp-2);
+  border: 2px solid var(--c-orange);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--c-orange);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.deadFix:active {
+  background: var(--c-orange);
+  color: var(--c-black);
+}
+
 .deadRow {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
   min-height: 44px;
   padding: 0 var(--sp-2);
   border: 0;
-  border-bottom: 2px dashed rgba(242, 238, 227, 0.16);
   background: transparent;
   color: rgba(242, 238, 227, 0.75);
   font: inherit;

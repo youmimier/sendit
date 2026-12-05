@@ -18,6 +18,8 @@ export interface SetSheetProps {
   today: string;
   onClose: () => void;
   onEdit: (set: RouteSet) => void;
+  /** 日期存疑:打开表单修正 */
+  onFixDate: (set: RouteSet) => void;
   onDeleted: () => void;
 }
 
@@ -25,7 +27,7 @@ export interface SetSheetProps {
  * 批次详情:线路清单 + 快速加线路 + 标记拆线 / 删除。
  * 数据直接读写 store(store 已处理级联),页面只负责开关。
  */
-export default function SetSheet({ setId, today, onClose, onEdit, onDeleted }: SetSheetProps) {
+export default function SetSheet({ setId, today, onClose, onEdit, onFixDate, onDeleted }: SetSheetProps) {
   const routeSets = useStore((st) => st.routeSets);
   const allRoutes = useStore((st) => st.routes);
   const sessions = useStore((st) => st.sessions);
@@ -107,6 +109,17 @@ export default function SetSheet({ setId, today, onClose, onEdit, onDeleted }: S
         </div>
 
         {set.note && <p className={s.note}>「{set.note}」</p>}
+
+        {eff.suspect && (
+          <div className={s.suspect}>
+            <p className={s.suspectText}>
+              <span aria-hidden="true">⚠</span> {eff.note ?? '这批的日期对不上,先按最保守的方式显示。'}
+            </p>
+            <button type="button" className={s.suspectBtn} onClick={() => onFixDate(set)}>
+              修正日期
+            </button>
+          </div>
+        )}
 
         <Button
           variant={live ? 'orange' : 'ghost'}

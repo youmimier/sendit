@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { RouteSet } from '@/types';
 import { useStore } from '@/store';
-import { checkRouteSet, todayStr } from '@/features/routes/logic';
+import { checkRouteSet, isValidDateStr, todayStr } from '@/features/routes/logic';
 import Sheet from '@/ui/Sheet';
 import Button from '@/ui/Button';
 import Chip from '@/ui/Chip';
@@ -14,12 +14,14 @@ export interface SetFormSheetProps {
   open: boolean;
   /** null = 新建 */
   editing: RouteSet | null;
+  /** 打开时把光标放到出问题的日期上(「修正日期」入口) */
+  focusField?: 'setDate' | 'teardownDate' | null;
   onClose: () => void;
   onSaved: (set: RouteSet) => void;
 }
 
 /** 新增 / 编辑换线批次。岩馆和墙都能从历史里点,不靠键盘也能填完。 */
-export default function SetFormSheet({ open, editing, onClose, onSaved }: SetFormSheetProps) {
+export default function SetFormSheet({ open, editing, focusField, onClose, onSaved }: SetFormSheetProps) {
   const routeSets = useStore((st) => st.routeSets);
   const sessions = useStore((st) => st.sessions);
   const addRouteSet = useStore((st) => st.addRouteSet);
@@ -33,6 +35,10 @@ export default function SetFormSheet({ open, editing, onClose, onSaved }: SetFor
   const [teardownDate, setTeardownDate] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
+  /** 原数据里写坏的日期串:清空了才能填进原生 date 框(否则控制台报 warning) */
+  const [dropped, setDropped] = useState<string | null>(null);
+  const setDateRef = useRef<HTMLInputElement>(null);
+  const teardownRef = useRef<HTMLInputElement>(null);
 
   const knownGyms = useMemo(() => {
     const set = new Set<string>();
@@ -53,12 +59,23 @@ export default function SetFormSheet({ open, editing, onClose, onSaved }: SetFor
   useEffect(() => {
     if (!open) return;
     setError(null);
+    setDropped(null);
     if (editing) {
+      const badSet = !isValidDateStr(editing.setDate);
+      const badTear = !!editing.teardownDate && !isValidDateStr(editing.teardownDate);
+      const nextSetDate = badSet ? today : editing.setDate;
+      const nextTeardown = badTear ? '' : editing.teardownDate ?? '';
       setGym(editing.gym);
       setWall(editing.wall ?? '');
-      setSetDate(editing.setDate);
-      setTeardownDate(editing.teardownDate ?? '');
+      setSetDate(nextSetDate);
+      setTeardownDate(nextTeardown);
       setNote(editing.note ?? '');
+      setDropped(
+        badSet ? `上墙日期「${editing.setDate}」` : badTear ? `拆线日期「${editing.teardownDate}」` : null,
+      );
+      // 从「日期存疑」点进来时,一打开就把问题摆出来,别等用户点了保存才说
+      const pre = checkRouteSet({ gym: editing.gym, setDate: nextSetDate, teardownDate: nextTeardown || undefined });
+      setError(pre.ok ? null : pre.error ?? null);
     } else {
       setGym('');
       setWall('');
@@ -67,6 +84,17 @@ export default function SetFormSheet({ open, editing, onClose, onSaved }: SetFor
       setNote('');
     }
   }, [open, editing, today]);
+
+  // 「修正日期」:打开就把光标放到出问题的那个日期框上
+  useEffect(() => {
+    if (!open || !focusField) return;
+    const t = window.setTimeout(() => {
+      const el = focusField === 'setDate' ? setDateRef.current : teardownRef.current;
+      el?.focus();
+      el?.select();
+    }, 80);
+    return () => window.clearTimeout(t);
+  }, [open, focusField]);
 
   const save = () => {
     const check = checkRouteSet({ gym, setDate, teardownDate: teardownDate || undefined });
@@ -148,18 +176,20 @@ export default function SetFormSheet({ open, editing, onClose, onSaved }: SetFor
           <label className={s.field}>
             <span className={s.label}>上墙日期</span>
             <input
+              ref={setDateRef}
               className={s.input}
               type="date"
-              value={setDate}
+              value={isValidDateStr(setDate) ? setDate : ''}
               onChange={(e) => { setSetDate(e.target.value); setError(null); }}
             />
           </label>
           <label className={s.field}>
             <span className={s.label}>预计拆线(可选)</span>
             <input
+              ref={teardownRef}
               className={s.input}
               type="date"
-              value={teardownDate}
+              value={isValidDateStr(teardownDate) ? teardownDate : ''}
               min={setDate}
               onChange={(e) => { setTeardownDate(e.target.value); setError(null); }}
             />
@@ -181,6 +211,12 @@ export default function SetFormSheet({ open, editing, onClose, onSaved }: SetFor
             onChange={(e) => setNote(e.target.value)}
           />
         </label>
+
+        {dropped && (
+          <p className={s.notice}>
+            原数据里 {dropped} 写坏了,已经清空 —— 重填一个,或者留空(表示还在墙上)。
+          </p>
+        )}
 
         {error && (
           <p className={s.error} role="alert">

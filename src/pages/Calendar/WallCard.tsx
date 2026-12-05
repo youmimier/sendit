@@ -15,6 +15,10 @@ export interface WallCardProps {
   hardest: number | null;
   rotate?: number;
   onOpen: (set: RouteSet) => void;
+  /** 这面墙有 ≥2 批都标在墙上:把旧的标为已拆 */
+  onFixOverlap?: () => void;
+  /** 日期存疑:直接去改这一批的日期 */
+  onFixDate?: (set: RouteSet) => void;
 }
 
 /** 向上的线路:5 个岩点,爬上去的亮荧光 */
@@ -66,11 +70,12 @@ function ClimbLine({ ratio, label }: { ratio: number; label: string }) {
 }
 
 /** 「墙上现在有什么」:一面墙一张带胶带的卡片。 */
-export default function WallCard({ group, today, stats, hardest, rotate = 0, onOpen }: WallCardProps) {
+export default function WallCard({ group, today, stats, hardest, rotate = 0, onOpen, onFixOverlap, onFixDate }: WallCardProps) {
   const batch = group.current ?? group.batches[0];
   if (!batch) return null;
   const set = batch.set;
   const live = batch.onWall;
+  const overlapped = group.onWall.length > 1;
   const ratio = stats.total === 0 ? 0 : stats.sent / stats.total;
 
   const tearHint =
@@ -89,7 +94,6 @@ export default function WallCard({ group, today, stats, hardest, rotate = 0, onO
           <span className={s.gym}>{group.gym}</span>
           <span className={s.wall}>{group.wall ?? '没写哪面墙'}</span>
           {!live && <Sticker tone="black" size="sm" rotate={4} className={s.tag}>已拆</Sticker>}
-          {batch.suspect && <Sticker tone="orange" size="sm" rotate={-5} className={s.tag}>日期存疑</Sticker>}
         </div>
 
         <div className={s.body}>
@@ -123,6 +127,30 @@ export default function WallCard({ group, today, stats, hardest, rotate = 0, onO
           <span className={s.more}>看这批线路 →</span>
         </div>
       </button>
+
+      {/* 日期存疑:贴纸本身就是入口,点了直接去改 */}
+      {batch.suspect && onFixDate && (
+        <button
+          type="button"
+          className={s.suspectBtn}
+          onClick={() => onFixDate(set)}
+          aria-label={`这批日期存疑,去修正 ${group.gym} ${group.wall ?? ''} 的日期`}
+        >
+          <Sticker tone="orange" size="sm" rotate={-6}>日期存疑 · 改</Sticker>
+        </button>
+      )}
+
+      {/* 同一面墙好几批都挂着:数据自相矛盾,得给个出口 */}
+      {overlapped && onFixOverlap && (
+        <div className={s.overlap}>
+          <p className={s.overlapText}>
+            <b>{group.onWall.length} 批</b>都标在墙上,是不是忘了标拆线?旧的那几批还挂在墙上,进度会重复算。
+          </p>
+          <button type="button" className={s.overlapBtn} onClick={onFixOverlap}>
+            把旧的 {group.onWall.length - 1} 批标为已拆
+          </button>
+        </div>
+      )}
     </Card>
   );
 }

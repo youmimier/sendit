@@ -64,6 +64,52 @@ window.__calSeed = function (mode) {
     return 'wall: 1 gym 1 wall, 7 routes';
   }
 
+  // 同一面墙上好几批都没标拆线(忘了标拆线)—— 页面必须给出修正出口
+  if (mode === 'forgot') {
+    var f1 = addSet('蜂巢抱石', '主墙', 40, null, '过年前那批', [
+      ['01', 3, 'red'], ['02', 4, 'blue'], ['03', 5, 'yellow'],
+    ]);
+    var f2 = addSet('蜂巢抱石', '主墙', 22, null, '二月换的,忘了标旧的那批拆了', [
+      ['01', 4, 'green'], ['02', 5, 'orange'], ['03', 6, 'black'], ['04', 3, 'white'],
+    ]);
+    var f3 = addSet('蜂巢抱石', '主墙', 5, null, '最新一批', [
+      ['01', 5, 'purple'], ['02', 6, 'red'], ['03', 7, 'blue'],
+    ]);
+    climb(2, '蜂巢抱石', [[f3.routes[0], 'flash', 1], [f3.routes[1], 'send', 3]]);
+    climb(9, '蜂巢抱石', [[f2.routes[1], 'send', 4], [f2.routes[2], 'project', 5]]);
+    return 'forgot: 3 batches on the same wall, none torn down';
+  }
+
+  // 日期存疑:一个在墙上(拆线日写坏)、一个已拆(拆线日早于上墙日)
+  if (mode === 'suspect') {
+    var bad = st.addRouteSet({
+      gym: '岩时攀岩',
+      wall: 'A 面',
+      setDate: ago(9),
+      teardownDate: '2026-13-40', // 写坏:读取时按「还在墙上」算
+      note: '拆线日期是瞎填的',
+    });
+    var r1 = st.addRoute({ routeSetId: bad.id, label: '#01', grade: 4, holdColor: 'blue' });
+    st.addRoute({ routeSetId: bad.id, label: '#02', grade: 5, holdColor: 'yellow' });
+
+    var early = st.addRouteSet({
+      gym: '创客攀岩',
+      wall: 'C 面',
+      setDate: ago(20),
+      teardownDate: ago(35), // 拆线早于上墙
+      note: '拆线日期比上墙还早,明显填反了',
+    });
+    st.addRoute({ routeSetId: early.id, label: '01', grade: 3, holdColor: 'green' });
+
+    var ok = addSet('创客攀岩', '主墙', 6, null, '这批是正常的', [
+      ['01', 3, 'red'], ['02', 4, 'blue'],
+    ]);
+
+    climb(3, '岩时攀岩', [[r1, 'send', 2]]);
+    climb(1, '创客攀岩', [[ok.routes[0], 'flash', 1]]);
+    return 'suspect: 1 live batch with malformed teardown, 1 torn-down batch with teardown < setDate';
+  }
+
   if (mode === 'multi') {
     // 一面墙换了好几批(一个月内多次换线)
     var oldA = addSet('岩时攀岩', 'A 面', 46, 27, '上一期,已经拆了', [

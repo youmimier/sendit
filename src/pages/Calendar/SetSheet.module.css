@@ -48,6 +48,44 @@
   color: rgba(11, 11, 11, 0.8);
 }
 
+/* 日期存疑 */
+.suspect {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: var(--sp-2) 0;
+  padding: var(--sp-2) var(--sp-3);
+  border: 3px solid var(--c-black);
+  border-radius: var(--r-sm);
+  background: var(--c-orange);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.suspectText {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--c-black);
+}
+
+.suspectBtn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  border: 3px solid var(--c-black);
+  border-radius: var(--r-sm);
+  background: var(--c-paper);
+  color: var(--c-black);
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.suspectBtn:active {
+  transform: translate(2px, 2px);
+}
+
 /* ---------- 加线路 ---------- */
 .adder {
   display: flex;

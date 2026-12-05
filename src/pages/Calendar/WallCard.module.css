@@ -158,6 +158,70 @@
   color: rgba(11, 11, 11, 0.65);
 }
 
+/* 日期存疑:贴纸即入口 */
+.suspectBtn {
+  position: absolute;
+  z-index: 3;
+  top: -10px;
+  right: 10px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+}
+
+.suspectBtn:active {
+  transform: translate(1px, 2px);
+}
+
+.suspectBtn:focus-visible {
+  outline: 3px solid var(--c-blue);
+  outline-offset: 2px;
+}
+
+/* 同墙多批:橙色警示条 */
+.overlap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+  padding: var(--sp-3);
+  border: 3px solid var(--c-black);
+  border-radius: var(--r-sm);
+  background: var(--c-orange);
+}
+
+.overlapText {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--c-black);
+}
+
+.overlapText b {
+  font-family: var(--f-mono);
+  font-size: 13px;
+}
+
+.overlapBtn {
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  border: 3px solid var(--c-black);
+  border-radius: var(--r-sm);
+  background: var(--c-paper);
+  color: var(--c-black);
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.overlapBtn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
 .foot {
   display: flex;
   align-items: center;

@@ -7,15 +7,20 @@ import {
   activeMonths,
   effectiveTeardown,
   monthMarks,
+  overlapFix,
   routeProgress,
   setProgress,
+  suspectField,
   todayStr,
   wallStatus,
+  type WallGroup,
 } from '@/features/routes/logic';
 import Button from '@/ui/Button';
+import ConfirmDialog from '@/ui/ConfirmDialog';
 import Sheet from '@/ui/Sheet';
 import Sticker from '@/ui/Sticker';
 import TornEdge from '@/ui/TornEdge';
+import { useToast } from '@/ui/Toast';
 import { cx } from '@/ui/cx';
 import MonthGrid from './MonthGrid';
 import WallCard from './WallCard';
@@ -27,13 +32,17 @@ export default function CalendarPage() {
   const sessions = useStore((st) => st.sessions);
   const routeSets = useStore((st) => st.routeSets);
   const routes = useStore((st) => st.routes);
+  const updateRouteSet = useStore((st) => st.updateRouteSet);
   const navigate = useNavigate();
+  const toast = useToast();
 
   const today = todayStr();
   const [ym, setYm] = useState(() => currentYM());
   const [day, setDay] = useState<string | null>(null);
   const [setId, setSetId] = useState<string | null>(null);
-  const [form, setForm] = useState<{ editing: RouteSet | null } | null>(null);
+  const [form, setForm] = useState<{ editing: RouteSet | null; focus?: 'setDate' | 'teardownDate' | null } | null>(null);
+  /** 同一面墙多批都挂着 → 待确认的修正方案 */
+  const [fixOverlap, setFixOverlap] = useState<WallGroup | null>(null);
 
   const marks = useMemo(() => monthMarks(ym, routeSets, sessions), [ym, routeSets, sessions]);
   const markByDate = useMemo(() => new Map(marks.map((m) => [m.date, m])), [marks]);
@@ -154,6 +163,8 @@ export default function CalendarPage() {
                   hardest={d.hardest}
                   rotate={[-1.2, 0.8, -0.6, 1.1][i % 4]}
                   onOpen={openBatch}
+                  onFixOverlap={() => setFixOverlap(g)}
+                  onFixDate={(x) => setForm({ editing: x, focus: suspectField(x) })}
                 />
               );
             })}
@@ -167,21 +178,31 @@ export default function CalendarPage() {
         )}
 
         {deadWalls.length > 0 && (
-          <details className={s.dead}>
+          <details className={s.dead} open={deadWalls.some((g) => effectiveTeardown(g.batches[0].set).suspect)}>
             <summary className={s.deadSummary}>
               已经拆掉的 {deadWalls.length} 面墙
             </summary>
             <ul className={s.deadList}>
               {deadWalls.map((g) => {
                 const batch = g.batches[0];
+                const eff = effectiveTeardown(batch.set);
                 return (
-                  <li key={g.key}>
+                  <li key={g.key} className={s.deadItem}>
                     <button type="button" className={s.deadRow} onClick={() => openBatch(batch.set)}>
                       <span className={s.deadWall}>{g.wall ?? '没写哪面墙'}</span>
                       <span className={s.deadGym}>{g.gym}</span>
-                      <span className={s.deadDate}>{effectiveTeardown(batch.set).date ?? batch.set.setDate} 拆</span>
+                      <span className={s.deadDate}>{eff.date ?? batch.set.setDate} 拆</span>
                       <span className={s.deadArrow} aria-hidden="true">→</span>
                     </button>
+                    {eff.suspect && (
+                      <button
+                        type="button"
+                        className={s.deadFix}
+                        onClick={() => setForm({ editing: batch.set, focus: suspectField(batch.set) })}
+                      >
+                        日期存疑 · 改
+                      </button>
+                    )}
                   </li>
                 );
               })}
@@ -292,6 +313,7 @@ export default function CalendarPage() {
         today={today}
         onClose={() => setSetId(null)}
         onEdit={(x) => { setSetId(null); setForm({ editing: x }); }}
+        onFixDate={(x) => { setSetId(null); setForm({ editing: x, focus: suspectField(x) }); }}
         onDeleted={() => setSetId(null)}
       />
 
@@ -299,10 +321,42 @@ export default function CalendarPage() {
       <SetFormSheet
         open={form !== null}
         editing={form?.editing ?? null}
+        focusField={form?.focus ?? null}
         onClose={() => setForm(null)}
         onSaved={(x) => {
           setForm(null);
           if (!form?.editing) setSetId(x.id);
+        }}
+      />
+
+      {/* ---------- 同一面墙多批都挂着:二次确认后统一标拆线 ---------- */}
+      <ConfirmDialog
+        open={fixOverlap !== null}
+        title={`把 ${fixOverlap ? fixOverlap.onWall.length - 1 : 0} 批旧的标成已拆?`}
+        message={
+          fixOverlap ? (
+            <>
+              这些批次的拆线日会改成新一批上墙的前一天:
+              <br />
+              {(overlapFix(fixOverlap) ?? []).map((f) => (
+                <span key={f.set.id}>
+                  {f.set.wall ?? f.set.gym} · {f.set.setDate} 那批 → 拆线 {f.teardownDate}
+                  <br />
+                </span>
+              ))}
+              线路和攀爬记录都不动,只是不再算「还在墙上」。
+            </>
+          ) : ''
+        }
+        confirmText="标成已拆"
+        onCancel={() => setFixOverlap(null)}
+        onConfirm={() => {
+          const plan = fixOverlap ? overlapFix(fixOverlap) : null;
+          if (plan) {
+            for (const f of plan) updateRouteSet(f.set.id, { teardownDate: f.teardownDate });
+            toast(`改了 ${plan.length} 批的拆线日期`, { tone: 'orange' });
+          }
+          setFixOverlap(null);
         }}
       />
     </div>
