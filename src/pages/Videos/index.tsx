@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '@/store';
 import { gradeLabel } from '@/lib/grades';
 import { monthCn, monthEn, splitYM, weekdayCn } from '@/lib/date';
-import { cleanupOrphans, estimateUsage, type StorageUsage } from '@/lib/videoStore';
+import { cleanupOrphansWhenReady, estimateUsage, type StorageUsage } from '@/lib/videoStore';
 import { HoldIcon, Marquee, Sticker } from '@/ui';
 import Button from '@/ui/Button';
 import AddVideoSheet from '@/features/video/AddVideoSheet';
@@ -17,6 +17,7 @@ const PAGE_SIZE = 24;
 /** 相册:按月 → 按天/岩馆自动归档的攀岩视频。 */
 export default function VideosPage() {
   const videos = useStore((st) => st.videos);
+  const videosReady = useStore((st) => st.videosReady);
   const sessions = useStore((st) => st.sessions);
 
   const [usage, setUsage] = useState<StorageUsage | null>(null);
@@ -31,11 +32,13 @@ export default function VideosPage() {
   }, []);
 
   useEffect(() => {
+    if (!videosReady) return; // 元数据还没读回,此刻 store.videos 是空的
     refreshUsage();
-    // 清掉"有文件没记录"的孤儿(删过攀岩 / 导入过备份)
-    const ids = new Set(useStore.getState().videos.map((v) => v.id));
-    cleanupOrphans(ids).catch(() => undefined);
-  }, [refreshUsage]);
+    // 清掉"有文件没记录"的孤儿(删过攀岩 / 导入过备份)。
+    // 读回前、或有效集合为空时,cleanupOrphansWhenReady 一律不动手 —— 见它的注释。
+    const ids = useStore.getState().videos.map((v) => v.id);
+    cleanupOrphansWhenReady(videosReady, ids).catch(() => undefined);
+  }, [refreshUsage, videosReady]);
 
   useEffect(() => {
     if (!flash) return;
@@ -68,13 +71,17 @@ export default function VideosPage() {
   const viewing = videos.find((v) => v.id === viewingId) ?? null;
   const usedPct = usage && usage.quota > 0 ? usage.usage / usage.quota : 0;
 
-  const onImported = (_clip: VideoClip, persisted: boolean) => {
+  const onImported = (_clip: VideoClip, info: { persisted: boolean; metaDurable: boolean }) => {
     refreshUsage();
-    setFlash(
-      persisted
-        ? '视频存好了,只在这台手机上。'
-        : '视频存好了 —— 但浏览器没给持久化存储。把「岩记」添加到主屏幕,系统更不容易清理它。',
-    );
+    if (!info.metaDurable) {
+      setFlash('视频进相册了,但记录没写进手机存储。别急着关页面,先删几段旧的腾点空间。');
+    } else {
+      setFlash(
+        info.persisted
+          ? '视频存好了,只在这台手机上。'
+          : '视频存好了 —— 但浏览器没给持久化存储。把「岩记」添加到主屏幕,系统更不容易清理它。',
+      );
+    }
   };
 
   let budget = shown;
@@ -85,18 +92,18 @@ export default function VideosPage() {
         <span className={s.kicker}>CLIP ROLL · 相册</span>
         <h1 className={s.title}>爬过的那些段</h1>
         <div className={s.headRow}>
-          <span className={s.count}>{total} 段视频</span>
-          {usage && usage.quota > 0 && (
+          <span className={s.count}>{videosReady ? `${total} 段视频` : '读取中…'}</span>
+          {videosReady && usage && usage.quota > 0 && (
             <span className={s.usage} title="整个网站在这个浏览器里占用的空间,不只是视频">
               本站已用 {formatBytes(usage.usage)} / {formatBytes(usage.quota)}
             </span>
           )}
-          <Button variant="neon" shadow="neon" size="md" onClick={() => setAdding(true)}>
+          <Button variant="neon" shadow="neon" size="md" onClick={() => setAdding(true)} disabled={!videosReady}>
             添加视频
           </Button>
         </div>
-        {total > 0 && <p className={s.videoBytes}>视频文件共 {formatBytes(videoBytes)}</p>}
-        {usedPct >= 0.8 && (
+        {videosReady && total > 0 && <p className={s.videoBytes}>视频文件共 {formatBytes(videoBytes)}</p>}
+        {videosReady && usedPct >= 0.8 && (
           <div className={s.spaceWarn}>
             <Sticker tone="orange" rotate={-4} size="sm">
               空间快满了
@@ -113,7 +120,13 @@ export default function VideosPage() {
         </div>
       )}
 
-      {total === 0 ? (
+      {!videosReady ? (
+        <div className={s.loading} role="status" aria-live="polite">
+          <span className={s.loadingDot} aria-hidden="true" />
+          <p className={s.loadingText}>正在翻相册…</p>
+          <p className={s.loadingHint}>视频记录存在手机本地,第一次打开要读一会儿</p>
+        </div>
+      ) : total === 0 ? (
         <div className={s.empty}>
           <div className={s.emptyArt} aria-hidden="true">
             <span className={s.emptySticker}>

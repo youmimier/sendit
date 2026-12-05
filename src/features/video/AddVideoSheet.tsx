@@ -13,16 +13,27 @@ import s from './AddVideoSheet.module.css';
 export interface AddVideoSheetProps {
   open: boolean;
   onClose: () => void;
-  onImported: (clip: VideoClip, persisted: boolean) => void;
+  /** persisted = 浏览器是否给持久化存储;metaDurable = 视频元数据是否真的落盘 */
+  onImported: (clip: VideoClip, info: { persisted: boolean; metaDurable: boolean }) => void;
+  /** 从某次攀岩/某条线路进来时预选;不传则用"进行中 → 最近一次" */
+  defaultSessionId?: string;
+  defaultClimbId?: string;
 }
 
 const cx = (...v: (string | false | undefined)[]) => v.filter(Boolean).join(' ');
 
 /** 导入视频:选文件 → 选攀岩/线路 → 体积确认 → 写入 */
-export default function AddVideoSheet({ open, onClose, onImported }: AddVideoSheetProps) {
+export default function AddVideoSheet({
+  open,
+  onClose,
+  onImported,
+  defaultSessionId,
+  defaultClimbId,
+}: AddVideoSheetProps) {
   const navigate = useNavigate();
   const sessions = useStore((st) => st.sessions);
   const videoCount = useStore((st) => st.videos.length);
+  const videosReady = useStore((st) => st.videosReady);
 
   const [file, setFile] = useState<File | null>(null);
   const [sessionId, setSessionId] = useState('');
@@ -37,11 +48,20 @@ export default function AddVideoSheet({ open, onClose, onImported }: AddVideoShe
   useEffect(() => {
     if (!open) return;
     const st = useStore.getState();
-    setSessionId(st.activeSessionId ?? st.sessions[0]?.id ?? '');
-    setClimbId('');
+    const preferred =
+      defaultSessionId && st.sessions.some((x) => x.id === defaultSessionId)
+        ? defaultSessionId
+        : st.activeSessionId ?? st.sessions[0]?.id ?? '';
+    const climbBelongs =
+      !!defaultClimbId &&
+      !!st.sessions.find((x) => x.id === preferred)?.climbs.some((c) => c.id === defaultClimbId);
+    setSessionId(preferred);
+    setClimbId(climbBelongs ? defaultClimbId! : '');
     setFile(null);
     setLargeOk(false);
     setError(null);
+    // 只在 open 变 true 时跑:default* 在打开期间不会变
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   useEffect(() => {
@@ -72,11 +92,12 @@ export default function AddVideoSheet({ open, onClose, onImported }: AddVideoShe
     setBusy(true);
     setError(null);
     try {
-      const first = videoCount === 0;
-      const { clip } = await importVideo({ file, sessionId, climbId: climbId || undefined });
+      // 元数据还在读回时(videosReady=false)不能断定"这是第一段",否则会误弹持久化提示
+      const first = videosReady && videoCount === 0;
+      const { clip, metaDurable } = await importVideo({ file, sessionId, climbId: climbId || undefined });
       let persisted = true;
       if (first) persisted = await requestPersistence();
-      onImported(clip, persisted);
+      onImported(clip, { persisted, metaDurable });
       onClose();
     } catch (err) {
       setError(videoErrorMessage(err));

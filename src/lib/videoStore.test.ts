@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   cleanupOrphans,
+  cleanupOrphansWhenReady,
   deleteVideo,
   estimateUsage,
   getVideoBlob,
@@ -137,6 +138,32 @@ describe('cleanupOrphans', () => {
     const { backend, map } = memBackend({ a: new Blob(['a']) });
     expect(await cleanupOrphans(new Set(['a']), backend)).toEqual([]);
     expect(map.size).toBe(1);
+  });
+});
+
+describe('cleanupOrphansWhenReady(元数据读回前绝不清)', () => {
+  it('videosReady=false 时一个都不删,也不读存储', async () => {
+    const { backend, map, calls } = memBackend({
+      v1: new Blob(['a']),
+      v2: new Blob(['b']),
+    });
+    // 读回前 store.videos 还是空的 —— 这就是会删光全部文件的危险输入
+    expect(await cleanupOrphansWhenReady(false, new Set<string>(), backend)).toEqual([]);
+    expect(calls).toEqual([]);
+    expect(map.size).toBe(2);
+  });
+
+  it('videosReady=true 但有效集合为空(读回失败 / 真的没有视频)时也不删', async () => {
+    const { backend, map, calls } = memBackend({ v1: new Blob(['a']), v2: new Blob(['b']) });
+    expect(await cleanupOrphansWhenReady(true, [], backend)).toEqual([]);
+    expect(calls).toEqual([]);
+    expect(map.size).toBe(2);
+  });
+
+  it('videosReady=true 时才真正清理', async () => {
+    const { backend, map } = memBackend({ keep: new Blob(['a']), orphan: new Blob(['b']) });
+    expect(await cleanupOrphansWhenReady(true, ['keep'], backend)).toEqual(['orphan']);
+    expect([...map.keys()]).toEqual(['keep']);
   });
 });
 

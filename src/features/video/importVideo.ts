@@ -1,5 +1,6 @@
 import type { VideoClip } from '@/types';
 import { newVideoId, useStore } from '@/store';
+import { loadVideoMeta, saveVideoMeta } from '@/lib/videoMeta';
 import { saveVideo, VideoStoreError } from '@/lib/videoStore';
 import { dataUrlBytes } from './format';
 import { probeVideo } from './probeVideo';
@@ -16,6 +17,34 @@ export interface ImportVideoInput {
 export interface ImportVideoResult {
   clip: VideoClip;
   thumbBytes: number;
+  /**
+   * 元数据是否真的落进了 IndexedDB。契约 §10.5 之后元数据是异步落盘的,
+   * false = 视频文件在、内存记录在,但重启后记录可能消失(文件会在下次进相册时被当孤儿清掉)。
+   */
+  metaDurable: boolean;
+}
+
+// 读回校验的等待梯度:写盘通常在几毫秒内完成,失败才走满
+const VERIFY_DELAYS = [0, 80, 200, 400];
+
+async function hasMeta(id: string): Promise<boolean> {
+  const list = await loadVideoMeta();
+  return !!list?.some((v) => v.id === id);
+}
+
+/** 元数据落盘校验:轮询读回,失败再手写一次补救 */
+async function ensureMetaDurable(id: string): Promise<boolean> {
+  for (const delay of VERIFY_DELAYS) {
+    if (delay) await new Promise((r) => setTimeout(r, delay));
+    if (await hasMeta(id)) return true;
+  }
+  // 补救:store 的订阅落盘可能刚失败,直接把当前内存里的整份列表再写一次
+  try {
+    await saveVideoMeta(useStore.getState().videos);
+  } catch {
+    return false;
+  }
+  return hasMeta(id);
 }
 
 /** 把存储层错误翻成人话 */
@@ -58,8 +87,10 @@ export async function importVideo({ file, sessionId, climbId }: ImportVideoInput
 
   const saved = useStore.getState().videos.find((v) => v.id === id);
   if (!saved) throw new VideoStoreError('io', '视频已写入,但记录没保存成功');
+  const metaDurable = await ensureMetaDurable(id);
   return {
     clip: saved,
     thumbBytes: probe.thumbDataUrl ? dataUrlBytes(probe.thumbDataUrl) : 0,
+    metaDurable,
   };
 }

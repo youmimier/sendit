@@ -53,6 +53,8 @@ estimateUsage(): Promise<StorageUsage | null>          // 不支持 → null,不
 requestPersistence(): Promise<boolean>                 // 不支持/被拒 → false,不抛错
 saveVideo(id, blob, writeMeta: () => void | Promise<void>): Promise<void>
 cleanupOrphans(validIds: Set<string>): Promise<string[]>  // 返回删除的 id
+cleanupOrphansWhenReady(videosReady: boolean, validIds: Iterable<string>): Promise<string[]>
+                                                          // 读回前 / 有效集合为空时一律不删
 wrapStorageError(err: unknown): VideoStoreError
 createIdbBackend(factory?: IDBFactory): VideoBackend     // 第三个参数 backend 仅测试注入
 ```
@@ -61,9 +63,9 @@ createIdbBackend(factory?: IDBFactory): VideoBackend     // 第三个参数 back
 ### `src/features/video/`
 | 导出 | 说明 |
 |---|---|
-| `AddVideoSheet` | `{ open, onClose, onImported(clip, persisted) }` |
+| `AddVideoSheet` | `{ open, onClose, onImported(clip, { persisted, metaDurable }), defaultSessionId?, defaultClimbId? }` |
 | `VideoViewer` | `{ clip: VideoClip \| null, onClose }` |
-| `importVideo(input)` | `{ file, sessionId, climbId? } → { clip, thumbBytes }` |
+| `importVideo(input)` | `{ file, sessionId, climbId? } → { clip, thumbBytes, metaDurable }` |
 | `videoErrorMessage(err)` | 存储错误 → 人话 |
 | `LARGE_VIDEO_BYTES` | 200MB |
 | `probeVideo(blob)` | `{ thumbDataUrl?, durationSec? }`,不抛错 |
@@ -115,25 +117,37 @@ createIdbBackend(factory?: IDBFactory): VideoBackend     // 第三个参数 back
 - 控制台:以上所有流程 `PAGEERROR`/`ERROR`/`WARNING` 均为 0。✅
 - `npx tsc --noEmit` 0、`npm run build` 通过无 warning、`npm test` 11 文件 152 用例全绿(含 `videoStore` 13、`group` 5、`format` 7)。✅
 
-**主控补充要求 ② 的实测数据**
+**主控补充要求 ② 的实测数据(第一轮;第二轮契约 §10.5 后元数据已迁 IndexedDB,见 ③-2)**
 - 方法:6 段 720×1280 的 VP8 webm(照片感噪点,偏"最难压"的一端)走真实 `probeVideo`;`thumbDataUrl` 字节 = base64 长度 × 3/4。
 - 结果:**平均 3942 B,最大 4047 B,6/6 ≤ 4096 B**。典型落点是 256px 宽 / 质量 0.3。
-- 200 条元数据(每条带上述封面 + demo sessions)写入后,`localStorage['sendit.v1']` = **1,134,144 字符**(UTF-8 1,134,364 B;localStorage 按 UTF-16 计约 2.2MB)。无封面的元数据本身只占约 40KB,体积几乎全在封面上。
+- 第一轮时 200 条元数据(每条带封面)会让 `localStorage['sendit.v1']` 涨到 1,134,144 字符;主控据此把元数据迁到 IndexedDB(§10.5),该风险已消除。
+
+### ③-2 契约 §10.5 适配(主控 `f22cc73` 之后)
+
+- **`videosReady` 加载态**:相册页在 `videosReady === false` 时显示「正在翻相册…」,不显示「0 段视频」、不显示空状态、隐藏用量/警示,「添加视频」按钮禁用;`AddVideoSheet` 里"是否首次导入"改为 `videosReady && videoCount === 0`,不再把未读回当成"没有视频"。
+- **孤儿清理的双层守卫**(数据丢失级):新增 `cleanupOrphansWhenReady(videosReady, validIds)`,① `videosReady=false` 直接返回;② **有效集合为空也直接返回**——因为 `loadVideoMeta()` 读回失败(返回 `null`)时 store 仍会把 `videosReady` 置 `true`、`videos` 为空,此时清理等于删光用户所有视频文件。单测 2 条(不读存储、不删任何键);Playwright 实测:库里放一个无元数据的文件 + 0 条元数据,进相册后文件仍在;加一条元数据后再进,孤儿被正常清理。
+- **元数据是否真的落盘**:`importVideo` 现在在 `addVideo` 之后做**读回校验**(`loadVideoMeta` 轮询 0/80/200/400ms),失败再用 `saveVideoMeta` 直接补写一次;仍失败则返回 `metaDurable: false`,弹层回调把结果带给相册页,提示「视频进相册了,但记录没写进手机存储。别急着关页面,先删几段旧的腾点空间。」(全局 `StorageWatcher` 也会弹一次)。
+- **补救路径(如实写)**:`metaDurable === false` 时**视频文件已经写进 `sendit-video`**,但元数据只在内存里。正常刷新前导出备份**救不回视频**(契约 10.3:导入不恢复视频);一旦刷新/关闭,元数据消失,该文件会在**下一次**进相册时被孤儿清理删掉。不做"删文件回滚",因为此刻删文件只会让用户白丢一条已选中的视频,留着至少本次会话能看。
+- **`AddVideoSheet` 新增可选 props** `defaultSessionId` / `defaultClimbId`(给 E 项入口用),不传时行为与之前完全一致(进行中 → 最近一次);`defaultClimbId` 只在确实属于该次攀岩时才预选。
+- 适配后复测:`tsc` 0、`build` 无 warning、`vitest` 11 文件 156 用例全绿;导入 16KB webm → 元数据落 `sendit-video-meta`(`metaRows=1`)、文件落 `sendit-video`、**刷新后视频与封面都还在**;`localStorage['sendit.v1']` 从 1.13M 降到 **48,615 字符**(含 demo 战绩)。
 
 ---
 
 ## ④ 契约缺口(需要主控/别的窗口做)
 
 1. **`Settings` 的导出/导入提示**:契约 10.3 要求"设置页与导出提示必须明说备份不含视频文件"。我这边只能在相册/导入弹层说;设置页归主控,请确认是否已加。
-2. **持久化失败要能被感知**:`requestPersistence()` 只能告诉我们浏览器给不给;`localStorage` 写元数据失败(zustand persist 的 `QuotaExceededError`)目前没有回调,失败时会出现"文件在、记录丢"→ 下次进相册被孤儿清理。建议 store 侧暴露 persist 失败事件(或在 `addVideo` 后读回校验,我已在 `importVideo` 里做了读回校验,但 store 层报错更彻底)。
+2. ~~持久化失败要能被感知~~ → **已由主控 `f22cc73` 解决**(`sendit:storage-error` + `StorageWatcher`);我在 `importVideo` 里另做了元数据读回校验,两层都有。
 3. **`VideoClip` 没有 `thumbDataUrl` 的字节预算约束**:契约只写了"压到几 KB"。我在代码里用 4KB 硬上限;如果以后要存更长的预览图,需要契约给个数字。
-4. **`exportJSON` 里 `videos` 的封面**:当前封面跟着元数据进了备份 JSON(视频文件不在)。这是"同一台手机能恢复相册样子"的必要条件,但会让备份文件变大(200 条约 1MB)。请主控确认可接受。
+4. ~~备份 JSON 带封面变大~~ → **已由主控解决**(导出时去掉 `thumbDataUrl`)。
+5. **`videosReady` 在元数据读回失败时也会变 `true`**:`loadVideoMeta()` 返回 `null`(IndexedDB 临时打不开/被无痕模式限制)时,store 仍会 `setState({ videos: [], videosReady: true })`。我这边用"有效集合为空就不清理"兜住,但如果后续有窗口在 `videosReady===true` 且 `videos` 为空时做**写操作/覆盖**,仍可能误判。建议 store 区分"读回成功但为空"与"读回失败"两个状态。
 
 ---
 
 ## ⑤ 已知问题(诚实)
 
-- **200 条时 localStorage 接近一半**:`sendit.v1` 约 1.1M 字符(~2.2MB UTF-16)。Safari 的 localStorage 上限通常 5MB,**再多就可能写不进去**。见 ④-2 和 ⑥-1。
+- ~~200 条时 localStorage 接近一半~~ → **契约 §10.5 后元数据迁到 IndexedDB,`sendit.v1` 回到约 48K 字符**;封面不再进 localStorage。视频元数据现在和文件一样,只有 IndexedDB 一份(内存是镜像)。
+- **无元数据时孤儿不会被清**:为防"读回失败=空集合"误删,有效集合为空时 `cleanupOrphansWhenReady` 一律不动手。副作用:用户把**所有**视频删光后,`removeSession` 留下的文件要等到他再导入至少 1 条视频、下次进相册时才会被清掉(删除单条视频时文件是当场删的,不受影响)。
+- **`metaDurable === false` 的会话**:视频文件在盘上、记录只在内存,刷新后记录丢失,文件会在下一次进相册时按孤儿清掉。已给用户提示,但没有"重试落盘"按钮 —— 见 ⑥-2。
 - **分页不是虚拟化**:一次 24 条、`IntersectionObserver` 增量加载,200 条滚动实测不卡;但如果做到 1000 条,需要真虚拟列表。
 - **封面全都不合格时没有封面**:极端噪点/格式怪异时 `probeVideo` 返回 `undefined`,卡片显示岩点占位。这是设计内的降级,但用户会看到"没有封面"。
 - **时长读不到**:无 duration 元数据的 webm/录屏 `durationSec` 为空,卡片不显示时长角标(实测生成器产出的 webm 都是这样;手机拍的 mp4/mov 正常情况下有)。
@@ -148,7 +162,8 @@ createIdbBackend(factory?: IDBFactory): VideoBackend     // 第三个参数 back
 
 ## ⑥ 还可以更好的 3 件事
 
-1. **封面存到 IndexedDB,不进 localStorage**:`thumbDataUrl` 跟着 `VideoClip` 进了 store 和备份 JSON,这是 200 条时 localStorage 快满的根因。把封面挪到 IndexedDB(或单独一个轻量 store),`VideoClip` 只留 `hasThumb`,能把 localStorage 占用降到 1/20。
+1. **封面单独存,别整份元数据每写一次都带 200 张图**:现在每次 `videos` 变化都会把整份数组(含所有封面)重写一遍 IndexedDB;条数多时是 O(n) 写放大。把封面拆成按 id 的单条记录、或按需懒加载,能显著降低写入开销。
+2. **`metaDurable === false` 时给一个"再试一次"**:现在只能提示用户腾空间;更好的做法是检测到空间释放/页面可见时自动重试 `saveVideoMeta`,把"文件在、记录丢"的窗口缩到最小。
 2. **`cleanupOrphans` 加宽限期**:只在"文件写入超过 N 分钟且无元数据"时才删,消掉多标签页竞态;顺便在删除失败时给用户一句"文件还在,下次进相册会自动清掉"。
 3. **相册加"按线路/难度"第二视角 + 播放进度**:现在只有时间线。对攀岩者,"这条 V5 我磨了三次"的多段视频放在一起比按月更有用;播放器里记住上次看到的位置,回看长视频体验会好很多。
 
@@ -176,11 +191,11 @@ createIdbBackend(factory?: IDBFactory): VideoBackend     // 第三个参数 back
 **`SessionDetail`(这次攀岩的视频)**
 - 位置:线路列表**下方**、操作区上方,一条横向胶片条(高 ~140px,横向滚动)。
 - 内容:每段视频一张拍立得缩略图(复用相册卡片样式,小一号)+ 时长角标;末尾一张虚线框「+ 拍一段」。
-- 交互:点缩略图直接打开 `VideoViewer`(props:`clip` / `onClose`);点「+ 拍一段」打开 `AddVideoSheet` 并把 `sessionId` 预置为当前 session(需要给 `AddVideoSheet` 加一个可选 `defaultSessionId`,目前它默认走"进行中→最近一次",要精确到这次攀岩得加这个 prop,我可以配合)。
+- 交互:点缩略图直接打开 `VideoViewer`(props:`clip` / `onClose`);点「+ 拍一段」打开 `AddVideoSheet` 并把 `sessionId` 预置为当前 session(`AddVideoSheet` 已支持可选 `defaultSessionId` / `defaultClimbId`,直接用即可)。
 - 展示范围:契约规定 `climbId` 是视频↔线路关系,所以**不解构到线路行里**,统一在线路列表下方展示,线路名作为卡片副标题。
 
 **`Log` 页(记录时顺手拍)**
-- 入口:底部操作区右侧加一个次级按钮「拍一段」,只在 `activeSessionId` 存在时出现;点击打开 `AddVideoSheet`(`defaultSessionId = activeSessionId`,可同样传 `climbId` 到刚保存的那条线路)。
+- 入口:底部操作区右侧加一个次级按钮「拍一段」,只在 `activeSessionId` 存在时出现;点击打开 `AddVideoSheet`(`defaultSessionId = activeSessionId`,`defaultClimbId = 刚保存的线路 id`)。
 - 保存线路成功的那一刻是唯一有 `climbId` 的时机,建议放在"完攀/未完成"反馈之后,用一个轻量 toast 式的「+ 拍下这条」,而不是塞进主流程,避免打断 ≤3 次点击/条的目标。
 
 ---

@@ -218,6 +218,24 @@ export async function cleanupOrphans(validIds: Set<string>, backend?: VideoBacke
   return removed;
 }
 
+/**
+ * 只有在视频元数据已经从 IndexedDB 读回(`videosReady`)之后才允许清理孤儿。
+ * 两道保险,都是为了不在"有效集合其实是空的"时把用户视频删光:
+ * ① 读回前 `validIds` 是空的;
+ * ② 元数据读回**失败**(loadVideoMeta 返回 null)时 store 也会把 videosReady 置 true,
+ *    此时 videos 同样是空的 —— 所以有效集合为空时一律不清。
+ */
+export async function cleanupOrphansWhenReady(
+  videosReady: boolean,
+  validIds: Iterable<string>,
+  backend?: VideoBackend,
+): Promise<string[]> {
+  if (!videosReady) return [];
+  const ids = [...validIds];
+  if (ids.length === 0) return [];
+  return cleanupOrphans(new Set(ids), backend);
+}
+
 async function readUsage(): Promise<StorageUsage | null> {
   const storage = typeof navigator !== 'undefined' ? navigator.storage : undefined;
   if (!storage?.estimate) return null;
