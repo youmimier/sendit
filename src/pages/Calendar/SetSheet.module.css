@@ -21,8 +21,15 @@
 
 .summary {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: var(--sp-4);
   padding: var(--sp-2) 0;
+}
+
+/* 标记拆线后砸下来的贴纸(动效由 base.css 全局 prefers-reduced-motion 兜底) */
+.tornTag {
+  margin-left: auto;
 }
 
 .sumItem {
@@ -116,6 +123,197 @@
   font-size: 9px;
   letter-spacing: 0.06em;
   color: var(--c-grey);
+}
+
+/* 录入方式切换 */
+.modes {
+  display: flex;
+  gap: 4px;
+}
+
+.mode {
+  min-height: 44px;
+  padding: 0 var(--sp-2);
+  border: 3px solid var(--c-black);
+  border-radius: var(--r-sm);
+  background: var(--c-paper);
+  color: var(--c-black);
+  font-family: var(--f-body);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mode:active {
+  transform: translate(2px, 2px);
+}
+
+.modeOn {
+  background: var(--c-black);
+  color: var(--c-neon);
+}
+
+/* 批量粘贴 */
+.paste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 3px solid var(--c-black);
+  border-radius: var(--r-sm);
+  background: var(--c-paper);
+  color: var(--c-black);
+  font-family: var(--f-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.textarea:focus-visible {
+  outline: 3px solid var(--c-blue);
+  outline-offset: 1px;
+}
+
+.textarea::placeholder {
+  color: rgba(11, 11, 11, 0.35);
+}
+
+.pasteHint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: rgba(11, 11, 11, 0.55);
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  border: 2px dashed rgba(11, 11, 11, 0.3);
+  border-radius: var(--r-sm);
+}
+
+.previewHead {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(11, 11, 11, 0.7);
+}
+
+.previewHead b {
+  font-family: var(--f-display);
+  font-size: 20px;
+  color: var(--c-black);
+}
+
+.bad {
+  color: var(--c-orange);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.issues {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issueBad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px var(--sp-2);
+  border: 2px solid var(--c-black);
+  border-radius: var(--r-sm);
+  background: var(--c-orange);
+  color: var(--c-black);
+  font: inherit;
+  text-align: left;
+}
+
+.issueBad:active {
+  transform: translate(2px, 2px);
+}
+
+.issueWarn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  padding: 6px var(--sp-2);
+  border: 2px solid rgba(11, 11, 11, 0.25);
+  border-radius: var(--r-sm);
+  background: var(--c-paper);
+  color: var(--c-black);
+}
+
+.issueWhere {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.issueRaw {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.issueReason {
+  flex: 1 1 100%;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.issueGo {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-blue);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 2px solid var(--c-black);
+  border-radius: var(--r-sm);
+  background: var(--c-white);
+  font-family: var(--f-mono);
+  font-size: 10px;
+}
+
+.pchip b {
+  font-weight: 700;
+}
+
+.chipDot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--c-black);
 }
 
 .grades {

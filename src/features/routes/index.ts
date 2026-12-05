@@ -11,16 +11,24 @@ export {
   isValidDateStr,
   monthGrid,
   monthMarks,
+  overlapFix,
   progressOf,
   routeProgress,
   setProgress,
+  suspectField,
   todayStr,
   wallKey,
   wallStatus,
 } from './logic';
-export type { BestResult, DayMark, EffectiveTeardown, RouteProgress, RouteSetCheck, SetProgress, WallBatch, WallGroup } from './logic';
+export type {
+  BestResult, DayMark, EffectiveTeardown, OverlapFixItem,
+  RouteProgress, RouteSetCheck, SetProgress, WallBatch, WallGroup,
+} from './logic';
 
 export { HOLD_COLORS, holdColorClass, holdColorLabel } from './colors';
+
+export { errorCount, issueWhere, parseRouteText } from './parse';
+export type { IssueKind, ParseIssue, ParseOptions, ParseResult, ParsedRoute } from './parse';
 
 export { default as RoutePicker } from './RoutePicker';
 export type { RoutePickerProps } from './RoutePicker';

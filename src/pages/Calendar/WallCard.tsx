@@ -4,6 +4,7 @@ import { daysBetween, effectiveTeardown } from '@/features/routes/logic';
 import Card from '@/ui/Card';
 import GradeBadge from '@/ui/GradeBadge';
 import Sticker from '@/ui/Sticker';
+import { cx } from '@/ui/cx';
 import s from './WallCard.module.css';
 
 export interface WallCardProps {
@@ -76,6 +77,8 @@ export default function WallCard({ group, today, stats, hardest, rotate = 0, onO
   const set = batch.set;
   const live = batch.onWall;
   const overlapped = group.onWall.length > 1;
+  /** 这批还剩几条没上去(没完攀的都算:没爬过、还在磨的) */
+  const remaining = Math.max(0, stats.total - stats.sent);
   const ratio = stats.total === 0 ? 0 : stats.sent / stats.total;
 
   const tearHint =
@@ -102,10 +105,16 @@ export default function WallCard({ group, today, stats, hardest, rotate = 0, onO
           </div>
           <div className={s.facts}>
             <div className={s.bigRow}>
-              <span className={s.big}>
-                {live ? batch.daysOnWall : daysBetween(effectiveTeardown(set).date ?? set.setDate, today)}
-              </span>
-              <span className={s.bigUnit}>{live ? '天上墙' : '天前拆'}</span>
+              <div className={s.bigItem}>
+                <span className={s.big}>
+                  {live ? batch.daysOnWall : daysBetween(effectiveTeardown(set).date ?? set.setDate, today)}
+                </span>
+                <span className={s.bigUnit}>{live ? '天上墙' : '天前拆'}</span>
+              </div>
+              <div className={s.bigItem}>
+                <span className={cx(s.big, s.bigLeft, remaining === 0 && s.bigDone)}>{remaining}</span>
+                <span className={s.bigUnit}>{remaining === 0 && stats.total > 0 ? '条没上 · 全清了' : '条没上'}</span>
+              </div>
             </div>
             <div className={s.meta}>
               <span>共 <b>{stats.total}</b> 条</span>

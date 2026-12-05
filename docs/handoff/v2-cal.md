@@ -1,7 +1,62 @@
 # 换线日历窗口 · 交接
 
-分支 `feat/v2-cal`(从 `origin/v2-dev` 拉出),worktree `../sendit-v2-cal`。
-任务书:`docs/briefs/V2-calendar.md`。契约:`docs/CONTRACTS.md` §10。
+分支:第一轮 `feat/v2-cal`(已合并进 `v2-dev`),第二轮 **`feat/v2-cal-2`**(从 `origin/v2-dev` 重新拉出)。
+worktree:`../sendit-v2-cal`。任务书:`docs/briefs/V2-calendar.md`、`docs/briefs/V2-next.md` 的 T2。契约:`docs/CONTRACTS.md` §10。
+
+---
+
+# T2 · 换线录入提效(第二轮)
+
+目录仍然只有 `src/features/routes/` 和 `src/pages/Calendar/`;`features/log/`、`types.ts`、`store`、`routes.tsx` 一行没动。
+`RoutePicker` 的 props 与行为**完全没变**(记录页 `ClimbComposer.tsx` 用的 `gym / value / onPick` 三个 prop 原样),这一轮只新增文件。
+
+## 1. 批量粘贴录线路
+
+入口:批次详情 →「加线路」→ 右上角切到**批量粘贴**。
+
+- 解析器 `src/features/routes/parse.ts` 的 `parseRouteText(text, opts)`,**纯函数、不写数据**,只返回 `{routes, issues, total, truncated}`。
+- 写法(大小写、全角、空格都不敏感,NFKC 归一化):
+  `V4 红 / V5 蓝 / V3 黄`(一行多段,`/ , ，、; |` 都能分段)、`#07 V6 黑`(顺序无所谓)、`V4红色`(连写)、`Ｖ４　红`(全角)。
+- **先预览再确认**:边打边出预览(能写入几条 · 几段没认出来 · 几处提醒 + 每条线路的难度/颜色/编号),按「写入 N 条」才落库。
+- **不悄悄丢东西**:解析失败的段进 error 列表,写明「第几行第几段 · 原文 · 原因」;解析成功但有小问题的进 warning(未知颜色、名称超长);点了 error 行会把光标送回文本框直接改。写入时只写能解析的那些,提示里会说「N 段没写,改完再粘一次」。
+- 名称留空时按现有条数补 `#N`,和手动加线路的编号规则一致。
+
+## 2. 墙卡片第二个大数字
+
+「这批还剩 N 条没上」= `total - sent`(没完攀的都算:没爬过、还在磨的项目)。和「上墙天数」并排成两个大数字,数字底下画一道马克笔线(还剩 0 条时线变荧光色,文案变「条没上 · 全清了」)。
+
+## 3. 选做:标记拆线的反馈动效
+
+标记拆线后,批次详情的统计行末尾会**砸下来一张「已拆线」贴纸**(复用 `@/ui/Sticker` 的 `slam`),按钮同时翻成「标错了,这条线还挂着」可撤销。
+`src/styles/base.css` 里已有全局 `prefers-reduced-motion: reduce` 规则(`animation-duration: .001ms !important`),所以这个动效天然遵守系统设置,不需要额外判断。
+
+## 4. 测过的
+
+- `parse.test.ts` **14 条**:一行多段、多行、连写、`V 4` 拆开、空行、全角空格/全角字母数字、未知颜色、V 级越界(带行号段号)、没有难度、名称超长截断、超过段数上限、纯空白输入、「坏行不影响好行」。
+- 浏览器实测(playwright,375×812 与 **375×667**):
+  - 粘贴 6 行(含 2 行坏数据 + 1 处未知颜色)→ 预览显示「6 条可以写入 · 2 段没认出来 · 1 处提醒」,坏行标出「第 3 行 / 第 4 行」;
+  - 点「第 3 行」→ `document.activeElement` 的确是 TEXTAREA;
+  - 点「写入 6 条」→ store 里 routes 80 → 86,6 条的 grade/holdColor/label 都对,文本框自动清空;
+  - 375×667 下弹层高度 587px < 667,横向溢出 0,控制台 error/warning 全无。
+- 截图:`/tmp/t2-paste.png`(预览)、`/tmp/t2-667-preview.png`(小屏)、`/tmp/t2-torn.png`(已拆线贴纸)、`/tmp/t2-wall.png`(两个大数字)。
+
+## 5. 已知问题(诚实)
+
+1. **弹层在 375×667 上要滚**:预览和「写入 N 条」按钮在批次详情的中段,62 条线路的批次里得往下滑一段才看得到按钮(弹层内部滚动,不超视口,但主操作不在首屏)。更好的做法是把「写入」放到底部固定 footer,但那样会和「编辑这批 / 删掉」抢一个位置,没做。
+2. **解析器只认中文颜色字**(红橙黄绿蓝紫粉黑白)。写 `red`/`#ff0000` 会当成名称的一部分(并不丢,但也不认)。要不要支持英文是产品决定,没自作主张。
+3. **一行多段靠 `/ , ，、; |` 分段**,如果线路名本身带斜杠(比如「12/13 号」)会被拆成两段 —— 拆出来的段如果没难度就进 error,用户能看见并改回去,但确实是个误伤场景。
+4. 批量写入是**逐条 `addRoute`**,62 条会触发 62 次 persist 写 localStorage。实测不卡(62 条),但没在低端机上验过;真要做批量接口得改 store,归主控。
+5. 「去改」只是把焦点送回文本框,**不会自动定位到那一行**(textarea 的时间点光标)。要做到精确跳行得换成逐行编辑的方案,超范围。
+
+## 6. 还可以更好的 3 件事
+
+1. 预览里让**能写入的和认不出的**分开排,给认不出的行一个「猜一个难度」的快捷补(props 里已经有 grade 候选),让用户点一下就修好,而不是回去重打。
+2. 粘贴后**按颜色/难度自动分组编号**(红 1–8、蓝 9–15),馆里的线路本来就是这么贴标的。
+3. 把「写入 N 条」提到固定 footer,并在写入后**保留原文**给用户核对(现在是清空,想再粘一遍得重打)。
+
+---
+
+# 第一轮:`feat/v2-cal`
 
 ## 1. 做了什么
 
@@ -46,7 +101,10 @@ routeProgress / setProgress / wallStatus / isOnWall / availableRoutes
 monthMarks / monthGrid / activeMonths
 checkRouteSet / effectiveTeardown / isValidDateStr / daysBetween / todayStr
 RESULT_LABEL / RESULT_RANK / HOLD_COLORS / holdColorClass / holdColorLabel
+overlapFix / suspectField                        // 第一轮补做的两条出口
+parseRouteText / errorCount / issueWhere         // T2:批量粘贴解析(纯函数,不写数据)
 // 类型:RouteProgress SetProgress WallBatch WallGroup DayMark EffectiveTeardown RouteSetCheck BestResult
+//      ParsedRoute ParseIssue ParseResult ParseOptions
 ```
 
 页面私有组件(在 `pages/Calendar/`,没往外暴露):`MonthGrid`、`WallCard`、`SetSheet`、`SetFormSheet`。
