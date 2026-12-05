@@ -3,8 +3,9 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 
-// 分享预览(og:image 等)要求绝对地址:构建时设 SITE_URL=https://你的域名 即可;不设则退回相对路径
-const SITE_URL = (process.env.SITE_URL ?? '').replace(/\/$/, '');
+// 分享预览(og:image 等)要求绝对地址。默认用线上地址;换自定义域名时改这里,或构建时设环境变量 SITE_URL 覆盖
+const DEFAULT_SITE_URL = 'https://sendit.youmimi060917.workers.dev';
+const SITE_URL = (process.env.SITE_URL || DEFAULT_SITE_URL).replace(/\/$/, '');
 
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },

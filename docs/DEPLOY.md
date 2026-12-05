@@ -5,7 +5,8 @@
 ## 必须设置
 - Node 版本 22(项目在 Node 26 上 npm 会崩)
 - 构建命令:`npm run build`;输出目录:`dist`
-- 环境变量 `SITE_URL=https://你的域名`(无尾斜杠)。用来生成微信/小红书分享卡片里的绝对图片地址,不设则分享预览没有图
+- `SITE_URL`(无尾斜杠)用来生成微信/小红书分享卡片里的绝对图片地址。已在 `vite.config.ts` 里写了默认值 `https://sendit.youmimi060917.workers.dev`,换自定义域名时改默认值,或在 Cloudflare 的 **Build** 变量里设 `SITE_URL` 覆盖。
+- Node 版本由仓库根目录的 `.node-version`(22)决定,不用在控制台再设 `NODE_VERSION`。
 
 ## 已备好的配置
 - `wrangler.jsonc`:Cloudflare 的 SPA 回退(`not_found_handling: single-page-application`);`public/_headers`:缓存头
