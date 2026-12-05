@@ -2,7 +2,8 @@
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(var(--nav-h) + var(--safe-b) + 14px);
+  /* 导航中间的「＋」凸起约 22px,多让出这一截,免得 Toast 压在它上面 */
+  bottom: calc(var(--nav-h) + var(--safe-b) + 14px + 22px);
   z-index: 1000;
   display: flex;
   flex-direction: column;
