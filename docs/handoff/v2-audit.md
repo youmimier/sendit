@@ -1,0 +1,177 @@
+# T3 · 质量体检报告(axe / Lighthouse / 自扫)
+
+**窗口**:评分窗口 `sendit-6b` · 分支 `chore/v2-audit`(从 `origin/v2-dev` c0d3562 拉)
+**日期**:2026-12-05 · **结论**:8+1 条路由全部无控制台报错、无横向溢出;性能目标(≥85)已达标;可访问性问题集中在「次级文字对比度」和「aria-label 与可见文字不一致」两类,其中日历页未来日期在视觉上基本不可读,建议优先修。
+**范围**:`/` `/history` `/log` `/stats` `/badges` `/calendar` `/videos` `/insights` `/settings` `/session/:id`;附加扫了 `/report/:ym`。`/dev/ui` 是开发展示页,未纳入。
+
+**本文件是唯一改动。** 没有改 `src/`、`package.json`、`package-lock.json`,也没有往仓库装 axe / lighthouse(它们装在 `/tmp/audit`)。
+
+---
+
+## 0. 方法与复现
+
+```bash
+export PATH=$HOME/.local/node/bin:$PATH
+npm ci && npm run build          # 构建无 warning
+npx vite preview --port 5200     # 性能测试只跑构建产物,不用 dev server
+mkdir -p /tmp/audit && cd /tmp/audit && npm init -y && npm i axe-core lighthouse
+```
+
+- 数据:每个路由先 `window.__store.getState().loadDemo()`,再 `reload` 到目标路由。
+  `/calendar` 用 `docs/tools/cal-seed.js` 的 `__calSeed('multi')`(loadDemo 会清空换线数据)。
+  `/videos`:`loadDemo()` 同样会清空视频,cal-seed 也只造换线,所以我在页面上下文里往 IndexedDB
+  (`sendit-video` / `sendit-video-meta`)写了 6 条假视频元数据 + 假 Blob,让相册页渲染成有内容的列表。
+- axe:`page.addScriptTag({content: axeSource})` + `axe.run(document)`(axe-core **4.14.1**,默认全规则集)。
+- Lighthouse **13.7.0**,CLI 默认移动端模拟,`--only-categories=performance,accessibility`。
+- Chromium:Playwright 的 `chromium-1255`;axe / 自扫视口 **375×812**(DPR 1)。
+- 脚本留在 `/tmp/audit/a11y.py`、`probe.py`、`seed-videos.js`(按约束不入库)。
+
+---
+
+## 1. 确认是问题(按严重程度)
+
+### P1 · 高 — 日历页「未来日期」的数字对比度 1.83:1,肉眼几乎看不见
+
+- **现象**:月历里 15–31 号这 20 个格子的日期数字,实际渲染是 `rgba(242,238,227,0.42)` 再乘 `opacity: 0.5`,
+  在 `--c-ink #161616` 上等于 **1.83:1**(axe 抓 20 处,全部同一原因)。截图确认:上半月能读,下半月是一团几乎看不见的暗灰。
+- **涉及文件**:`src/pages/Calendar/MonthGrid.module.css` — `.num { color: rgba(242,238,227,0.42) }` 与
+  `.future { opacity: 0.5 }`;`src/pages/Calendar/MonthGrid.tsx`(给未来日期挂 `.future`)。
+- **复现**:`/calendar` → `window.__calSeed('multi')` → reload,看 12/15 之后的日期数字。
+- **严重程度**:高。日期是日历的主信息,而且是「未来日期」——正是用户要规划的那一半;QUALITY §1「文字被裁切/看不清」直接命中。
+- **建议谁来修**:T2 日历窗口(`sendit-52`)。若要先统一 muted 档位,就并入下面 P2 一起做。
+
+### P2 · 中 — 次级文字对比度系统性不足:70 处、跨 7 个页面
+
+- **现象**:axe 在 7 条路由共报 70 个 `color-contrast` 节点。分布:22 处 **<3:1**、26 处 **3–4:1**、22 处 **4–4.5:1**(4.5 是 AA 小字门槛)。
+
+  | 路由 | <3 | 3–4 | 4–4.5 | 说明 |
+  |---|---|---|---|---|
+  | `/calendar` | 20 | 3 | 6 | 20 = P1;墙卡片的岩馆名/日期 4.2;`.sectionKicker`/`.archiveCount` 3.55 |
+  | `/badges` | 2 | 14 | 3 | 锁定徽章英文名 2.42、解锁徽章英文名 3.36、日期 3.66 |
+  | `/settings` | 0 | 0 | 9 | 全部 4.2(`#73716c` on paper) |
+  | `/` | 0 | 4 | 3 | `.monthMeta` 3.55、`.recentLabel` 3.55、`.reportSub` 4.32 |
+  | `/stats` | 0 | 2 | 1 | 蓝底 `.statNote` 3.98、页脚 3.42 |
+  | `/log` | 0 | 2 | 0 | 「哪天 / 哪家岩馆」标签 3.13 |
+  | `/insights` | 0 | 1 | 0 | 页脚「暂定算法…」3.18 |
+
+- **根因不是某条样式写错,而是缺 token**:`src/styles/tokens.css` 只有一档 `--c-grey: #8a867b`,
+  于是各页自己用 `rgba(242,238,227,0.4~0.7)` / `rgba(11,11,11,0.5)` / 手写 `#73716c` 造灰阶(全仓 CSS 共 218 处 `rgba(` 文字/边框色)。
+  透明度叠在深底上必然掉到 3–4:1;再叠一次 `opacity`(P1)就掉到 1.8。
+- **涉及文件**:`src/styles/tokens.css`(缺档位)+ 代表性落点:`Home.module.css`、`Badges/Badges.module.css`、
+  `Calendar/{MonthGrid,Calendar,WallCard}.module.css`、`Settings/Settings.module.css`、`Stats/Stats.module.css`、
+  `Log/LogPage.module.css`、`Insights/Insights.module.css`。
+- **复现**:按 §0 对各路由跑 axe,过滤 `color-contrast`。
+- **严重程度**:中。单条多是 7.5–10px 的副信息,但合起来是「整站灰字偏淡」,与 QUALITY §1「不接受大面积灰」、§3「键盘/读屏基本可用 + 精致」相冲。
+  其中 4.2–4.48 的 22 处属于临界(差 0.02–0.3),可以判为可接受,但按 AA 仍是 fail。
+- **建议谁来修**:档位由**主控**定(会碰 `tokens.css`,QUALITY 标注为冻结文件),替换由 **T4 UI 一致性窗口**统一做;各页窗口只在 T4 之前顺手修自己最刺眼的一两处。
+
+### P3 · 中低 — `aria-label` 没有包含可见文字(70 处,6 个页面)
+
+- **现象**:axe `label-content-name-mismatch`(WCAG 2.5.3)。手工写的 `aria-label` 与屏幕上真实显示的字不一致,
+  语音控制用户念屏幕上的字无法命中这个元素。例:
+  - `/history` 27 处:卡片可见「7 完攀 / 4 FLASH / 最高 V5」,`aria-label` 只说「2026-12-03 岩时攀岩馆 11 条线路,查看详情」。
+  - `/session/:id` 12 处:行可见「V5 SEND ×2 19:20 磨上去了」,`aria-label` 只说「V5 磨上去了 2 次尝试,点击编辑」。
+  - `/badges` 12、`/stats` 8(`g[role=button]` 的难度柱)、`/videos` 6(卡片可见时长/大小,label 只说「12 月 3 日…的视频」)、`/calendar` 5。
+- **涉及文件**:`src/pages/History/SessionTicket.tsx`、`src/features/log/ClimbRow.tsx`、`src/pages/Badges/index.tsx`、
+  `src/features/charts/GradeBars.tsx`、`src/pages/Videos/index.tsx`、`src/pages/Calendar/{MonthGrid,WallCard}.tsx`。
+- **复现**:对应路由跑 axe,过滤 `label-content-name-mismatch`。
+- **严重程度**:中低。不影响读屏朗读(aria-label 本身读得通),只影响语音控制与「标签要对得上」的验收项。
+  **注意:Lighthouse 的 a11y 分不算这条**(权重 0、experimental),所以 LH 给 91–100 分并不代表这块没问题。
+- **建议谁来修**:各页归属窗口(history/log/session → W2,badges/stats → W3,videos → T1,calendar → T2);建议主控合成一轮,别分散成 6 次返工。
+
+### P4 · 低 — `/stats` 热力图 63 个「空白日」格子的 `aria-label` 实际无效
+
+- **现象**:axe `aria-prohibited-attr` × 63。`src/features/charts/Heatmap.tsx:116` 无条件给每个格子写 `aria-label`,
+  但 `role="button"` / `tabIndex` 只在 `onPickDay && count > 0` 时才给。空白日的 `<span>` 没有 role,
+  `aria-label` 会被读屏忽略 —— 也就是「那天 0 条」的信息读不出来。网格容器本身有汇总 label(「最近 N 周…共 X 条」),所以不是信息全丢。
+- **涉及文件**:`src/features/charts/Heatmap.tsx`(第 116 行附近)。
+- **复现**:`/stats` + 演示数据,跑 axe,过滤 `aria-prohibited-attr`。
+- **严重程度**:低(信息有汇总兜底)。
+- **建议谁来修**:W3。
+
+### P5 · 低 — 徽章卡上的 8px 小字对比最低 2.42:1
+
+- **现象**:`/badges` 锁定卡英文名 2.42:1(`#565552` on `#161616`),解锁卡英文名 3.36:1、日期 3.66:1(蓝底 `#b5c0ff`/`#bfc9ff` on `#2b4bff`),橙底 `#602712` on `#ff5a1f` 3.74:1;字号 6pt(8px)。截图确认蓝/橙卡上的小字发糊。
+- **涉及文件**:`src/pages/Badges/Badges.module.css` — `.cardEn`、`.cardDate`。
+- **复现**:`/badges` + 演示数据。
+- **严重程度**:低(装饰性副信息,但 8px + 3.36 在户外光下基本看不清)。
+- **建议谁来修**:W3。
+
+### P6 · 低 — `/report/:ym` 缺 landmark(axe `region` × 7)
+
+- **现象**:附加扫的 `/report/2026-12` 报 7 处 `region`(内容不在 landmark 里),其它 10 条路由都没有 —— 说明是这一页漏了 `<main>`。
+- **涉及文件**:`src/pages/Report/index.tsx`。
+- **严重程度**:低(只影响读屏的「跳到主内容」)。
+- **建议谁来修**:W4。
+
+### P7 · 观察 — 难度柱的键盘焦点只靠线宽变化(可能是可接受的设计)
+
+- **现象**:`src/features/charts/GradeBars.module.css:17` `.slot:focus { outline: none }`,焦点态改为 `.slot:focus-visible .rock { stroke-width: 3.5 }`。
+  键盘走到难度柱上时**有**反馈,但只是描边从 3 到 3.5,和全站 3px 荧光绿 outline 的规格不一致,弱。
+- **建议谁来修**:W3;主控也可以判为「可接受」——它不算「无焦点」。
+
+---
+
+## 2. 可能是误报 / 判定不是问题
+
+- **首页 17 个元素超出视口**:是 marquee 轨道(`_track_` 883px)和装饰 SVG/贴纸,父层 `overflow: hidden`,`documentElement.scrollWidth === clientWidth === 375`。
+  **不是**横向溢出。10 条路由的横向溢出全部为 0。
+- **`/stats` 20 个 22.6×22.6 的格子**:`Heatmap.tsx` 明确按设计做了「离手指最近的有记录日」命中(`maxDistancePx = 28`,有效点击直径约 56px),
+  代码注释和 W2 交接里都写了。如果按 WCAG 2.5.8 的「元素尺寸」严格算,它仍然是小于 44px 的元素 —— **是不是问题请主控定**,我不当缺陷记。
+  其余 9 条路由的触摸目标扫描结果:0 个 <44px。
+- **Lighthouse a11y 分(95 / 91 / 100)比 axe 结果漂亮**:LH 把 `label-content-name-mismatch` 的权重设为 0,`aria-prohibited-attr` 才计 7 分权重。
+  所以 LH 的高分不能替代 axe 结论;`/videos` 的 100 分下面还有 6 处 label 不一致。
+- **4.32–4.48 的那几处**(`/` 的 `.reportSub` 4.32、`/stats` 蓝底 4.48/3.98):按 AA 仍是 fail,但肉眼可读,归进 P2 一起处理即可,不必单独立项。
+- **`/log` 第 4 个 `input[type=date]` Tab 时没有 outline**:其余 3 个日期框都有 3px 荧光绿 outline,疑似 Chrome 日期输入内部字段接管了焦点。
+  没在真机上复核,先记为疑似误报。
+- **`aria-prohibited-attr` 只在 `/stats` 出现**,其它页面没有同类问题;`button-name` / `link-name` / `image-alt` / `heading-order` / `duplicate-id` 全部 0 违规 —— 可访问名称这块整体是干净的。
+- 控制台:11 条路由**全部干净**,无 error、无 warning(数据:演示数据 + cal-seed multi + 6 条假视频)。
+  注意:我用 Playwright 的 `service_workers='block'` 跑 axe 时会多出一条「Service Worker registration blocked by Playwright」,那是工具造成的,已排除。
+
+---
+
+## 3. 性能(目标:性能 ≥85)
+
+Lighthouse 移动端模拟,**构建产物 + 冷缓存 + 空数据**(首访体验;原因见 §4 局限):
+
+| 路由 | 性能 | a11y | FCP | LCP | TBT | CLS | TTI |
+|---|---|---|---|---|---|---|---|
+| `/` | **98** | 95 | 1.4 s | 1.4 s | 150 ms | 0.023 | 3.5 s |
+| `/stats` | **91** | 91 | 1.4 s | 1.4 s | 360 ms | 0.001 | 3.9 s |
+| `/videos` | **99** | 100 | 1.4 s | 1.4 s | 110 ms | 0.019 | 4.1 s |
+
+**目标达成(≥85),但最大拖累确实是字体:**
+
+- `public/fonts` 里 **296 个 woff2 / 8.3 MB**,构建后 CSS 里有 **294 条 `@font-face`**(Noto Sans SC 198 片 + ZCOOL 庆科黄油 92 片 + Anton/Space Mono/Bebas/Permanent Marker)。
+- 单页实际下载 **26–32 个字体文件 = 0.88–1.18 MB**,占总传输字节 **77–82%**(首页 1434 KiB 里 1181 KiB 是字体)。
+- CSS 单文件 **424 KB(127 KB gzip)**,是渲染阻塞资源;LH 报 unused CSS 117 KiB、unused JS 91–95 KiB。
+- 主 JS 493 KB(159 KB gzip);`/stats` 的 TBT(360 ms)与主线程活(2.3 s)是三页里最高的,和图表渲染/评分计算对得上,但不是瓶颈。
+- 带演示数据 + 4× CPU 降速复测长任务:首页 0 个、`/stats` 2 个(阻塞约 44 ms)、`/videos` 0 个 —— 数据量不是问题,加载才是。
+
+**要不要动字体 subset,请主控决定**(本窗口没动):现在的分数是达标的,但 8.3 MB 静态资源 + 294 条 `@font-face` 是长期成本,
+尤其 ZCOOL 92 片、Noto 198 片,如果只保留常用字重/常用字表还能再砍一截。这也会影响 T4 的 token 工作。
+
+---
+
+## 4. 局限(这些没测,别当成「没问题」)
+
+- 只测 **375×812**;390×844、真机(iPhone Safari / Android Chrome)、横屏、PWA 安装态未测。
+- LH 只跑了**空数据**:演示数据要写 `localStorage`/IndexedDB,而 LH 默认会清storage;
+  为了不让「预热缓存」把性能分刷高,我选择冷缓存 + 空数据(这也正是真实首访的状态)。
+  带数据时的主要开销我另用长任务测了(见 §3),但不是 LH 口径。
+- 只覆盖**首屏路由**:Sheet / VideoViewer / Toast / ConfirmDialog / 海报逐页翻页、滚动到底、完整键盘流程、
+  `prefers-reduced-motion` 分支都没扫。
+- axe 用默认全规则集 + WCAG AA 阈值(小字 4.5 / 大字 3.0);4.5 附近的数值有 ±0.05 的判定噪声。
+- 视觉意图靠截图判断(我只截了 `/calendar`、`/badges`、`/stats` 三张,按「截图克制」);凡是我判断「设计上可能有意」的,都放进了 §2。
+- 假视频数据是我造的 Blob,相册页只验了列表形态,`VideoViewer` 播放路径没测。
+
+---
+
+## 5. 需要主控拍板的四件事
+
+1. **muted 色档位**:要不要在 `tokens.css` 加 `--c-muted-1/2`(会动冻结文件)。定了以后 P1/P2/P5 可以一次性收口,否则各页继续各写各的 rgba。
+2. **热力格子尺寸**:接受「22.6px 元素 + 28px 最近命中」,还是要求真做到 44px(后者要改图表布局)。
+3. **字体 subset 要不要排期**:现在达标,但 8.3 MB 字体是最大的一块成本。
+4. **P3 的 70 处 label 不一致**:统一开一轮,还是随各页窗口下一次返工顺手改。
+
+修完之后如果要复验,§0 的命令可以直接重跑;`/tmp/audit` 里的脚本在本次会话内还在,但我没有入库。
