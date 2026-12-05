@@ -7,7 +7,12 @@ import { fileURLToPath, URL } from 'node:url';
 const DEFAULT_SITE_URL = 'https://sendit.youmimi060917.workers.dev';
 const SITE_URL = (process.env.SITE_URL || DEFAULT_SITE_URL).replace(/\/$/, '');
 
+// 部署在子路径时(如 GitHub Pages 的 /sendit/)用 BASE_PATH 覆盖;默认根路径,Cloudflare 不受影响
+const rawBase = process.env.BASE_PATH || '/';
+const BASE = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+
 export default defineConfig({
+  base: BASE,
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   plugins: [
     react(),
@@ -26,7 +31,8 @@ export default defineConfig({
         background_color: '#0B0B0B',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/',
+        start_url: BASE,
+        scope: BASE,
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
