@@ -3,13 +3,20 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 
+// 分享预览(og:image 等)要求绝对地址:构建时设 SITE_URL=https://你的域名 即可;不设则退回相对路径
+const SITE_URL = (process.env.SITE_URL ?? '').replace(/\/$/, '');
+
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   plugins: [
     react(),
+    {
+      name: 'site-url-html',
+      transformIndexHtml: (html: string) => html.replaceAll('%SITE_URL%', SITE_URL),
+    },
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/*.svg'],
+      includeAssets: ['icons/*.svg', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'],
       manifest: {
         name: 'SEND IT. 岩记',
         short_name: 'SEND IT.',
@@ -19,7 +26,12 @@ export default defineConfig({
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
-        icons: [{ src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }],
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+        ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg}'],
