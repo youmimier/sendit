@@ -74,6 +74,13 @@ export const INSIGHT_CONFIG = Object.freeze({
   monthMinDays: 3,
   /** 完攀率变化超过这个百分点才评价好坏 */
   monthRateDeltaPp: 0.1,
+  /**
+   * 本月至少要过这么多天才允许下判断。
+   * 月初拿 3 天比人家整月,完攀率样本太小,「别硬顶」这种话说错了比不说更糟。
+   */
+  monthJudgeMinDays: 15,
+  /** 两月次数差到多少倍时,不许说「差不多」 */
+  monthVolumeRatio: 2,
 } as const);
 
 // ===================== 数据整理 =====================
@@ -420,11 +427,35 @@ export function ruleMonthCompare(sessions: Session[], today: string = toDateStr(
     return sent.length > 0 ? Math.max(...sent.map((c) => c.grade)) : null;
   };
 
+  const curDays = daysOf(cur).size;
+  const prevDays = daysOf(prev).size;
   const curRate = sendRate(cur);
   const prevRate = sendRate(prev);
   const curHardest = hardest(cur);
   const prevHardest = hardest(prev);
   const delta = curRate - prevRate;
+
+  const evidence: Evidence[] = [
+    { label: '本月', value: `${curDays} 次 / ${cur.length} 条 / 完攀率 ${pct(curRate)}` },
+    { label: '上月', value: `${prevDays} 次 / ${prev.length} 条 / 完攀率 ${pct(prevRate)}` },
+    { label: '最高完攀', value: `本月 ${curHardest === null ? '—' : gradeLabel(curHardest)} / 上月 ${prevHardest === null ? '—' : gradeLabel(prevHardest)}` },
+  ];
+
+  // —— 本月还没过完:只摆事实,不下判断 ——
+  // 月初 3 天 vs 人家整月,完攀率的样本小到能一天翻一倍,
+  // 这时候说「手感在回来」「最近有点吃力」都是拿噪音当信号。
+  const elapsed = Number(today.slice(8, 10));
+  if (elapsed < INSIGHT_CONFIG.monthJudgeMinDays) {
+    return {
+      id: 'month-compare',
+      kind: 'info',
+      title: '这个月 vs 上个月',
+      body: `本月才过了 ${elapsed} 天,已经爬了 ${curDays} 次、${cur.length} 条,完攀率 ${pct(curRate)};上月整月是 ${prevDays} 次、完攀率 ${pct(prevRate)}。先别急着比——月份还没过完,月底再看才准。`,
+      evidence,
+      minData: `本月与上月各至少 ${INSIGHT_CONFIG.monthMinDays} 个攀岩日;本月满 ${INSIGHT_CONFIG.monthJudgeMinDays} 天才下判断`,
+      priority: 40,
+    };
+  }
 
   const kind: InsightKind = delta >= INSIGHT_CONFIG.monthRateDeltaPp ? 'good'
     : delta <= -INSIGHT_CONFIG.monthRateDeltaPp ? 'watch'
@@ -437,17 +468,24 @@ export function ruleMonthCompare(sessions: Session[], today: string = toDateStr(
     : harderDown ? `最高完攀从 ${gradeLabel(prevHardest)} 掉到 ${gradeLabel(curHardest)},可能是这批线路的问题。`
       : '';
 
+  const rateFlat = Math.abs(delta) < INSIGHT_CONFIG.monthRateDeltaPp;
+  // 次数差得太多时,「差不多」这句话会盖掉真正重要的信息(量变了)
+  const volumeMismatch = prevDays > 0
+    && (curDays / prevDays >= INSIGHT_CONFIG.monthVolumeRatio || prevDays / curDays >= INSIGHT_CONFIG.monthVolumeRatio);
+
+  const verdict = rateFlat
+    ? volumeMismatch
+      ? `完攀率两者接近,但次数差了 ${(Math.max(curDays, prevDays) / Math.min(curDays, prevDays)).toFixed(1)} 倍——先看量,再看质。`
+      : '完攀率差不多,挺稳的。'
+    : delta > 0 ? '看起来手感在回来。' : '看起来最近有点吃力,别硬顶。';
+
   return {
     id: 'month-compare',
     kind,
     title: '这个月 vs 上个月',
-    body: `本月 ${daysOf(cur).size} 次、完攀率 ${pct(curRate)};上月 ${daysOf(prev).size} 次、完攀率 ${pct(prevRate)}。${trend}${Math.abs(delta) < INSIGHT_CONFIG.monthRateDeltaPp ? '看起来差不多,挺稳的。' : delta > 0 ? '看起来手感在回来。' : '看起来最近有点吃力,别硬顶。'}`,
-    evidence: [
-      { label: '本月', value: `${daysOf(cur).size} 次 / ${cur.length} 条 / 完攀率 ${pct(curRate)}` },
-      { label: '上月', value: `${daysOf(prev).size} 次 / ${prev.length} 条 / 完攀率 ${pct(prevRate)}` },
-      { label: '最高完攀', value: `本月 ${curHardest === null ? '—' : gradeLabel(curHardest)} / 上月 ${prevHardest === null ? '—' : gradeLabel(prevHardest)}` },
-    ],
-    minData: `本月与上月各至少 ${INSIGHT_CONFIG.monthMinDays} 个攀岩日`,
+    body: `本月 ${curDays} 次、完攀率 ${pct(curRate)};上月 ${prevDays} 次、完攀率 ${pct(prevRate)}。${trend}${verdict}`,
+    evidence,
+    minData: `本月与上月各至少 ${INSIGHT_CONFIG.monthMinDays} 个攀岩日;本月满 ${INSIGHT_CONFIG.monthJudgeMinDays} 天才下判断`,
     priority: 40,
   };
 }

@@ -285,6 +285,53 @@ describe('本月 vs 上月', () => {
     expect(insight!.evidence).toHaveLength(3);
   });
 
+  it('同一批数据,月初不下判断、月末下判断,文案必须不同', () => {
+    const sessions = [
+      session('2025-06-01', [climb('send', 4, 2)]),
+      session('2025-06-03', [climb('send', 4, 2)]),
+      session('2025-06-05', [climb('send', 5, 3)]),
+      session('2025-05-02', [climb('project', 4, 3)]),
+      session('2025-05-04', [climb('project', 4, 3)]),
+      session('2025-05-06', [climb('project', 5, 3)]),
+      session('2025-05-08', [climb('project', 5, 3)]),
+      session('2025-05-10', [climb('project', 5, 3)]),
+    ];
+    const early = ruleMonthCompare(sessions, '2025-06-05')!;
+    const late = ruleMonthCompare(sessions, '2025-06-28')!;
+
+    // 月初:只摆事实,固定 info,不下结论
+    expect(early.kind).toBe('info');
+    expect(early.body).toContain('先别急着比');
+    expect(early.body).toContain('才过了 5 天');
+    for (const verdict of ['差不多', '手感在回来', '吃力']) expect(early.body).not.toContain(verdict);
+
+    // 月末:完攀率 0% → 100%,该下判断了
+    expect(late.kind).toBe('good');
+    expect(late.body).not.toContain('先别急着比');
+    expect(late.body).not.toBe(early.body);
+  });
+
+  it('次数差 ≥2 倍时,不许说「差不多」', () => {
+    const sessions = [
+      ...['01', '03', '05', '07', '09', '11'].map((d) => session(`2025-06-${d}`, [climb('flash', 4, 1)])),
+      ...['02', '04', '06'].map((d) => session(`2025-05-${d}`, [climb('flash', 4, 1)])),
+    ];
+    const insight = ruleMonthCompare(sessions, '2025-06-20')!; // 本月已过 20 天,允许判断
+    expect(insight).not.toBeNull();
+    expect(insight.body).not.toContain('差不多');
+    expect(insight.body).toContain('倍');
+  });
+
+  it('次数接近、完攀率也接近 → 才可以说「差不多」', () => {
+    const sessions = [
+      ...['01', '03', '05'].map((d) => session(`2025-06-${d}`, [climb('flash', 4, 1)])),
+      ...['02', '04', '06'].map((d) => session(`2025-05-${d}`, [climb('flash', 4, 1)])),
+    ];
+    const insight = ruleMonthCompare(sessions, '2025-06-20')!;
+    expect(insight.body).toContain('差不多');
+    expect(insight.kind).toBe('info');
+  });
+
   it('跨年:1 月对比去年 12 月', () => {
     const sessions = [
       session('2025-01-05', [climb('flash', 4, 1)]),
