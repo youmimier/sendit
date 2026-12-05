@@ -54,6 +54,46 @@ describe('难度单调性', () => {
   it('V8 至少是 V0 的 8 倍', () => {
     expect(scoreClimb(climb('flash', 8, 1))).toBeGreaterThanOrEqual(scoreClimb(climb('flash', 0, 1)) * 8);
   });
+
+  it('Flash 分数严格随难度递增', () => {
+    for (let g = 1; g <= SCORE_CONFIG.gradeMax; g += 1) {
+      expect(scoreClimb(climb('flash', g, 1))).toBeGreaterThan(scoreClimb(climb('flash', g - 1, 1)));
+    }
+  });
+});
+
+// ===================== 硬性质 P(主控定为硬约束) =====================
+
+describe('硬性质 P:难一级的线磨到底,也不低于低一级的两把完攀', () => {
+  it('g = 0..11:send(V(g+1), 999 次) ≥ send(V(g), 2 次)', () => {
+    for (let g = 0; g < SCORE_CONFIG.gradeMax; g += 1) {
+      const harder = scoreClimb(climb('send', g + 1, 999));
+      const easier = scoreClimb(climb('send', g, 2));
+      expect(harder, `V${g + 1} 磨到底(${harder})应 ≥ V${g} 两次(${easier})`).toBeGreaterThanOrEqual(easier);
+    }
+  });
+
+  it('Flash 不低于同难度任意次数的完攀', () => {
+    for (let g = 0; g <= SCORE_CONFIG.gradeMax; g += 1) {
+      const flash = scoreClimb(climb('flash', g, 1));
+      for (const attempts of [2, 3, 5, 8, 20, 100, 999]) {
+        expect(flash).toBeGreaterThanOrEqual(scoreClimb(climb('send', g, attempts)));
+      }
+    }
+  });
+
+  it('floor 的下界由基础分表决定:coef(2) ÷ 最紧级比 ≈ 0.64,当前 0.65 刚好过线', () => {
+    const base = SCORE_CONFIG.gradeBase;
+    const coef2 = SCORE_CONFIG.sendCoefMax - SCORE_CONFIG.sendCoefDecay * Math.log2(2); // 0.83
+    let tightest = 0; // base[g] / base[g+1] 的最大值即最紧的一级
+    for (let g = 0; g < SCORE_CONFIG.gradeMax; g += 1) tightest = Math.max(tightest, base[g] / base[g + 1]);
+    const required = coef2 * tightest; // ≈ 0.641
+
+    expect(SCORE_CONFIG.sendCoefFloor).toBeGreaterThanOrEqual(required);
+    // 说明 0.65 不是随手拍的:再低一点 P 就破,再高一点磨线惩罚就更轻
+    expect(required).toBeGreaterThan(0.64);
+    expect(required).toBeLessThanOrEqual(SCORE_CONFIG.sendCoefFloor);
+  });
 });
 
 // ===================== 单条:结果序 =====================
@@ -73,9 +113,10 @@ describe('结果系数', () => {
     const at = (a: number) => scoreClimb(climb('send', 6, a));
     const floorScore = Math.round(SCORE_CONFIG.gradeBase[6] * SCORE_CONFIG.sendCoefFloor);
     expect(at(2)).toBeGreaterThan(at(4));
-    expect(at(4)).toBeGreaterThan(at(8));
-    expect(at(8)).toBeGreaterThan(at(11));
-    expect(at(11)).toBe(floorScore);
+    expect(at(4)).toBeGreaterThan(at(5));
+    expect(at(5)).toBeGreaterThan(at(6));
+    expect(at(6)).toBe(floorScore);
+    expect(at(8)).toBe(floorScore);
     expect(at(20)).toBe(floorScore);
     expect(at(999)).toBe(floorScore);
     expect(sendCoef(50)).toBeCloseTo(SCORE_CONFIG.sendCoefFloor, 6);
@@ -377,12 +418,12 @@ describe('样本门槛(只看窗口内的攀岩日数)', () => {
 describe('数值与公式文档一致(防漂移)', () => {
   const table: [number, number, number, number, number][] = [
     // grade, flash, send2, send8, project(1–2 次)
-    [0, 100, 83, 59, 12],
-    [2, 170, 141, 100, 18],
-    [4, 290, 241, 171, 24],
-    [6, 500, 415, 295, 30],
-    [8, 850, 706, 502, 36],
-    [10, 1450, 1204, 856, 42],
+    [0, 100, 83, 65, 12],
+    [2, 170, 141, 111, 18],
+    [4, 290, 241, 189, 24],
+    [6, 500, 415, 325, 30],
+    [8, 850, 706, 553, 36],
+    [10, 1450, 1204, 943, 42],
   ];
 
   it.each(table)('V%i: flash %i / 完攀2次 %i / 完攀8次 %i / 未完成 %i', (grade, flash, send2, send8, project) => {

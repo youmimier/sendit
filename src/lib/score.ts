@@ -18,10 +18,14 @@ export const SCORE_CONFIG = {
 
   /** Flash 唯一能拿满 */
   flashCoef: 1,
-  /** 完攀:max(floor, max − decay × log2(attempts)) → 2 次 0.83 … 11 次以上触底 0.55 */
+  /**
+   * 完攀:max(floor, max − decay × log2(attempts)) → 2 次 0.83 … 6 次以上触底 0.65。
+   * floor 0.65 是为了满足硬性质 P(见 score.test.ts):难一级的线哪怕磨到底,
+   * 也不能低于低一级的两把完攀。代价是磨线惩罚只有 −22%,不再更狠。
+   */
   sendCoefMax: 0.95,
   sendCoefDecay: 0.12,
-  sendCoefFloor: 0.55,
+  sendCoefFloor: 0.65,
 
   /** 未完成:与难度刻意弱相关,只给很小的努力分,防止「记一条 V12 没上去」白嫖 */
   projectBase: 12,
