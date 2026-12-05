@@ -3,7 +3,7 @@ import type { Grade, HoldColor, Route, RouteSet } from '@/types';
 import { useStore } from '@/store';
 import { GRADES, gradeColor, gradeLabel, gradeTextColor } from '@/lib/grades';
 import { RESULT_LABEL, daysBetween, effectiveTeardown, routeProgress, setProgress } from '@/features/routes/logic';
-import { issueWhere, parseRouteText } from '@/features/routes/parse';
+import { issueWhere, leftoverText, parseRouteText } from '@/features/routes/parse';
 import { HOLD_COLORS, holdColorClass } from '@/features/routes/colors';
 import Sheet from '@/ui/Sheet';
 import Button from '@/ui/Button';
@@ -104,7 +104,8 @@ export default function SetSheet({ setId, today, onClose, onEdit, onFixDate, onD
         : `写入 ${parsed.routes.length} 条线路`,
       { tone: skipped > 0 ? 'orange' : 'neon' },
     );
-    setText('');
+    // 好的已经写入;坏的留在文本框里,不然提示说「改完再粘」,用户却没东西可改
+    setText(leftoverText(parsed));
   };
 
   /** 点了错误行:把光标送回文本框,让用户直接改 */

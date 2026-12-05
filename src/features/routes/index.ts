@@ -27,7 +27,7 @@ export type {
 
 export { HOLD_COLORS, holdColorClass, holdColorLabel } from './colors';
 
-export { errorCount, issueWhere, parseRouteText } from './parse';
+export { errorCount, issueWhere, leftoverText, parseRouteText } from './parse';
 export type { IssueKind, ParseIssue, ParseOptions, ParseResult, ParsedRoute } from './parse';
 
 export { default as RoutePicker } from './RoutePicker';

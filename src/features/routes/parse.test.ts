@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { errorCount, issueWhere, parseRouteText } from './parse';
+import { errorCount, issueWhere, leftoverText, parseRouteText } from './parse';
 
 const reasons = (t: string) => parseRouteText(t).issues.map((i) => i.reason);
 
@@ -110,5 +110,21 @@ describe('批量粘贴解析:边界', () => {
     expect(errorCount(r)).toBe(1);
     expect(r.issues[0]).toMatchObject({ line: 2, raw: '瞎写' });
     expect(reasons('瞎写')).toHaveLength(1);
+  });
+});
+
+describe('leftoverText', () => {
+  it('只留解析失败的段,好的段不留(已经写入了)', () => {
+    const r = parseRouteText('V4 红 / V5 蓝\nV99 黑\n乱写的一行');
+    expect(leftoverText(r)).toBe('V99 黑\n乱写的一行');
+  });
+  it('全部成功 → 空串', () => {
+    expect(leftoverText(parseRouteText('V4 红\nV5 蓝'))).toBe('');
+  });
+  it('留下来的文本再解析,错误还在、好线路不会重复出现', () => {
+    const left = leftoverText(parseRouteText('V4 红 / V99 黑'));
+    const again = parseRouteText(left);
+    expect(again.routes).toHaveLength(0);
+    expect(again.issues).toHaveLength(1);
   });
 });

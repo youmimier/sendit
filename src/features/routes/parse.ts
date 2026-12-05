@@ -171,6 +171,14 @@ export function errorCount(r: ParseResult): number {
   return r.issues.filter((i) => i.kind === 'error').length;
 }
 
+/**
+ * 写入之后文本框里该留下什么:只留解析失败的那些段(每段一行),让用户接着改。
+ * 好的段已经写进去了,留着会重复写;坏的段如果也清掉,用户就没东西可改了。
+ */
+export function leftoverText(r: ParseResult): string {
+  return r.issues.filter((i) => i.kind === 'error').map((i) => i.raw).join('\n');
+}
+
 /** 把问题拼成一句人话,给界面直接用 */
 export function issueWhere(i: ParseIssue): string {
   return i.seg ? `第 ${i.line} 行第 ${i.seg} 段` : `第 ${i.line} 行`;
