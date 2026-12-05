@@ -30,6 +30,8 @@ export const router = createBrowserRouter([
     ],
   },
 ], {
+  // 子路径部署(GitHub Pages)时 BASE_URL 是 /sendit/,默认 /
+  basename: import.meta.env.BASE_URL,
   // 提前开启 v7 行为,消除控制台 future-flag 警告(QUALITY.md:无 warning)
   future: { v7_relativeSplatPath: true, v7_fetcherPersist: true, v7_normalizeFormMethod: true, v7_partialHydration: true, v7_skipActionErrorRevalidation: true },
 });
