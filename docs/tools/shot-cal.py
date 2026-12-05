@@ -31,6 +31,7 @@ def main() -> None:
     ap.add_argument('--full', action='store_true')
     ap.add_argument('--size', default='375x812')
     ap.add_argument('--scroll', type=int, default=0, help='先滚到指定 y 再截')
+    ap.add_argument('--fill', default=None, help='点完之后往 textarea 里填内容(批量粘贴自测用)')
     args = ap.parse_args()
 
     w, h = map(int, args.size.split('x'))
@@ -57,6 +58,11 @@ def main() -> None:
         for text in (args.click or []):
             pg.get_by_role('button', name=text, exact=False).first.click()
             pg.wait_for_timeout(600)
+
+        # 最后再填文本:先点开弹层,里面才有 textarea
+        if args.fill is not None:
+            pg.locator('textarea').first.fill(args.fill)
+            pg.wait_for_timeout(400)
 
         overflow = pg.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
         pg.screenshot(path=args.out, full_page=args.full)

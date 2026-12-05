@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Grade, HoldColor, Route, RouteSet } from '@/types';
 import { useStore } from '@/store';
 import { GRADES, gradeColor, gradeLabel, gradeTextColor } from '@/lib/grades';
 import { RESULT_LABEL, daysBetween, effectiveTeardown, routeProgress, setProgress } from '@/features/routes/logic';
+import { issueWhere, parseRouteText } from '@/features/routes/parse';
 import { HOLD_COLORS, holdColorClass } from '@/features/routes/colors';
 import Sheet from '@/ui/Sheet';
 import Button from '@/ui/Button';
 import ConfirmDialog from '@/ui/ConfirmDialog';
 import GradeBadge from '@/ui/GradeBadge';
+import Sticker from '@/ui/Sticker';
 
 import { useToast } from '@/ui/Toast';
 import { cx } from '@/ui/cx';
@@ -42,6 +44,9 @@ export default function SetSheet({ setId, today, onClose, onEdit, onFixDate, onD
   const [grade, setGrade] = useState<Grade>(3);
   const [color, setColor] = useState<HoldColor | null>(null);
   const [label, setLabel] = useState('');
+  const [mode, setMode] = useState<'one' | 'paste'>('one');
+  const [text, setText] = useState('');
+  const taRef = useRef<HTMLTextAreaElement>(null);
   const [askDeleteSet, setAskDeleteSet] = useState(false);
   const [askDeleteRoute, setAskDeleteRoute] = useState<Route | null>(null);
 
@@ -60,6 +65,10 @@ export default function SetSheet({ setId, today, onClose, onEdit, onFixDate, onD
     // 只跟 setId 走:每加一条都把难度/颜色重置的话,就没法连着加了
   }, [setId]);
 
+  const parsed = useMemo(() => parseRouteText(text), [text]);
+  const hardErrors = parsed.issues.filter((i) => i.kind === 'error');
+  const softIssues = parsed.issues.filter((i) => i.kind === 'warning');
+
   const progress = useMemo(() => routeProgress(sessions, routes), [sessions, routes]);
   const stat = set ? setProgress(set, allRoutes, sessions) : { total: 0, sent: 0, flashed: 0, touched: 0, attempts: 0 };
   const byGrade = useMemo(() => [...progress].sort((a, b) => b.grade - a.grade || a.label.localeCompare(b.label)), [progress]);
@@ -75,6 +84,33 @@ export default function SetSheet({ setId, today, onClose, onEdit, onFixDate, onD
     setLabel('');
     toast(`加了 ${gradeLabel(grade)} · ${nextLabel}`, { tone: 'neon' });
     return r;
+  };
+
+  /** 批量写入:只写解析成功的那些,坏行留在文本框里让用户改 */
+  const writeParsed = () => {
+    const start = routes.length;
+    parsed.routes.forEach((p, i) => {
+      addRoute({
+        routeSetId: set.id,
+        label: p.label || `#${start + i + 1}`,
+        grade: p.grade,
+        holdColor: p.holdColor,
+      });
+    });
+    const skipped = hardErrors.length;
+    toast(
+      skipped > 0
+        ? `写入 ${parsed.routes.length} 条 · ${skipped} 段没写,改完再粘一次`
+        : `写入 ${parsed.routes.length} 条线路`,
+      { tone: skipped > 0 ? 'orange' : 'neon' },
+    );
+    setText('');
+  };
+
+  /** 点了错误行:把光标送回文本框,让用户直接改 */
+  const backToText = () => {
+    taRef.current?.focus();
+    taRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   };
 
   return (
@@ -106,6 +142,7 @@ export default function SetSheet({ setId, today, onClose, onEdit, onFixDate, onD
           <span className={s.sumItem}><b>{stat.sent}</b>完攀</span>
           <span className={s.sumItem}><b>{stat.flashed}</b>FLASH</span>
           <span className={s.sumItem}><b>{stat.touched}</b>爬过</span>
+          {!live && <Sticker tone="black" size="sm" rotate={-7} slam className={s.tornTag}>已拆线</Sticker>}
         </div>
 
         {set.note && <p className={s.note}>「{set.note}」</p>}
@@ -136,8 +173,105 @@ export default function SetSheet({ setId, today, onClose, onEdit, onFixDate, onD
         <section className={s.adder} aria-label="加线路">
           <div className={s.adderHead}>
             <span className={s.adderTitle}>加线路</span>
-            <span className={s.adderHint}>难度默认沿用上一条</span>
+            <div className={s.modes} role="group" aria-label="录入方式">
+              <button
+                type="button"
+                className={cx(s.mode, mode === 'one' && s.modeOn)}
+                aria-pressed={mode === 'one'}
+                onClick={() => setMode('one')}
+              >
+                一条一条
+              </button>
+              <button
+                type="button"
+                className={cx(s.mode, mode === 'paste' && s.modeOn)}
+                aria-pressed={mode === 'paste'}
+                onClick={() => setMode('paste')}
+              >
+                批量粘贴
+              </button>
+            </div>
           </div>
+
+          {mode === 'paste' ? (
+            <div className={s.paste}>
+              <textarea
+                ref={taRef}
+                className={s.textarea}
+                value={text}
+                rows={5}
+                spellCheck={false}
+                aria-label="粘贴线路文本"
+                placeholder={'一行一条,或用 / 分开:\nV4 红 12 号\nV5 蓝\n#07 V6 黑'}
+                onChange={(e) => setText(e.target.value)}
+              />
+
+              {text.trim() === '' ? (
+                <p className={s.pasteHint}>
+                  难度写 V0–V12,颜色写 红橙黄绿蓝紫粉黑白。粘进来先看预览,确认了再写。
+                </p>
+              ) : (
+                <div className={s.preview} aria-live="polite">
+                  <p className={s.previewHead}>
+                    <b>{parsed.routes.length}</b> 条可以写入
+                    {hardErrors.length > 0 && <> · <em className={s.bad}>{hardErrors.length}</em> 段没认出来</>}
+                    {softIssues.length > 0 && <> · {softIssues.length} 处提醒</>}
+                  </p>
+
+                  {hardErrors.length > 0 && (
+                    <ul className={s.issues}>
+                      {hardErrors.map((i, k) => (
+                        <li key={`e${k}`}>
+                          <button type="button" className={s.issueBad} onClick={backToText}>
+                            <span className={s.issueWhere}>{issueWhere(i)}</span>
+                            <span className={s.issueRaw}>「{i.raw}」</span>
+                            <span className={s.issueReason}>{i.reason}</span>
+                            <span className={s.issueGo}>去改 →</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {softIssues.length > 0 && (
+                    <ul className={s.issues}>
+                      {softIssues.map((i, k) => (
+                        <li key={`w${k}`} className={s.issueWarn}>
+                          <span className={s.issueWhere}>{issueWhere(i)}</span>
+                          <span className={s.issueRaw}>「{i.raw}」</span>
+                          <span className={s.issueReason}>{i.reason}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {parsed.routes.length > 0 && (
+                    <div className={s.chips}>
+                      {parsed.routes.slice(0, 24).map((p, k) => (
+                        <span key={k} className={s.pchip}>
+                          <b>{gradeLabel(p.grade)}</b>
+                          {p.holdColor && <i className={cx(s.chipDot, holdColorClass(p.holdColor))} />}
+                          {p.label || `#${routes.length + k + 1}`}
+                        </span>
+                      ))}
+                      {parsed.routes.length > 24 && (
+                        <span className={s.pchip}>还有 {parsed.routes.length - 24} 条…</span>
+                      )}
+                    </div>
+                  )}
+
+                  {parsed.truncated > 0 && (
+                    <p className={s.pasteHint}>还有 {parsed.truncated} 段没处理:一次最多 200 条,分两次粘。</p>
+                  )}
+                </div>
+              )}
+
+              <Button variant="neon" full disabled={parsed.routes.length === 0} onClick={writeParsed}>
+                写入 {parsed.routes.length} 条
+              </Button>
+            </div>
+          ) : (
+            <>
           <div className={s.grades} role="group" aria-label="难度">
             {GRADES.map((g) => (
               <button
@@ -177,6 +311,8 @@ export default function SetSheet({ setId, today, onClose, onEdit, onFixDate, onD
             />
             <Button variant="neon" onClick={doAdd}>加一条</Button>
           </div>
+            </>
+          )}
         </section>
 
         <ul className={s.list}>
