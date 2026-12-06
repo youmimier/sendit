@@ -48,3 +48,6 @@ export type { NumberStatProps, StatTone } from './NumberStat';
 
 export { default as Marquee } from './Marquee';
 export type { MarqueeProps, MarqueeTone } from './Marquee';
+
+export { default as TabBar } from './TabBar';
+export type { TabBarProps, TabItem } from './TabBar';

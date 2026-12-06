@@ -1,7 +1,7 @@
 .wrap { margin: 20px 0 4px; }
 .head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
 .title { margin: 0; font-family: var(--f-cn-display); font-weight: 400; font-size: 20px; color: var(--c-paper); }
-.hint { font-family: var(--f-mono); font-size: 9px; color: var(--c-grey); }
+.hint { margin-left: 8px; font-family: var(--f-mono); font-size: 9px; color: var(--c-mute-on-dark); }
 
 /* 横向滚动;上下留白给拍立得的旋转和硬阴影,不被 overflow 裁掉 */
 .strip {
@@ -56,3 +56,13 @@
 .add:disabled { opacity: 0.4; }
 .add:active:not(:disabled) { background: rgba(198, 255, 0, 0.12); }
 .plus { font-family: var(--f-display); font-size: 30px; line-height: 1; }
+
+
+.allLink {
+  margin-left: auto;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--c-mute-on-dark);
+}
+.allLink:active { opacity: 0.7; }

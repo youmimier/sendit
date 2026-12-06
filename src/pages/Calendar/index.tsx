@@ -21,6 +21,7 @@ import Sheet from '@/ui/Sheet';
 import Sticker from '@/ui/Sticker';
 import TornEdge from '@/ui/TornEdge';
 import { useToast } from '@/ui/Toast';
+import TabBar from '@/ui/TabBar';
 import { cx } from '@/ui/cx';
 import MonthGrid from './MonthGrid';
 import WallCard from './WallCard';
@@ -80,6 +81,8 @@ export default function CalendarPage() {
           记下每面墙什么时候换线、这批线还在不在。爬过的线,拆了也留着。
         </p>
       </header>
+
+      <TabBar label="记录与日历" active="/calendar" items={[{ to: '/history', label: '记录' }, { to: '/calendar', label: '日历' }]} />
 
       {/* ---------- 月视图 ---------- */}
       <section className={s.calendar} aria-labelledby="cal-title">
