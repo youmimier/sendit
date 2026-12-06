@@ -1,72 +1,22 @@
-/* 历史页票根卡片 */
+/* 历史列表的一条记录:静态纸白卡,无描边/阴影,只靠底色区分 */
 
 .card {
-  position: relative;
   display: flex;
-  align-items: stretch;
+  align-items: center;
+  gap: var(--sp-3);
   width: 100%;
-  min-height: 108px;
+  min-height: 80px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: var(--r-sm);
   background: var(--c-paper);
   color: var(--c-black);
-  border: 3px solid var(--c-black);
-  border-radius: var(--r-md);
-  box-shadow: 4px 4px 0 rgba(242, 238, 227, 0.28);
-  overflow: visible;
-  margin-bottom: 14px;
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  text-decoration: none;
+  transition: opacity 0.1s ease;
 }
-.card:active { transform: translate(2px, 2px); box-shadow: none; }
 
-/* 票根撕口 */
-.card::before,
-.card::after {
-  content: '';
-  position: absolute;
-  left: 70px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--c-black);
-  z-index: 1;
-}
-.card::before { top: -7px; }
-.card::after { bottom: -7px; }
-
-.dateBlock {
-  flex: 0 0 72px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  background: var(--c-ink);
-  color: var(--c-paper);
-  border-right: 3px dashed rgba(11, 11, 11, 0.55);
-  border-radius: 8px 0 0 8px;
-  position: relative;
-}
-.day {
-  font-family: var(--f-display);
-  font-size: 38px;
-  line-height: 0.9;
-  color: var(--c-neon);
-}
-.week {
-  font-family: var(--f-mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  color: var(--c-grey);
-}
-.live {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  font-family: var(--f-mono);
-  font-size: 8px;
-  color: var(--c-black);
-  background: var(--c-orange);
-  border-radius: 999px;
-  padding: 1px 4px;
+.card:active {
+  opacity: 0.8;
 }
 
 .body {
@@ -75,52 +25,86 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 10px 12px;
-  justify-content: center;
 }
-.topRow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+
+.topRow {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.date {
+  flex: 0 0 auto;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--c-mute-on-light);
+}
+
+.sep {
+  flex: 0 0 auto;
+  color: var(--c-mute-on-light);
+}
+
 .gym {
   font-family: var(--f-cn-display);
-  font-size: 18px;
-  line-height: 1.1;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
 }
-.count {
+
+.live {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  background: var(--c-orange);
+  color: var(--c-black);
+  font-family: var(--f-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
+.metrics {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
   font-family: var(--f-mono);
   font-size: 11px;
-  font-weight: 700;
-  flex: 0 0 auto;
+  color: var(--c-mute-on-light);
 }
-.metrics { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.metric {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  color: #4a463d;
-}
-.metric b { font-size: 14px; font-family: var(--f-display); font-weight: 400; }
-.neon { color: var(--c-neon-dark); }
-.orange { color: var(--c-orange); }
-.dim { color: var(--c-mute-on-light); }
 
-.gradeBar {
-  display: flex;
-  gap: 2px;
-  height: 8px;
-  border: 2px solid var(--c-black);
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--c-white);
+.metric {
+  white-space: nowrap;
 }
-.gradeSeg { min-width: 4px; height: 100%; }
-.emptyBar {
-  height: 8px;
-  border: 2px dashed var(--c-black);
-  border-radius: 999px;
-  opacity: 0.35;
+
+.metric b {
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--c-black);
+}
+
+.dot {
+  color: var(--c-mute-on-light);
+}
+
+.badgeSlot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 34px;
+}
+
+.dash {
+  font-family: var(--f-display);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--c-mute-on-light);
 }
