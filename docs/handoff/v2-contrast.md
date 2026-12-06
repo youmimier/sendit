@@ -215,5 +215,12 @@ python3 /tmp/audit/t4-contrast.py out.json http://127.0.0.1:5105
 **分支状态**:`feat/v2-contrast`,两个提交(`contrast: 次级文字统一…`、`contrast: 收起 EndSummary/NumberStat…`),
 **只在本分支,没有推 main,没有合并**。
 
-> 附注:本窗口 rebase 时分支上带了一个不属于本任务的提交 `73be657 docs: V3 UI 收敛任务书`
+> 附注 1:本窗口 rebase 时分支上带了一个不属于本任务的提交 `73be657 docs: V3 UI 收敛任务书`
 > (看起来是主控在同一个工作目录里提交的,`docs/briefs/V3-ui-refresh.md`)。没有动它,合分支时留意一下。
+>
+> 附注 2:**收工时发现仓库里还有另一个 worktree `/home/h-youmimier/code/sendit-contrast`,
+> 分支 `feat/v2-contrast-aa`,提交 `94f89ec contrast: 次级文字对比度按 WCAG AA 收口(color-contrast 41 → 0)` ——
+> 是同一个 T4 的重复劳动**(开工时 `git ls-remote --heads origin` 里没有它,应该是并行窗口在我之后开的)。
+> 两边改的文件大部分重合,它**没有**动 `SessionDetailPage`、`History/SessionTicket`、`ui/NumberStat`
+> (这三处的弹层标签与纸白占位在它那边仍是 `--c-grey`),也没有 EndSummary/NumberStat 的变量覆盖。
+> 我没有删、没有合、没有碰那边任何东西。**请主控二选一或人工合并**,别两个都合。
