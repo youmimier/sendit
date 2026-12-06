@@ -196,11 +196,12 @@
 }
 
 /* P5:这两行 8px 小字原来靠 opacity 压暗(深底 2.42、蓝底 3.36、橙底 3.74),
-   半透明文字再叠 opacity 既违反 QUALITY §4 也过不了 AA。改为按底色给实色、字号 +1px,
+   半透明文字再叠 opacity 既违反 QUALITY §4 也过不了 AA。改为按底色给实色。
+   字号试过 +1px,但「FLASH HAT-TRICK」在 9px 下会断行,小卡片里很难看,所以仍然 8px,
    层级靠字号和字重区分。彩色底上没有灰档可用(纸白在蓝底 5.09,纯黑在橙底 6.31)。 */
 .cardEn {
   font-family: var(--f-mono);
-  font-size: 9px;
+  font-size: 8px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--c-mute-on-light);
@@ -209,7 +210,7 @@
 .cardDate {
   margin-top: auto;
   font-family: var(--f-mono);
-  font-size: 9px;
+  font-size: 8px;
   color: var(--c-mute-on-light);
 }
 
