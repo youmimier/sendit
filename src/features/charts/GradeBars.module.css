@@ -18,6 +18,16 @@
   outline: none;
 }
 
+/* 键盘焦点:整列套一圈荧光绿虚线(frame 见 GradeBars.tsx 的 focusRing rect) */
+.focusRing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.slot:focus-visible .focusRing {
+  opacity: 1;
+}
+
 .slot:focus-visible .rock {
   stroke-width: 3.5;
 }
