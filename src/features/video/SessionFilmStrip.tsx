@@ -66,8 +66,8 @@ export default function SessionFilmStrip({ session }: { session: Session }) {
           className={s.add}
           onClick={() => setAdding(true)}
           disabled={!videosReady}
-          aria-label="给这次攀岩加一段视频"
         >
+          <span className="sr-only">给这次攀岩加一段视频:</span>
           <span className={s.plus} aria-hidden="true">+</span>
           <span>拍一段</span>
         </button>

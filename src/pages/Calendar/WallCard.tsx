@@ -92,7 +92,7 @@ export default function WallCard({ group, today, stats, hardest, rotate = 0, onO
 
   return (
     <Card tone="paper" tape={live ? 'tl' : undefined} rotate={rotate} className={s.card}>
-      <button type="button" className={s.hit} onClick={() => onOpen(set)} aria-label={`看 ${group.gym} ${group.wall ?? ''} 这批 ${stats.total} 条线路`}>
+      <button type="button" className={s.hit} onClick={() => onOpen(set)}>
         <div className={s.head}>
           <span className={s.gym}>{group.gym}</span>
           <span className={s.wall}>{group.wall ?? '没写哪面墙'}</span>

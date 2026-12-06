@@ -39,7 +39,8 @@ export default function MonthGrid({ ym, marks, today, onPick }: MonthGridProps) 
           const future = date > today;
 
           const label = [
-            `${date}`,
+            // 格子里唯一看得见的是日期数字,读屏名字要以它开头,不然语音控制对不上
+            `${day} 日,${date}`,
             hasSet ? `上墙 ${m!.sets.length} 批` : '',
             hasTeardown ? `拆线 ${m!.teardowns.length} 批` : '',
             climbed ? `去了 ${m!.sessionIds.length} 次 · ${m!.climbs} 条` : '',
@@ -62,8 +63,10 @@ export default function MonthGrid({ ym, marks, today, onPick }: MonthGridProps) 
                   <path d="M1.6 1.6 8.4 8.4M8.4 1.6 1.6 8.4" stroke="var(--c-black)" strokeWidth="2.2" strokeLinecap="square" />
                 </svg>
               )}
+              {/* 条数用 CSS 画(attr),不放进 DOM 文字:否则读屏的可见文字会变成「33」,
+                  和格子名字「3 日,…去了 1 次 · 3 条」对不上(条数本身名字里已经有了) */}
               {climbed && m!.climbs > 0 && (
-                <span className={s.count} aria-hidden="true">{m!.climbs}</span>
+                <span className={s.count} aria-hidden="true" data-count={m!.climbs} />
               )}
             </>
           );
