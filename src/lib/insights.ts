@@ -74,6 +74,8 @@ export const INSIGHT_CONFIG = Object.freeze({
   monthMinDays: 3,
   /** 完攀率变化超过这个百分点才评价好坏 */
   monthRateDeltaPp: 0.1,
+  /** T5 体感:一家岩馆至少要有这么多条**标的**样本才谈得上倾向 */
+  feelMinSample: 10,
   /**
    * 本月至少要过这么多天才允许下判断。
    * 月初拿 3 天比人家整月,完攀率样本太小,「别硬顶」这种话说错了比不说更糟。
@@ -548,4 +550,84 @@ export function buildReport(sessions: Session[]): Report {
     insights: collectInsights(sessions),
     tooThin: sample.confidence === 'none',
   };
+}
+
+// ===================== T5:岩馆体感汇总(只统计,不影响评分) =====================
+
+/**
+ * T5 契约增补期间的本地定义。
+ * `types.ts` 落地 `Climb.feel` 后,这里改成 `import type { ClimbFeel } from '@/types'`。
+ */
+export type ClimbFeel = 'soft' | 'fair' | 'hard';
+
+const FEEL_VALUES: readonly string[] = ['soft', 'fair', 'hard'];
+
+export interface GymFeelStat {
+  /** 岩馆名;没填的归到「未命名岩馆」 */
+  gym: string;
+  soft: number;
+  fair: number;
+  hard: number;
+  /** 标了体感的条数 —— **占比的分母** */
+  labeled: number;
+  /** 没标体感的条数,单独显示,不进分母 */
+  unlabeled: number;
+  /** labeled >= INSIGHT_CONFIG.feelMinSample 才有资格下结论 */
+  conclusive: boolean;
+  /** 还差几条才够下结论(已经够了就是 0) */
+  need: number;
+}
+
+export const UNNAMED_GYM = '未命名岩馆';
+
+/**
+ * 防御式读取:契约还没落地、或者老备份里塞了脏值,都走这里。
+ * 非法值一律当「没标」,不猜、不兜底 —— 兜底成 'fair' 会凭空造样本。
+ */
+function readFeel(c: unknown): ClimbFeel | null {
+  if (!c || typeof c !== 'object') return null;
+  const raw = (c as { feel?: unknown }).feel;
+  return typeof raw === 'string' && FEEL_VALUES.includes(raw) ? (raw as ClimbFeel) : null;
+}
+
+/**
+ * 按岩馆汇总「偏软 / 相当 / 偏硬」。
+ * **只陈述事实**:给条数和占比,不做「这家馆偏软所以分数虚高」这类因果判断。
+ * 排序:够下结论的在前,其次按标注数、再按总条数。
+ */
+export function gymFeelStats(sessions: Session[]): GymFeelStat[] {
+  const byGym = new Map<string, GymFeelStat>();
+
+  for (const s of sessions) {
+    if (!s || typeof s !== 'object' || !Array.isArray(s.climbs)) continue;
+    const rawGym = typeof s.gym === 'string' ? s.gym.trim() : '';
+    const gym = rawGym === '' ? UNNAMED_GYM : rawGym;
+
+    let stat = byGym.get(gym);
+    if (!stat) {
+      stat = { gym, soft: 0, fair: 0, hard: 0, labeled: 0, unlabeled: 0, conclusive: false, need: 0 };
+      byGym.set(gym, stat);
+    }
+
+    for (const c of s.climbs) {
+      const feel = readFeel(c);
+      if (feel === null) {
+        stat.unlabeled += 1;
+      } else {
+        stat[feel] += 1;
+        stat.labeled += 1;
+      }
+    }
+  }
+
+  return [...byGym.values()]
+    .map((x) => ({
+      ...x,
+      conclusive: x.labeled >= INSIGHT_CONFIG.feelMinSample,
+      need: Math.max(0, INSIGHT_CONFIG.feelMinSample - x.labeled),
+    }))
+    .sort((a, b) => Number(b.conclusive) - Number(a.conclusive)
+      || b.labeled - a.labeled
+      || (b.labeled + b.unlabeled) - (a.labeled + a.unlabeled)
+      || a.gym.localeCompare(b.gym));
 }
