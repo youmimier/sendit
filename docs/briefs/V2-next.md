@@ -57,7 +57,8 @@
 - 控制台警告、横向溢出、触摸目标 <44px 的清单;
 - 输出按严重程度排序的问题清单,每条写文件和复现步骤,**由主控决定谁修**。
 
-### T4 · UI 一致性上收(新开窗口,目录 `src/ui/`)
+### T6 · UI 一致性上收(原 T4,推迟;新开窗口,目录 `src/ui/`)
+> 编号说明:原来叫 T4,因为「次级文字对比度」更紧迫,新的 T4 指对比度统一(见下)。本条等 T4 合并后再开。
 把各页私有的 Sheet / Chip / 按钮样式、重复的颜色表(`features/routes/colors.ts` 与 `features/log/ui.tsx` 各一份)上收到 `src/ui/`。**必须在 T1/T2 合并之后**,否则会和它们抢文件。
 
 
@@ -72,6 +73,28 @@
 目录:`src/features/log/ClimbEditor.tsx`(只加体感控件)、`src/features/insights/`、`src/pages/Insights/`、`src/lib/insights.ts`(只加汇总函数,**不动评分**)。不改 `score.ts`。
 验收:汇总函数补单测(空数据、全无体感、样本 9 条与 10 条的边界、同馆多次);旧数据没有 `feel` 时页面不崩;`tsc` 干净、build 无警告、测试全绿。
 **不做**:不做岩馆「偏软/偏硬」的修正系数,不让体感影响评分——等攒够数据、评分公式校准过再决定。
+
+### T4 · 次级文字对比度统一(新开窗口,**不含日历目录**)—— 把 P2 收口
+分支:`git fetch origin && git ls-remote --heads origin`,确认没有 `feat/v2-contrast` 同名分支,再 `git switch -c feat/v2-contrast origin/v2-dev`。**开工后回我一句「收到,开始」。**
+背景:`docs/handoff/v2-audit.md` 的 P2(次级文字对比度系统性不足)。token 已定并落地:`--c-mute-on-dark`(`#9a968b`,深底 6.13:1)与 `--c-mute-on-light`(`#5e5c57`,纸白 5.76:1)。规则见 `docs/QUALITY.md` §4:次级文字只许用这两档,不许 `rgba(...)` 或手写 hex 造灰,更不许在半透明文字上再叠 `opacity`。
+**范围一:纯 `rgba` 文字色不达标的 15 处(我已按公式算过,行号以最新 `origin/v2-dev` 为准,改之前先 grep 复核)**
+- `features/insights/RatingBoard.module.css:87`(浅底 alpha .32 → 2.1:1)
+- `features/report/cards.module.css:400`(深底 alpha .26 → 2.2:1;这是月报海报,**导出成图的**,改后必须重导一张确认观感没崩)
+- `pages/Badges/Badges.module.css:171, 240`(深底)
+- `pages/Home/Home.module.css:176, 482, 509, 535`(浅底)、`584`(深底)
+- `pages/Insights/Insights.module.css:206`(深底)
+- `pages/Settings/Settings.module.css:99, 156, 163`(浅底)、`226`(深底)
+- `pages/Stats/Stats.module.css:464`(深底)
+**范围二:落在纸白卡片上的 `var(--c-grey)`**(它在纸白上只有 3.14:1,在深底上 4.98:1 是合格的)。`Log`、`SessionDetail`、`History`、`features/log/*` 里有近 40 处用了 `var(--c-grey)`,**其中大部分落在深色背景上,是合格的,不要一刀切**。必须逐处确认它**实际渲染在什么底色上**(看父级 `background`,别靠 grep 猜),只有落在纸白/白底上的才换成 `--c-mute-on-light`。
+**范围三:报告 P5**:`Badges.module.css` 的 `.cardEn`、`.cardDate`(蓝/橙底上 8px 小字,3.36–3.75:1)。这是字号加底色的问题,灰档解决不了:要么提高字号/字重,要么换成该底色上对比度合格的文字色;**别为此新增 token**,改完在交接文档写明选了哪种。
+**不要改**:`tokens.css`、`QUALITY.md`、`src/pages/Calendar/`、`src/features/routes/`(日历窗口在改,会冲突)、`src/features/insights/GymFeelCard*`(刚合并,先别碰)、任何 `.tsx` 的逻辑。只改 CSS。alpha 很低(< .3)的多半是装饰或禁用态,逐处判断,刻意保留低对比的在交接文档里列清楚并说明原因。
+验收:
+1. 用 axe-core 对 `/` `/badges` `/settings` `/stats` `/insights` `/log` `/history` `/session/:id` 跑 `color-contrast`(演示数据:`window.__store.getState().loadDemo()`),**改动前后各跑一次**,在交接文档里列出每页的条数变化。axe 装在仓库外的 `/tmp/audit`,**不要装进仓库,不要改 package.json**。
+2. 对比度改了之后层级不能塌:次级文字仍要比正文淡、比禁用态深。每个页面截一张 375×812,合成联系图看。
+3. 月报海报重新导出一张 PNG,和改前对比。
+4. `tsc` 干净、build 无警告、测试全绿。
+5. 交接文档 `docs/handoff/v2-contrast.md`:每处改了什么、每页 axe 前后条数、刻意保留的清单、P5 选了哪种方案。
+只推自己的分支,不推 main,不合并。做完通知我验收。卡住超过两轮就写进交接文档并停下来问我。
 
 ## 暂不开(需要你先决定)
 - **评分「基数说明」**:要等评分公式用真实数据校准过;你没导出数据,所以先不动。
