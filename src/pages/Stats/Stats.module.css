@@ -145,6 +145,10 @@
   transform: rotate(1.3deg);
 }
 
+/* 蓝底上的次级文字:白字再叠 opacity 只有 3.98–4.48:1,改成实色 rgba 达 4.5 以上 */
+.statBlue .statLabel { color: rgba(255, 255, 255, 0.9); opacity: 1; }
+.statBlue .statNote { color: rgba(255, 255, 255, 0.85); opacity: 1; }
+
 .statOrange {
   background: var(--c-orange);
   color: var(--c-black);
@@ -461,7 +465,7 @@
   padding-top: var(--sp-3);
   font-family: var(--f-mono);
   font-size: 10px;
-  color: rgba(242, 238, 227, 0.4);
+  color: var(--c-mute-on-dark);
   text-align: center;
 }
 

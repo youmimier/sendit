@@ -77,14 +77,16 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 没有评分时不用大横杠(看着像加载失败),直接说人话 */
+/* 没有评分时不用大横杠(看着像加载失败),直接说人话。
+   这是 78px 级别的占位大字,按 WCAG「大字 3:1」门槛:0.5 的墨色 = 4.33:1,
+   比 AA 高、又不像 --c-mute-on-light 那样把空态做成视觉主角(见交接文档的例外说明)。 */
 .numberAlt {
   font-family: var(--f-cn-display);
   font-weight: 400;
   font-size: clamp(52px, 17vw, 84px);
   line-height: 0.95;
   letter-spacing: 0.02em;
-  color: rgba(11, 11, 11, 0.32);
+  color: rgba(11, 11, 11, 0.5);
   text-shadow: 4px 4px 0 rgba(141, 184, 0, 0.22);
 }
 

@@ -149,7 +149,7 @@
   padding: 16px;
 }
 .startField { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-.startLabel { font-family: var(--f-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: var(--c-grey); }
+.startLabel { font-family: var(--f-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: var(--c-mute-on-light); }
 .startInput {
   height: 48px;
   width: 100%;
@@ -198,7 +198,7 @@
 
 /* ===== 弹层内表单(官方 Sheet 是纸白底) ===== */
 .sheetField { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
-.sheetLabel { font-family: var(--f-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.06em; color: var(--c-grey); }
+.sheetLabel { font-family: var(--f-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.06em; color: var(--c-mute-on-light); }
 .sheetInput {
   height: 46px;
   width: 100%;
@@ -210,7 +210,7 @@
   font-family: var(--f-body);
   font-size: 15px;
 }
-.sheetInput::placeholder { color: var(--c-grey); }
+.sheetInput::placeholder { color: var(--c-mute-on-light); }
 .sheetInput:focus { outline: 3px solid var(--c-blue); outline-offset: 1px; }
 
 @keyframes blink {
