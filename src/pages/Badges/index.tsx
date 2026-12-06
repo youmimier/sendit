@@ -18,7 +18,6 @@ function BadgeCard({ state, onClick }: { state: BadgeState; onClick: () => void 
       type="button"
       className={`${styles.card} ${unlocked ? styles.unlocked : styles.locked}`}
       onClick={onClick}
-      aria-label={`${def.name} ${def.en}${unlocked ? ',已解锁' : `,进度 ${progress}/${def.target}`}`}
     >
       <span className={`${styles.tierDot} ${styles[`tier_${def.tier}`]}`} aria-hidden="true" />
       <span className={styles.cardIcon}>

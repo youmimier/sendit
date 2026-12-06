@@ -100,7 +100,6 @@ export default function ClimbRow({ climb, onOpen, onDelete, videoCount = 0, vide
       <div
         role="button"
         tabIndex={0}
-        aria-label={`V${climb.grade} ${SUBLINE[climb.result]} ${climb.attempts} 次尝试,点击编辑`}
         className={cx(
           s.row,
           s[`row_${climb.result}`],
@@ -140,6 +139,8 @@ export default function ClimbRow({ climb, onOpen, onDelete, videoCount = 0, vide
           </div>
         </div>
         {videoCount === 0 ? <ChevronRightIcon size={18} className={s.chevron} /> : null}
+        {/* 可见文字已经有了难度/结果/次数/时间,这里只补动作提示 */}
+        <span className="sr-only">,点击编辑</span>
       </div>
 
       {/* 视频入口做成行的兄弟节点,避免 button 嵌在 role=button 里(axe nested-interactive) */}
