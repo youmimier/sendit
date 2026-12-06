@@ -145,6 +145,14 @@
   transform: rotate(1.3deg);
 }
 
+/* 蓝底上白字降到 82%/75% 就掉到 4.48 / 3.98:1(AA 小字要 4.5)。
+   纸白在蓝底上是 5.09:1,层级仍靠字号和字重区分,不靠透明度。 */
+.statBlue .statLabel,
+.statBlue .statNote {
+  color: var(--c-paper);
+  opacity: 1;
+}
+
 .statOrange {
   background: var(--c-orange);
   color: var(--c-black);
@@ -461,7 +469,7 @@
   padding-top: var(--sp-3);
   font-family: var(--f-mono);
   font-size: 10px;
-  color: rgba(242, 238, 227, 0.4);
+  color: var(--c-mute-on-dark);
   text-align: center;
 }
 

@@ -2,6 +2,8 @@
 
 .panel {
   background: var(--c-ink);
+  /* 深色面板上的岩点标题走深底次级文字档(见 features/log/ui.module.css .holdLabel) */
+  --hold-label: var(--c-mute-on-dark);
   border-top: 3px solid var(--c-paper);
   border-radius: var(--r-md) var(--r-md) 0 0;
   padding: 8px 12px 12px;

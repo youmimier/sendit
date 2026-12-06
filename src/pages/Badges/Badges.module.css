@@ -168,7 +168,7 @@
 
 .card.locked {
   background: var(--c-ink);
-  color: rgba(242, 238, 227, 0.45);
+  color: var(--c-mute-on-dark);
   border-color: rgba(242, 238, 227, 0.22);
   box-shadow: none;
 }
@@ -195,20 +195,30 @@
   line-height: 1.15;
 }
 
+/* P5:这两行 8px 小字原来靠 opacity 压暗(深底 2.42、蓝底 3.36、橙底 3.74),
+   半透明文字再叠 opacity 既违反 QUALITY §4 也过不了 AA。改为按底色给实色、字号 +1px,
+   层级靠字号和字重区分。彩色底上没有灰档可用(纸白在蓝底 5.09,纯黑在橙底 6.31)。 */
 .cardEn {
   font-family: var(--f-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.08em;
-  opacity: 0.65;
   text-transform: uppercase;
+  color: var(--c-mute-on-light);
 }
 
 .cardDate {
   margin-top: auto;
   font-family: var(--f-mono);
-  font-size: 8px;
-  opacity: 0.7;
+  font-size: 9px;
+  color: var(--c-mute-on-light);
 }
+
+.card.rare .cardEn,
+.card.rare .cardDate { color: var(--c-paper); }
+.card.epic .cardEn,
+.card.epic .cardDate { color: var(--c-black); }
+.card.locked .cardEn,
+.card.locked .cardDate { color: var(--c-mute-on-dark); }
 
 .cardBar {
   display: block;
@@ -237,7 +247,7 @@
   margin: 0;
   font-family: var(--f-mono);
   font-size: 10px;
-  color: rgba(242, 238, 227, 0.4);
+  color: var(--c-mute-on-dark);
   text-align: center;
 }
 

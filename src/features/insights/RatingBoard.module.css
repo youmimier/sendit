@@ -84,7 +84,8 @@
   font-size: clamp(52px, 17vw, 84px);
   line-height: 0.95;
   letter-spacing: 0.02em;
-  color: rgba(11, 11, 11, 0.32);
+  /* 大字 AA 门槛是 3:1;原来的 rgba(11,11,11,.32) 只有 2.1:1 */
+  color: var(--c-mute-on-light);
   text-shadow: 4px 4px 0 rgba(141, 184, 0, 0.22);
 }
 

@@ -50,7 +50,15 @@
 
 /* ===== 岩点颜色 ===== */
 .holdRow { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.holdLabel { font-family: var(--f-mono); font-size: 10px; color: var(--c-grey); flex: 0 0 auto; letter-spacing: 0.06em; }
+/* 同一个组件两处底色:编辑弹层在纸白 Sheet 里,记录页的 composer 在 --c-ink 深色面板里。
+   默认按浅底给,深底那处由 ClimbComposer 覆盖 --hold-label 变量,不新增全局 token。 */
+.holdLabel {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  color: var(--hold-label, var(--c-mute-on-light));
+  flex: 0 0 auto;
+  letter-spacing: 0.06em;
+}
 .holdSwatches {
   display: flex;
   gap: 8px;
@@ -109,7 +117,7 @@
   animation: sendit-pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .toastText { flex: 1; min-width: 0; font-family: var(--f-body); font-weight: 700; font-size: 14px; line-height: 1.25; }
-.toastExtra { display: block; font-style: normal; font-family: var(--f-mono); font-size: 10px; color: var(--c-grey); font-weight: 400; }
+.toastExtra { display: block; font-style: normal; font-family: var(--f-mono); font-size: 10px; color: var(--c-mute-on-light); font-weight: 400; }
 .toastAction {
   min-height: 44px;
   padding: 0 14px;
