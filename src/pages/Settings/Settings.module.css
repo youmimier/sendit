@@ -16,7 +16,7 @@
   width: 44px;
   height: 44px;
   margin-bottom: var(--sp-4);
-  border: 2px solid rgba(242, 238, 227, 0.7);
+  border: 2px solid var(--c-mute-on-dark);
   border-radius: 50%;
   background: transparent;
   color: var(--c-paper);
@@ -29,7 +29,7 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.2em;
-  color: rgba(242, 238, 227, 0.55);
+  color: var(--c-mute-on-dark);
 }
 
 .title {
@@ -37,17 +37,16 @@
   font-family: var(--f-display);
   /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
   font-weight: 400;
-  font-size: 76px;
-  line-height: 0.86;
-  color: var(--c-neon);
-  text-shadow: 4px 4px 0 var(--c-blue);
+  font-size: 52px;
+  line-height: 0.9;
+  color: var(--c-paper);
 }
 
 .stamp {
   display: inline-block;
-  margin-top: var(--sp-5);
+  margin-top: var(--sp-4);
   padding: 4px 10px 3px;
-  border: 3px solid var(--c-paper);
+  border: 2px solid var(--c-paper);
   background: var(--c-orange);
   color: var(--c-black);
   font-family: var(--f-mono);
@@ -62,7 +61,7 @@
   max-width: 34ch;
   font-size: 13px;
   line-height: 1.6;
-  color: rgba(242, 238, 227, 0.78);
+  color: var(--c-paper);
 }
 
 /* ---------- 数据面板 ---------- */
@@ -96,7 +95,7 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: rgba(11, 11, 11, 0.55);
+  color: var(--c-mute-on-light);
 }
 
 .rows { display: flex; flex-direction: column; }
@@ -130,10 +129,10 @@
   color: var(--c-black);
   box-shadow: 2px 2px 0 var(--c-black);
 }
-.icNeon { background: var(--c-neon); }
-.icBlue { background: var(--c-blue); color: var(--c-white); }
-.icOrange { background: var(--c-orange); }
-.icInk { background: var(--c-black); color: var(--c-orange); }
+.icNeon { background: var(--c-graphite); color: var(--c-paper); }
+.icBlue { background: var(--c-graphite); color: var(--c-paper); }
+.icOrange { background: var(--c-graphite); color: var(--c-paper); }
+.icInk { background: var(--c-graphite); color: var(--c-orange); }
 
 .rowText {
   display: flex;
@@ -153,14 +152,14 @@
   font-size: 10.5px;
   line-height: 1.35;
   letter-spacing: 0.02em;
-  color: rgba(11, 11, 11, 0.55);
+  color: var(--c-mute-on-light);
 }
 
 .chev {
   margin-left: auto;
   font-family: var(--f-display);
   font-size: 20px;
-  color: rgba(11, 11, 11, 0.5);
+  color: var(--c-mute-on-light);
 }
 
 .dangerRow .rowTitle { color: var(--ink-danger); }
@@ -205,7 +204,7 @@
   font-family: var(--f-mono);
   font-size: 10.5px;
   letter-spacing: 0.04em;
-  color: rgba(242, 238, 227, 0.6);
+  color: var(--c-mute-on-dark);
 }
 
 .meta {
@@ -223,7 +222,7 @@
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(242, 238, 227, 0.45);
+  color: var(--c-mute-on-dark);
 }
 .meta dd {
   margin: 0;

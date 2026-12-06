@@ -18,6 +18,10 @@
   --c-mute-on-dark: #9a968b; /* 在 --c-ink 上 6.13:1 */
   --c-mute-on-light: #5e5c57; /* 在 --c-paper 上 5.76:1,在白底上 6.68:1 */
 
+  /* V3 辅助色:深灰面板 / 暖米白次级面(降低荧光绿与纯黑白的对撞) */
+  --c-graphite: #1d1d1b; /* 黑底上的抬高面板 */
+  --c-bone: #e6dfd0; /* 暖米白,纸白之下的次级浅面 */
+
   /* 描边与硬阴影 */
   --bd: 3px solid var(--c-black);
   --bd-light: 3px solid var(--c-paper);

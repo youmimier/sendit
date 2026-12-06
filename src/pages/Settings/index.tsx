@@ -131,7 +131,7 @@ export default function SettingsPage() {
         <span className={s.kicker}>SETTINGS · 数据与设置</span>
         <h1 className={s.title}>设置</h1>
         <span className={s.stamp}>SEND IT. 岩记</span>
-        <p className={s.lead}>数据只存在本机。换手机?导出带走——但备份里没有视频文件,视频换手机就回不来了。</p>
+        <p className={s.lead}>数据只存在本机。换手机就导出带走;视频文件不在备份里。</p>
       </header>
 
       <TornEdge edge="top" color="var(--c-paper)" height={13} />
@@ -197,7 +197,6 @@ export default function SettingsPage() {
           }}
         />
       </section>
-      <TornEdge edge="bottom" color="var(--c-paper)" height={13} />
 
       <section className={s.about}>
         <div className={s.aboutCard}>

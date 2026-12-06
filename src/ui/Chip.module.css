@@ -5,7 +5,7 @@
   gap: 4px;
   min-height: 44px;
   padding: 0 14px;
-  border: 3px solid var(--c-black);
+  border: 2px solid var(--c-black);
   border-radius: var(--r-pill);
   background: var(--c-paper);
   color: var(--c-black);
@@ -14,7 +14,7 @@
   font-size: 15px;
   letter-spacing: 0.04em;
   white-space: nowrap;
-  box-shadow: 3px 3px 0 var(--c-black);
+  box-shadow: 2px 2px 0 var(--c-black);
   transition: transform 60ms linear, box-shadow 60ms linear, background-color 90ms linear;
 }
 
