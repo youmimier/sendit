@@ -205,3 +205,19 @@
   letter-spacing: 0.08em;
   color: rgba(242, 238, 227, 0.38);
 }
+
+/* ---------- T5 岩馆体感 ---------- */
+.feelList {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: var(--sp-2);
+}
+
+.footNote {
+  margin: 0;
+  font-family: var(--f-body);
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--c-mute-on-dark);
+}
