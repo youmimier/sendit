@@ -2,7 +2,7 @@
 
 .panel {
   background: var(--c-ink);
-  /* 面板是深底:岩点标签这类共享样式(un ui.module.css)换成深底档 */
+  /* 深色面板上的岩点标题走深底次级文字档(见 features/log/ui.module.css .holdLabel) */
   --hold-label: var(--c-mute-on-dark);
   border-top: 3px solid var(--c-paper);
   border-radius: var(--r-md) var(--r-md) 0 0;

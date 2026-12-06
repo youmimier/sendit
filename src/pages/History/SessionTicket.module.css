@@ -106,7 +106,7 @@
 .metric b { font-size: 14px; font-family: var(--f-display); font-weight: 400; }
 .neon { color: var(--c-neon-dark); }
 .orange { color: var(--c-orange); }
-.dim { color: var(--c-grey); }
+.dim { color: var(--c-mute-on-light); }
 
 .gradeBar {
   display: flex;

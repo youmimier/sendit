@@ -179,7 +179,8 @@
   margin: 0;
   font-family: var(--f-hand);
   font-size: 12px;
-  color: rgba(242, 238, 227, 0.5);
+  /* .thin 在 .5 的纸白压 5% 荧光绿底上只有 4.41:1,略低于 AA 小字 */
+  color: var(--c-mute-on-dark);
 }
 
 /* ---------- 页脚 ---------- */

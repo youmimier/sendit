@@ -111,7 +111,7 @@
 
 /* 弹层表单 */
 .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
-.fieldLabel { font-family: var(--f-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.06em; color: var(--c-grey); }
+.fieldLabel { font-family: var(--f-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.06em; color: var(--c-mute-on-light); }
 .input {
   height: 46px;
   width: 100%;
@@ -123,7 +123,7 @@
   font-family: var(--f-body);
   font-size: 15px;
 }
-.input::placeholder { color: var(--c-grey); }
+.input::placeholder { color: var(--c-mute-on-light); }
 .input:focus { outline: 3px solid var(--c-blue); outline-offset: 1px; }
 
 /* 未找到 */

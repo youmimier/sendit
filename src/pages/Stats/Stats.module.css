@@ -145,9 +145,13 @@
   transform: rotate(1.3deg);
 }
 
-/* 蓝底上的次级文字:白字再叠 opacity 只有 3.98–4.48:1,改成实色 rgba 达 4.5 以上 */
-.statBlue .statLabel { color: rgba(255, 255, 255, 0.9); opacity: 1; }
-.statBlue .statNote { color: rgba(255, 255, 255, 0.85); opacity: 1; }
+/* 蓝底上白字降到 82%/75% 就掉到 4.48 / 3.98:1(AA 小字要 4.5)。
+   纸白在蓝底上是 5.09:1,层级仍靠字号和字重区分,不靠透明度。 */
+.statBlue .statLabel,
+.statBlue .statNote {
+  color: var(--c-paper);
+  opacity: 1;
+}
 
 .statOrange {
   background: var(--c-orange);

@@ -168,7 +168,7 @@
 
 .card.locked {
   background: var(--c-ink);
-  color: rgba(242, 238, 227, 0.6);  /* ink 底 6.27:1 */
+  color: var(--c-mute-on-dark);
   border-color: rgba(242, 238, 227, 0.22);
   box-shadow: none;
 }
@@ -195,30 +195,31 @@
   line-height: 1.15;
 }
 
-/* P5(8px 小字):不再用 opacity 压暗 —— 叠在蓝/橙底上只有 3.36–3.75:1。
-   改成各底色上实测达标的实色,层级靠字号与字距维持。 */
+/* P5:这两行 8px 小字原来靠 opacity 压暗(深底 2.42、蓝底 3.36、橙底 3.74),
+   半透明文字再叠 opacity 既违反 QUALITY §4 也过不了 AA。改为按底色给实色。
+   字号试过 +1px,但「FLASH HAT-TRICK」在 9px 下会断行,小卡片里很难看,所以仍然 8px,
+   层级靠字号和字重区分。彩色底上没有灰档可用(纸白在蓝底 5.09,纯黑在橙底 6.31)。 */
 .cardEn {
   font-family: var(--f-mono);
   font-size: 8px;
   letter-spacing: 0.08em;
-  color: rgba(11, 11, 11, 0.72);
   text-transform: uppercase;
+  color: var(--c-mute-on-light);
 }
 
 .cardDate {
   margin-top: auto;
   font-family: var(--f-mono);
   font-size: 8px;
-  color: rgba(11, 11, 11, 0.72);
+  color: var(--c-mute-on-light);
 }
 
-/* 蓝底:白字 0.88 → 4.92:1;橙底:黑字 0.85 → 5.37:1;锁定卡跟随 .card.locked 的纸白 0.6 → 6.27:1 */
 .card.rare .cardEn,
-.card.rare .cardDate { color: rgba(255, 255, 255, 0.88); }
+.card.rare .cardDate { color: var(--c-paper); }
 .card.epic .cardEn,
-.card.epic .cardDate { color: rgba(11, 11, 11, 0.85); }
+.card.epic .cardDate { color: var(--c-black); }
 .card.locked .cardEn,
-.card.locked .cardDate { color: inherit; }
+.card.locked .cardDate { color: var(--c-mute-on-dark); }
 
 .cardBar {
   display: block;

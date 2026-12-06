@@ -41,6 +41,8 @@
 }
 
 .stats {
+  /* 纸白 Sheet 上的 NumberStat:标签走浅底档(见 @/ui/NumberStat.module.css .label) */
+  --stat-label: var(--c-mute-on-light);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;

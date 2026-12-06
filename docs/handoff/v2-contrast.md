@@ -1,118 +1,232 @@
 # T4 · 次级文字对比度统一(交接)
 
-**分支**:`feat/v2-contrast-aa`(worktree `~/code/sendit-contrast`,基线 `origin/v2-dev` = d2eccda)
-**窗口**:本次由sendit-aa 执行(主控指派「替换 muted」)。**如果另有一个 `feat/v2-contrast` 窗口也在交同名文件,合并时按内容取舍,别两个都合。**
-**结论**:范围内 9 条路由 + 5 个交互态的 `color-contrast` 全部归零;**只改 CSS 颜色,没动任何 `.tsx`、没新增依赖、没碰 `tokens.css` / `QUALITY.md` / `Calendar/` / `features/routes/` / `GymFeelCard*`。**
+**窗口**:T4(新开窗口)· 分支 `feat/v2-contrast`(从 `origin/v2-dev` d2eccda 拉,改完 rebase 到最新)
+**日期**:2026-12-06 · **只改 CSS**,没有动 `tokens.css` / `QUALITY.md` / 任何 `.tsx` 逻辑。
+**结论**:任务书的 15 处、范围二的纸白 `var(--c-grey)`、P5 三块全部处理完;8 条验收路由的 axe `color-contrast`
+**41 → 0**(`/badges` 19→0、`/` 7→0、`/settings` 9→0、`/stats` 3→0、`/log` 2→0、`/insights` 1→0、`/history` `/session/:id` 本来就是 0)。
+弹层/空状态另扫 9 个场景,**43 → 1**,剩下 1 处是橙色档缺档(见 §5),需要主控定。
+
+**没有新增 token。** 两处「同一组件两种底色」用局部 CSS 变量解决(§2.B)。
 
 ---
 
-## 1. 改了什么
+## 0. 方法与复现(脚本不入库)
 
-| 文件 | 选择器 | 旧 | 新 | 理由 |
-|---|---|---|---|---|
-| `pages/Home/Home.module.css` | `.monthMeta` `.recentDate` `.recentLabel` `.emptyDate` | `rgba(11,11,11,.5/.55)` | `--c-mute-on-light` | 纸白底 3.55 / 4.2 → 5.76 |
-| 同上 | `.footMono` | `rgba(242,238,227,.45)` | `--c-mute-on-dark` | 黑底 4.03 → 6.66 |
-| 同上 | `.reportSub` | `rgba(11,11,11,.72)` | `rgba(11,11,11,.85)` | **橙底** 4.32 → 5.37;彩色底不能用灰档,只把墨色加深 |
-| `pages/Settings/Settings.module.css` | `.count` `.rowDesc` `.chev` | `.55/.5` 墨色 | `--c-mute-on-light` | 纸白 4.2 → 5.76 |
-| 同上 | `.meta dt` | `rgba(242,238,227,.45)` | `--c-mute-on-dark` | 黑底 4.04 → 6.66 |
-| `pages/Stats/Stats.module.css` | `.footnote` | `.4` 纸白 | `--c-mute-on-dark` | 3.42 → 6.66 |
-| 同上 | `.statBlue .statLabel` / `.statBlue .statNote` | 白字 + `opacity .82/.75` | `rgba(255,255,255,.9/.85)` + `opacity:1` | **蓝底** 4.48 / 3.98 → 5.08 / 4.69;蓝底上白字最多 5.91,只能提亮 |
-| `pages/Insights/Insights.module.css` | `.algo` | `rgba(242,238,227,.38)` | `--c-mute-on-dark` | 3.18 → 6.66 |
-| `features/insights/RatingBoard.module.css` | `.numberAlt` | `rgba(11,11,11,.32)` | `rgba(11,11,11,.5)` | **例外**:78px 占位大字,按「大字 3:1」做到 4.33;用 token 会把空态做成视觉主角(见 §3) |
-| `features/report/cards.module.css` | `.badgeGhost` | `rgba(242,238,227,.26)` | `--c-mute-on-dark` | 月报「本月新徽章」的 3 个空位图标,2.2 → 6.66(观感见 §5) |
-| `pages/Badges/Badges.module.css` | `.card.locked` | `rgba(242,238,227,.45)` | `rgba(242,238,227,.6)` | ink 底 4.05 → 6.27(锁定卡文字/英文名/日期都跟着走) |
-| 同上 | `.cardEn` `.cardDate` | `opacity .65 / .7` | 去掉 opacity,默认 `rgba(11,11,11,.72)` | 见 §4(P5) |
-| 同上 | 新增 `.card.rare/.epic/.locked` 覆盖 | — | 白 `.88` / 黑 `.85` / `inherit` | 蓝底 4.92、橙底 5.37、锁定卡跟随 6.27 |
-| 同上 | `.footnote` | `rgba(242,238,227,.4)` | `--c-mute-on-dark` | 3.42 → 6.66 |
-| `pages/Log/LogPage.module.css` | `.startLabel` `.sheetLabel` `.sheetInput::placeholder` | `var(--c-grey)` | `--c-mute-on-light` | 实测落在纸白:3.14 → 5.76 |
-| `features/log/ClimbEditor.module.css` | `.groupLabel` `.fieldLabel` `.input::placeholder` | `var(--c-grey)` | `--c-mute-on-light` | 编辑弹层是纸白 Sheet:3.13 → 5.76 |
-| `features/log/EndSummary.module.css` | `.heroDot` `.hardestLabel` `.detail` `.badgeLabel` `.badge i` `.badgeEmpty` | `var(--c-grey)` | `--c-mute-on-light` | 收工小结是纸白 Sheet:3.14 → 5.76 |
-| `ui/Sheet.module.css` | `.subtitle` | `var(--c-grey)` | `--c-mute-on-light` | 所有纸白 Sheet 共享:3.13 → 5.76 |
-| `features/log/ui.module.css` | `.holdLabel` | `var(--c-grey)` | `var(--hold-label, var(--c-mute-on-light))` | **同一组件同时用在纸白弹层和深底录入面板**:默认浅底档,深底处由下一条覆盖 |
-| `features/log/ClimbComposer.module.css` | `.panel` | — | `--hold-label: var(--c-mute-on-dark)` | 录入面板是 ink 底,6.13 |
+axe-core **4.14.1** 装在 `/tmp/audit`(与 T3 同一份,没有进仓库、没改 `package.json`)。
+截图/导出脚本都在 `/tmp/audit`:`t4-contrast.py`(8 路由)、`t4-modals.py`(弹层/空状态)、
+`t4-flows.py`(记录页 composer / 收工小结)、`t4-shots.py`、`export-poster.py`。
 
-> 关于 `--c-grey`:它在深底上是 4.98:1(**合格**),在纸白上是 3.14:1。所以**没有全局替换**,只换了我逐处确认落在纸白/白底上的那些(做法:在浏览器里读每个元素的 `getComputedStyle().color` 与最近的不透明祖先 `backgroundColor`,不靠 grep 猜)。
+```bash
+export PATH=$HOME/.local/node/bin:$PATH
+npx vite --port 5105 --host 127.0.0.1            # 改动后
+git worktree add /tmp/sendit-t4base d2eccda      # 改动前(同 node_modules,端口 5109)
+python3 /tmp/audit/t4-contrast.py out.json http://127.0.0.1:5105
+```
+
+数据:每条路由先 `window.__store.getState().loadDemo()`,视口 375×812、DPR 1(截图 DPR 2)。
+改动前/后各跑一次,结果见 §3。**axe 只跑 `color-contrast` 一条规则**,其它规则不在本任务范围。
 
 ---
 
-## 2. axe 前后(演示数据,375×812)
+## 1. 范围一:纯 `rgba` 文字色(任务书的 15 处)
 
-| 路由 | 改前 `color-contrast` | 改后 |
+| 文件 · 选择器(原行号) | 原来 | 现在 | 对比度 |
+|---|---|---|---|
+| `insights/RatingBoard.module.css` `.numberAlt` (87) | `rgba(11,11,11,.32)` | `rgba(11,11,11,.5)`(**主控 2026-12-06 定的例外**) | 2.1 → 4.33(52–84px 占位大字,大字门槛 3:1 达标) |
+| `report/cards.module.css` `.badgeGhost` (400) | `rgba(242,238,227,.26)` | `--c-mute-on-dark` | 2.2 → 6.13 |
+| `Badges/Badges.module.css` `.card.locked` (171) | `rgba(242,238,227,.45)` | `--c-mute-on-dark` | 4.04 → 6.13 |
+| `Badges/Badges.module.css` `.footnote` (240) | `rgba(242,238,227,.4)` | `--c-mute-on-dark` | 3.42 → 6.66 |
+| `Home/Home.module.css` `.monthMeta` (176) | `rgba(11,11,11,.5)` | `--c-mute-on-light` | 3.55 → 5.76 |
+| `Home/Home.module.css` `.recentDate` (482) | `rgba(11,11,11,.55)` | `--c-mute-on-light` | 4.2 → 5.76 |
+| `Home/Home.module.css` `.recentLabel` (509) | `rgba(11,11,11,.5)` | `--c-mute-on-light` | 3.55 → 5.76(渲染 3 处) |
+| `Home/Home.module.css` `.emptyDate` (535) | `rgba(11,11,11,.5)` | `--c-mute-on-light` | 3.55 → 5.76(空状态) |
+| `Home/Home.module.css` `.footMono` (584) | `rgba(242,238,227,.45)` | `--c-mute-on-dark` | 4.03 → 6.66 |
+| `Insights/Insights.module.css` `.algo` (206) | `rgba(242,238,227,.38)` | `--c-mute-on-dark` | 3.18 → 6.66 |
+| `Settings/Settings.module.css` `.count` (99) | `rgba(11,11,11,.55)` | `--c-mute-on-light` | 4.2 → 5.76 |
+| `Settings/Settings.module.css` `.rowDesc` (156) | `rgba(11,11,11,.55)` | `--c-mute-on-light` | 4.2 → 5.76(渲染 4 处) |
+| `Settings/Settings.module.css` `.chev` (163) | `rgba(11,11,11,.5)` | `--c-mute-on-light` | 3.9 → 5.76 |
+| `Settings/Settings.module.css` `.meta dt` (226) | `rgba(242,238,227,.45)` | `--c-mute-on-dark` | 4.04 → 6.13(渲染 4 处) |
+| `Stats/Stats.module.css` `.footnote` (464) | `rgba(242,238,227,.4)` | `--c-mute-on-dark` | 3.42 → 6.66 |
+
+任务书之外、但 axe 在验收页面上抓到的同类项(一并处理,原因写在代码注释里):
+
+| 文件 · 选择器 | 原来 | 现在 | 说明 |
+|---|---|---|---|
+| `Home/Home.module.css` `.reportSub` (430) | `rgba(11,11,11,.72)` on `--c-orange` | `var(--c-ink)` | 4.32 → 5.80。橙底上 `--c-mute-on-light` 只有 2.69,只能用深色;选 `--c-ink` 而不是 `--c-black`(6.31)是为了比标题略轻 |
+| `Stats/Stats.module.css` `.statBlue .statLabel/.statNote` | 白字 `opacity .82/.75` | `--c-paper` + `opacity:1` | 4.48 / 3.98 → 5.09。蓝底上纸白 5.09、白 5.91,都没有灰档可用 |
+| `Insights/Insights.module.css` `.thinNote` (182) | `rgba(242,238,227,.5)` | `--c-mute-on-dark` | ≈4.7 → 6.2。axe 扫不到(只有「数据太少」态才渲染),`.thin` 是 5% 荧光绿底,`.5` 压上去刚好擦过 4.5,顺手按同一规则统一 |
+
+## 2. 范围二:落在纸白/白底上的 `var(--c-grey)`
+
+`var(--c-grey)` 在纸白上 **3.14:1**(不合格)、在 `--c-ink` 上 **4.98:1**(合格)、在 `--c-black` 上 5.41:1(合格)。
+所以**没有一刀切**:先把 8 条路由上实际渲染的 `#8a867b` 文字全部用脚本连父级 background 一起算了一遍
+(见 §3 的结论:history / session 的 33+33 处全部落在 ink / black 上,本来就合格),再逐处读 CSS 确认
+弹层、placeholder、空状态这些 axe 扫不到的落点。
+
+**A. 改了(全部改成 `--c-mute-on-light`)**
+
+| 文件 · 选择器 | 实际底色 | 对比度 |
+|---|---|---|
+| `Log/LogPage.module.css` `.startLabel` (152) | `.startCard` 纸白 | 3.14 → 5.76 |
+| `Log/LogPage.module.css` `.sheetLabel` (201) | 弹层纸白 | 3.14 → 5.76 |
+| `Log/LogPage.module.css` `.sheetInput::placeholder` (213) | 白底 input | 3.14 → 6.68 |
+| `SessionDetail/SessionDetailPage.module.css` `.fieldLabel` (114) | 弹层纸白 | 3.14 → 5.76 |
+| `SessionDetail/SessionDetailPage.module.css` `.input::placeholder` (126) | 白底 input | 3.14 → 6.68 |
+| `History/SessionTicket.module.css` `.dim` (109) | 票券纸白卡 | 3.14 → 5.76 |
+| `features/log/ClimbEditor.module.css` `.groupLabel` (12) / `.fieldLabel` (44) | 弹层纸白 | 3.14 → 5.76 |
+| `features/log/ClimbEditor.module.css` `.input::placeholder` (58) | 白底 input | 3.14 → 6.68 |
+| `features/log/ui.module.css` `.toastExtra` (112) | 纸白 Toast | 3.14 → 5.76 |
+| `features/log/EndSummary.module.css` `.heroDot` (33) | 收工小结纸白 | 3.14 → 5.76 |
+| 同上 `.hardestLabel` (59) / `.detail` (68) / `.badgeLabel` (96) / `.badgeEmpty` (121) | 纸白 | 3.14 → 5.76 |
+| 同上 `.badge i` (120) | `.badge` 白底 | 3.14 → 6.68 |
+| `ui/Sheet.module.css` `.subtitle` (70) | **所有弹层的副标题,纸白** | 3.14 → 5.76 |
+
+> `ui/Sheet.module.css` 不在任务书列的目录里,但它是全站弹层副标题,`.panel` 恒为 `--c-paper`,
+> EndSummary / SessionDetail / Log / Stats 的副标题都在这里发灰。3.14:1 是实打实的不达标,所以一起改了。
+> T6 上收 `src/ui/` 时请留意这条已经有 token,不要再改回 `--c-grey`。
+
+**B. 同一组件两种底色 → 局部 CSS 变量(不新增 token)**
+
+| 文件 | 用法 |
+|---|---|
+| `features/log/ui.module.css` `.holdLabel` | `color: var(--hold-label, var(--c-mute-on-light))` |
+| `features/log/ClimbComposer.module.css` `.panel` | `--hold-label: var(--c-mute-on-dark)`(记录页 composer 是 `--c-ink` 深色面板) |
+| `ui/NumberStat.module.css` `.label` | `color: var(--stat-label, var(--c-mute-on-dark))` |
+| `features/log/EndSummary.module.css` `.stats` | `--stat-label: var(--c-mute-on-light)`(收工小结是纸白) |
+
+`HoldColorPicker` 编辑弹层(纸白)和记录页 composer(深底)都用;`NumberStat` 记录页战绩格(ink)和
+收工小结(纸白)都用。默认值各自给「多数场景」那一档,另一处用父级变量覆盖,纯 CSS,没碰 `.tsx`。
+
+**C. 刻意没改的 `var(--c-grey)`(逐处确认过是深底)**
+
+- `History/*`、`SessionDetail/*` 里除上面两行之外的全部(`.week` 4.98、`.topLabel` 5.41、`.dateMeta` 5.41、
+  `.doneTag` 5.41、`.listHint` 5.41、`.sub`/`.monthCn` 5.41、`.emptySub` 5.41)——父级是 `--c-ink` / `--c-black`。
+- `features/log/ClimbRow.module.css` `.sub`/`.note`/`.time`/`.chevron`(4.98)——行卡 `.row` 是 `--c-ink`。
+- `features/log/ClimbComposer.module.css` `.panelHint`/`.fieldLabel`、`.input::placeholder`——ink 面板 / 黑底输入框。
+- `ui/Stepper.module.css` `.label`(4.98)——两处调用都在深色面板内。
+- `features/video/SessionFilmStrip.module.css` `.hint`(5.41)——`--c-black` 上。
+- `ui/dev/UiShowcase.module.css` 与 `ui/NumberStat` 展示页——`/dev/ui` 是开发展示页,不在验收路由里。
+
+## 3. P5:徽章 8px 小字(`.cardEn` / `.cardDate`)
+
+**选的是「换成该底色上对比度合格的文字色」,不加字号。**
+
+- 原来两行都是 `opacity: .65/.7` 压在继承色上(锁定卡还叠了 `.45` 的文字色 = 双重透明),
+  既违反 QUALITY §4「不许在已经半透明的文字上再叠 opacity」,也过不了 AA。
+- 现在去掉 opacity,按卡片底色给实色:`.rare`(蓝)`--c-paper` 5.09 / `.epic`(橙)`--c-black` 6.31 /
+  `.locked`(ink)`--c-mute-on-dark` 6.13 / 纸白与荧光卡 `--c-mute-on-light` 5.63–5.76。
+- **试过字号 +1px(9px),「FLASH HAT-TRICK」会断成两行**(小卡片里很难看),所以退回 8px,只换颜色。
+  层级靠字号(8px vs 14px 名称)和字重区分,实测截图里锁定卡仍明显比解锁卡暗。
+
+## 4. axe `color-contrast` 前后条数
+
+**8 条验收路由(演示数据,375×812)**
+
+| 路由 | 改前 | 改后 |
 |---|---|---|
 | `/` | 7 | **0** |
-| `/history` | 0 | 0 |
-| `/log` | 2 | **0** |
-| `/stats` | 3 | **0** |
 | `/badges` | 19 | **0** |
-| `/videos` | 0 | 0 |
-| `/insights` | 1 | **0** |
 | `/settings` | 9 | **0** |
+| `/stats` | 3 | **0** |
+| `/insights` | 1 | **0** |
+| `/log` | 2 | **0** |
+| `/history` | 0 | 0 |
 | `/session/:id` | 0 | 0 |
 | **合计** | **41** | **0** |
 
-交互态(axe 实测):
+`/history` 与 `/session/:id` 本来就是 0:它们的 `var(--c-grey)` 全部落在 `--c-ink` 深底上(4.98:1),
+本次没有为了「统一」去动它们 —— 这也是任务书说的「不要一刀切」。
 
-| 状态 | 改前 | 改后 |
+**补扫:弹层 / 空状态 / 记录流程(axe 默认只扫首屏,这些场景原来没被检查过)**
+
+| 场景 | 改前 | 改后 |
 |---|---|---|
-| `/log` 记录中 | 0 | 0 |
-| `/log` 更多选项(ClimbEditor) | 0 | 0 |
-| `/session/:id` 点开编辑(ClimbEditor) | **7** | **0** |
-| `/insights` 数据不足(「还不够」) | 1 | **0** |
-| 收工小结(EndSummary) | 未单独跑 axe,6 处 `--c-grey` 纸白文字已改,截图确认可读 | — |
+| `/session/:id` 点开线路 → ClimbEditor 弹层 | 7 | **0** |
+| `/session/:id` 「编辑日期、岩馆和备注」弹层 | 4 | **0** |
+| `/session/:id` 点「结束」 | (改前点击不稳定) | 0 |
+| `/log` 首屏(开始页) | 2 | **0** |
+| `/log` 空数据 | 2 | **0** |
+| `/` 空数据 | 4 | **0** |
+| `/stats` 空数据 | 3 | **0** |
+| `/badges` 空数据 | 29 | **0** |
+| `/history` 空数据 | 0 | 0 |
+| `/log` 记一条(深色 composer) | 0 | 0 |
+| `/log` 更多选项(岩点 / 线路名) | 0 | 0 |
+| `/log` 收工小结 EndSummary | 8 | **1**(见 §5) |
 
-其余规则(`label-content-name-mismatch` 27/12/8/12、`aria-prohibited-attr` 63)是 T3 报告里的 P3/P4,**不在本单范围**,未动、条数不变。
+## 5. 刻意保留的低对比 / 没修的(诚实写)
+
+1. **`/insights` 的 `.numberAlt`「还不够」是全站唯一的 `rgba` 例外值。**
+   52–84px 占位大字,WCAG 大字门槛 3:1,`rgba(11,11,11,.5)` = 4.33:1 达标。
+   之前试过 `--c-mute-on-light`(5.76),效果是「还没有评分」的空态变成整张卡上最重的字 —— 主控
+   (2026-12-06)定了保留 4.33 这版。**如果哪天想让所有文字都走 token,这一处是唯一需要「大字专用浅档」的地方。**
+2. **`/log` 收工小结的 `.kicker`「THAT'S A WRAP」:橙字压纸白,2.68:1。** 唯一没有消掉的 axe 条目。
+   它是强调色不是灰档,`--c-orange` 在纸白上怎么排都只有 2.68,改成灰/黑会丢掉这处撞色记忆点。
+   **需要主控定一个「深橙」档**(类似已有的 `--c-neon-dark`)。建议 `#b03a00`:纸白上 **5.24:1**,
+   深到能当文字色,又还是橙。定了我一行就能收掉(`EndSummary.module.css` `.kicker` 与 `NumberStat`
+   `tone="orange"` 的 30px 数字都受益)。**本窗口按约束没有自己加 token。**
+3. **深底上 `alpha ≥ 0.5` 的 rgba 文字保持原样**(`Stats:40/63/267`、`Home:50/124/300/331/396/551/622/642`、
+   `Badges:39/243`、`Insights:38/62/143/175/198`、`Settings:32/65/208`、`SessionDetail:65`,共 23 处)。
+   按公式算全部 ≥4.75:1(`.5` 压在 `--c-black` 上 4.75、压在纸白上 5.7+),axe 也不报。
+   任务书只把 0.4–0.45(深底)/ 0.5–0.55(浅底)判为不达标,这些不在其中;`rgba` 造灰的彻底清理属于 T6。
+4. **禁用态 / 装饰**:`.row:disabled { opacity: .42 }`、`.card.locked .cardIcon { opacity: .55 + grayscale }`
+   保留低对比 —— 这是「不可用」的语义,不是可读性问题。所有 `border` / `background` / `text-shadow` /
+   `-webkit-text-stroke` 的 rgba 一律没动(不是文字色)。
+5. **`/report` 的徽章空态**:`.badgeGhost` 三个图标是 `aria-hidden` 装饰,现在给到 6.13:1 是「刚好可见」,
+   比原来 2.2:1 清楚但不会抢过旁边的正文。已导出对照(见 §6),观感没崩。
+6. **`ui/NumberStat` 的 `.suffix`**:`opacity: .65` + `color: var(--c-paper)`,在纸白底上会隐形。
+   目前 `EndSummary` 不传 `suffix`,展示页在深底,所以还没暴露。**留给 T6 一起改**。
+
+## 6. 截图 / 导出对比
+
+- 8 条路由各一张 375×812(DPR 2),改动前 / 改动后并排成联系图:`/tmp/audit/shots/contact-sheet.png`。
+- 6 张滚动到次级文字密集处(首页最近一次、设置行、数据页脚、分析页脚、记录页开始卡、历史列表)
+  的前后对照:`/tmp/audit/shots/contact-detail.png`。
+- 层级判定:次级文字仍然明显比正文淡(纸白上 5.76 vs 21:1),比禁用态深;没有出现「次级文字和正文一样重」。
+- **月报海报**:`/report/2026-12` →「海报」→「保存图片」,**改动前 / 改动后导出的 PNG 字节完全一致**
+  (`md5 9fb84d40…`,`1080×1920`),说明导出链路没有回退。
+- **`cards.module.css:400` 实际不在海报里**(`features/report/cards.tsx` 是 `/report` 页上的战报卡片轮播,
+  海报导出走 `features/poster`),所以另外把「07 本月称号」那张卡片按 750 宽元素截图做了前后对照
+  (`/tmp/audit/before-badgecard.png` / `after-badgecard.png`):三个幽灵徽章从几乎看不见变成清楚的占位,没有抢戏。
+
+## 7. 门禁
+
+- `npx tsc --noEmit` 干净。
+- `npm run build` 无 warning。
+- `npm test` 320 passed / 15 files。
+
+## 8. 契约缺口 / 交接给 T6
+
+1. 需要 `--c-orange` 的深色档(§5.1)。在它落地之前,`EndSummary` 的 `THAT'S A WRAP` 会一直是 axe 里唯一的一条。
+2. `src/ui/Sheet.module.css` `.subtitle`、`src/ui/NumberStat.module.css` `.label` 现在依赖
+   `--hold-label` / `--stat-label` 两个**局部**变量。T6 上收 `src/ui/` 时,如果把这些组件搬到别处,
+   记得把覆盖变量的规则一起搬,并且不要让它们退回到 `--c-grey`。
+3. `rgba(...)` 造灰在全仓还有约 200 处(边框/背景/低 alpha 文字),本次只清了不达标且属于本任务范围的部分。
+   T6 做「UI 一致性上收」时是彻底收口的好时机。
+
+## 9. 我认为还可以更好的三件事
+
+1. **橙色文字没有深色档**是当前最刺眼的一处架构缺口:`--c-neon` 有 `--c-neon-dark`,橙色却是单一色。
+   纸白/白卡片上用橙色当文字的场景(`EndSummary` kicker、`NumberStat tone="orange"` 的 30px 数字、
+   `SessionTicket .orange` 的「最高完攀 V7」)都在 2.6–2.7:1 附近徘徊。
+2. **axe 默认只扫首屏**。这次补扫的 12 个弹层/空状态场景里,改前有 43 条违规是主扫描永远看不到的
+   (EndSummary 8 条、ClimbEditor 7 条、badges 空态 29 条)。建议把这类场景写进常规验收脚本。
+3. **8px 的英文副名**(徽章 `cardEn`、票券日期)已经到小字下限了。颜色修好之后仍偏小,
+   如果后续允许改布局,把卡片三列改两列、字号提到 10px 是更彻底的解法。
 
 ---
 
-## 3. 刻意保留 / 例外(需要主控知道)
+**分支状态**:`feat/v2-contrast`,两个提交(`contrast: 次级文字统一…`、`contrast: 收起 EndSummary/NumberStat…`),
+**只在本分支,没有推 main,没有合并**。
 
-1. **`.numberAlt`(「还不够」)没走 token**:它 78px,WCAG 大字门槛 3:1,用 `--c-mute-on-light`(5.76)会把空态做成整页最重的字(见 A/B 图)。现在 4.33:1,超大字门槛 44%。**若主控要求一切走 token,改成 `--c-mute-on-light` 即可**。
-2. **`.badgeGhost`(月报空徽章图标)**:这是 `aria-hidden` 的装饰 SVG,WCAG 不要求对比度;按单改成了 `--c-mute-on-dark`,2.2 → 6.66。**视觉上明显变实**(A/B 图在 `/tmp/audit/card-badge-ab.png`)。如果要保留「虚位」感觉,最低只能回调到 `rgba(242,238,227,.45)` 左右(仍 ≥4.5),再低就过不了。
-3. **`.statBlue` 的两个层级**:蓝底上白字最高只有 5.91:1,所以次级文字只能用 `.9/.85` 的白,层级靠字号和字体区分 —— 蓝卡上「CLIMBS」和「305」的差别比其它色块小。
-4. **`.card.locked` 整体提亮**:锁定卡的文字从 4.05 提到 6.27,和「已解锁」纸张卡的差距变小;锁定的语义现在只靠图标灰度 + 虚线边框表达。
-5. 以下仍是低对比,**不是漏改**:
-   - 虚线/实线边框、进度条底、贴纸阴影、marquee 轨道(非文字);
-   - `.card.locked .cardIcon` 的 `opacity .55` + 灰度(图标,`aria-hidden`);
-   - 禁用态按钮(设计上就该弱);
-   - 相册空态的大圆/六边形装饰块(`aria-hidden`)。
-
----
-
-## 4. P5(徽章 8px 小字)选了哪种方案
-
-**保留 8px 字号,去掉 `opacity` 压暗,按每个底色给实测达标的实色**(蓝 `.88`、橙 `.85`、纸白 `.72`、锁定跟随 `.6`)。
-理由:8px 放大会把三列卡片的英文名和日期挤爆(375px 下每卡约 103px 宽);换字重也过不了 4.5。层级改由字号、字距和颜色深度共同表达,不再靠透明度——这也正好落 `QUALITY.md` §4 新规「不许在半透明文字上再叠 opacity」。
-
----
-
-## 5. 自测记录
-
-- **axe**:见 §2。工具在仓库外 `/tmp/audit`(axe-core 4.14.1),`npm run build` + `npx vite preview --port 5210`。
-- **截图**(375×812,均用演示数据;`/videos` 演示数据会清空,按空态看):
-  - `/tmp/audit/sheet1.png`:首页 / 历史 / 记录 / 数据
-  - `/tmp/audit/sheet2.png`:徽章 / 相册 / 分析 / 设置
-  - `/tmp/audit/shots/session.png`、`/tmp/audit/shots/editor.png`(编辑弹层)、`/tmp/audit/dialog.png`(收工小结)
-  - `/tmp/audit/card-badge-ab.png`:月报「本月新徽章」卡改前/改后并排
-  - `/tmp/audit/alt-ab.png`:`/insights`「还不够」改前/改后并排
-  - `/tmp/audit/poster-after.png`:**月报海报重新导出 1080×1920**,观感未崩(见下)
-- **层级检查**:次级文字仍明显淡于正文/标题,且深于禁用态;纸白 Sheet(编辑弹层、收工小结)里标签是深灰、值仍是纯黑。
-- **海报**:导出正常、尺寸 1080×1920、三套模板切换正常;唯一变化是「本月新徽章」的三个空位图标变实(见 §3.2)。
-- **工程**:`npx tsc --noEmit` 干净;`npm run build` 无 warning;`npm test` **320 passed / 15 files**。
-
----
-
-## 6. 已知问题与局限
-
-- 只测 **375×812**;390×844、真机、横屏未测。
-- 覆盖的是「能渲染出来的」状态:弹层靠脚本点开(session 编辑、记录页更多选项、收工小结);**视频播放器、海报逐卡、日历/换线(归 T2)** 没扫。
-- `src/ui/Stepper.module.css .label` 仍是 `var(--c-grey)`:它现在只出现在深色面板上(4.98 合格);**哪天挪到纸白卡片上会掉到 3.14**,到时需要 `--c-mute-on-light`(这个文件属 `src/ui`,`T6` 上收时一起处理更合适)。
-- `.numberAlt` 与 `.badgeGhost` 两处是判断题(§3),主控若不同意,回退成本各一行。
-- 改的是共享样式 `ui/Sheet.module.css`(所有 Sheet 的副标题),会影响 `Calendar/` 的弹层外观 —— 只是变清晰,不会破坏布局;但如果你要和 T2 的分支比对截图,注意这一处差异来自本单。
-
----
-
-## 7. 需要主控处理
-
-1. 决定 §3.1(`.numberAlt` 例外值)与 §3.2(`.badgeGhost` 观感)是否接受。
-2. 合并顺序:本分支只碰 CSS,和 T2 的 `Calendar/`、`features/routes/` **没有文件重叠**;如果另有一个 `feat/v2-contrast` 窗口在做同一件事,两个都合会冲突,建议只留一份。
-3. 验收时如果想复跑:脚本在 `/tmp/audit/before_after.py`(9 路由)与 `states.py`(交互态),`python3 before_after.py after http://127.0.0.1:5210`。
+> 附注 1:本窗口 rebase 时分支上带了一个不属于本任务的提交 `73be657 docs: V3 UI 收敛任务书`
+> (看起来是主控在同一个工作目录里提交的,`docs/briefs/V3-ui-refresh.md`)。没有动它,合分支时留意一下。
+>
+> 附注 2:**合并记录(2026-12-06)**。开工时有另一个 worktree `/home/h-youmimier/code/sendit-contrast`
+> 在分支 `feat/v2-contrast-aa` 上做了同一件事(同样的 41→0),主控已于 `807c9a1` / `f29a87e` 把它合进
+> `origin/v2-dev`。本分支随后合入 `v2-dev`,冲突 7 个文件**全部解析为本分支版本**(本分支是它的超集:
+> 多改了 `SessionDetailPage` 的弹层标签与 placeholder、`SessionTicket .dim`、`ui/NumberStat .label`)。
+> 被取代的 AA 写法(同样达标,只是没用 token):`.reportSub` 用 `rgba(11,11,11,.85)`(5.37)、
+> `.statBlue` 用白字 `.9/.85`(5.08 / 4.69,保留两级层次)、徽章 `cardEn/cardDate` 用 `rgba`。
+> `.numberAlt` 已经按主控的意思统一成同一值(`rgba(11,11,11,.5)`,4.33:1)。
+> 若之后想回退到 AA 的某处写法,`git show 807c9a1:<路径>` 可以直接取。
