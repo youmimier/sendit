@@ -28,9 +28,9 @@ export default function SessionFilmStrip({ session }: { session: Session }) {
   const viewing = clips.find((c) => c.id === viewingId) ?? null;
 
   return (
-    <section className={s.wrap} aria-label="这次攀岩的视频">
+    <section className={s.wrap} aria-label="本场视频">
       <div className={s.head}>
-        <h2 className={s.title}>视频</h2>
+        <h2 className={s.title}>本场视频</h2>
         <span className={s.hint}>{videosReady ? (clips.length ? `${clips.length} 段 · 只在这台手机上` : '只在这台手机上') : '翻相册中…'}</span>
         <Link to="/videos" className={s.allLink}>全部视频 →</Link>
       </div>

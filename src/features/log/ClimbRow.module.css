@@ -100,3 +100,56 @@
   flex: 0 0 auto;
 }
 .chevron { color: var(--c-grey); flex: 0 0 auto; }
+
+/* 视频缩略图入口:行的兄弟节点,44px 命中 */
+.hasVideo { padding-right: 56px; }
+
+.videoBtn {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--c-paper);
+  border-radius: 4px;
+  background: var(--c-black);
+  transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.videoBtn:active { opacity: 0.8; }
+
+.videoThumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.videoFallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--c-paper);
+  font-family: var(--f-cn-display);
+  font-size: 14px;
+}
+
+.videoCount {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-width: 16px;
+  padding: 0 3px;
+  background: var(--c-orange);
+  color: var(--c-black);
+  font-family: var(--f-mono);
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+}

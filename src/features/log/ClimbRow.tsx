@@ -17,10 +17,14 @@ export interface ClimbRowProps {
   climb: Climb;
   onOpen: (climb: Climb) => void;
   onDelete?: (climb: Climb) => void;
+  /** 这条线路关联的视频数量;>0 时在行尾显示缩略图入口 */
+  videoCount?: number;
+  videoThumb?: string | null;
+  onPlayVideo?: () => void;
 }
 
 /** 线路行:点开编辑;左滑露出删除。删除入口同时保留在编辑弹层里(可无障碍访问)。 */
-export default function ClimbRow({ climb, onOpen, onDelete }: ClimbRowProps) {
+export default function ClimbRow({ climb, onOpen, onDelete, videoCount = 0, videoThumb, onPlayVideo }: ClimbRowProps) {
   const [dx, setDx] = useState(0);
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{ x: number; y: number; base: number; active: boolean; moved: boolean } | null>(null);
@@ -102,6 +106,7 @@ export default function ClimbRow({ climb, onOpen, onDelete }: ClimbRowProps) {
           s[`row_${climb.result}`],
           dragging && s.dragging,
           dx !== 0 && s.swiped,
+          videoCount > 0 && s.hasVideo,
         )}
         style={{ transform: `translateX(${dx}px)` }}
         onPointerDown={onPointerDown}
@@ -134,8 +139,32 @@ export default function ClimbRow({ climb, onOpen, onDelete }: ClimbRowProps) {
             {climb.note ? <span className={s.note}>· {climb.note}</span> : null}
           </div>
         </div>
-        <ChevronRightIcon size={18} className={s.chevron} />
+        {videoCount === 0 ? <ChevronRightIcon size={18} className={s.chevron} /> : null}
       </div>
+
+      {/* 视频入口做成行的兄弟节点,避免 button 嵌在 role=button 里(axe nested-interactive) */}
+      {videoCount > 0 && onPlayVideo ? (
+        <button
+          type="button"
+          className={s.videoBtn}
+          style={{ transform: `translate(${dx}px, -50%)` }}
+          onClick={() => {
+            if (dx !== 0) {
+              setDx(0);
+              return;
+            }
+            onPlayVideo();
+          }}
+          aria-label={`播放这条线路的视频,共 ${videoCount} 段`}
+        >
+          {videoThumb ? (
+            <img src={videoThumb} alt="" className={s.videoThumb} />
+          ) : (
+            <span className={s.videoFallback} aria-hidden="true">片</span>
+          )}
+          {videoCount > 1 ? <em className={s.videoCount}>{videoCount}</em> : null}
+        </button>
+      ) : null}
     </div>
   );
 }
