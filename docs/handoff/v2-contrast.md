@@ -208,7 +208,7 @@ python3 /tmp/audit/t4-contrast.py out.json http://127.0.0.1:5105
 3. `rgba(...)` 造灰在全仓还有约 200 处(边框/背景/低 alpha 文字),本次只清了不达标且属于本任务范围的部分。
    T6 做「UI 一致性上收」时是彻底收口的好时机。
 
-## 9. 我认为还可以更好的三件事
+## 9. 我认为还可以更好的四件事
 
 1. **axe 的假阴性要当心。** 它的 `color-contrast` 在遇到「背景无法判定」时会进 `incomplete` 而**不算违规**
    ——报告数字会看起来比实际干净。我在 `/history` 上就撞到过:同一页一次跑出 270 条 `incomplete`
@@ -218,11 +218,17 @@ python3 /tmp/audit/t4-contrast.py out.json http://127.0.0.1:5105
    (EndSummary 8 条、ClimbEditor 7 条、badges 空态 29 条)。建议把这类场景写进常规验收脚本。
 3. **8px 的英文副名**(徽章 `cardEn`、票券日期)已经到小字下限了。颜色修好之后仍偏小,
    如果后续允许改布局,把卡片三列改两列、字号提到 10px 是更彻底的解法。
+4. **伪元素里的文字对 axe 完全不可见**(2026-12-06 复核 `/calendar` 时发现)。`MonthGrid.module.css` 的
+   `.count::after { content: attr(data-count) }` 把日历格子上的「几条线」从 DOM 文字挪进了伪元素,
+   于是 axe 的 `color-contrast` 从此看不到这个数字 —— **现在它是对的**(荧光绿 `#c6ff00` 压黑芯片 `#0b0b0b`,约 15:1),
+   但将来谁改 `.count` 的颜色,没有任何门禁会拦。读屏没受影响:格子的 `aria-label` 里仍然有「去了 1 次 · 3 条」。
+   **凡是把文案搬进 `::before` / `::after` / `attr()` 的地方,都要自己去核一遍对比度。**
 
 ---
 
-**分支状态**:`feat/v2-contrast`,两个提交(`contrast: 次级文字统一…`、`contrast: 收起 EndSummary/NumberStat…`),
-**只在本分支,没有推 main,没有合并**。
+**分支状态(2026-12-06 收尾)**:`feat/v2-contrast` 与后续的 `feat/v2-orange-dark` 都已合进 `v2-dev`
+(`d61d0cf` 与 `d34a41c`),两个临时分支和 `/tmp` 下的对照 worktree 已删除;`feat/v2-contrast-aa`
+(并行窗口的同一任务)先在 `807c9a1` 合入,内容已被本分支的超集版本取代,详见文末附注 2。
 
 > 附注 1:本窗口 rebase 时分支上带了一个不属于本任务的提交 `73be657 docs: V3 UI 收敛任务书`
 > (看起来是主控在同一个工作目录里提交的,`docs/briefs/V3-ui-refresh.md`)。没有动它,合分支时留意一下。
