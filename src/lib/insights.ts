@@ -1,4 +1,5 @@
-import type { ClimbResult, Session } from '@/types';
+import type { ClimbFeel, ClimbResult, Session } from '@/types';
+import { isClimbFeel } from '@/types';
 import { addDays, addMonths, parseDate, toDateStr, toYM } from '@/lib/date';
 import { ratingSample, ratingSeries, type RatingConfidence } from '@/lib/score';
 
@@ -554,14 +555,6 @@ export function buildReport(sessions: Session[]): Report {
 
 // ===================== T5:岩馆体感汇总(只统计,不影响评分) =====================
 
-/**
- * T5 契约增补期间的本地定义。
- * `types.ts` 落地 `Climb.feel` 后,这里改成 `import type { ClimbFeel } from '@/types'`。
- */
-export type ClimbFeel = 'soft' | 'fair' | 'hard';
-
-const FEEL_VALUES: readonly string[] = ['soft', 'fair', 'hard'];
-
 export interface GymFeelStat {
   /** 岩馆名;没填的归到「未命名岩馆」 */
   gym: string;
@@ -587,7 +580,7 @@ export const UNNAMED_GYM = '未命名岩馆';
 function readFeel(c: unknown): ClimbFeel | null {
   if (!c || typeof c !== 'object') return null;
   const raw = (c as { feel?: unknown }).feel;
-  return typeof raw === 'string' && FEEL_VALUES.includes(raw) ? (raw as ClimbFeel) : null;
+  return isClimbFeel(raw) ? raw : null;
 }
 
 /**
