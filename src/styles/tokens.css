@@ -12,6 +12,11 @@
   --c-blue: #2b4bff;
   --c-neon-dark: #8db800;
   --c-grey: #8a867b;
+  /* 次级文字(实色,不用透明度:叠到别的底色上也不会掉对比度)。
+     深底 = --c-ink / --c-black;浅底 = --c-paper / --c-white。
+     次级文字只许用这两个,不许再写 rgba(...) 做文字色。 */
+  --c-mute-on-dark: #9a968b; /* 在 --c-ink 上 6.13:1 */
+  --c-mute-on-light: #5e5c57; /* 在 --c-paper 上 5.76:1,在白底上 6.68:1 */
 
   /* 描边与硬阴影 */
   --bd: 3px solid var(--c-black);

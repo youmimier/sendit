@@ -194,3 +194,20 @@ Lighthouse 移动端模拟,**构建产物 + 冷缓存 + 空数据**(首访体验
 
 本窗口(评分窗口 `sendit-6b`)名下只有 `/insights` 页脚一处对比度问题,按「T3 只读不改代码」的约束本轮没动,随 P2 的 token 一起做。
 
+### 6.1 P2 的 token 已定(主控 2026-12-06,提交见 git log)
+
+`src/styles/tokens.css` 新增两档实色次级文字,`--c-grey` **不动**(它被用了 58 次,改它会一次牵动整站视觉层级):
+
+| token | 用在 | 值 | 对比度 |
+|---|---|---|---|
+| `--c-mute-on-dark` | 深底(`--c-ink` / `--c-black`)上的次级文字 | `#9a968b` | 6.13:1(ink) |
+| `--c-mute-on-light` | 纸白 / 白底上的次级文字 | `#5e5c57` | 5.76:1(paper)/ 6.68:1(white) |
+
+替换规则(交给 T4):
+- 深底上 alpha 0.4–0.45 的纸白半透明文字 → `--c-mute-on-dark`;浅底上 alpha 0.5–0.55 的黑半透明文字 → `--c-mute-on-light`。
+- alpha < 0.3 的多半是装饰/禁用态,逐处判断,不一刀切。
+- 彩色底(蓝、橙)上的 8px 小字(P5)是字号问题,不是灰档问题,单独处理。
+- 浅底上的 `var(--c-grey)` 只有 3.14:1,落在纸白卡片里的要换成 `--c-mute-on-light`(Log、SessionDetail、EndSummary、Calendar/SetSheet 等,替换时逐处核对背景)。
+- 实测范围(半透明文字色):深底 47 处里 11 处不达标;浅底 32 处里 22 处不达标;集中在 Calendar(15)、Home(5)、Settings(4)。
+- 禁止在已半透明的文字上再叠 `opacity`(P1 的根因),已写进 `docs/QUALITY.md` §4。
+
