@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '@/store';
-import { buildReport } from '@/lib/insights';
+import { buildReport, gymFeelStats } from '@/lib/insights';
 import { SCORE_CONFIG } from '@/lib/score';
 import RatingBoard from '@/features/insights/RatingBoard';
 import CoachNote from '@/features/insights/CoachNote';
+import GymFeelCard from '@/features/insights/GymFeelCard';
 import ConfirmDialog from '@/ui/ConfirmDialog';
 import { useToast } from '@/ui/Toast';
 import styles from './Insights.module.css';
@@ -20,6 +21,11 @@ export default function InsightsPage() {
   const [demoAsk, setDemoAsk] = useState(false);
 
   const report = useMemo(() => buildReport(sessions), [sessions]);
+  // 只陈列标过体感的岩馆,最多 5 家;一家都没标时走引导文案
+  const feelStats = useMemo(
+    () => gymFeelStats(sessions).filter((g) => g.labeled > 0).slice(0, 5),
+    [sessions],
+  );
   const watchCount = report.insights.filter((i) => i.kind === 'watch').length;
   const hasData = sessions.some((s) => Array.isArray(s.climbs) && s.climbs.length > 0);
   const needDays = Math.max(1, SCORE_CONFIG.ratingMinDays - report.days);
@@ -86,6 +92,36 @@ export default function InsightsPage() {
               </div>
             )}
           </section>
+
+          {hasData && (
+            <section className={styles.section} aria-labelledby="feel-title">
+              <div className={styles.sectionHead}>
+                <div>
+                  <span className={styles.kicker}>GYM FEEL</span>
+                  <h2 id="feel-title" className={styles.h2}>岩馆体感</h2>
+                </div>
+                {feelStats.length > 0 && (
+                  <span className={styles.sectionMeta}>{feelStats.length} 家</span>
+                )}
+              </div>
+
+              {feelStats.length === 0 ? (
+                <p className={styles.thin}>
+                  你还没标过体感。编辑任意一条线路,就能给它标「偏软 / 相当 / 偏硬」—— 攒够 10 条,这里会告诉你哪家馆的定级和你自己的感受对不上。
+                </p>
+              ) : (
+                <div className={styles.feelList}>
+                  {feelStats.map((stat) => (
+                    <GymFeelCard key={stat.gym} stat={stat} />
+                  ))}
+                </div>
+              )}
+
+              <p className={styles.footNote}>
+                体感只记录,不改难度,也不进表现评分。不同岩馆的 V 级本来就不可比,先把数据攒着。
+              </p>
+            </section>
+          )}
         </>
       )}
 

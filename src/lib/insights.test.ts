@@ -4,6 +4,7 @@ import { addDays, toDateStr } from '@/lib/date';
 import {
   ruleGradePlateau, ruleMainGrade, ruleGrind, ruleFlashTrend, ruleAttendance, ruleBreak,
   ruleMonthCompare, collectInsights, buildReport, INSIGHT_CONFIG,
+  gymFeelStats, UNNAMED_GYM,
 } from './insights';
 
 let seq = 0;
@@ -450,5 +451,75 @@ describe('汇总', () => {
     const sessions = [session(addDays(today, -1), [climb('flash', 4, 1)])];
     expect(() => buildReport(sessions)).not.toThrow();
     expect(buildReport(sessions).tooThin).toBe(true);
+  });
+});
+
+// ===================== T5:岩馆体感汇总 =====================
+
+describe('岩馆体感汇总', () => {
+  /** 契约未落地,feel 是额外字段,用断言绕开类型 */
+  const withFeel = (c: Climb, feel: unknown): Climb => ({ ...c, feel } as Climb);
+  const gymSession = (gym: string | undefined, feels: unknown[], date = '2025-06-01'): Session => {
+    const s = session(date, feels.map((f) => withFeel(climb('send', 5, 2), f)));
+    return { ...s, gym };
+  };
+
+  it('空数据 → 空数组', () => {
+    expect(gymFeelStats([])).toEqual([]);
+  });
+
+  it('完全没有体感:全部进 unlabeled,不下结论', () => {
+    const stats = gymFeelStats([gymSession('岩时', [undefined, undefined, undefined])]);
+    expect(stats).toHaveLength(1);
+    expect(stats[0]).toMatchObject({ gym: '岩时', labeled: 0, unlabeled: 3, conclusive: false });
+    expect(stats[0].need).toBe(INSIGHT_CONFIG.feelMinSample);
+  });
+
+  it('9 条 → 不下结论、还差 1 条;10 条 → 下结论', () => {
+    const nine = Array.from({ length: 9 }, () => 'soft');
+    const ten = Array.from({ length: 10 }, () => 'soft');
+    expect(gymFeelStats([gymSession('A', nine)])[0]).toMatchObject({ labeled: 9, conclusive: false, need: 1 });
+    expect(gymFeelStats([gymSession('A', ten)])[0]).toMatchObject({ labeled: 10, conclusive: true, need: 0 });
+  });
+
+  it('同馆多次攀岩合并计数,三档分开', () => {
+    const a = gymSession('蜂巢', ['soft', 'soft', 'fair'], '2025-06-01');
+    const b = gymSession('蜂巢', ['hard', 'fair', 'soft'], '2025-06-05');
+    const [stat] = gymFeelStats([a, b]);
+    expect(stat).toMatchObject({ gym: '蜂巢', soft: 3, fair: 2, hard: 1, labeled: 6, unlabeled: 0 });
+  });
+
+  it('没填岩馆的归到「未命名岩馆」,空白字符串也算没填', () => {
+    const stats = gymFeelStats([gymSession(undefined, ['fair']), { ...gymSession('   ', ['hard']), id: 'other' }]);
+    expect(stats).toHaveLength(1);
+    expect(stats[0].gym).toBe(UNNAMED_GYM);
+    expect(stats[0]).toMatchObject({ fair: 1, hard: 1 });
+  });
+
+  it('非法体感值一律当「没标」:大小写、拼错、数字、null、对象', () => {
+    const bad = ['Soft', 'medium', 'FAIR', 1, null, {}, '', ' soft'];
+    const [stat] = gymFeelStats([gymSession('X', bad)]);
+    expect(stat).toMatchObject({ soft: 0, fair: 0, hard: 0, labeled: 0, unlabeled: bad.length });
+  });
+
+  it('分母只算标了的条数:10 标 + 50 没标,照样下结论', () => {
+    const feels = [...Array.from({ length: 10 }, () => 'hard'), ...Array.from({ length: 50 }, () => undefined)];
+    const [stat] = gymFeelStats([gymSession('Y', feels)]);
+    expect(stat).toMatchObject({ labeled: 10, unlabeled: 50, conclusive: true, hard: 10 });
+  });
+
+  it('够下结论的岩馆排前面,其次按标注条数', () => {
+    const stats = gymFeelStats([
+      gymSession('少', ['soft']),
+      gymSession('多', Array.from({ length: 12 }, () => 'fair'), '2025-06-02'),
+      gymSession('中', Array.from({ length: 5 }, () => 'hard'), '2025-06-03'),
+    ]);
+    expect(stats.map((x) => x.gym)).toEqual(['多', '中', '少']);
+    expect(stats[0].conclusive).toBe(true);
+  });
+
+  it('脏数据(缺 climbs、climbs 非数组)不抛错', () => {
+    const dirty = [{ id: 'a', date: '2025-06-01', startedAt: 0, gym: 'Z' }] as unknown as Session[];
+    expect(() => gymFeelStats(dirty)).not.toThrow();
   });
 });

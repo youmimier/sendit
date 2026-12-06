@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import type { Climb } from '@/types';
+import type { Climb, ClimbFeel } from '@/types';
+import { cx } from '@/ui/cx';
 import Button from '@/ui/Button';
 import ConfirmDialog from '@/ui/ConfirmDialog';
 import SegmentedResult from '@/ui/SegmentedResult';
@@ -22,10 +23,19 @@ export interface ClimbEditorProps {
   onDelete: () => void;
 }
 
+/** T5:体感三档。比标的级软 / 相当 / 硬 —— 只记录,不改 grade,不进评分 */
+const FEEL_OPTIONS: { value: ClimbFeel; cn: string; hint: string }[] = [
+  { value: 'soft', cn: '偏软', hint: '比标的级软' },
+  { value: 'fair', cn: '相当', hint: '和标的级差不多' },
+  { value: 'hard', cn: '偏硬', hint: '比标的级硬' },
+];
+
 /** 编辑已有线路。保存前同样走 logic 的不变量修正,不可能写出 flash+多次尝试。 */
 export default function ClimbEditor({ climb, onClose, onSave, onDelete }: ClimbEditorProps) {
   const [draft, setDraft] = useState(() => draftFromClimb(climb));
   const [deleteOpen, setDeleteOpen] = useState(false);
+  /** 体感不放进 draft(logic.ts 归 W2),在这里独立承载;null = 没标 */
+  const [feel, setFeel] = useState<ClimbFeel | null>(climb.feel ?? null);
 
   const attempts = normalizeAttempts(draft.result, draft.attempts);
   const bounds = attemptsBounds(draft.result);
@@ -40,6 +50,8 @@ export default function ClimbEditor({ climb, onClose, onSave, onDelete }: ClimbE
       name: draft.name.trim() || undefined,
       note: draft.note.trim() || undefined,
       holdColor: draft.holdColor ?? undefined,
+      // 取消标注时传 undefined,由 store 的 normalizeClimb 删键
+      feel: feel ?? undefined,
     });
   };
 
@@ -81,6 +93,31 @@ export default function ClimbEditor({ climb, onClose, onSave, onDelete }: ClimbE
               disabled={locked}
             />
           </div>
+        </div>
+
+        <div className={s.group}>
+          <span className={s.groupLabel}>体感(可选)</span>
+          <div className={s.feelRow} role="group" aria-label="体感难度">
+            {FEEL_OPTIONS.map((o) => {
+              const on = feel === o.value;
+              return (
+                <button
+                  key={o.value}
+                  type="button"
+                  className={cx(s.feelOpt, on && s.feelOn)}
+                  aria-pressed={on}
+                  aria-label={on ? `${o.cn},再点一次取消` : `${o.cn},${o.hint}`}
+                  onClick={() => setFeel(on ? null : o.value)}
+                >
+                  <span className={s.feelCn}>{o.cn}</span>
+                  <span className={s.feelHint}>{o.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className={s.feelNote}>
+            体感不改难度:选「偏硬」,这条线还是 V{draft.grade},评分也按 V{draft.grade} 算。
+          </p>
         </div>
 
         <div className={s.fields}>
