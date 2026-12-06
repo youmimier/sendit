@@ -14,6 +14,9 @@ import styles from './Insights.module.css';
  * 分析报告页。归「评分与分析」窗口。
  * 三条红线:只看记录数据(看不出动作)、叫「表现评分」、数据不够就说不够。
  */
+/** 硬件:岩馆列表最多陈列几家,避免页面过长 */
+const FEEL_DISPLAY_LIMIT = 5;
+
 export default function InsightsPage() {
   const sessions = useStore((s) => s.sessions);
   const loadDemo = useStore((st) => st.loadDemo);
@@ -21,11 +24,12 @@ export default function InsightsPage() {
   const [demoAsk, setDemoAsk] = useState(false);
 
   const report = useMemo(() => buildReport(sessions), [sessions]);
-  // 只陈列标过体感的岩馆,最多 5 家;一家都没标时走引导文案
-  const feelStats = useMemo(
-    () => gymFeelStats(sessions).filter((g) => g.labeled > 0).slice(0, 5),
+  // 标过体感的岩馆(全量,用来报「共几家」),陈列时最多 5 家
+  const allFeelStats = useMemo(
+    () => gymFeelStats(sessions).filter((g) => g.labeled > 0),
     [sessions],
   );
+  const feelStats = allFeelStats.slice(0, FEEL_DISPLAY_LIMIT);
   const watchCount = report.insights.filter((i) => i.kind === 'watch').length;
   const hasData = sessions.some((s) => Array.isArray(s.climbs) && s.climbs.length > 0);
   const needDays = Math.max(1, SCORE_CONFIG.ratingMinDays - report.days);
@@ -100,8 +104,8 @@ export default function InsightsPage() {
                   <span className={styles.kicker}>GYM FEEL</span>
                   <h2 id="feel-title" className={styles.h2}>岩馆体感</h2>
                 </div>
-                {feelStats.length > 0 && (
-                  <span className={styles.sectionMeta}>{feelStats.length} 家</span>
+                {allFeelStats.length > 0 && (
+                  <span className={styles.sectionMeta}>{allFeelStats.length} 家</span>
                 )}
               </div>
 
@@ -115,6 +119,12 @@ export default function InsightsPage() {
                     <GymFeelCard key={stat.gym} stat={stat} />
                   ))}
                 </div>
+              )}
+
+              {allFeelStats.length > feelStats.length && (
+                <p className={styles.footNote}>
+                  这里只列标注最多的 {FEEL_DISPLAY_LIMIT} 家,你一共标过 {allFeelStats.length} 家岩馆。
+                </p>
               )}
 
               <p className={styles.footNote}>
