@@ -103,6 +103,8 @@ export default function Heatmap({ cells, showWeekdays = true, onPickDay, maxDist
                 ? {
                     role: 'button',
                     tabIndex: 0,
+                    // aria-label 只能挂在有 role 的元素上;空格子视为装饰,统一 aria-hidden
+                    'aria-label': `${c.date} ${c.count} 条线路,查看这天`,
                     onKeyDown: (e: KeyboardEvent) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
@@ -110,10 +112,9 @@ export default function Heatmap({ cells, showWeekdays = true, onPickDay, maxDist
                       }
                     },
                   }
-                : {})}
+                : { 'aria-hidden': true })}
               style={{ gridColumn: week + cols, gridRow: dow + 1 }}
               title={`${c.date} · ${c.count} 条`}
-              aria-label={`${c.date} ${c.count} 条线路${onPickDay && c.count > 0 ? ',查看这天' : ''}`}
             />
           );
         })}
