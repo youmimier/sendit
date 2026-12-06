@@ -31,6 +31,24 @@
 - 验收:375×812 截图里未来日期肉眼可读;axe 在 `/calendar` 的 `color-contrast` 里不再有 `.num` 相关条目;其它日历样式与 `prefers-reduced-motion` 不回退。
 - 背景:报告全文见 `docs/handoff/v2-audit.md`(P1)。
 
+#### T2 追加单 · 范围扩大(主控 2026-12-06,token 已落地)
+`--c-mute-on-dark`(`#9a968b`)和 `--c-mute-on-light`(`#5e5c57`)已在 `origin/v2-dev` 的 `tokens.css`,**直接用,不要再写 rgba 造灰**。规则见 `docs/QUALITY.md` §4。
+上面只写了未来日期一处,但你目录里文字对比度不达标的共 **18 处**,这一单一并改完(行号以最新 `origin/v2-dev` 为准,改之前先 grep 复核):
+- `MonthGrid.module.css`:`.num`(深底 alpha .42 → 3.69)和 `.future`(叠 `opacity:.5` → 1.84,**P1**)。未来日期**不要靠把字变淡来表示**:数字用 `--c-mute-on-dark`,去掉 `.future` 上的 `opacity`,改用虚线框或更淡的岩点来区分。
+- `Calendar.module.css`:行 354 / 364 / 451(深底 → `--c-mute-on-dark`);392 / 398 / 404(浅底 → `--c-mute-on-light`)。
+- `WallCard.module.css`:行 60 / 256(浅底 → `--c-mute-on-light`)。
+- `SetSheet.module.css`:行 182 / 189 / 407 / 502(浅底,其中 182、407、502 只有 2.3–2.6:1)。
+- `SetFormSheet.module.css`:行 19 / 43(浅底,43 只有 2.29:1)。
+- `src/features/routes/RoutePicker.module.css`:行 14 / 100 / 145(浅底,145 只有 3.06:1)。
+替换规则:深底上的次级文字 → `--c-mute-on-dark`;纸白/白底上的次级文字 → `--c-mute-on-light`。alpha 很低(< .3)的多半是装饰或禁用态,逐处判断,不一刀切;禁用态可以保留低对比,但要在交接文档里写明是哪几处、为什么。
+**不要改**:`tokens.css`、`QUALITY.md`、`features/log/`、其它页面的样式(那是 T4 的范围)。
+验收:
+1. 用 axe-core 对 `/calendar`(`window.__calSeed('multi')`)跑 `color-contrast`,你目录范围内的条目归零;axe 装在仓库外的 `/tmp/audit`,**不要装进仓库**。
+2. 375×812 截图,未来日期肉眼可读,且仍能一眼区分「已过 / 今天 / 未来」;截图合成联系图看。
+3. `prefers-reduced-motion` 与其它日历样式不回退;`tsc` 干净、build 无警告、测试全绿。
+4. 交接文档 `docs/handoff/v2-cal.md` 顶部加一节:改了哪几处、用了哪个 token、哪几处刻意保留低对比及原因。
+
+
 ## 第二批(等第一批合并后再开)
 
 ### T3 · 质量体检(评分窗口 `sendit-6b`,只读 + 报告,不改代码)
