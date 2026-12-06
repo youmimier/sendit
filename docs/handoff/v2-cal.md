@@ -1,5 +1,63 @@
 # 换线日历窗口 · 交接
 
+---
+
+# T2 追加单 · 文字对比度(`feat/v2-cal-3`)
+
+## 1. 最严重的那处:月历未来日期
+
+原来 `MonthGrid.module.css` 的 `.num` 是 `rgba(242,238,227,.42)`,未来日期再叠一个 `.future .num { opacity: .5 }`,实测 **1.83:1** —— 15–31 号基本读不出来。
+
+改法(**没有靠把字调淡来表示「未来」**):
+
+| 状态 | 改成什么 |
+|---|---|
+| 数字本身(所有日子) | `color: var(--c-mute-on-dark)`(6.13:1) |
+| 已过 | 什么都不加 |
+| 今天 | 荧光虚线框(原样保留) |
+| 未来 | `.future::after` 一条 2px 的短下划线(装饰,`opacity:.6`),图例里新增一条「— 还没到」 |
+
+`.future` 上的 `opacity` 已删除。三种状态现在靠**线型**区分,不靠深浅。
+
+## 2. 改了哪些地方、用了哪个 token
+
+`--c-mute-on-dark` = 深底(chrome/页面底色)上的次级文字;`--c-mute-on-light` = 纸白 / 白底上的次级文字。
+
+| 文件 | 处数 | token |
+|---|---|---|
+| `MonthGrid.module.css` | 2(`.num`、`.wd`) | 均 `--c-mute-on-dark` |
+| `Calendar.module.css` | 17(`.sub` `.monthCn` `.legendItem` `.monthEmpty` `.sectionKicker` `.sectionMeta` `.deadSummary` `.deadRow` `.deadGym` `.deadDate` `.archiveEmpty` `.footnote` `.emptyText` = dark;`.archive .sectionKicker` `.archiveCount` `.dayLabel` `.dayEmpty` = light) | 深底 13 / 浅底 4 |
+| `WallCard.module.css` | 4(`.gym` `.meta` `.hard` `.date`) | 全 `--c-mute-on-light` |
+| `SetSheet.module.css` | 13(`.titleGym` `.sub` `.sumItem` `.note` `.adderHint` `.pasteHint` `.previewHead` `.empty` `.bestNone` `.times` `.del` + 两个 `::placeholder`) | 全 `--c-mute-on-light` |
+| `SetFormSheet.module.css` | 2(`.label`、`.input::placeholder`) | 全 `--c-mute-on-light` |
+| `RoutePicker.module.css` | 4(`.empty` `.none` `.setName` `.bestNone`) | 全 `--c-mute-on-light` |
+
+顺手把原本用 `var(--c-grey)` 当浅底次级文字的地方(`.titleGym` `.sub` `.times` `.dayLabel` `.dayEmpty` `.bestNone`)一起换成了 `--c-mute-on-light` —— `--c-grey`(`#8a867b`)在纸白上只有 **3.05:1**,本来就该换,只是 axe 在 `/calendar` 的默认状态下没渲染到它们。
+
+**目录里现在没有任何 `rgba()` 文字色**,剩下的 `rgba(11,11,11,.3)` 只用在**虚线边框**上(`.bestNone` 的框、RoutePicker 的框),不是文字。
+
+## 3. 刻意保留低对比的地方(以及为什么)
+
+1. **`.future::after` 的短下划线**(`opacity: .6`):装饰性标记,不是文字。它承担的「这是未来的日子」信息,靠日期本身也能判断,不是唯一线索。
+2. **两处 `border-color: rgba(11,11,11,.3)` 虚线框**:装饰边框,框里的文字都已经是 `--c-mute-on-light`。
+3. **`.card` 的入场动画**(`opacity: 0 → 1`):动画过程,不是静态低对比;`prefers-reduced-motion` 下由 `base.css` 全局规则直接关掉。
+4. **`.cell` 的透明边框** + `.today` 的荧光虚线:线条本身不承载文字信息。
+
+## 4. 自测
+
+- axe-core `/calendar`(`window.__calSeed('multi')`)`color-contrast`,五个状态全 **0 条**:页面首屏 / 滚动到墙体区 / 批次详情弹层 / 批量粘贴预览 / 新增表单弹层。
+- 375×812 截图(12 月,今天 6 号):1–6 号无框、6 号荧光虚线、7–31 号短下划线,数字全部可读;图例新增「— 还没到」,仍在一行内。
+- `tsc` 干净、`build` 无 warning、`npm test` **311 条全绿**;`prefers-reduced-motion` 与其它日历样式未改动。
+- 截图:`/tmp/t3-cal3.png`(整页)、`/tmp/t3-contact.png`(墙体 + 归档 + 弹层联系图)。
+
+## 5. 已知问题
+
+1. **`RoutePicker` 没有在 `/calendar` 里渲染**,所以 axe 那一轮没覆盖到它。这三处(`.setName` `.none` `.bestNone`)是按同一规则机械替换的(`#5e5c57` 在白底 6.68:1),但没有截图亲眼看 —— 它挂在记录页的弹层里,属于另一个页面的验收范围。要看的话临时挂到 `/calendar` 再截一次即可。
+2. **未来日期的短下划线是「弱提示」**,不是强标记。如果你觉得还不够一眼,可选方案是给未来日期加一圈比今天更淡的点线框 —— 我先试过,25 个框会把日历变成格子表,和「不许像日历 App」冲突,所以改成了短下划线 + 图例说明。这条留给你定。
+3. 色彩层级现在靠**字号 / 字重**拉开,不再靠灰阶深浅,所以次级文字整体比之前**更亮一点**(比如卡片上的岩馆名、日期)。这是规则要求的取舍,不是走样。
+
+---
+
 分支:第一轮 `feat/v2-cal`(已合并进 `v2-dev`),第二轮 **`feat/v2-cal-2`**(从 `origin/v2-dev` 重新拉出)。
 worktree:`../sendit-v2-cal`。任务书:`docs/briefs/V2-calendar.md`、`docs/briefs/V2-next.md` 的 T2。契约:`docs/CONTRACTS.md` §10。
 
