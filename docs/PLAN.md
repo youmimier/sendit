@@ -71,6 +71,8 @@
 底部导航 5 项:`首页 /` · `历史 /history` · **`＋记录 /log`(居中凸起大按钮)** · `数据 /stats` · `徽章 /badges`
 次级页:`/session/:id`(详情)· `/report/:yyyy-mm`(月报)· `/settings`
 
+**V2 调整(见 ROADMAP-V2.md)**:底部导航第 5 项由「徽章」改为「相册 `/videos`」。徽章 `/badges` 与分析报告 `/insights` 挂在「数据」页顶部的 SubNav 下;换线日历 `/calendar` 挂在「历史」页顶部。进入这些子页时,底部对应的父项保持高亮。
+
 ## 7. 技术方案(摘要,详见 CONTRACTS.md)
 Vite + React 18 + TypeScript + React Router + Zustand(persist)· 纯 CSS(变量 + CSS Modules)· 图表手写 SVG(风格需要,不用 Recharts)· 海报 `html-to-image` · PWA 用 `vite-plugin-pwa`。
 

@@ -182,12 +182,17 @@ export function UndoToast({
   onAction,
   bottom,
   extra,
+  secondaryLabel,
+  onSecondary,
 }: {
   message: string;
   actionLabel?: string;
   onAction: () => void;
   bottom: string;
   extra?: string;
+  /** 次级动作(比如「+ 拍下」),排在撤销左边 */
+  secondaryLabel?: string;
+  onSecondary?: () => void;
 }) {
   return (
     <div className={s.toast} style={{ bottom }} role="status">
@@ -195,6 +200,11 @@ export function UndoToast({
         {message}
         {extra ? <em className={s.toastExtra}>{extra}</em> : null}
       </span>
+      {secondaryLabel && onSecondary ? (
+        <button type="button" className={s.toastSecondary} onClick={onSecondary}>
+          {secondaryLabel}
+        </button>
+      ) : null}
       <button type="button" className={s.toastAction} onClick={onAction}>
         {actionLabel}
       </button>

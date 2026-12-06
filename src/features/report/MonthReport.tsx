@@ -139,7 +139,7 @@ export function MonthReport({ ymParam }: MonthReportProps) {
   };
 
   const content = (
-    <div className={s.root}>
+    <div className={s.root} role="region" aria-label="月度战报">
       <div className={s.bar}>
         <button type="button" className={s.iconBtn} onClick={back} aria-label="返回">
           ←

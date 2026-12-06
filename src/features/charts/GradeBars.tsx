@@ -261,7 +261,7 @@ export default function GradeBars({
             style={{ opacity: dim ? 0.4 : 1 }}
             role={onSelect ? 'button' : undefined}
             tabIndex={onSelect ? 0 : undefined}
-            aria-label={`${gradeLabel(d.grade)}:共 ${d.total} 条,完攀 ${d.sends} 条,Flash ${d.flashes} 条`}
+            aria-label={`${d.total} ${gradeLabel(d.grade)},共 ${d.total} 条,完攀 ${d.sends} 条,Flash ${d.flashes} 条`}
             aria-pressed={onSelect ? active : undefined}
             onKeyDown={
               onSelect
@@ -292,6 +292,22 @@ export default function GradeBars({
                 className={styles.hit}
               />
             )}
+
+            {/* 键盘焦点框:SVG 里的 outline 不可靠,用一根只在该列聚焦时出现的虚线框,
+                和全站 3px 荧光绿焦点样式对齐(原来只把岩点描边从 3 加到 3.5,太弱) */}
+            <rect
+              x={cx - hitW / 2 + 2}
+              y={3}
+              width={Math.max(0, hitW - 4)}
+              height={height - 6}
+              rx={6}
+              fill="none"
+              stroke="var(--c-neon)"
+              strokeWidth={3}
+              strokeDasharray="7 5"
+              className={styles.focusRing}
+              aria-hidden="true"
+            />
 
             {/* 柱体,自下而上堆叠 */}
             <g
@@ -344,6 +360,8 @@ export default function GradeBars({
               </text>
             )}
 
+            {/* 这里留一个空格:否则两条 <text> 的可见文字会粘成「2V3」,和读屏名字对不上 */}
+            {' '}
             <text x={cx} y={height - 8} textAnchor="middle" style={labelStyle}>
               {gradeLabel(d.grade)}
             </text>

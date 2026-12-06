@@ -7,7 +7,7 @@
   padding: clamp(20px, 5vw, 30px) clamp(18px, 5vw, 28px) clamp(28px, 7vh, 44px);
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   gap: clamp(14px, 2.6vh, 24px);
   overflow: hidden;
 }
@@ -15,9 +15,9 @@
 .cover { background: var(--c-black); color: var(--c-paper); justify-content: flex-end; gap: clamp(10px, 2vh, 18px); }
 .orange { background: var(--c-orange); color: var(--c-black); }
 .blue { background: var(--c-blue); color: var(--c-white); }
-.paper { background: var(--c-paper); color: var(--c-black); justify-content: center; }
+.paper { background: var(--c-paper); color: var(--c-black); }
 .dark { background: var(--c-black); color: var(--c-paper); }
-.ink { background: var(--c-ink); color: var(--c-paper); justify-content: flex-start; padding-top: clamp(24px, 6vh, 40px); }
+.ink { background: var(--c-ink); color: var(--c-paper); justify-content: flex-start; }
 .neon { background: var(--c-neon); color: var(--c-black); }
 
 /* ---- 封面 ---- */
@@ -41,6 +41,12 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: auto;
+}
+.coverBrand {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--c-paper);
 }
 .coverYear {
   font-family: var(--f-mono);
@@ -78,10 +84,15 @@
 .coverMeta {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  align-items: baseline;
+  gap: 8px;
   position: relative;
   z-index: 1;
+  font-family: var(--f-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
 }
+.coverMetaDot { opacity: 0.5; }
 .coverHint {
   margin: 6px 0 0;
   font-family: var(--f-mono);
@@ -130,30 +141,6 @@
 
 .hero { display: flex; align-items: baseline; gap: 10px; position: relative; z-index: 1; }
 .markerRow { align-self: flex-start; position: relative; z-index: 1; }
-.markedUnder,
-.markedCircle {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-/* 圈注只包住数字本身,和前后文字留出间距 */
-.markedCircle { margin: 0 0.95em; vertical-align: middle; }
-/* ui/Scribble 的圆按 120×100 画、用 meet 等比缩放:在窄高的数字框里会被缩得很小,
-   这里改为按宽度定尺寸(等比 1.2)再居中,才能把 V4 整个圈住 */
-.markedCircle > svg {
-  top: 50%;
-  left: 50%;
-  right: auto;
-  bottom: auto;
-  width: 190%;
-  height: auto;
-  max-width: none; /* base.css 的 img,svg { max-width:100% } 会把圈压回文字宽度 */
-  aspect-ratio: 120 / 100;
-  transform: translate(-50%, -50%);
-}
-/* ZCOOL 只有 400 一个字重,<b> 默认 bolder 会被合成粗体糊掉;圈注本身已经是强调 */
-.markedCircle b { font-weight: 400; }
-.stickerRow { align-self: flex-start; }
 .bgWord {
   position: absolute;
   right: -4%;
@@ -203,6 +190,13 @@
   line-height: 1.4;
 }
 .mainline b { font-family: var(--f-display); font-size: 1.25em; }
+.mainGrade {
+  display: inline-flex;
+  margin-left: 0.3em;
+  padding: 0 8px;
+  background: var(--c-neon);
+  border: 2px solid var(--c-black);
+}
 .gradeEmpty {
   display: flex;
   flex-direction: column;
@@ -224,9 +218,7 @@
 
 /* ---- 高光 ---- */
 .hl {
-  justify-content: space-between;
   gap: clamp(10px, 2vh, 18px);
-  padding-top: clamp(24px, 6vh, 40px);
 }
 .hlHero { display: flex; flex-direction: column; gap: 2px; }
 .hlNum {
@@ -249,8 +241,6 @@
   color: var(--c-paper);
   opacity: 0.72;
 }
-.hlDeco { position: absolute; inset: 0; pointer-events: none; }
-.hlStamp { position: absolute; right: 6%; top: 44%; }
 .tickets {
   display: flex;
   flex-direction: column;
@@ -263,8 +253,7 @@
   padding: 11px 18px 12px;
   background: var(--c-paper);
   color: var(--c-black);
-  border: 3px solid var(--c-black);
-  box-shadow: var(--shadow-hard-sm);
+  border: 2px solid var(--c-black);
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -282,7 +271,6 @@
 .growth {
   justify-content: flex-start;
   gap: clamp(12px, 2vh, 18px);
-  padding-top: clamp(24px, 6vh, 40px);
 }
 .growthHero {
   position: relative;
@@ -342,7 +330,6 @@
 }
 .growthBarPrev { background: rgba(242, 238, 227, 0.65); }
 .growthBarLabel { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; }
-.growthTape { margin-top: auto; }
 .growthFirst {
   margin: 0;
   font-family: var(--f-cn-display);
@@ -357,6 +344,13 @@
 
 /* ---- 称号 ---- */
 .titleBlock { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.titleEn {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-mute-on-dark);
+}
 .titleName {
   margin: 0;
   font-family: var(--f-cn-display);
@@ -397,7 +391,7 @@
 .badgeIcon { display: block; color: var(--c-black); }
 .badgeName { font-family: var(--f-mono); font-size: 11px; }
 .badgeEmptyRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.badgeGhost { color: rgba(242, 238, 227, 0.26); flex: none; }
+.badgeGhost { color: var(--c-mute-on-dark); flex: none; }
 .badgeEmpty { flex: 1; min-width: 118px; margin: 0; font-size: 13px; line-height: 1.5; opacity: 0.72; }
 .nextBadge {
   display: grid;

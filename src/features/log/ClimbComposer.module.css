@@ -2,6 +2,8 @@
 
 .panel {
   background: var(--c-ink);
+  /* 深色面板上的岩点标题走深底次级文字档(见 features/log/ui.module.css .holdLabel) */
+  --hold-label: var(--c-mute-on-dark);
   border-top: 3px solid var(--c-paper);
   border-radius: var(--r-md) var(--r-md) 0 0;
   padding: 8px 12px 12px;
@@ -96,4 +98,21 @@
 @keyframes unfold {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+.routeBtn {
+  min-height: 44px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 10px;
+  background: var(--c-black);
+  color: var(--c-paper);
+  border: 2px dashed rgba(242, 238, 227, 0.5);
+  border-radius: 4px;
+  font-family: var(--f-body); font-size: 15px; text-align: left;
+}
+.routeBtnText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.routeClear {
+  flex: 0 0 auto; min-width: 44px; min-height: 44px; margin-right: -10px;
+  display: grid; place-items: center;
+  font-family: var(--f-display); font-size: 22px; color: var(--c-orange);
 }

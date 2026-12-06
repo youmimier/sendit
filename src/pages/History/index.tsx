@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { monthCn, monthEn, splitYM } from '@/lib/date';
 import Button from '@/ui/Button';
-import Chip from '@/ui/Chip';
+import TabBar from '@/ui/TabBar';
 import { useDemoPreview } from '@/features/log';
 import SessionTicket from './SessionTicket';
 import { HISTORY_FILTERS, filterSessions, groupByMonth, type HistoryFilter } from './filters';
@@ -27,19 +27,20 @@ export default function HistoryPage() {
         <p className={s.sub}>
           {sessions.length} 次攀岩 · {climbTotal} 条线路
         </p>
+        <TabBar label="记录与日历" active="/history" items={[{ to: '/history', label: '记录' }, { to: '/calendar', label: '日历' }]} />
       </header>
 
       <div className={s.filters} role="group" aria-label="筛选攀岩记录">
         {HISTORY_FILTERS.map((f) => (
-          <Chip
+          <button
             key={f.key}
-            selected={filter === f.key}
-            tone="neon"
-            className={s.filter}
+            type="button"
+            className={`${s.filter} ${filter === f.key ? s.filterOn : ''}`}
+            aria-pressed={filter === f.key}
             onClick={() => setFilter(f.key)}
           >
             {f.label}
-          </Chip>
+          </button>
         ))}
       </div>
 
@@ -50,7 +51,7 @@ export default function HistoryPage() {
               <p className={s.emptyTitle}>战绩本还是空的。</p>
               <p className={s.emptySub}>进馆,爬一条,这里就有东西了。</p>
               <div className={s.emptyAction}>
-                <Button variant="neon" size="lg" shadow="blue" onClick={() => navigate('/log')}>
+                <Button variant="neon" size="lg" onClick={() => navigate('/log')}>
                   去记一条
                 </Button>
               </div>

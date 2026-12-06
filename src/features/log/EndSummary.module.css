@@ -8,7 +8,8 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.18em;
-  color: var(--c-orange);
+  /* 纸白 Sheet 上的橙色小字:--c-orange 只有 2.68:1,改用深橙档 5.24:1 */
+  color: var(--c-orange-dark);
 }
 .heroTitle {
   display: flex;
@@ -30,17 +31,22 @@
   color: var(--c-black);
 }
 .heroUnit { font-family: var(--f-body); font-weight: 700; font-size: 16px; }
-.heroDot { font-family: var(--f-mono); font-size: 18px; color: var(--c-grey); }
+.heroDot { font-family: var(--f-mono); font-size: 18px; color: var(--c-mute-on-light); }
 .heroFlash {
   font-family: var(--f-mono);
   font-weight: 700;
   font-size: 14px;
   letter-spacing: 0.04em;
-  color: var(--c-orange);
+  /* 同 .kicker:纸白上的橙色小字,2.68:1 → 5.24:1 */
+  color: var(--c-orange-dark);
   margin-left: 2px;
 }
 
 .stats {
+  /* 纸白 Sheet 上的 NumberStat:标签走浅底档,橙色数字走深橙档
+     (见 @/ui/NumberStat.module.css 的 .label / .orange) */
+  --stat-label: var(--c-mute-on-light);
+  --stat-orange: var(--c-orange-dark);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;
@@ -56,7 +62,7 @@
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--c-grey);
+  color: var(--c-mute-on-light);
   white-space: nowrap;
 }
 .dash { font-family: var(--f-display); font-size: 30px; line-height: 0.86; color: var(--c-black); }
@@ -65,7 +71,7 @@
   margin: 10px 0 0;
   font-family: var(--f-mono);
   font-size: 11px;
-  color: var(--c-grey);
+  color: var(--c-mute-on-light);
   line-height: 1.6;
 }
 
@@ -93,7 +99,7 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: var(--c-grey);
+  color: var(--c-mute-on-light);
   text-transform: uppercase;
 }
 .badgeList {
@@ -117,7 +123,7 @@
   transform: rotate(-2deg);
 }
 .badge b { font-family: var(--f-cn-display); font-weight: 400; font-size: 15px; }
-.badge i { font-family: var(--f-mono); font-style: normal; font-size: 9px; letter-spacing: 0.06em; color: var(--c-grey); }
-.badgeEmpty { margin: 8px 0 0; font-size: 13px; color: var(--c-grey); line-height: 1.5; }
+.badge i { font-family: var(--f-mono); font-style: normal; font-size: 9px; letter-spacing: 0.06em; color: var(--c-mute-on-light); }
+.badgeEmpty { margin: 8px 0 0; font-size: 13px; color: var(--c-mute-on-light); line-height: 1.5; }
 
 .homeBtn { margin-top: 16px; }

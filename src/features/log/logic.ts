@@ -19,6 +19,8 @@ export interface ClimbDraft {
   name: string;
   holdColor: HoldColor | null;
   note: string;
+  /** 挂到换线日历里的某条线路(可选) */
+  routeId?: string;
 }
 
 export const RESULT_LABEL: Record<ClimbResult, string> = {
@@ -88,6 +90,7 @@ export function toNewClimb(draft: ClimbDraft): NewClimb | null {
   const note = draft.note.trim();
   if (note) base.note = note;
   if (draft.holdColor) base.holdColor = draft.holdColor;
+  if (draft.routeId) base.routeId = draft.routeId;
   return base;
 }
 

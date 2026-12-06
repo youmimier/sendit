@@ -1,0 +1,18 @@
+.dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--c-black);
+  flex: 0 0 auto;
+}
+
+.green { background: var(--c-neon); }
+.orange { background: var(--c-orange); }
+.blue { background: var(--c-blue); }
+.black { background: var(--c-black); border-color: var(--c-paper); }
+.white { background: var(--c-white); }
+.pink { background: #ff7bd5; }
+.yellow { background: #ffd400; }
+.purple { background: #8b5cf6; }
+.red { background: #e11d2e; }

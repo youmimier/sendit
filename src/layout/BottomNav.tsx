@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useStore } from '@/store';
 import { cx } from '@/ui/cx';
 import s from './BottomNav.module.css';
@@ -9,6 +9,8 @@ interface Item {
   label: string;
   icon: ReactNode;
   end?: boolean;
+  /** 这些路径下也算「当前页」(如数据页的子页:徽章、分析报告) */
+  also?: string[];
 }
 
 const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.6, strokeLinecap: 'square', strokeLinejoin: 'miter' } as const;
@@ -41,14 +43,15 @@ const BadgeIcon = (
 
 const items: Item[] = [
   { to: '/', label: '首页', icon: HomeIcon, end: true },
-  { to: '/history', label: '历史', icon: HistoryIcon },
+  { to: '/history', label: '历史', icon: HistoryIcon, also: ['/calendar', '/session/'] },
   { to: '/log', label: '记录', icon: null },
-  { to: '/stats', label: '数据', icon: StatsIcon },
+  { to: '/stats', label: '数据', icon: StatsIcon, also: ['/insights', '/report/'] },
   { to: '/badges', label: '徽章', icon: BadgeIcon },
 ];
 
 /** 底部导航:5 项,中间「＋」凸起大按钮;进行中时变橙并显示「记录中」。 */
 export default function BottomNav() {
+  const { pathname } = useLocation();
   // 状态来自数据(activeSessionId + 未结束),不是当前路由
   const hasActive = useStore((st) => {
     const id = st.activeSessionId;
@@ -78,7 +81,7 @@ export default function BottomNav() {
               key={item.to}
               to={item.to}
               end={item.end}
-              className={({ isActive }) => cx(s.slot, isActive && s.on)}
+              className={({ isActive }) => cx(s.slot, (isActive || (item.also?.some((p) => pathname.startsWith(p)) ?? false)) && s.on)}
             >
               <span className={s.icon} aria-hidden="true">{item.icon}</span>
               <span className={s.label}>{item.label}</span>

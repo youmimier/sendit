@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom';
 import { ToastProvider } from '@/ui/Toast';
 import BottomNav from './BottomNav';
 import UpdatePrompt from './UpdatePrompt';
+import StorageWatcher from './StorageWatcher';
 import s from './AppShell.module.css';
 
 /** 全局外壳:内容区 + 噪点纹理 + 底部导航。默认导出名与 <Outlet/> 用法保持不变。 */
@@ -15,6 +16,7 @@ export default function AppShell() {
         </main>
         <BottomNav />
         <UpdatePrompt />
+        <StorageWatcher />
       </div>
     </ToastProvider>
   );

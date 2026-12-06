@@ -27,6 +27,7 @@ import {
   type FeedbackState,
 } from '@/features/log';
 import BadgeUnlock from '@/features/badges/BadgeUnlock';
+import AddVideoSheet from '@/features/video/AddVideoSheet';
 import type { BadgeState } from '@/lib/achievements';
 import s from './LogPage.module.css';
 
@@ -83,6 +84,7 @@ export default function LogPage() {
   /** 刚解锁、等着弹的徽章队列(队首正在展示) */
   const [badgeQueue, setBadgeQueue] = useState<BadgeState[]>([]);
   const [endOpen, setEndOpen] = useState(false);
+  const [videoFor, setVideoFor] = useState<{ sessionId: string; climbId: string } | null>(null);
   const [infoOpen, setInfoOpen] = useState(false);
   const [gymDraft, setGymDraft] = useState('');
   const [noteDraft, setNoteDraft] = useState('');
@@ -385,6 +387,7 @@ export default function LogPage() {
             lastClimb={lastClimb}
             onSubmit={commit}
             onCopyLast={copyLast}
+            gym={target.gym}
           />
         </div>
         <div className={s.panelGap} aria-hidden="true" />
@@ -396,8 +399,21 @@ export default function LogPage() {
           extra="5 秒内可撤销"
           bottom={`calc(var(--nav-h) + var(--safe-b) + ${panelH}px + 30px)`}
           onAction={undoAdd}
+          secondaryLabel="+ 拍下"
+          onSecondary={() => {
+            setVideoFor({ sessionId: undo.sessionId, climbId: undo.climbId });
+            setUndo(null);
+          }}
         />
       ) : null}
+
+      <AddVideoSheet
+        open={videoFor !== null}
+        onClose={() => setVideoFor(null)}
+        onImported={() => toast('视频存好了,在「相册」里看', { tone: 'paper' })}
+        defaultSessionId={videoFor?.sessionId}
+        defaultClimbId={videoFor?.climbId}
+      />
 
       <Feedback fx={fx} onDone={onFxDone} />
       {badgeQueue[0] && (

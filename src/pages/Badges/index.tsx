@@ -16,21 +16,24 @@ function BadgeCard({ state, onClick }: { state: BadgeState; onClick: () => void 
   return (
     <button
       type="button"
-      className={`${styles.card} ${unlocked ? styles[def.tier] : styles.locked}`}
+      className={`${styles.card} ${unlocked ? styles.unlocked : styles.locked}`}
       onClick={onClick}
-      aria-label={`${def.name} ${def.en}${unlocked ? ',已解锁' : `,进度 ${progress}/${def.target}`}`}
     >
+      <span className={`${styles.tierDot} ${styles[`tier_${def.tier}`]}`} aria-hidden="true" />
       <span className={styles.cardIcon}>
-        <BadgeIcon icon={def.icon} size={38} />
+        <BadgeIcon icon={def.icon} size={34} />
       </span>
       <span className={styles.cardName}>{def.name}</span>
       <span className={styles.cardEn}>{def.en}</span>
       {unlocked ? (
         <span className={styles.cardDate}>{unlockedOn ?? '已解锁'}</span>
       ) : (
-        <span className={styles.cardBar} aria-hidden="true">
-          <i style={{ width: `${ratio * 100}%` }} />
-        </span>
+        <>
+          <span className={styles.cardBar} aria-hidden="true">
+            <i style={{ width: `${ratio * 100}%` }} />
+          </span>
+          <span className={styles.cardProgress}>{progress}/{def.target}</span>
+        </>
       )}
     </button>
   );
@@ -125,12 +128,15 @@ export default function BadgesPage() {
             >
               ×
             </button>
-            <span className={`${styles.sheetIcon} ${styles[`icon_${selected.def.tier}`]}`}>
+            <span className={styles.sheetIcon}>
               <BadgeIcon icon={selected.def.icon} size={56} />
             </span>
             <h3 className={styles.sheetName}>{selected.def.name}</h3>
             <span className={styles.sheetEn}>{selected.def.en}</span>
-            <span className={styles.tierTag}>{TIER_CN[selected.def.tier] ?? '普通'}</span>
+            <span className={styles.tierTag}>
+              <i className={`${styles.tierDot} ${styles[`tier_${selected.def.tier}`]}`} aria-hidden="true" />
+              {TIER_CN[selected.def.tier] ?? '普通'}
+            </span>
             <p className={styles.sheetDesc}>{selected.def.desc}</p>
 
             <div className={styles.sheetProgress}>

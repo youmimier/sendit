@@ -1,0 +1,232 @@
+.page {
+  padding: 16px var(--page-pad) calc(var(--nav-h) + var(--safe-b) + 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---- 头部 ---- */
+.head { display: flex; flex-direction: column; gap: 6px; }
+.kicker { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.16em; color: var(--c-orange); }
+.title {
+  margin: 0;
+  font-family: var(--f-cn-display);
+  font-size: clamp(30px, 9vw, 40px);
+  line-height: 1.1;
+  color: var(--c-paper);
+}
+.headRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+.count { font-family: var(--f-mono); font-size: 12px; color: var(--c-neon); }
+.usage { font-family: var(--f-mono); font-size: 11px; opacity: 0.6; margin-right: auto; }
+.videoBytes { margin: 0; font-family: var(--f-mono); font-size: 11px; opacity: 0.55; }
+.spaceWarn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 2px dashed rgba(242, 238, 227, 0.4);
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.9;
+}
+.disclaimer { margin: 0; font-size: 11px; line-height: 1.5; opacity: 0.5; }
+.flash {
+  padding: 10px 12px;
+  background: var(--c-neon);
+  color: var(--c-black);
+  border: var(--bd);
+  box-shadow: var(--shadow-hard-sm);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.retryBtn {
+  display: block;
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--c-black);
+  background: var(--c-black);
+  color: var(--c-paper);
+  font-family: var(--f-cn-display);
+  font-size: 15px;
+}
+.retryBtn:active {
+  transform: translate(2px, 2px);
+}
+
+/* ---- 元数据从 IndexedDB 读回之前 ---- */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 56px 0;
+  text-align: center;
+}
+.loadingDot {
+  width: 18px;
+  height: 18px;
+  background: var(--c-neon);
+  border: 2px solid var(--c-black);
+  box-shadow: var(--shadow-hard-sm);
+  animation: flip 900ms steps(4, end) infinite;
+}
+@keyframes flip {
+  to { transform: rotate(360deg); }
+}
+.loadingText {
+  margin: 0;
+  font-family: var(--f-cn-display);
+  font-size: 22px;
+  color: var(--c-paper);
+}
+.loadingHint { margin: 0; font-family: var(--f-mono); font-size: 11px; opacity: 0.6; }
+@media (prefers-reduced-motion: reduce) {
+  .loadingDot { animation: none; }
+}
+
+/* ---- 按月 → 按天/岩馆 ---- */
+.list { display: flex; flex-direction: column; gap: 26px; }
+.monthTitle {
+  margin: 0 0 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  border-bottom: 3px solid var(--c-ink);
+  padding-bottom: 8px;
+}
+.monthEn {
+  font-family: var(--f-display);
+  font-size: clamp(24px, 7.5vw, 32px);
+  line-height: 1;
+  color: var(--c-paper);
+  letter-spacing: 0.02em;
+}
+.monthCn { font-family: var(--f-mono); font-size: 11px; color: var(--c-orange); letter-spacing: 0.08em; }
+
+.day { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.dayHead { display: flex; align-items: center; gap: 10px; }
+.dayNum {
+  font-family: var(--f-display);
+  font-size: 46px;
+  line-height: 0.86;
+  color: var(--c-neon);
+  -webkit-text-stroke: 2px var(--c-black);
+  paint-order: stroke fill;
+}
+.dayMeta { display: flex; flex-direction: column; gap: 2px; line-height: 1.2; }
+.dayMeta b { font-family: var(--f-cn-display); font-size: 15px; }
+.dayMeta span { font-family: var(--f-mono); font-size: 11px; opacity: 0.65; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 12px;
+}
+
+/* ---- 拍立得卡片 ---- */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 9px 10px;
+  background: var(--c-paper);
+  color: var(--c-black);
+  border: 3px solid var(--c-black);
+  box-shadow: var(--shadow-hard-sm);
+  text-align: left;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  min-height: 44px;
+}
+.card:active { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+}
+.tape {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 54px;
+  height: 18px;
+  transform: translateX(-50%) rotate(-4deg);
+  background: rgba(242, 238, 227, 0.72);
+  border: 2px solid rgba(11, 11, 11, 0.35);
+  pointer-events: none;
+}
+.thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: var(--c-ink);
+  overflow: hidden;
+}
+.thumbImg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumbFallback { display: grid; place-items: center; width: 100%; height: 100%; }
+.duration {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  font-family: var(--f-mono);
+  font-style: normal;
+  font-size: 11px;
+  padding: 2px 6px;
+  background: var(--c-black);
+  color: var(--c-paper);
+}
+.grade {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  font-family: var(--f-display);
+  font-style: normal;
+  font-size: 15px;
+  line-height: 1;
+  padding: 3px 7px;
+  background: var(--c-neon);
+  color: var(--c-black);
+  border: 2px solid var(--c-black);
+}
+.meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.size { font-family: var(--f-mono); font-size: 10px; opacity: 0.6; }
+.cardTag {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.sentinel { height: 1px; }
+.moreBtn {
+  min-height: 48px;
+  border: 3px solid var(--c-paper);
+  background: transparent;
+  color: var(--c-paper);
+  font-family: var(--f-cn-display);
+  font-size: 16px;
+}
+
+/* ---- 空状态 ---- */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 8px;
+}
+.emptyArt { position: relative; width: 100%; height: 132px; }
+.emptySticker { position: absolute; left: 24%; top: 10%; }
+.emptyHoldA { position: absolute; right: 18%; top: 0; transform: rotate(12deg); }
+.emptyHoldB { position: absolute; right: 4%; bottom: 0; transform: rotate(-16deg); }
+.emptyTitle {
+  margin: 0;
+  font-family: var(--f-cn-display);
+  font-size: clamp(28px, 8.5vw, 36px);
+  line-height: 1.1;
+  color: var(--c-paper);
+}
+.emptyText { margin: 0; font-size: 14px; line-height: 1.7; opacity: 0.8; }
+.emptyTape { width: 100%; padding-top: 12px; }

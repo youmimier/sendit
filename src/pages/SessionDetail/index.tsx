@@ -19,6 +19,8 @@ import {
   sessionStats,
   useDemoPreview,
 } from '@/features/log';
+import SessionFilmStrip from '@/features/video/SessionFilmStrip';
+import VideoViewer from '@/features/video/VideoViewer';
 import s from './SessionDetailPage.module.css';
 
 export default function SessionDetailPage() {
@@ -31,8 +33,10 @@ export default function SessionDetailPage() {
   const removeSession = useStore((st) => st.removeSession);
   const updateClimb = useStore((st) => st.updateClimb);
   const removeClimb = useStore((st) => st.removeClimb);
+  const videos = useStore((st) => st.videos);
 
   const [editing, setEditing] = useState<Climb | null>(null);
+  const [viewingVideoId, setViewingVideoId] = useState<string | null>(null);
   const [metaOpen, setMetaOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [dateDraft, setDateDraft] = useState('');
@@ -183,16 +187,28 @@ export default function SessionDetailPage() {
         </div>
       ) : (
         <div className={s.list}>
-          {session.climbs.map((c) => (
-            <ClimbRow
-              key={c.id}
-              climb={c}
-              onOpen={setEditing}
-              onDelete={(cl) => removeClimb(session.id, cl.id)}
-            />
-          ))}
+          {session.climbs.map((c) => {
+            const clips = videos.filter((v) => v.sessionId === session.id && v.climbId === c.id);
+            return (
+              <ClimbRow
+                key={c.id}
+                climb={c}
+                onOpen={setEditing}
+                onDelete={(cl) => removeClimb(session.id, cl.id)}
+                videoCount={clips.length}
+                videoThumb={clips[0]?.thumbDataUrl}
+                onPlayVideo={clips.length > 0 ? () => setViewingVideoId(clips[0].id) : undefined}
+              />
+            );
+          })}
         </div>
       )}
+
+      <SessionFilmStrip session={session} />
+      <VideoViewer
+        clip={videos.find((v) => v.id === viewingVideoId) ?? null}
+        onClose={() => setViewingVideoId(null)}
+      />
 
       {editing ? (
         <ClimbEditor

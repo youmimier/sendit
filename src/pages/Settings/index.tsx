@@ -131,7 +131,7 @@ export default function SettingsPage() {
         <span className={s.kicker}>SETTINGS · 数据与设置</span>
         <h1 className={s.title}>设置</h1>
         <span className={s.stamp}>SEND IT. 岩记</span>
-        <p className={s.lead}>数据只存在本机。换手机?导出带走。</p>
+        <p className={s.lead}>数据只存在本机。换手机就导出带走;视频文件不在备份里。</p>
       </header>
 
       <TornEdge edge="top" color="var(--c-paper)" height={13} />
@@ -152,7 +152,7 @@ export default function SettingsPage() {
                   ? '还没有数据可以导出'
                   : describeLastBackup(backupMeta)
                     ? `上次备份:${describeLastBackup(backupMeta)}`
-                    : '还没备份过 · 下载文件随时带走'}</span>
+                    : '还没备份过 · 战绩可带走,视频文件不在里面'}</span>
             </span>
             <span className={s.chev} aria-hidden="true">→</span>
           </button>
@@ -161,7 +161,7 @@ export default function SettingsPage() {
             <span className={`${s.rowIcon} ${s.icBlue}`}>{ICONS.import}</span>
             <span className={s.rowText}>
               <span className={s.rowTitle}>导入 JSON</span>
-              <span className={s.rowDesc}>从备份恢复 · 会覆盖当前数据</span>
+              <span className={s.rowDesc}>从备份恢复 · 会覆盖当前数据 · 不含视频文件</span>
             </span>
             <span className={s.chev} aria-hidden="true">→</span>
           </button>
@@ -197,7 +197,6 @@ export default function SettingsPage() {
           }}
         />
       </section>
-      <TornEdge edge="bottom" color="var(--c-paper)" height={13} />
 
       <section className={s.about}>
         <div className={s.aboutCard}>
