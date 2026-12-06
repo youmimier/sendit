@@ -246,3 +246,39 @@
   justify-content: center;
   margin-top: var(--sp-4);
 }
+
+/* ---- 导入后的撤销条(仅内存,刷新即失效) ---- */
+.undoBar {
+  position: fixed;
+  left: var(--page-pad);
+  right: var(--page-pad);
+  bottom: calc(var(--nav-h) + var(--safe-b) + 12px);
+  z-index: 800;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--c-neon);
+  color: var(--c-black);
+  border: 3px solid var(--c-black);
+  box-shadow: var(--shadow-hard-sm);
+}
+.undoText {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.undoBtn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--c-black);
+  background: var(--c-black);
+  color: var(--c-paper);
+  font-family: var(--f-cn-display);
+  font-size: 15px;
+}
+.undoBtn:active {
+  transform: translate(2px, 2px);
+}
