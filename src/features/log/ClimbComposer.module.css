@@ -2,6 +2,8 @@
 
 .panel {
   background: var(--c-ink);
+  /* 面板是深底:岩点标签这类共享样式(un ui.module.css)换成深底档 */
+  --hold-label: var(--c-mute-on-dark);
   border-top: 3px solid var(--c-paper);
   border-radius: var(--r-md) var(--r-md) 0 0;
   padding: 8px 12px 12px;

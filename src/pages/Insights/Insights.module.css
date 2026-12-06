@@ -203,7 +203,7 @@
   font-family: var(--f-mono);
   font-size: 10px;
   letter-spacing: 0.08em;
-  color: rgba(242, 238, 227, 0.38);
+  color: var(--c-mute-on-dark);
 }
 
 /* ---------- T5 岩馆体感 ---------- */

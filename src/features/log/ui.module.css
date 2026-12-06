@@ -50,7 +50,8 @@
 
 /* ===== 岩点颜色 ===== */
 .holdRow { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.holdLabel { font-family: var(--f-mono); font-size: 10px; color: var(--c-grey); flex: 0 0 auto; letter-spacing: 0.06em; }
+/* 纸白弹层里用浅底档;深底面板(录入面板)用 --hold-label 覆盖成深底档 */
+.holdLabel { font-family: var(--f-mono); font-size: 10px; color: var(--hold-label, var(--c-mute-on-light)); flex: 0 0 auto; letter-spacing: 0.06em; }
 .holdSwatches {
   display: flex;
   gap: 8px;

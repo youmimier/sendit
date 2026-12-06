@@ -123,6 +123,7 @@ export default function CalendarPage() {
           <span className={s.legendItem}><i className={s.lgSet} />上墙</span>
           <span className={s.legendItem}><i className={s.lgTear} />拆线</span>
           <span className={s.legendItem}><i className={s.lgClimb} />我去爬过</span>
+          <span className={s.legendItem}><i className={s.lgFuture} />还没到</span>
         </div>
 
         {!monthLive && (

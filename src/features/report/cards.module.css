@@ -397,7 +397,7 @@
 .badgeIcon { display: block; color: var(--c-black); }
 .badgeName { font-family: var(--f-mono); font-size: 11px; }
 .badgeEmptyRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.badgeGhost { color: rgba(242, 238, 227, 0.26); flex: none; }
+.badgeGhost { color: var(--c-mute-on-dark); flex: none; }
 .badgeEmpty { flex: 1; min-width: 118px; margin: 0; font-size: 13px; line-height: 1.5; opacity: 0.72; }
 .nextBadge {
   display: grid;
