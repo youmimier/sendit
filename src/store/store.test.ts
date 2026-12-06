@@ -261,3 +261,79 @@ describe('V2 存储:videosLoad 区分「读回成功但为空」与「读回失�
     expect(S().videosLoad).not.toBe('ok');
   });
 });
+
+describe('T5 体感 feel', () => {
+  beforeEach(() => S().clearAll());
+
+  it('合法值保留;feel 不影响 grade / result / attempts', () => {
+    const c = normalizeClimb({ result: 'send' as const, attempts: 3, feel: 'hard', grade: 4 });
+    expect(c).toMatchObject({ feel: 'hard', grade: 4, result: 'send', attempts: 3 });
+  });
+
+  it('非法值直接删键:不猜大小写、不兜底成 fair', () => {
+    for (const bad of ['Soft', 'FAIR', '', 'unrated', 1, null, {}, []]) {
+      const c = normalizeClimb({ result: 'flash' as const, attempts: 1, feel: bad });
+      expect('feel' in c).toBe(false);
+    }
+  });
+
+  it('没带 feel 的老数据:不会凭空长出这个键', () => {
+    expect('feel' in normalizeClimb({ result: 'project' as const, attempts: 1 })).toBe(false);
+  });
+
+  it('addClimb 带 feel 能存;updateClimb 传 undefined = 取消标注', () => {
+    const sid = S().startSession({ gym: '岩时' });
+    const c = S().addClimb(sid, { grade: 3, attempts: 1, result: 'flash', feel: 'soft' });
+    expect(S().sessions[0].climbs[0].feel).toBe('soft');
+    S().updateClimb(sid, c.id, { feel: undefined });
+    expect('feel' in S().sessions[0].climbs[0]).toBe(false);
+    S().updateClimb(sid, c.id, { feel: 'hard' });
+    expect(S().sessions[0].climbs[0].feel).toBe('hard');
+  });
+
+  it('编辑别的字段不会把已有的 feel 弄丢', () => {
+    const sid = S().startSession({ gym: '岩时' });
+    const c = S().addClimb(sid, { grade: 3, attempts: 1, result: 'flash', feel: 'fair' });
+    S().updateClimb(sid, c.id, { note: '手感好' });
+    expect(S().sessions[0].climbs[0]).toMatchObject({ feel: 'fair', note: '手感好' });
+  });
+
+  it('旧备份(没有 feel)能正常导入,线路原样保留', () => {
+    const old = JSON.stringify({ app: 'sendit', version: 2, sessions: [
+      { id: 's1', date: '2026-11-01', startedAt: 1, climbs: [{ id: 'c1', sessionId: 's1', grade: 3, attempts: 1, result: 'flash', createdAt: 1 }] },
+    ] });
+    expect(S().importJSON(old).ok).toBe(true);
+    const c = S().sessions[0].climbs[0];
+    expect(c).toMatchObject({ id: 'c1', grade: 3, result: 'flash' });
+    expect('feel' in c).toBe(false);
+  });
+
+  it('v1 备份(裸数组)同样能导入', () => {
+    const v1 = JSON.stringify([{ id: 's1', date: '2026-11-01', startedAt: 1, climbs: [{ id: 'c1', sessionId: 's1', grade: 2, attempts: 2, result: 'send', createdAt: 1 }] }]);
+    expect(S().importJSON(v1).ok).toBe(true);
+    expect(S().sessions[0].climbs[0].grade).toBe(2);
+  });
+
+  it('备份里带脏 feel:只清掉这个字段,其余不动,整份仍可导入', () => {
+    const dirty = JSON.stringify({ app: 'sendit', version: 2, sessions: [
+      { id: 's1', date: '2026-11-01', startedAt: 1, climbs: [
+        { id: 'c1', sessionId: 's1', grade: 3, attempts: 1, result: 'flash', createdAt: 1, feel: 'Soft' },
+        { id: 'c2', sessionId: 's1', grade: 4, attempts: 2, result: 'send', createdAt: 2, feel: 'hard' },
+      ] },
+    ] });
+    expect(S().importJSON(dirty).ok).toBe(true);
+    const [a, b] = S().sessions[0].climbs;
+    expect('feel' in a).toBe(false);
+    expect(b.feel).toBe('hard');
+  });
+
+  it('导出 → 导入往返:feel 不丢,version 仍是 2', () => {
+    const sid = S().startSession({ gym: '岩时' });
+    S().addClimb(sid, { grade: 5, attempts: 3, result: 'send', feel: 'hard' });
+    const json = S().exportJSON();
+    expect(JSON.parse(json).version).toBe(2);
+    S().clearAll();
+    expect(S().importJSON(json).ok).toBe(true);
+    expect(S().sessions[0].climbs[0].feel).toBe('hard');
+  });
+});

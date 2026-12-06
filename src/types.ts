@@ -6,6 +6,11 @@ export type Grade = number;
 /** flash=首次尝试即完攀;send=多次尝试后完攀;project=未完成(还在磨) */
 export type ClimbResult = 'flash' | 'send' | 'project';
 
+/** 体感难度:比岩馆标的级偏软 / 相当 / 偏硬 */
+export type ClimbFeel = 'soft' | 'fair' | 'hard';
+export const CLIMB_FEELS: readonly ClimbFeel[] = ['soft', 'fair', 'hard'];
+export const isClimbFeel = (v: unknown): v is ClimbFeel => typeof v === 'string' && (CLIMB_FEELS as readonly string[]).includes(v);
+
 export type HoldColor =
   | 'green' | 'orange' | 'blue' | 'black' | 'white'
   | 'pink' | 'yellow' | 'purple' | 'red';
@@ -23,6 +28,8 @@ export interface Climb {
   note?: string;
   /** V2:这条记录对应的线路(换线日历里的 Route)。老数据没有此字段 */
   routeId?: string;
+  /** T5 体感难度:这条线的实际难度 vs 岩馆标的那一级(不改 grade)。没有 = 没标 */
+  feel?: ClimbFeel;
   /** ms 时间戳,用于排序 */
   createdAt: number;
 }

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Climb, ClimbResult, Grade, Route, RouteSet, Session, VideoClip } from '@/types';
+import { isClimbFeel } from '@/types';
 import { toDateStr } from '@/lib/date';
 import { generateDemoSessions } from '@/lib/seed';
 import { loadVideoMeta, saveVideoMeta, videoMetaSupported } from '@/lib/videoMeta';
@@ -60,14 +61,19 @@ const uid = (p: string) => `${p}${Date.now().toString(36)}${(seq++).toString(36)
 export const newVideoId = () => uid('v');
 
 /** 强制不变量:flash⇒attempts=1;send⇒attempts≥2;project⇒attempts≥1 */
-export function normalizeClimb<T extends { result: ClimbResult; attempts: number }>(c: T): T {
+export function normalizeClimb<T extends { result: ClimbResult; attempts: number; feel?: unknown }>(c: T): T {
   let attempts = Math.max(1, Math.floor(c.attempts || 1));
   let result = c.result;
   if (result === 'flash') attempts = 1;
   else if (result === 'send') {
     if (attempts <= 1) { result = 'flash'; attempts = 1; } // 1 次完攀即 flash
   }
-  return { ...c, result, attempts };
+  const next = { ...c, result, attempts } as Record<string, unknown>;
+  // 体感:非法值直接删键(不猜大小写、不兜底默认值,默认值会凭空造样本);
+  // 传 feel: undefined 同样走这一行,即「用户取消标注」,不需要额外 API
+  if (isClimbFeel(c.feel)) next.feel = c.feel;
+  else delete next.feel;
+  return next as T;
 }
 
 const byStartDesc = (a: Session, b: Session) => b.startedAt - a.startedAt;
