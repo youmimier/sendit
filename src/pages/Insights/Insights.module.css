@@ -17,7 +17,7 @@
   font-family: var(--f-mono);
   font-size: 11px;
   letter-spacing: 0.18em;
-  color: var(--c-neon);
+  color: var(--c-mute-on-dark);
 }
 
 .title {
@@ -25,17 +25,16 @@
   font-family: var(--f-cn-display);
   /* ZCOOL QingKe HuangYou 只有 400 一个字重,必须显式写 400,否则浏览器合成粗体会糊 */
   font-weight: 400;
-  font-size: 56px;
+  font-size: 52px;
   line-height: 0.95;
   letter-spacing: 0.02em;
   color: var(--c-paper);
-  text-shadow: 2px 2px 0 var(--c-blue);
 }
 
 .sub {
   margin: 0;
   font-size: 13px;
-  color: rgba(242, 238, 227, 0.65);
+  color: var(--c-mute-on-dark);
 }
 
 /* ---------- 空状态 ---------- */
@@ -45,14 +44,14 @@
   align-items: flex-start;
   gap: var(--sp-3);
   padding: var(--sp-4);
-  border: 3px dashed rgba(242, 238, 227, 0.45);
+  border: 1px dashed var(--c-graphite);
   border-radius: var(--r-sm);
 }
 
 .emptyTitle {
   font-family: var(--f-cn-display);
-  font-size: 26px;
-  color: var(--c-neon);
+  font-size: 22px;
+  color: var(--c-paper);
 }
 
 .emptyText {

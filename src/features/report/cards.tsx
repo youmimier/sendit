@@ -4,7 +4,7 @@ import type { Grade, Session } from '@/types';
 import { gradeLabel } from '@/lib/grades';
 import { monthEn, splitYM } from '@/lib/date';
 import { evaluate } from '@/lib/achievements';
-import { HoldIcon, Marquee, Scribble, Sticker, type HoldShape } from '@/ui';
+import { HoldIcon, type HoldShape } from '@/ui';
 import BadgeIcon from '@/features/badges/BadgeIcon';
 import { GradeColumns, MonthHeat, useCountUp } from './parts';
 import type { MonthTitle } from './title';
@@ -83,9 +83,7 @@ function CoverCard({ view }: { view: ReportView }) {
         ))}
       </div>
       <div className={s.coverTop}>
-        <Sticker tone="paper" rotate={-3}>
-          SEND IT. 岩记
-        </Sticker>
+        <span className={s.coverBrand}>SEND IT. 岩记</span>
         <span className={s.coverYear}>{year}</span>
       </div>
       <div className={s.coverWords}>
@@ -94,12 +92,9 @@ function CoverCard({ view }: { view: ReportView }) {
       </div>
       <p className={s.coverCn}>你的 {splitYM(ym).month} 月战绩</p>
       <div className={s.coverMeta}>
-        <Sticker tone="neon" rotate={2}>
-          {st.climbs} 条线路
-        </Sticker>
-        <Sticker tone="orange" rotate={-2}>
-          {st.sessions} 次进馆
-        </Sticker>
+        <span>{st.climbs} 条线路</span>
+        <span className={s.coverMetaDot} aria-hidden="true">·</span>
+        <span>{st.sessions} 次进馆</span>
       </div>
       <p className={s.coverHint}>左右滑动 / 点按继续 ›</p>
     </div>
@@ -145,10 +140,7 @@ function VolumeCard({ view }: { view: ReportView }) {
         <span className={s.heroUnit}>条</span>
       </div>
       <div className={s.markerRow}>
-        <span className={s.markedUnder}>
-          <span className={s.rateText}>完攀率 {pct(st.sendRate)}</span>
-          <Scribble kind="underline" color="var(--c-neon)" weight={7} />
-        </span>
+        <span className={s.rateText}>完攀率 {pct(st.sendRate)}</span>
       </div>
       <p className={s.caption}>
         {st.sends} 条被你收掉{st.flashes > 0 ? `,其中 ${st.flashes} 条一把过` : ''}。尝试了 {st.attempts} 次。
@@ -174,11 +166,7 @@ function GradeCard({ view }: { view: ReportView }) {
             <GradeColumns dist={st.gradeDist} highlight={main.grade} />
           </div>
           <p className={s.mainline}>
-            你的主战场是
-            <span className={s.markedCircle}>
-              <b>{gradeLabel(main.grade)}</b>
-              <Scribble kind="circle" color="var(--c-orange)" weight={6} />
-            </span>
+            你的主战场是<span className={s.mainGrade}><b>{gradeLabel(main.grade)}</b></span>
           </p>
         </>
       ) : (
@@ -199,9 +187,9 @@ function GradeCard({ view }: { view: ReportView }) {
 
 /* ---------- 5 高光时刻 ---------- */
 
-function TicketTag({ label, value, sub, rotate, offset }: { label: string; value: string; sub?: string; rotate: number; offset: number }) {
+function TicketTag({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className={s.ticketTag} style={{ transform: `rotate(${rotate}deg)`, marginLeft: offset }}>
+    <div className={s.ticketTag}>
       <span className={s.ticketLabel}>{label}</span>
       <span className={s.ticketValue}>{value}</span>
       {sub && <span className={s.ticketSub}>{sub}</span>}
@@ -222,34 +210,21 @@ function HighlightCard({ view }: { view: ReportView }) {
         )}
         <span className={s.hlCap}>最难完攀 · 本月天花板</span>
       </div>
-      <div className={s.hlDeco} aria-hidden="true">
-        <span className={s.hlStamp}>
-          <Sticker tone="orange" rotate={5}>
-            HIGHLIGHT
-          </Sticker>
-        </span>
-      </div>
       <div className={s.tickets}>
         <TicketTag
           label="最佳单日"
           value={st.bestDay ? `${st.bestDay.climbs} 条` : '—'}
           sub={st.bestDay ? md(st.bestDay.date) : '本月没有'}
-          rotate={-2}
-          offset={0}
         />
         <TicketTag
           label="FLASH"
           value={`${st.flashes} 次`}
           sub={st.flashes > 0 ? '第一把就收' : '下个月见'}
-          rotate={1.6}
-          offset={22}
         />
         <TicketTag
           label="钉子户"
           value={st.grindiest ? gradeLabel(st.grindiest.grade) : '—'}
           sub={st.grindiest ? `${st.grindiest.attempts} 次才完攀` : '本月没有'}
-          rotate={-1.2}
-          offset={6}
         />
       </div>
     </div>
@@ -273,7 +248,7 @@ function ArrowIcon({ down }: { down: boolean }) {
 }
 
 function GrowthCard({ view }: { view: ReportView }) {
-  const { st, title } = view;
+  const { st } = view;
   const d = st.delta;
   const up = (d?.climbs ?? 0) >= 0;
   const rateUp = (d?.sendRate ?? 0) >= 0;
@@ -327,19 +302,6 @@ function GrowthCard({ view }: { view: ReportView }) {
                   ? '爬得少了,但每条都更准。这叫效率。'
                   : '低气压的一个月。别复盘了,先去把手指热开。'}
           </p>
-          <div className={s.stickerRow}>
-            <Sticker tone="black" rotate={-3}>
-              {title.en}
-            </Sticker>
-          </div>
-          <div className={s.growthTape}>
-            <Marquee
-              tone="black"
-              rotate={-2}
-              speed={22}
-              items={[up ? 'UP UP UP' : 'DOWN DOWN DOWN', title.en, `${st.climbs} LINES`]}
-            />
-          </div>
         </>
       ) : (
         <>
@@ -349,14 +311,6 @@ function GrowthCard({ view }: { view: ReportView }) {
             <ArrowIcon down={false} />
           </div>
           <p className={s.growthCopy}>没有上月数据 —— 下个月就有借口吹了。</p>
-          <div className={s.stickerRow}>
-            <Sticker tone="black" rotate={-3}>
-              {title.en}
-            </Sticker>
-          </div>
-          <div className={s.growthTape}>
-            <Marquee tone="black" rotate={-2} speed={22} items={['FIRST ONE', title.en, 'NO DATA YET']} />
-          </div>
         </>
       )}
     </div>
@@ -377,9 +331,7 @@ function TitleCard({ view }: { view: ReportView }) {
     <div className={cx(s.card, s.ink)}>
       <CardHead kicker="07 / 你" title="本月称号" />
       <div className={s.titleBlock}>
-        <Sticker tone="neon" rotate={-4}>
-          {title.en}
-        </Sticker>
+        <span className={s.titleEn}>{title.en}</span>
         <h3 className={s.titleName}>{title.name}</h3>
         <p className={s.titleDesc}>{title.desc}</p>
       </div>

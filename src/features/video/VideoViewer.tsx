@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useStore } from '@/store';
 import { gradeLabel } from '@/lib/grades';
+import { buildReport } from '@/lib/insights';
 import { deleteVideo, getVideoBlob } from '@/lib/videoStore';
 import Button from '@/ui/Button';
 import ConfirmDialog from '@/ui/ConfirmDialog';
+import Sheet from '@/ui/Sheet';
 import type { VideoClip } from '@/types';
 import { formatBytes, formatDuration, splitDate } from './format';
 import { useVideoBlob } from './useVideoBlob';
@@ -41,11 +43,23 @@ export default function VideoViewer({ clip, onClose }: VideoViewerProps) {
     clip?.climbId ? st.sessions.flatMap((x) => x.climbs).find((c) => c.id === clip.climbId) : undefined,
   );
   const removeVideoMeta = useStore((st) => st.removeVideo);
+  const sessions = useStore((st) => st.sessions);
   const blob = useVideoBlob(clip?.id ?? null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [analysisOpen, setAnalysisOpen] = useState(false);
   const [playFailed, setPlayFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+
+  // 分析基于全部记录,不是 AI 看动作;优先挑与本条线路难度相关的结论
+  const analysis = useMemo(() => {
+    if (!clip) return [];
+    const all = buildReport(sessions).insights;
+    const g = climb ? gradeLabel(climb.grade) : null;
+    const score = (ins: (typeof all)[number]) =>
+      (g && ins.evidence.some((e) => e.value.includes(g)) ? 2 : 0) + (ins.kind === 'watch' ? 1 : 0);
+    return [...all].sort((a, b) => score(b) - score(a) || b.priority - a.priority).slice(0, 3);
+  }, [sessions, clip, climb]);
 
   // 换一条视频时清掉上一条的播放失败标记
   useEffect(() => {
@@ -181,6 +195,13 @@ export default function VideoViewer({ clip, onClose }: VideoViewerProps) {
             </Link>
           )}
         </div>
+        <button type="button" className={s.analysisBtn} onClick={() => setAnalysisOpen(true)}>
+          <span className={s.analysisBtnText}>本场分析</span>
+          <span className={s.analysisBtnMeta}>
+            {analysis.length > 0 ? `${analysis.length} 条结论` : '记录还不够'}
+          </span>
+          <span className={s.analysisBtnArrow} aria-hidden="true">›</span>
+        </button>
         {msg && <p className={s.msg}>{msg}</p>}
         <div className={s.actions}>
           <Button variant="ghost" shadow="paper" onClick={() => setConfirmDelete(true)} disabled={busy}>
@@ -191,6 +212,34 @@ export default function VideoViewer({ clip, onClose }: VideoViewerProps) {
           </Button>
         </div>
       </footer>
+
+      <Sheet
+        open={analysisOpen}
+        onClose={() => setAnalysisOpen(false)}
+        title="本场分析"
+        subtitle="基于记录数据,不是 AI 看动作"
+      >
+        {analysis.length > 0 ? (
+          <ul className={s.analysisList}>
+            {analysis.map((ins) => (
+              <li key={ins.id} className={s.analysisItem}>
+                <span className={`${s.analysisKind} ${s[ins.kind]}`}>
+                  {ins.kind === 'watch' ? '留意' : ins.kind === 'good' ? '不错' : '信息'}
+                </span>
+                <h3 className={s.analysisTitle}>{ins.title}</h3>
+                <p className={s.analysisBody}>{ins.body}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={s.analysisEmpty}>
+            记录还不够,先多爬几次。没有数据的时候硬夸你,那叫忽悠。
+          </p>
+        )}
+        <Link to="/insights" className={s.analysisAll} onClick={() => setAnalysisOpen(false)}>
+          看完整分析 →
+        </Link>
+      </Sheet>
 
       <ConfirmDialog
         open={confirmDelete}

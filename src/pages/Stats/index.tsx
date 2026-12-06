@@ -247,15 +247,6 @@ export default function StatsPage() {
           <span>{st.currentWeeks > 0 ? '别断,手感会跑' : '这周还没去?岩壁在等你'}</span>
         </div>
       </section>
-
-      {/* 分析入口:W4 会把入口移到视频详情,这里保留深链入口 */}
-      <Link to="/insights" className={styles.reportRow}>
-        <span className={styles.reportMain}>
-          <span className={styles.reportText}>分析报告</span>
-          <span className={styles.reportSub}>基于记录数据,不是 AI 看动作</span>
-        </span>
-        <span className={styles.rowArrow} aria-hidden="true">→</span>
-      </Link>
         </>
       )}
 
