@@ -230,8 +230,9 @@ export default function VideosPage() {
                           className={s.card}
                           style={{ transform: `rotate(${i % 2 ? 1.4 : -1.8}deg)` }}
                           onClick={() => setViewingId(it.clip.id)}
-                          aria-label={`${label}${day.gym ? ` ${day.gym}` : ''}的视频`}
                         >
+                          {/* 卡片上只看得到时长/大小,日期和岩馆得补一句,否则同一天几段分不清 */}
+                          <span className="sr-only">{`${label}${day.gym ? ` ${day.gym}` : ''}的视频:`}</span>
                           <span className={s.tape} aria-hidden="true" />
                           <span className={s.thumb}>
                             {it.clip.thumbDataUrl ? (

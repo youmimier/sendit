@@ -261,7 +261,7 @@ export default function GradeBars({
             style={{ opacity: dim ? 0.4 : 1 }}
             role={onSelect ? 'button' : undefined}
             tabIndex={onSelect ? 0 : undefined}
-            aria-label={`${gradeLabel(d.grade)}:共 ${d.total} 条,完攀 ${d.sends} 条,Flash ${d.flashes} 条`}
+            aria-label={`${d.total} ${gradeLabel(d.grade)},共 ${d.total} 条,完攀 ${d.sends} 条,Flash ${d.flashes} 条`}
             aria-pressed={onSelect ? active : undefined}
             onKeyDown={
               onSelect
@@ -344,6 +344,8 @@ export default function GradeBars({
               </text>
             )}
 
+            {/* 这里留一个空格:否则两条 <text> 的可见文字会粘成「2V3」,和读屏名字对不上 */}
+            {' '}
             <text x={cx} y={height - 8} textAnchor="middle" style={labelStyle}>
               {gradeLabel(d.grade)}
             </text>

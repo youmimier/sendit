@@ -96,7 +96,6 @@ export default function ClimbRow({ climb, onOpen, onDelete }: ClimbRowProps) {
       <div
         role="button"
         tabIndex={0}
-        aria-label={`V${climb.grade} ${SUBLINE[climb.result]} ${climb.attempts} 次尝试,点击编辑`}
         className={cx(
           s.row,
           s[`row_${climb.result}`],
@@ -135,6 +134,8 @@ export default function ClimbRow({ climb, onOpen, onDelete }: ClimbRowProps) {
           </div>
         </div>
         <ChevronRightIcon size={18} className={s.chevron} />
+        {/* 可见文字已经有了难度/结果/次数/时间,这里只补动作提示 */}
+        <span className="sr-only">,点击编辑</span>
       </div>
     </div>
   );

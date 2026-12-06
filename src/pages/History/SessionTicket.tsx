@@ -16,10 +16,9 @@ function SessionTicket({ session }: SessionTicketProps) {
   const stats = sessionStats(session);
   const d = parseDate(session.date);
   const active = !session.endedAt;
-  const label = `${session.date} ${session.gym ?? ''} ${stats.climbs} 条线路,查看详情`;
 
   return (
-    <Link className={s.card} to={`/session/${session.id}`} aria-label={label}>
+    <Link className={s.card} to={`/session/${session.id}`}>
       <div className={s.dateBlock}>
         <span className={s.day}>{String(d.getDate()).padStart(2, '0')}</span>
         <span className={s.week}>{weekdayCn(session.date)}</span>
@@ -58,6 +57,8 @@ function SessionTicket({ session }: SessionTicketProps) {
         ) : (
           <div className={s.emptyBar} aria-hidden="true" />
         )}
+        {/* 卡片上的可见文字已经说清了是哪一场,这里只补「点进去干什么」 */}
+        <span className="sr-only">,查看详情</span>
       </div>
     </Link>
   );

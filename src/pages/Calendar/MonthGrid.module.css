@@ -137,3 +137,5 @@
   line-height: 13px;
   text-align: center;
 }
+/* 条数由 attr() 画出来,不进 DOM 文字(见 MonthGrid.tsx 的注释) */
+.count::after { content: attr(data-count); }
