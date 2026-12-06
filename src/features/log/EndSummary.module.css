@@ -8,7 +8,8 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.18em;
-  color: var(--c-orange);
+  /* 纸白 Sheet 上的橙色小字:--c-orange 只有 2.68:1,改用深橙档 5.24:1 */
+  color: var(--c-orange-dark);
 }
 .heroTitle {
   display: flex;
@@ -36,13 +37,16 @@
   font-weight: 700;
   font-size: 14px;
   letter-spacing: 0.04em;
-  color: var(--c-orange);
+  /* 同 .kicker:纸白上的橙色小字,2.68:1 → 5.24:1 */
+  color: var(--c-orange-dark);
   margin-left: 2px;
 }
 
 .stats {
-  /* 纸白 Sheet 上的 NumberStat:标签走浅底档(见 @/ui/NumberStat.module.css .label) */
+  /* 纸白 Sheet 上的 NumberStat:标签走浅底档,橙色数字走深橙档
+     (见 @/ui/NumberStat.module.css 的 .label / .orange) */
   --stat-label: var(--c-mute-on-light);
+  --stat-orange: var(--c-orange-dark);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;

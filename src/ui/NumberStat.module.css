@@ -28,7 +28,8 @@
 .paper { color: var(--c-paper); }
 .black { color: var(--c-black); }
 .neon { color: var(--c-neon); }
-.orange { color: var(--c-orange); }
+/* 橙色 30px 大字压纸白只有 2.68:1(大字门槛 3:1),浅底那处由 EndSummary 覆盖成深橙档 5.24 */
+.orange { color: var(--stat-orange, var(--c-orange)); }
 .blue { color: var(--c-blue); }
 
 .suffix {

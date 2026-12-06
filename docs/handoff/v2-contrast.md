@@ -160,11 +160,12 @@ python3 /tmp/audit/t4-contrast.py out.json http://127.0.0.1:5105
    52–84px 占位大字,WCAG 大字门槛 3:1,`rgba(11,11,11,.5)` = 4.33:1 达标。
    之前试过 `--c-mute-on-light`(5.76),效果是「还没有评分」的空态变成整张卡上最重的字 —— 主控
    (2026-12-06)定了保留 4.33 这版。**如果哪天想让所有文字都走 token,这一处是唯一需要「大字专用浅档」的地方。**
-2. **`/log` 收工小结的 `.kicker`「THAT'S A WRAP」:橙字压纸白,2.68:1。** 唯一没有消掉的 axe 条目。
-   它是强调色不是灰档,`--c-orange` 在纸白上怎么排都只有 2.68,改成灰/黑会丢掉这处撞色记忆点。
-   **需要主控定一个「深橙」档**(类似已有的 `--c-neon-dark`)。建议 `#b03a00`:纸白上 **5.24:1**,
-   深到能当文字色,又还是橙。定了我一行就能收掉(`EndSummary.module.css` `.kicker` 与 `NumberStat`
-   `tone="orange"` 的 30px 数字都受益)。**本窗口按约束没有自己加 token。**
+2. **`/log` 收工小结的橙色 —— 已收口(2026-12-06 主控批了 `--c-orange-dark`)。**
+   原来 `.kicker`「THAT'S A WRAP」(10px)、`.heroFlash`(14px)、`NumberStat tone="orange"` 的 30px FLASH 数字
+   都是 `--c-orange` 压纸白 = **2.68:1**。现在统一走 `#b03a00`(纸白 5.24 / 白底 6.09):
+   `.kicker` 与 `.heroFlash` 直接改色;`NumberStat` 的 `.orange` 加了 `--stat-orange` 变量,
+   由 `EndSummary .stats` 覆盖成深橙档(和 `--stat-label` 同一套局部变量做法,深底场景不受影响)。
+   **收工小结现在 axe `color-contrast` = 0。**
 3. **深底上 `alpha ≥ 0.5` 的 rgba 文字保持原样**(`Stats:40/63/267`、`Home:50/124/300/331/396/551/622/642`、
    `Badges:39/243`、`Insights:38/62/143/175/198`、`Settings:32/65/208`、`SessionDetail:65`,共 23 处)。
    按公式算全部 ≥4.75:1(`.5` 压在 `--c-black` 上 4.75、压在纸白上 5.7+),axe 也不报。
@@ -197,7 +198,10 @@ python3 /tmp/audit/t4-contrast.py out.json http://127.0.0.1:5105
 
 ## 8. 契约缺口 / 交接给 T6
 
-1. 需要 `--c-orange` 的深色档(§5.1)。在它落地之前,`EndSummary` 的 `THAT'S A WRAP` 会一直是 axe 里唯一的一条。
+1. ~~需要 `--c-orange` 的深色档~~ —— **已落地**:`tokens.css` 的 `--c-orange-dark: #b03a00`
+   (主控 2026-12-06 批准新增,纸白 5.24 / 白底 6.09)。**只许用在浅底上**;深底上用会和 `--c-ink` 糊成一片。
+   全站还有几处橙色压深底的文字(`LogPage .pastTag/.heroDot`、`Videos .kicker`、`ClimbComposer .notice`),
+   那里 6.3:1 本来就合格,保持 `--c-orange` 不动。
 2. `src/ui/Sheet.module.css` `.subtitle`、`src/ui/NumberStat.module.css` `.label` 现在依赖
    `--hold-label` / `--stat-label` 两个**局部**变量。T6 上收 `src/ui/` 时,如果把这些组件搬到别处,
    记得把覆盖变量的规则一起搬,并且不要让它们退回到 `--c-grey`。
@@ -206,9 +210,10 @@ python3 /tmp/audit/t4-contrast.py out.json http://127.0.0.1:5105
 
 ## 9. 我认为还可以更好的三件事
 
-1. **橙色文字没有深色档**是当前最刺眼的一处架构缺口:`--c-neon` 有 `--c-neon-dark`,橙色却是单一色。
-   纸白/白卡片上用橙色当文字的场景(`EndSummary` kicker、`NumberStat tone="orange"` 的 30px 数字、
-   `SessionTicket .orange` 的「最高完攀 V7」)都在 2.6–2.7:1 附近徘徊。
+1. **axe 的假阴性要当心。** 它的 `color-contrast` 在遇到「背景无法判定」时会进 `incomplete` 而**不算违规**
+   ——报告数字会看起来比实际干净。我在 `/history` 上就撞到过:同一页一次跑出 270 条 `incomplete`
+   (旧票券卡上有个伪元素),隔几分钟又变 0。**验收时请一并看 `incomplete` 的条数,不要只看 violations。**
+   本次所有结论都用「渲染出来的计算色 + 最近的不透明祖先背景」独立算过一遍,不只依赖 axe。
 2. **axe 默认只扫首屏**。这次补扫的 12 个弹层/空状态场景里,改前有 43 条违规是主扫描永远看不到的
    (EndSummary 8 条、ClimbEditor 7 条、badges 空态 29 条)。建议把这类场景写进常规验收脚本。
 3. **8px 的英文副名**(徽章 `cardEn`、票券日期)已经到小字下限了。颜色修好之后仍偏小,
