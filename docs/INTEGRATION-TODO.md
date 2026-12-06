@@ -15,9 +15,9 @@
 
 ## 未验证项(验收报告「未覆盖」)
 - [x] Lighthouse 移动端性能 ≥ 85(2026-12-06 复测:首页 96–98 / 数据 94–99 / 徽章 99 / 历史 99 / 场次 98;详见 `docs/acceptance/2026-12-06-v3-lighthouse.md`)
-- [ ] 真机 / iOS Safari:Web Share、震动、安全区
-- [x] PWA 安装与离线(主控:桌面 Chromium 实测可安装、SW 激活、离线可开已访问页;iOS 真机待测)
-- [x] 对比度自动化检查(axe)(2026-12-06:8 条主路由 0 violations;`/calendar` `/videos` `/log` 未纳入)
+- [ ] 真机 / iOS Safari:Web Share、震动、安全区(2026-12-06 Chromium 已验证 share 文件路径、下载回退、vibrate 模式、安全区变量;WebKit 因主机缺 libgtk-4 等未能启动,真机仍需验)
+- [x] PWA 安装与离线(2026-12-06 复测:CDP installability 0 errors、manifest 4 图标 200、SW activated、离线可开 `/` `/stats` `/badges`;iOS 真机待测)
+- [x] 对比度自动化检查(axe)(2026-12-06:12 条路由 + 5 个弹层 0 violations;海报工作台 4 条已修,`98438d9`)
 
 ## 流程问题
 - [ ] 主目录(main 工作区)出现过非主控的未提交改动,涉及 `src/ui/Toast.module.css`、`src/ui/useLockBodyScroll.ts`,来源待确认,内容见 `git diff`
