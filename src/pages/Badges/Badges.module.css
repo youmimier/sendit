@@ -1,7 +1,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
+  gap: var(--sp-6);
   padding: calc(var(--safe-t) + 22px) var(--page-pad) var(--sp-6);
   overflow-x: hidden;
 }
@@ -15,9 +15,9 @@
 
 .kicker {
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: 10px;
   letter-spacing: 0.18em;
-  color: var(--c-neon);
+  color: var(--c-mute-on-dark);
 }
 
 .title {
@@ -25,89 +25,88 @@
   font-family: var(--f-cn-display);
   /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
   font-weight: 400;
-  font-size: 56px;
+  font-size: 52px;
   line-height: 0.95;
   letter-spacing: 0.02em;
-  /* 与数据页 / 首页 / 设置页统一:2px 蓝色硬阴影 */
   color: var(--c-paper);
-  text-shadow: 2px 2px 0 var(--c-blue);
 }
 
 .sub {
   margin: 0;
   font-size: 13px;
-  color: rgba(242, 238, 227, 0.65);
+  line-height: 1.65;
+  color: var(--c-mute-on-dark);
 }
 
 /* ---------- 进度卡 ---------- */
 .summary {
-  position: relative;
   padding: 16px;
-  background: var(--c-paper);
-  color: var(--c-black);
-  border: 3px solid var(--c-black);
-  box-shadow: 6px 6px 0 var(--c-neon);
-  transform: rotate(-0.7deg);
+  border-radius: var(--r-sm);
+  background: var(--c-graphite);
 }
 
 .summaryTop {
   display: flex;
   align-items: baseline;
   gap: var(--sp-2);
-  margin-bottom: var(--sp-2);
+  margin-bottom: var(--sp-3);
 }
 
 .summaryNum {
   font-family: var(--f-display);
-  font-size: 46px;
+  font-size: 40px;
   line-height: 0.9;
+  color: var(--c-paper);
 }
 
 .summaryNum small {
   font-family: var(--f-mono);
-  font-size: 14px;
+  font-size: 13px;
+  color: var(--c-mute-on-dark);
 }
 
 .summaryLabel {
   font-family: var(--f-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  opacity: 0.7;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--c-mute-on-dark);
 }
 
 .summaryBar {
-  height: 12px;
-  background: rgba(11, 11, 11, 0.12);
-  border: 2px solid var(--c-black);
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--c-black);
 }
 
 .summaryBar i {
   display: block;
   height: 100%;
-  background: var(--c-neon);
+  background: var(--c-bone);
   transition: width 0.6s ease;
 }
 
 .summaryHint {
   margin: var(--sp-3) 0 0;
   font-size: 12px;
+  line-height: 1.65;
+  color: var(--c-mute-on-dark);
 }
 
 .link {
   margin-left: 4px;
   font-family: var(--f-mono);
   font-weight: 700;
+  color: var(--c-paper);
   text-decoration: underline;
 }
 
 /* ---------- 分区 ---------- */
 .sectionHead {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   margin-bottom: var(--sp-3);
-  padding-bottom: 6px;
-  border-bottom: 2px solid rgba(242, 238, 227, 0.16);
 }
 
 .h2 {
@@ -115,62 +114,50 @@
   font-family: var(--f-cn-display);
   /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
   font-weight: 400;
-  font-size: 24px;
+  font-size: 20px;
+  line-height: 1.1;
   letter-spacing: 0.04em;
   color: var(--c-paper);
 }
 
 .count {
   font-family: var(--f-mono);
-  font-size: 11px;
-  padding: 2px 8px;
-  color: var(--c-black);
-  background: var(--c-paper);
-  border-radius: var(--r-pill);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--c-mute-on-dark);
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--sp-3);
 }
 
+/* 底色只有两种:已解锁 = 纸白,锁定 = 深灰;tier 只用右上角一个小色块 */
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  min-height: 128px;
-  padding: 12px 6px 10px;
-  background: var(--c-paper);
-  color: var(--c-black);
-  border: 3px solid var(--c-black);
-  border-radius: 2px;
-  box-shadow: 3px 3px 0 rgba(242, 238, 227, 0.28);
+  gap: 4px;
+  min-height: 138px;
+  padding: 12px 8px 10px;
+  border-radius: 4px;
   text-align: center;
   transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
 
-.card.common {
-  background: var(--c-neon);
-}
-
-.card.rare {
-  background: var(--c-blue);
-  color: var(--c-white);
-}
-
-.card.epic {
-  background: var(--c-orange);
+.unlocked {
+  background: var(--c-paper);
   color: var(--c-black);
+  border: 2px solid var(--c-black);
+  box-shadow: 2px 2px 0 var(--c-black);
 }
 
-.card.locked {
-  background: var(--c-ink);
-  color: rgba(242, 238, 227, 0.6);  /* ink 底 6.27:1 */
-  border-color: rgba(242, 238, 227, 0.22);
-  box-shadow: none;
+.locked {
+  background: var(--c-graphite);
+  color: var(--c-mute-on-dark);
+  border: 2px solid transparent;
 }
 
 .card:active {
@@ -178,68 +165,93 @@
   box-shadow: none;
 }
 
+.tierDot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.tier_common { background: var(--c-neon); }
+.tier_rare { background: var(--c-blue); }
+.tier_epic { background: var(--c-orange); }
+
+.locked .tierDot {
+  opacity: 0.4;
+}
+
 .cardIcon {
   display: grid;
   place-items: center;
+  min-height: 34px;
   margin-bottom: 2px;
 }
 
-.card.locked .cardIcon {
+.locked .cardIcon {
   opacity: 0.55;
   filter: grayscale(1);
 }
 
 .cardName {
   font-family: var(--f-cn-display);
-  font-size: 14px;
+  font-weight: 400;
+  font-size: 13px;
   line-height: 1.15;
 }
 
-/* P5(8px 小字):不再用 opacity 压暗 —— 叠在蓝/橙底上只有 3.36–3.75:1。
-   改成各底色上实测达标的实色,层级靠字号与字距维持。 */
 .cardEn {
+  max-width: 100%;
+  overflow: hidden;
   font-family: var(--f-mono);
-  font-size: 8px;
-  letter-spacing: 0.08em;
-  color: rgba(11, 11, 11, 0.72);
+  font-size: 10px;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.unlocked .cardEn,
+.unlocked .cardDate,
+.unlocked .cardProgress {
+  color: var(--c-mute-on-light);
 }
 
 .cardDate {
   margin-top: auto;
   font-family: var(--f-mono);
-  font-size: 8px;
-  color: rgba(11, 11, 11, 0.72);
+  font-size: 10px;
 }
-
-/* 蓝底:白字 0.88 → 4.92:1;橙底:黑字 0.85 → 5.37:1;锁定卡跟随 .card.locked 的纸白 0.6 → 6.27:1 */
-.card.rare .cardEn,
-.card.rare .cardDate { color: rgba(255, 255, 255, 0.88); }
-.card.epic .cardEn,
-.card.epic .cardDate { color: rgba(11, 11, 11, 0.85); }
-.card.locked .cardEn,
-.card.locked .cardDate { color: inherit; }
 
 .cardBar {
   display: block;
   width: 100%;
-  height: 6px;
+  height: 4px;
   margin-top: auto;
-  background: rgba(242, 238, 227, 0.14);
-  border: 1px solid rgba(242, 238, 227, 0.22);
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--c-black);
 }
 
 .cardBar i {
   display: block;
   height: 100%;
-  background: var(--c-neon);
+  background: var(--c-bone);
+}
+
+.cardProgress {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
 }
 
 .placeholder {
   margin: 0;
   padding: var(--sp-4);
-  border: 2px dashed rgba(242, 238, 227, 0.3);
-  color: rgba(242, 238, 227, 0.55);
+  border: 1px dashed var(--c-graphite);
+  border-radius: var(--r-sm);
+  color: var(--c-mute-on-dark);
   font-size: 13px;
 }
 
@@ -275,8 +287,7 @@
   padding: var(--sp-5) var(--sp-4) calc(var(--sp-5) + var(--safe-b));
   background: var(--c-paper);
   color: var(--c-black);
-  border-top: 3px solid var(--c-black);
-  border-radius: 18px 18px 0 0;
+  border-radius: 16px 16px 0 0;
   animation: rise 0.25s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 
@@ -309,29 +320,16 @@
   place-items: center;
   width: 84px;
   height: 84px;
-  border: 3px solid var(--c-black);
   border-radius: var(--r-pill);
   margin: var(--sp-2) 0;
-}
-
-.icon_common {
-  background: var(--c-neon);
-  color: var(--c-black);
-}
-
-.icon_rare {
-  background: var(--c-blue);
-  color: var(--c-white);
-}
-
-.icon_epic {
-  background: var(--c-orange);
-  color: var(--c-black);
+  background: var(--c-graphite);
+  color: var(--c-paper);
 }
 
 .sheetName {
   margin: 0;
   font-family: var(--f-cn-display);
+  font-weight: 400;
   font-size: 30px;
   line-height: 1.1;
 }
@@ -340,10 +338,13 @@
   font-family: var(--f-mono);
   font-size: 10px;
   letter-spacing: 0.18em;
-  opacity: 0.6;
+  color: var(--c-mute-on-light);
 }
 
 .tierTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-top: 2px;
   padding: 2px 10px;
   font-family: var(--f-mono);
@@ -352,10 +353,14 @@
   border-radius: var(--r-pill);
 }
 
+.tierTag .tierDot {
+  position: static;
+}
+
 .sheetDesc {
   margin: var(--sp-3) 0 var(--sp-2);
   font-size: 14px;
-  line-height: 1.55;
+  line-height: 1.65;
   text-align: center;
 }
 
@@ -369,21 +374,22 @@
 
 .sheetBar {
   width: 100%;
-  height: 12px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
   background: rgba(11, 11, 11, 0.1);
-  border: 2px solid var(--c-black);
 }
 
 .sheetBar i {
   display: block;
   height: 100%;
-  background: var(--c-neon);
+  background: var(--c-graphite);
 }
 
 .sheetProgressText {
   font-family: var(--f-mono);
   font-size: 11px;
-  opacity: 0.75;
+  color: var(--c-mute-on-light);
 }
 
 .previewBtn {
