@@ -145,7 +145,7 @@ export function PosterSheet({ open, onClose, data, heading = '生成海报' }: P
 
   const content = (
     <div className={p.root} role="dialog" aria-modal="true" aria-label="生成海报">
-      <header className={p.head}>
+      <div className={p.head}>
         <button type="button" className={p.iconBtn} onClick={onClose} aria-label="关闭">
           ✕
         </button>
@@ -154,7 +154,7 @@ export function PosterSheet({ open, onClose, data, heading = '生成海报' }: P
           <span>{meta.name} · 1080×1920</span>
         </div>
         <span className={p.headSpacer} />
-      </header>
+      </div>
 
       <div className={p.stage} ref={stageRef}>
         <div className={p.stageBox} style={{ width: 1080 * scale, height: 1920 * scale }}>

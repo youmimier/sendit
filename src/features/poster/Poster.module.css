@@ -366,7 +366,7 @@
   font-family: var(--f-mono);
   font-size: 21px;
   letter-spacing: 0.14em;
-  opacity: 0.8;
+  color: var(--c-paper);
   border-bottom: 3px solid rgba(242, 238, 227, 0.45);
   padding-bottom: 6px;
 }
@@ -567,7 +567,7 @@
   font-family: var(--f-mono);
   font-size: 18px;
   letter-spacing: 0.1em;
-  opacity: 0.55;
+  color: var(--c-mute-on-light);
 }
 .t3BarcodeWrap {
   margin-top: 4px;

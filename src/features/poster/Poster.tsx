@@ -60,12 +60,12 @@ function StickerTemplate({ data, nickname }: { data: PosterData; nickname: strin
     <div className={cx(p.canvas, p.t1)}>
       <div className={p.t1Noise} aria-hidden="true" />
 
-      <header className={p.t1Top}>
+      <div className={p.t1Top}>
         <span className={p.t1Brand}>
           SEND IT.<em>岩记</em>
         </span>
         <span className={p.t1Stamp}>{data.stamp}</span>
-      </header>
+      </div>
 
       <div className={p.t1Head}>
         <span>{w0}</span>
@@ -118,10 +118,10 @@ function StickerTemplate({ data, nickname }: { data: PosterData; nickname: strin
         <span className={p.t1TitleEn}>{data.title.en}</span>
       </div>
 
-      <footer className={p.t1Foot}>
+      <div className={p.t1Foot}>
         <span className={p.t1Name}>BY {nickname}</span>
         <span className={p.t1Mark}>SEND IT. 岩记 · 月度战报</span>
-      </footer>
+      </div>
     </div>
   );
 }
@@ -147,7 +147,7 @@ function CatalogTemplate({ data, nickname }: { data: PosterData; nickname: strin
     <div className={cx(p.canvas, p.t2)}>
       <div className={p.t2Halftone} aria-hidden="true" />
 
-      <header className={p.t2Top}>
+      <div className={p.t2Top}>
         <div>
           <div className={p.t2Mast}>SEND IT.</div>
           <div className={p.t2MastCn}>岩记 · 月度档案</div>
@@ -156,7 +156,7 @@ function CatalogTemplate({ data, nickname }: { data: PosterData; nickname: strin
           VOL. {data.stamp.replace(/\s/g, '')}
           <em>NO. {serial}</em>
         </div>
-      </header>
+      </div>
 
       <div className={p.t2Rule} />
       <div className={p.t2Head}>{data.headline}</div>
@@ -200,13 +200,13 @@ function CatalogTemplate({ data, nickname }: { data: PosterData; nickname: strin
         <b>{nickname}</b>
       </div>
 
-      <footer className={p.t2Foot}>
+      <div className={p.t2Foot}>
         <Barcode seed={data.slug} height={74} bars={36} />
         <div className={p.t2FootText}>
           <span>SEND IT. 岩记 · 每月一册</span>
           <span>PRINTED LOCALLY · NO SIGNAL REQUIRED</span>
         </div>
-      </footer>
+      </div>
     </div>
   );
 }
@@ -268,10 +268,10 @@ function TicketTemplate({ data, nickname }: { data: PosterData; nickname: string
   const serial = (hash(`${data.slug}-t`) % 90000) + 10000;
   return (
     <div className={cx(p.canvas, p.t3)}>
-      <header className={p.t3Top}>
+      <div className={p.t3Top}>
         <span>SEND IT. 岩记</span>
         <span>BOULDER TICKET</span>
-      </header>
+      </div>
 
       <div className={p.t3TicketWrap}>
         <div className={p.t3Ticket}>
@@ -339,10 +339,10 @@ function TicketTemplate({ data, nickname }: { data: PosterData; nickname: string
         </div>
       </div>
 
-      <footer className={p.t3Foot}>
+      <div className={p.t3Foot}>
         <span>SEND IT. 岩记 · SCORE TICKET</span>
         <span>{data.stamp}</span>
-      </footer>
+      </div>
     </div>
   );
 }
@@ -359,6 +359,8 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster(
       className={cx(p.canvasFrame, className)}
       style={{ width: POSTER_W, height: POSTER_H }}
       data-poster-template={template}
+      role="img"
+      aria-label="海报预览"
     >
       {template === 'sticker' && <StickerTemplate data={data} nickname={nickname} />}
       {template === 'catalog' && <CatalogTemplate data={data} nickname={nickname} />}
