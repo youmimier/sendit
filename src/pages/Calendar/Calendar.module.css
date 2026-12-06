@@ -45,7 +45,7 @@
   margin: 0;
   font-size: 13px;
   line-height: 1.6;
-  color: rgba(242, 238, 227, 0.65);
+  color: var(--c-mute-on-dark);
 }
 
 /* ---------- 月视图 ---------- */
@@ -113,7 +113,7 @@
   font-family: var(--f-mono);
   font-size: 11px;
   letter-spacing: 0.14em;
-  color: rgba(242, 238, 227, 0.6);
+  color: var(--c-mute-on-dark);
 }
 
 .backToday {
@@ -149,16 +149,24 @@
   font-family: var(--f-mono);
   font-size: 10px;
   letter-spacing: 0.04em;
-  color: rgba(242, 238, 227, 0.7);
+  color: var(--c-mute-on-dark);
 }
 
 .lgSet,
 .lgTear,
-.lgClimb {
+.lgClimb,
+.lgFuture {
   display: inline-block;
   width: 16px;
   height: 16px;
   flex: 0 0 auto;
+}
+
+/* 未来日期的下划线标记,和图例里这一条是同一个东西 */
+.lgFuture {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--c-mute-on-dark);
 }
 
 .lgSet {
@@ -193,7 +201,7 @@
   margin: 0 4px;
   font-size: 12px;
   line-height: 1.6;
-  color: rgba(242, 238, 227, 0.5);
+  color: var(--c-mute-on-dark);
   text-align: center;
 }
 
@@ -217,7 +225,7 @@
   font-family: var(--f-mono);
   font-size: 10px;
   letter-spacing: 0.18em;
-  color: rgba(242, 238, 227, 0.55);
+  color: var(--c-mute-on-dark);
 }
 
 .h2 {
@@ -232,7 +240,7 @@
 .sectionMeta {
   font-family: var(--f-mono);
   font-size: 10px;
-  color: rgba(242, 238, 227, 0.55);
+  color: var(--c-mute-on-dark);
   flex: 0 0 auto;
 }
 
@@ -257,7 +265,7 @@
   margin: 0;
   font-size: 13px;
   line-height: 1.6;
-  color: rgba(242, 238, 227, 0.7);
+  color: var(--c-mute-on-dark);
 }
 
 .cards {
@@ -277,7 +285,7 @@
   font-family: var(--f-mono);
   font-size: 11px;
   letter-spacing: 0.06em;
-  color: rgba(242, 238, 227, 0.55);
+  color: var(--c-mute-on-dark);
   cursor: pointer;
   list-style: none;
 }
@@ -333,7 +341,7 @@
   padding: 0 var(--sp-2);
   border: 0;
   background: transparent;
-  color: rgba(242, 238, 227, 0.75);
+  color: var(--c-mute-on-dark);
   font: inherit;
   text-align: left;
 }
@@ -351,7 +359,7 @@
 .deadGym {
   font-family: var(--f-mono);
   font-size: 10px;
-  color: rgba(242, 238, 227, 0.45);
+  color: var(--c-mute-on-dark);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -361,7 +369,7 @@
   margin-left: auto;
   font-family: var(--f-mono);
   font-size: 10px;
-  color: rgba(242, 238, 227, 0.45);
+  color: var(--c-mute-on-dark);
   flex: 0 0 auto;
 }
 
@@ -389,19 +397,19 @@
 }
 
 .archive .sectionKicker {
-  color: rgba(11, 11, 11, 0.5);
+  color: var(--c-mute-on-light);
 }
 
 .archiveCount {
   font-family: var(--f-mono);
   font-size: 10px;
-  color: rgba(11, 11, 11, 0.5);
+  color: var(--c-mute-on-light);
 }
 
 .archiveEmpty {
   margin: 0;
   font-size: 13px;
-  color: rgba(11, 11, 11, 0.55);
+  color: var(--c-mute-on-light);
 }
 
 .monthChips {
@@ -448,7 +456,7 @@
   font-family: var(--f-mono);
   font-size: 10px;
   letter-spacing: 0.06em;
-  color: rgba(242, 238, 227, 0.4);
+  color: var(--c-mute-on-dark);
 }
 
 /* ---------- 某天详情 ---------- */
@@ -468,7 +476,7 @@
   font-family: var(--f-mono);
   font-size: 10px;
   letter-spacing: 0.1em;
-  color: var(--c-grey);
+  color: var(--c-mute-on-light);
 }
 
 .dayRow {
@@ -524,5 +532,5 @@
 .dayEmpty {
   margin: 0;
   font-size: 13px;
-  color: var(--c-grey);
+  color: var(--c-mute-on-light);
 }

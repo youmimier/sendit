@@ -14,7 +14,7 @@
   font-family: var(--f-mono);
   font-size: 10px;
   letter-spacing: 0.08em;
-  color: rgba(242, 238, 227, 0.5);
+  color: var(--c-mute-on-dark);
   text-align: center;
 }
 
@@ -71,15 +71,29 @@
   font-size: 12px;
   line-height: 1;
   font-weight: 700;
-  color: rgba(242, 238, 227, 0.42);
+  color: var(--c-mute-on-dark);
 }
 
 .cell.live .num {
   color: var(--c-black);
 }
 
-.future .num {
-  opacity: 0.5;
+/*
+ * 未来:用一圈点线表示,不把字调淡。
+ * 之前这里叠了 opacity: .5,字被压到 1.83:1,15–31 号基本读不出来。
+ * 现在三种状态靠"线型"区分:没框=已过、荧光虚线=今天、灰点线=未来。
+ */
+.future::after {
+  content: '';
+  position: absolute;
+  left: 32%;
+  right: 32%;
+  bottom: 5px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--c-mute-on-dark);
+  opacity: 0.6;
+  pointer-events: none;
 }
 
 /* 我去爬过:纸白方块 */
