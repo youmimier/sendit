@@ -84,8 +84,10 @@
   font-size: clamp(52px, 17vw, 84px);
   line-height: 0.95;
   letter-spacing: 0.02em;
-  /* 大字 AA 门槛是 3:1;原来的 rgba(11,11,11,.32) 只有 2.1:1 */
-  color: var(--c-mute-on-light);
+  /* 主控定的例外:这是 52–84px 的占位大字,WCAG 大字门槛是 3:1,
+     .5 的墨色 = 4.33:1 —— 达标,又不至于像 --c-mute-on-light(5.76)那样
+     把「还没有评分」的空态做成整张卡上最重的字。 */
+  color: rgba(11, 11, 11, 0.5);
   text-shadow: 4px 4px 0 rgba(141, 184, 0, 0.22);
 }
 

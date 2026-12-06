@@ -32,7 +32,7 @@ python3 /tmp/audit/t4-contrast.py out.json http://127.0.0.1:5105
 
 | 文件 · 选择器(原行号) | 原来 | 现在 | 对比度 |
 |---|---|---|---|
-| `insights/RatingBoard.module.css` `.numberAlt` (87) | `rgba(11,11,11,.32)` | `--c-mute-on-light` | 2.1 → 5.76 |
+| `insights/RatingBoard.module.css` `.numberAlt` (87) | `rgba(11,11,11,.32)` | `rgba(11,11,11,.5)`(**主控 2026-12-06 定的例外**) | 2.1 → 4.33(52–84px 占位大字,大字门槛 3:1 达标) |
 | `report/cards.module.css` `.badgeGhost` (400) | `rgba(242,238,227,.26)` | `--c-mute-on-dark` | 2.2 → 6.13 |
 | `Badges/Badges.module.css` `.card.locked` (171) | `rgba(242,238,227,.45)` | `--c-mute-on-dark` | 4.04 → 6.13 |
 | `Badges/Badges.module.css` `.footnote` (240) | `rgba(242,238,227,.4)` | `--c-mute-on-dark` | 3.42 → 6.66 |
@@ -156,21 +156,25 @@ python3 /tmp/audit/t4-contrast.py out.json http://127.0.0.1:5105
 
 ## 5. 刻意保留的低对比 / 没修的(诚实写)
 
-1. **`/log` 收工小结的 `.kicker`「THAT'S A WRAP」:橙字压纸白,2.68:1。** 唯一没有消掉的 axe 条目。
+1. **`/insights` 的 `.numberAlt`「还不够」是全站唯一的 `rgba` 例外值。**
+   52–84px 占位大字,WCAG 大字门槛 3:1,`rgba(11,11,11,.5)` = 4.33:1 达标。
+   之前试过 `--c-mute-on-light`(5.76),效果是「还没有评分」的空态变成整张卡上最重的字 —— 主控
+   (2026-12-06)定了保留 4.33 这版。**如果哪天想让所有文字都走 token,这一处是唯一需要「大字专用浅档」的地方。**
+2. **`/log` 收工小结的 `.kicker`「THAT'S A WRAP」:橙字压纸白,2.68:1。** 唯一没有消掉的 axe 条目。
    它是强调色不是灰档,`--c-orange` 在纸白上怎么排都只有 2.68,改成灰/黑会丢掉这处撞色记忆点。
    **需要主控定一个「深橙」档**(类似已有的 `--c-neon-dark`)。建议 `#b03a00`:纸白上 **5.24:1**,
    深到能当文字色,又还是橙。定了我一行就能收掉(`EndSummary.module.css` `.kicker` 与 `NumberStat`
    `tone="orange"` 的 30px 数字都受益)。**本窗口按约束没有自己加 token。**
-2. **深底上 `alpha ≥ 0.5` 的 rgba 文字保持原样**(`Stats:40/63/267`、`Home:50/124/300/331/396/551/622/642`、
+3. **深底上 `alpha ≥ 0.5` 的 rgba 文字保持原样**(`Stats:40/63/267`、`Home:50/124/300/331/396/551/622/642`、
    `Badges:39/243`、`Insights:38/62/143/175/198`、`Settings:32/65/208`、`SessionDetail:65`,共 23 处)。
    按公式算全部 ≥4.75:1(`.5` 压在 `--c-black` 上 4.75、压在纸白上 5.7+),axe 也不报。
    任务书只把 0.4–0.45(深底)/ 0.5–0.55(浅底)判为不达标,这些不在其中;`rgba` 造灰的彻底清理属于 T6。
-3. **禁用态 / 装饰**:`.row:disabled { opacity: .42 }`、`.card.locked .cardIcon { opacity: .55 + grayscale }`
+4. **禁用态 / 装饰**:`.row:disabled { opacity: .42 }`、`.card.locked .cardIcon { opacity: .55 + grayscale }`
    保留低对比 —— 这是「不可用」的语义,不是可读性问题。所有 `border` / `background` / `text-shadow` /
    `-webkit-text-stroke` 的 rgba 一律没动(不是文字色)。
-4. **`/report` 的徽章空态**:`.badgeGhost` 三个图标是 `aria-hidden` 装饰,现在给到 6.13:1 是「刚好可见」,
+5. **`/report` 的徽章空态**:`.badgeGhost` 三个图标是 `aria-hidden` 装饰,现在给到 6.13:1 是「刚好可见」,
    比原来 2.2:1 清楚但不会抢过旁边的正文。已导出对照(见 §6),观感没崩。
-5. **`ui/NumberStat` 的 `.suffix`**:`opacity: .65` + `color: var(--c-paper)`,在纸白底上会隐形。
+6. **`ui/NumberStat` 的 `.suffix`**:`opacity: .65` + `color: var(--c-paper)`,在纸白底上会隐形。
    目前 `EndSummary` 不传 `suffix`,展示页在深底,所以还没暴露。**留给 T6 一起改**。
 
 ## 6. 截图 / 导出对比
