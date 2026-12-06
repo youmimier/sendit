@@ -101,9 +101,10 @@ export default function Heatmap({ cells, showWeekdays = true, onPickDay, maxDist
               data-has={c.count > 0 ? '1' : '0'}
               {...(onPickDay && c.count > 0
                 ? {
+                    // 只有可点的格子才配 role/名字:纯 <span> 上的 aria-label 读屏不认(axe aria-prohibited-attr)。
+                    // 没记录的日子不给名字 —— 网格本身有汇总标签,给 63 个空格子挨个起名只会更吵。
                     role: 'button',
                     tabIndex: 0,
-                    // aria-label 只能挂在有 role 的元素上;空格子视为装饰,统一 aria-hidden
                     'aria-label': `${c.date} ${c.count} 条线路,查看这天`,
                     onKeyDown: (e: KeyboardEvent) => {
                       if (e.key === 'Enter' || e.key === ' ') {
