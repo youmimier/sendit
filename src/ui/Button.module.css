@@ -21,14 +21,14 @@
   line-height: 1;
   text-transform: uppercase;
   text-align: center;
-  box-shadow: 4px 4px 0 var(--btn-sh);
+  box-shadow: 3px 3px 0 var(--btn-sh);
   transition: transform 60ms linear, box-shadow 60ms linear;
   user-select: none;
   -webkit-user-select: none;
 }
 
 .btn:active:not(:disabled) {
-  transform: translate(4px, 4px);
+  transform: translate(3px, 3px);
   box-shadow: 0 0 0 var(--btn-sh);
 }
 

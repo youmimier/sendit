@@ -1,17 +1,17 @@
+/* V3:静态区块靠底色区分,不再默认套描边与硬阴影;只有可点卡片保留轻量边与影。 */
 .card {
   position: relative;
-  border: 3px solid var(--c-black);
+  border: 0;
   border-radius: var(--r-sm);
-  box-shadow: var(--shadow-hard);
   transform: rotate(var(--card-rot, 0deg));
   color: var(--c-black);
 }
 
 .paper { background: var(--c-paper); }
-.black { background: var(--c-ink); color: var(--c-paper); border-color: var(--c-paper); box-shadow: 4px 4px 0 var(--c-neon); }
+.black { background: var(--c-graphite); color: var(--c-paper); }
 .neon { background: var(--c-neon); color: var(--c-black); }
 .orange { background: var(--c-orange); color: var(--c-black); }
-.blue { background: var(--c-blue); color: var(--c-white); border-color: var(--c-black); }
+.blue { background: var(--c-blue); color: var(--c-white); }
 
 .pad-none { padding: 0; }
 .pad-sm { padding: var(--sp-3); }
@@ -19,11 +19,17 @@
 
 .clickable {
   cursor: pointer;
+  border: 2px solid var(--c-black);
+  box-shadow: 2px 2px 0 var(--c-black);
   transition: transform 70ms linear, box-shadow 70ms linear;
   user-select: none;
 }
+.black.clickable {
+  border-color: var(--c-paper);
+  box-shadow: 2px 2px 0 var(--c-neon);
+}
 .clickable:active {
-  transform: rotate(var(--card-rot, 0deg)) translate(4px, 4px);
+  transform: rotate(var(--card-rot, 0deg)) translate(2px, 2px);
   box-shadow: 0 0 0 var(--c-black);
 }
 .black.clickable:active { box-shadow: 0 0 0 var(--c-neon); }

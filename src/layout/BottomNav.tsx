@@ -34,10 +34,10 @@ const StatsIcon = (
   </svg>
 );
 
-const ClipIcon = (
+const BadgeIcon = (
   <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-    <rect x="3" y="5" width="18" height="14" {...stroke} />
-    <path d="m10 9.5 5 2.5-5 2.5Z" {...stroke} />
+    <circle cx="12" cy="9" r="6" {...stroke} />
+    <path d="m8.5 14-1.5 7 5-2.6 5 2.6-1.5-7" {...stroke} />
   </svg>
 );
 
@@ -45,8 +45,8 @@ const items: Item[] = [
   { to: '/', label: '首页', icon: HomeIcon, end: true },
   { to: '/history', label: '历史', icon: HistoryIcon, also: ['/calendar', '/session/'] },
   { to: '/log', label: '记录', icon: null },
-  { to: '/stats', label: '数据', icon: StatsIcon, also: ['/badges', '/insights'] },
-  { to: '/videos', label: '相册', icon: ClipIcon },
+  { to: '/stats', label: '数据', icon: StatsIcon, also: ['/insights', '/report/'] },
+  { to: '/badges', label: '徽章', icon: BadgeIcon },
 ];
 
 /** 底部导航:5 项,中间「＋」凸起大按钮;进行中时变橙并显示「记录中」。 */

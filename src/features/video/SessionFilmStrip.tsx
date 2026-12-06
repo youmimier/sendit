@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { Session } from '@/types';
 import { useStore } from '@/store';
 import { gradeLabel } from '@/lib/grades';
@@ -31,6 +32,7 @@ export default function SessionFilmStrip({ session }: { session: Session }) {
       <div className={s.head}>
         <h2 className={s.title}>视频</h2>
         <span className={s.hint}>{videosReady ? (clips.length ? `${clips.length} 段 · 只在这台手机上` : '只在这台手机上') : '翻相册中…'}</span>
+        <Link to="/videos" className={s.allLink}>全部视频 →</Link>
       </div>
       <div className={s.strip}>
         {clips.map((c, i) => {
