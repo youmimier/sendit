@@ -41,11 +41,8 @@
 /* ---------- 进度卡 ---------- */
 .summary {
   padding: 16px;
-  border: 2px solid var(--c-black);
   border-radius: var(--r-sm);
-  background: var(--c-neon);
-  color: var(--c-black);
-  box-shadow: var(--shadow-hard);
+  background: var(--c-graphite);
 }
 
 .summaryTop {
@@ -59,20 +56,20 @@
   font-family: var(--f-display);
   font-size: 40px;
   line-height: 0.9;
-  color: var(--c-black);
+  color: var(--c-paper);
 }
 
 .summaryNum small {
   font-family: var(--f-mono);
   font-size: 13px;
-  color: var(--c-mute-on-light);
+  color: var(--c-mute-on-dark);
 }
 
 .summaryLabel {
   font-family: var(--f-mono);
   font-size: 10px;
   letter-spacing: 0.12em;
-  color: var(--c-mute-on-light);
+  color: var(--c-mute-on-dark);
 }
 
 .summaryBar {
@@ -85,7 +82,7 @@
 .summaryBar i {
   display: block;
   height: 100%;
-  background: var(--c-paper);
+  background: var(--c-bone);
   transition: width 0.6s ease;
 }
 
@@ -93,14 +90,14 @@
   margin: var(--sp-3) 0 0;
   font-size: 12px;
   line-height: 1.65;
-  color: var(--c-mute-on-light);
+  color: var(--c-mute-on-dark);
 }
 
 .link {
   margin-left: 4px;
   font-family: var(--f-mono);
   font-weight: 700;
-  color: var(--c-black);
+  color: var(--c-paper);
   text-decoration: underline;
 }
 
@@ -143,7 +140,7 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  min-height: 138px;
+  min-height: 130px;
   padding: 12px 8px 10px;
   border-radius: 4px;
   text-align: center;
@@ -162,6 +159,23 @@
   color: var(--c-mute-on-dark);
   border: 2px solid transparent;
 }
+
+/* R3 第二轮:已解锁按档位整卡分色,未解锁保持深灰 */
+.tierBg_common { background: var(--c-neon); color: var(--c-black); }
+.tierBg_rare { background: var(--c-blue); color: var(--c-white); }
+.tierBg_epic { background: var(--c-orange); color: var(--c-black); }
+
+.unlocked .tierDot { display: none; }
+
+.card.tierBg_common .cardEn,
+.card.tierBg_common .cardDate,
+.card.tierBg_common .cardProgress { color: var(--c-mute-on-light); }
+.card.tierBg_rare .cardEn,
+.card.tierBg_rare .cardDate,
+.card.tierBg_rare .cardProgress { color: var(--c-paper); }
+.card.tierBg_epic .cardEn,
+.card.tierBg_epic .cardDate,
+.card.tierBg_epic .cardProgress { color: var(--c-black); }
 
 .card:active {
   transform: translate(2px, 2px);

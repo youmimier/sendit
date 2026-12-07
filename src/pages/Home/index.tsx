@@ -71,7 +71,9 @@ export default function HomePage() {
           </Link>
         </div>
         <h1 className={s.brand}>
-          SEND IT<span className={s.brandDot}>.</span>
+          SEND
+          <br />
+          IT<span className={s.brandDot}>.</span>
         </h1>
       </header>
 
