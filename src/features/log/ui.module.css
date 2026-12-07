@@ -104,7 +104,8 @@
   left: 50%;
   transform: translateX(-50%);
   width: min(calc(100% - 32px), 420px);
-  z-index: 850;
+  /* 高于徽章解锁层(960):撤销是本页的安全网,徽章弹出来时也必须点得到 */
+  z-index: 970;
   display: flex;
   align-items: center;
   gap: 10px;

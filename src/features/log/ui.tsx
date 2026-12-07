@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { ClimbResult, Grade, HoldColor } from '@/types';
 import { GRADES, gradeColor, gradeLabel, gradeTextColor, gradeTier } from '@/lib/grades';
 import Chip from '@/ui/Chip';
@@ -181,6 +182,7 @@ export function UndoToast({
   actionLabel = '撤销',
   onAction,
   bottom,
+  top,
   extra,
   secondaryLabel,
   onSecondary,
@@ -188,14 +190,18 @@ export function UndoToast({
   message: string;
   actionLabel?: string;
   onAction: () => void;
-  bottom: string;
+  /** 默认贴在底部;徽章解锁层打开时改用 top,避免盖住徽章内容 */
+  bottom?: string;
+  top?: string;
   extra?: string;
   /** 次级动作(比如「+ 拍下」),排在撤销左边 */
   secondaryLabel?: string;
   onSecondary?: () => void;
 }) {
-  return (
-    <div className={s.toast} style={{ bottom }} role="status">
+  // portal 到 body:AppShell 的 <main> 是 z-index:1 的堆叠上下文,
+  // 留在页面里再怎么调 z-index 也压不过 body 级的徽章解锁层(960)。
+  const node = (
+    <div className={s.toast} style={top ? { top } : { bottom }} role="status">
       <span className={s.toastText}>
         {message}
         {extra ? <em className={s.toastExtra}>{extra}</em> : null}
@@ -210,4 +216,5 @@ export function UndoToast({
       </button>
     </div>
   );
+  return typeof document === 'undefined' ? node : createPortal(node, document.body);
 }
