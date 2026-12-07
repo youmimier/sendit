@@ -116,3 +116,16 @@
   display: grid; place-items: center;
   font-family: var(--f-display); font-size: 22px; color: var(--c-orange);
 }
+
+/* 提交瞬间的一记反馈:按钮短促反色,不做 loading 遮挡,不拖慢连续记录 */
+.submitPulse {
+  animation: submit-pulse 320ms ease-out both;
+}
+@keyframes submit-pulse {
+  0% { transform: translate(0, 0); }
+  35% { transform: translate(2px, 2px); filter: brightness(1.15); }
+  100% { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .submitPulse { animation: none; }
+}
