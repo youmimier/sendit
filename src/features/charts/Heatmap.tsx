@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type MouseEvent } from 'react';
 import type { HeatCell } from '@/lib/stats';
 import { parseDate, toDateStr } from '@/lib/date';
 import ChartEmpty from './ChartEmpty';
@@ -10,8 +10,8 @@ export interface HeatmapProps {
   showWeekdays?: boolean;
   /**
    * 点中「有记录的某天」时回调。不传 = 纯展示,格子不可点。
-   * 单格只有 ~25px 宽,达不到 44px,所以命中走"离手指最近的有记录日",
-   * 在 maxDistancePx 之内都算点中(默认 28px),空白日不响应。
+   * 格子现在是 44×44,直接点在格子上就行;命中仍按"离手指最近的有记录日"算,
+   * maxDistancePx 默认 34(44px 格子的对角半径约 31px,留一点余量),空白日不响应。
    */
   onPickDay?: (date: string) => void;
   maxDistancePx?: number;
@@ -32,8 +32,15 @@ function levelOf(count: number): number {
  * 热力日历:近 N 周,每格是一个"岩点",亮度 = 当天线路条数。
  * 列 = 周(周一起),行 = 星期。
  */
-export default function Heatmap({ cells, showWeekdays = true, onPickDay, maxDistancePx = 28 }: HeatmapProps) {
+export default function Heatmap({ cells, showWeekdays = true, onPickDay, maxDistancePx = 34 }: HeatmapProps) {
   const gridRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // 格子 44px 后 12 周放不进 375 宽,改成横向滚动:默认滚到最右边(最近的日子)
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [cells.length]);
 
   /** 手指坐标 → 最近的「有记录」格子的日期;太远则返回 null */
   const pickAt = (clientX: number, clientY: number): string | null => {
@@ -64,30 +71,28 @@ export default function Heatmap({ cells, showWeekdays = true, onPickDay, maxDist
   const total = offset + cells.length;
   const weeks = Math.ceil(total / 7);
   const today = toDateStr();
-  const cols = showWeekdays ? 2 : 1;
 
   return (
     <div className={styles.wrap}>
-      <div
-        ref={gridRef}
-        className={`${styles.grid} ${onPickDay ? styles.pickable : ''}`}
-        onClick={onClick}
-        style={{
-          gridTemplateColumns: showWeekdays ? `12px repeat(${weeks}, 1fr)` : `repeat(${weeks}, 1fr)`,
-        }}
-        role={onPickDay ? 'group' : 'img'}
-        aria-label={`最近 ${weeks} 周的攀岩热力图,共 ${cells.reduce((n, c) => n + c.count, 0)} 条线路`}
-      >
-        {showWeekdays &&
-          [0, 2, 4].map((d) => (
-            <span
-              key={`wd${d}`}
-              className={styles.weekday}
-              style={{ gridColumn: 1, gridRow: d + 1 }}
-            >
-              {WD[d]}
-            </span>
-          ))}
+      {/* 格子 44px 后 12 周超出屏宽:横向滑动看历史。
+          星期标签放在滚动区外面,不跟着滚,也不会被裁掉。 */}
+      <div className={styles.body}>
+        {showWeekdays && (
+          <div className={styles.weekdays} aria-hidden="true">
+            {Array.from({ length: 7 }, (_, d) => (
+              <span key={d} className={styles.weekday}>{d % 2 === 0 ? WD[d] : ''}</span>
+            ))}
+          </div>
+        )}
+        <div ref={scrollRef} className={`${styles.scroller} no-scrollbar`}>
+          <div
+            ref={gridRef}
+            className={`${styles.grid} ${onPickDay ? styles.pickable : ''}`}
+            onClick={onClick}
+            style={{ gridTemplateColumns: `repeat(${weeks}, 44px)` }}
+            role={onPickDay ? 'group' : 'img'}
+            aria-label={`最近 ${weeks} 周的攀岩热力图,共 ${cells.reduce((n, c) => n + c.count, 0)} 条线路`}
+          >
         {cells.map((c, i) => {
           const pos = offset + i;
           const week = Math.floor(pos / 7);
@@ -114,11 +119,13 @@ export default function Heatmap({ cells, showWeekdays = true, onPickDay, maxDist
                     },
                   }
                 : { 'aria-hidden': true })}
-              style={{ gridColumn: week + cols, gridRow: dow + 1 }}
+              style={{ gridColumn: week + 1, gridRow: dow + 1 }}
               title={`${c.date} · ${c.count} 条`}
             />
           );
         })}
+          </div>
+        </div>
       </div>
       <div className={styles.legend} aria-hidden="true">
         <span className={styles.legendLabel}>少</span>
