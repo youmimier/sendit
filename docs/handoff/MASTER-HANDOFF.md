@@ -53,6 +53,7 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 
 ## 6. 工作纪律(必须遵守,都是踩过坑的)
 - **派工前**:`git fetch`、`git ls-remote --heads origin` 查有没有同名分支;**还要查本地 worktree**(`git worktree list`),别让两个窗口各做一遍同一个任务。
+- **只删自己建的 worktree。** 2026-12-07 03:05–03:30 之间,worktree 清单里 `badge-overlay`、`r3a`、`review-badge`、`split` 四个目录凭空消失,`sendit-w4` 被删后重建,查不出是谁。删别人的目录会把里面**没推的改动**一起删掉,且事后无法追溯。要清理别人的先发消息问;删自己的之前先 `push` 分支。
 - 任务书写进仓库(`docs/briefs/`),消息里只给路径和要点;**要求先回"收到,开始"**;窗口只推自己的分支、**不合并、不推 main/v2-dev**、用自己的独立 worktree(不占 `/home/h-youmimier/code/sendit`)。
 - **验收不信自述**:自己跑 `tsc --noEmit`、`vitest run`、`vite build`,并在 375×812 真实浏览器里复现关键行为;视觉用 `visual-verify.py`;实施者不给自己验收。
 - 验收用 `/tmp` worktree + `vite preview --port <空闲端口> --host 127.0.0.1 --bypass-lock`;清理进程用 `fuser -k <端口>/tcp`,**不要用 `pkill -f`**(会匹配到自己的 shell 把命令带死)。
