@@ -9,7 +9,8 @@
 4. 查 **R3-D**(见 §2)有没有推出 `fix/badge-overlay`,有就验收。
 
 ## 1. 当前线上状态
-- `origin/main` = `a33dec2`,已推。GitHub Actions(pages.yml)那次部署我离开时**还在 in_progress**,需要确认它 success:`gh run list --workflow=pages.yml --limit 3`。
+- **2026-12-07 03:19 更新(新主控 sendit-21)**:`origin/main` = `59d9fb3`,含 R3-D 与 `fix/v2-code-split`(html-to-image 动态 import,主包 489 kB、无 chunk 警告)。Pages 部署 run `47741590796` **success**,线上 `assets/index-BeYUPrKa.js` 已含 `NEW BADGES` 文案,即 R3-D 已上线(用 `curl` 核对 bundle 字符串;hash 与本地不同是因为 `BASE_PATH` 注入)。**Cloudflare workers.dev 入口仓库里没有自动化 workflow,是否同步需人工确认**(主控网络打不开该域名)。
+- 以下为旧记录:`origin/main` 原为 `a33dec2`。
 - 线上两个入口:`https://youmimier.github.io/sendit/`(国内可直接访问,主入口)和 `https://sendit.youmimi060917.workers.dev`(Cloudflare,国内需代理)。
 - `main` 已包含:R2 导入安全、R3-A 视觉修复两轮、R3-B 记录流、复验脚本、R1 三份审查中的两份报告。
 - **`main` 不含 R3-D**(徽章层修复,尚未做完)。
