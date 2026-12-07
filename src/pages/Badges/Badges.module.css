@@ -140,7 +140,7 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  min-height: 138px;
+  min-height: 130px;
   padding: 12px 8px 10px;
   border-radius: 4px;
   text-align: center;
@@ -159,6 +159,23 @@
   color: var(--c-mute-on-dark);
   border: 2px solid transparent;
 }
+
+/* R3 第二轮:已解锁按档位整卡分色,未解锁保持深灰 */
+.tierBg_common { background: var(--c-neon); color: var(--c-black); }
+.tierBg_rare { background: var(--c-blue); color: var(--c-white); }
+.tierBg_epic { background: var(--c-orange); color: var(--c-black); }
+
+.unlocked .tierDot { display: none; }
+
+.card.tierBg_common .cardEn,
+.card.tierBg_common .cardDate,
+.card.tierBg_common .cardProgress { color: var(--c-mute-on-light); }
+.card.tierBg_rare .cardEn,
+.card.tierBg_rare .cardDate,
+.card.tierBg_rare .cardProgress { color: var(--c-paper); }
+.card.tierBg_epic .cardEn,
+.card.tierBg_epic .cardDate,
+.card.tierBg_epic .cardProgress { color: var(--c-black); }
 
 .card:active {
   transform: translate(2px, 2px);

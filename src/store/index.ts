@@ -4,6 +4,7 @@ import type { Climb, ClimbResult, Grade, Route, RouteSet, Session, VideoClip } f
 import { isClimbFeel } from '@/types';
 import { toDateStr } from '@/lib/date';
 import { generateDemoSessions } from '@/lib/seed';
+import { previewImport, type ImportSummary } from '@/lib/backup';
 import { loadVideoMeta, saveVideoMeta, videoMetaSupported } from '@/lib/videoMeta';
 
 // Store 契约 —— 见 docs/CONTRACTS.md §4。冻结:只用不改。
@@ -35,7 +36,7 @@ interface State {
   removeSession(id: string): void;
   createPastSession(date: string, gym?: string): string;
   exportJSON(): string;
-  importJSON(json: string): { ok: boolean; error?: string };
+  importJSON(json: string): { ok: boolean; error?: string; summary?: ImportSummary };
   loadDemo(): void;
   clearAll(): void;
 
@@ -100,10 +101,6 @@ function isValidRouteSet(x: any): x is RouteSet {
 }
 function isValidRoute(x: any): x is Route {
   return x && typeof x.id === 'string' && typeof x.routeSetId === 'string' && typeof x.label === 'string' && typeof x.grade === 'number';
-}
-
-function isValidSession(s: any): s is Session {
-  return s && typeof s.id === 'string' && typeof s.date === 'string' && typeof s.startedAt === 'number' && Array.isArray(s.climbs);
 }
 
 /** localStorage / IndexedDB 写失败时广播,AppShell 监听并提示用户去导出备份 */
@@ -234,31 +231,33 @@ export const useStore = create<State>()(
       },
 
       importJSON(json) {
-        try {
-          const data = JSON.parse(json);
-          const list = Array.isArray(data) ? data : data?.sessions;
-          if (!Array.isArray(list) || !list.every(isValidSession)) return { ok: false, error: '文件格式不对:找不到有效的攀岩记录' };
-          const sessions: Session[] = list
-            .map((s: Session) => ({ ...s, climbs: s.climbs.map((c) => ({ ...normalizeClimb(c), sessionId: s.id })).sort(byCreatedAsc) }))
-            .sort(byStartDesc);
-          const ids = new Set(sessions.map((s) => s.id));
-          // 换线数据:文件里有就覆盖,没有(v1 老文件)视为空。结构不对的条目直接丢弃
-          const rawSets: unknown[] = !Array.isArray(data) && Array.isArray(data?.routeSets) ? data.routeSets : [];
-          const rawRoutes: unknown[] = !Array.isArray(data) && Array.isArray(data?.routes) ? data.routes : [];
-          const routeSets = rawSets.filter(isValidRouteSet);
-          const setIds = new Set(routeSets.map((x) => x.id));
-          const routes = rawRoutes.filter(isValidRoute).filter((r) => setIds.has(r.routeSetId));
-          const routeIds = new Set(routes.map((r) => r.id));
-          // Climb.routeId 指向不存在的线路 → 清掉,避免悬空引用
-          for (const s of sessions) for (const c of s.climbs) if (c.routeId && !routeIds.has(c.routeId)) delete c.routeId;
-          // 视频文件不在备份里:不从文件恢复 videos。只保留"本机现有、且所属攀岩仍在"的元数据,
-          // 这样同一台手机上恢复备份,视频还能回看;换手机则视频不会回来(设置页必须写明)
-          const videos = get().videos.filter((v) => ids.has(v.sessionId));
-          set({ sessions, routeSets, routes, videos, activeSessionId: activeOf(sessions) });
-          return { ok: true };
-        } catch {
-          return { ok: false, error: '不是合法的 JSON 文件' };
-        }
+        // 解析/版本/去重/差异都在 previewImport 里算,和确认弹窗共用同一套逻辑。
+        // 版本比当前新 → 拒绝(避免旧代码把新字段截断);缺失或 1/2 照常导入。
+        const preview = previewImport(json, { sessions: get().sessions, videos: get().videos });
+        if (!preview.ok) return { ok: false, error: preview.error };
+        const { sessions: parsed, payload, summary } = preview;
+
+        const sessions: Session[] = parsed
+          .map((s) => ({ ...s, climbs: s.climbs.map((c) => ({ ...normalizeClimb(c), sessionId: s.id })).sort(byCreatedAsc) }))
+          .sort(byStartDesc);
+        const ids = new Set(sessions.map((s) => s.id));
+        // 换线数据:文件里有就覆盖,没有(v1 老文件)视为空。结构不对的条目直接丢弃
+        const data = payload;
+        const rawSets: unknown[] = !Array.isArray(data) && Array.isArray((data as { routeSets?: unknown })?.routeSets)
+          ? (data as { routeSets: unknown[] }).routeSets : [];
+        const rawRoutes: unknown[] = !Array.isArray(data) && Array.isArray((data as { routes?: unknown })?.routes)
+          ? (data as { routes: unknown[] }).routes : [];
+        const routeSets = rawSets.filter(isValidRouteSet);
+        const setIds = new Set(routeSets.map((x) => x.id));
+        const routes = rawRoutes.filter(isValidRoute).filter((r) => setIds.has(r.routeSetId));
+        const routeIds = new Set(routes.map((r) => r.id));
+        // Climb.routeId 指向不存在的线路 → 清掉,避免悬空引用
+        for (const s of sessions) for (const c of s.climbs) if (c.routeId && !routeIds.has(c.routeId)) delete c.routeId;
+        // 视频文件不在备份里:不从文件恢复 videos。只保留"本机现有、且所属攀岩仍在"的元数据,
+        // 这样同一台上恢复备份,视频还能回看;换手机则视频不会回来(设置页必须写明)
+        const videos = get().videos.filter((v) => ids.has(v.sessionId));
+        set({ sessions, routeSets, routes, videos, activeSessionId: activeOf(sessions) });
+        return { ok: true, summary };
       },
 
       loadDemo() {

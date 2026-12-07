@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { Climb, ClimbResult } from '@/types';
-import { useStore, type NewClimb } from '@/store';
+import { STORAGE_ERROR_EVENT, useStore, type NewClimb } from '@/store';
 import { formatDuration, toDateStr, weekdayCn } from '@/lib/date';
 import Button from '@/ui/Button';
 import GradeBadge from '@/ui/GradeBadge';
@@ -20,9 +20,7 @@ import {
   UndoToast,
   badgesUnlockedBySession,
   newlyUnlockedBadges,
-  copyDraft,
   sessionStats,
-  toNewClimb,
   useDemoPreview,
   type FeedbackState,
 } from '@/features/log';
@@ -81,6 +79,8 @@ export default function LogPage() {
   const [editing, setEditing] = useState<Climb | null>(null);
   const [fx, setFx] = useState<FeedbackState | null>(null);
   const [undo, setUndo] = useState<UndoState | null>(null);
+  /** 最近一次写 localStorage 失败:此时不能再显示「已记下」 */
+  const [storageFailed, setStorageFailed] = useState(false);
   /** 刚解锁、等着弹的徽章队列(队首正在展示) */
   const [badgeQueue, setBadgeQueue] = useState<BadgeState[]>([]);
   const [endOpen, setEndOpen] = useState(false);
@@ -111,7 +111,6 @@ export default function LogPage() {
     () => (endOpen && target ? badgesUnlockedBySession(sessions, target.id) : []),
     [endOpen, sessions, target],
   );
-  const lastClimb = target?.climbs[target.climbs.length - 1];
 
   // 面板高度变化时给列表留出空间
   useEffect(() => {
@@ -124,6 +123,18 @@ export default function LogPage() {
     return () => ro.disconnect();
   }, [target?.id, isPast]);
 
+  // 写盘失败:去掉「已记下」,换成「没存上 · 去导出备份」,并停掉撤销
+  useEffect(() => {
+    const onError = (e: Event) => {
+      const detail = (e as CustomEvent<{ where?: string }>).detail;
+      if (detail?.where !== 'local') return;
+      setStorageFailed(true);
+      setUndo(null);
+    };
+    window.addEventListener(STORAGE_ERROR_EVENT, onError);
+    return () => window.removeEventListener(STORAGE_ERROR_EVENT, onError);
+  }, []);
+
   // 撤销 Toast 5 秒后自动消失
   useEffect(() => {
     if (!undo) return;
@@ -134,6 +145,7 @@ export default function LogPage() {
   const commit = useCallback(
     (payload: NewClimb): Climb | null => {
       if (!target) return null;
+      setStorageFailed(false); // 这次写成功与否由下面的 storage-error 事件决定
       const before = useStore.getState().sessions;
       const created = addClimb(target.id, payload);
       const unlocked = newlyUnlockedBadges(before, useStore.getState().sessions);
@@ -158,14 +170,6 @@ export default function LogPage() {
       return created;
     },
     [addClimb, target],
-  );
-
-  const copyLast = useCallback(
-    (climb: Climb) => {
-      const payload = toNewClimb(copyDraft(climb));
-      if (payload) commit(payload);
-    },
-    [commit],
   );
 
   const undoAdd = () => {
@@ -384,16 +388,22 @@ export default function LogPage() {
           <ClimbComposer
             key={target.id}
             initialGrade={lastGrade}
-            lastClimb={lastClimb}
             onSubmit={commit}
-            onCopyLast={copyLast}
             gym={target.gym}
           />
         </div>
         <div className={s.panelGap} aria-hidden="true" />
       </div>
 
-      {undo ? (
+      {storageFailed ? (
+        <UndoToast
+          message="⚠ 没存上"
+          extra="先去导出备份,再把这条补回来"
+          actionLabel="去导出备份"
+          bottom={`calc(var(--nav-h) + var(--safe-b) + ${panelH}px + 30px)`}
+          onAction={() => navigate('/settings')}
+        />
+      ) : undo ? (
         <UndoToast
           message={`已记下 ${undo.label}`}
           extra="5 秒内可撤销"

@@ -42,12 +42,17 @@
 .gear:active { color: var(--c-paper); background: var(--c-graphite); }
 
 .brand {
-  margin: 0;
+  margin: 6px 0 0;
   font-family: var(--f-display);
-  font-size: 46px;
+  /* R3 第二轮:恢复巨型字身份;纸白 + 6px 荧光偏移,不再铺满荧光 */
+  font-weight: 400;
+  font-size: 96px;
   line-height: 0.9;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
   color: var(--c-paper);
+  text-shadow: 6px 6px 0 var(--c-neon);
+  transform: rotate(-2deg);
+  transform-origin: left top;
 }
 
 .brandDot { color: var(--c-orange); }
@@ -58,6 +63,12 @@
   flex-direction: column;
   gap: var(--sp-3);
   margin-top: var(--sp-5);
+}
+
+/* R3:主 CTA 是首页唯一的荧光块,加大到 96px 让首屏有一个真正的「大东西」 */
+.ctaBlock > button {
+  min-height: 96px;
+  font-size: 26px;
 }
 
 .activeRow {
@@ -302,6 +313,8 @@
 .recent { margin-top: var(--sp-6); }
 
 .recentCard {
+  border: 2px solid var(--c-black);
+  box-shadow: var(--shadow-hard);
   display: block;
   margin-top: var(--sp-3);
   padding: var(--sp-4);
@@ -386,6 +399,8 @@
 .footLink {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
+  min-width: 44px;
   min-height: 44px;
   margin: -12px -4px;
   padding: 0 4px;

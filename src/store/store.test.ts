@@ -9,6 +9,7 @@ const mem = new Map<string, string>();
 };
 
 import { useStore, normalizeClimb } from './index';
+import { takeImportSnapshot } from '@/lib/backup';
 import { generateDemoSessions } from '@/lib/seed';
 
 const S = () => useStore.getState();
@@ -96,7 +97,7 @@ describe('V2 增补:换线 / 线路 / 视频', () => {
 
   it('老数据兼容:v1 导出文件(无 routeSets/routes/videos)能导入,V2 集合为空', () => {
     const v1 = JSON.stringify({ app: 'sendit', version: 1, lastGrade: 3, sessions: generateDemoSessions(new Date(2025, 5, 15)) });
-    expect(S().importJSON(v1)).toEqual({ ok: true });
+    expect(S().importJSON(v1)).toMatchObject({ ok: true });
     expect(S().routeSets).toEqual([]);
     expect(S().routes).toEqual([]);
     expect(S().sessions.length).toBeGreaterThan(10);
@@ -119,7 +120,7 @@ describe('V2 增补:换线 / 线路 / 视频', () => {
     S().addClimb(sid, { grade: 3, attempts: 2, result: 'send', routeId: r.id });
     const json = S().exportJSON();
     S().clearAll();
-    expect(S().importJSON(json)).toEqual({ ok: true });
+    expect(S().importJSON(json)).toMatchObject({ ok: true });
     expect(S().routeSets).toHaveLength(1);
     expect(S().routes).toHaveLength(1);
     expect(S().sessions[0].climbs[0].routeId).toBe(r.id);
@@ -132,7 +133,7 @@ describe('V2 增补:换线 / 线路 / 视频', () => {
     data.routes = [{ id: 'r-orphan', routeSetId: 'no-such-set', label: 'x', grade: 1 }];
     data.routeSets = [];
     S().clearAll();
-    expect(S().importJSON(JSON.stringify(data))).toEqual({ ok: true });
+    expect(S().importJSON(JSON.stringify(data))).toMatchObject({ ok: true });
     expect(S().routes).toEqual([]);
     expect(S().sessions[0].climbs[0].routeId).toBeUndefined();
   });
@@ -191,7 +192,7 @@ describe('V2 增补:换线 / 线路 / 视频', () => {
     mkClip(keep, 'v-keep');
     const json = S().exportJSON();
     mkClip('gone-session', 'v-orphan');
-    expect(S().importJSON(json)).toEqual({ ok: true });
+    expect(S().importJSON(json)).toMatchObject({ ok: true });
     expect(S().videos.map((v) => v.id)).toEqual(['v-keep']);
   });
 
@@ -335,5 +336,110 @@ describe('T5 体感 feel', () => {
     S().clearAll();
     expect(S().importJSON(json).ok).toBe(true);
     expect(S().sessions[0].climbs[0].feel).toBe('hard');
+  });
+});
+
+
+describe('R2 导入安全:预览、去重、版本、撤销', () => {
+  beforeEach(() => S().clearAll());
+
+  const backupOf = (sessions: unknown[], extra: Record<string, unknown> = {}) =>
+    JSON.stringify({ app: 'sendit', version: 2, sessions, ...extra });
+
+  const sess = (id: string, startedAt: number, climbs: unknown[] = []) => ({
+    id, date: '2026-11-01', startedAt, climbs,
+  });
+  const climb = (id: string, createdAt = 1, extra: Record<string, unknown> = {}) => ({
+    id, sessionId: 'x', grade: 3, attempts: 1, result: 'flash', createdAt, ...extra,
+  });
+
+  it('空库导入:summary 统计新增,没有丢弃', () => {
+    const res = S().importJSON(backupOf([sess('s1', 1, [climb('c1')]), sess('s2', 2, [climb('c2'), climb('c3')])]));
+    expect(res.ok).toBe(true);
+    expect(res.summary).toMatchObject({
+      backupSessions: 2, backupClimbs: 3,
+      addedSessions: 2, addedClimbs: 3,
+      droppedSessions: 0, droppedClimbs: 0, droppedVideos: 0,
+    });
+  });
+
+  it('导入同一份两次幂等,第二次没有新增也没有丢弃', () => {
+    const json = backupOf([sess('s1', 1, [climb('c1')])]);
+    S().importJSON(json);
+    const again = S().importJSON(json);
+    expect(again.ok).toBe(true);
+    expect(again.summary).toMatchObject({ addedSessions: 0, droppedSessions: 0, replacedSessions: 1 });
+  });
+
+  it('导入旧备份会丢新记录:summary 数字对得上', () => {
+    const id = S().startSession({ date: '2026-12-20', gym: 'NEW' });
+    S().addClimb(id, { grade: 5, attempts: 1, result: 'flash' });
+    S().addClimb(id, { grade: 4, attempts: 1, result: 'flash' });
+    S().endSession(id);
+    const before = S().sessions.length;
+    const old = backupOf([sess('s-old', 1, [climb('c-old')])]);
+    const res = S().importJSON(old);
+    expect(res.ok).toBe(true);
+    expect(before).toBe(1);
+    expect(res.summary).toMatchObject({ droppedSessions: before, droppedClimbs: 2 });
+    expect(S().sessions).toHaveLength(1);
+  });
+
+  it('会丢视频元数据时 summary 给出条数,导入后确实被丢', () => {
+    const sid = S().startSession();
+    S().addVideo({ id: 'v1', sessionId: sid, sizeBytes: 1, mime: 'video/mp4' });
+    S().addVideo({ id: 'v2', sessionId: sid, sizeBytes: 1, mime: 'video/mp4' });
+    const res = S().importJSON(backupOf([sess('other', 1)]));
+    expect(res.summary).toMatchObject({ droppedVideos: 2 });
+    expect(S().videos).toEqual([]);
+  });
+
+  it('重复 session id 去重,保留 startedAt 较新的那条', () => {
+    const res = S().importJSON(backupOf([
+      sess('dup', 100, [climb('old')]),
+      sess('dup', 200, [climb('new')]),
+    ]));
+    expect(res.summary).toMatchObject({ duplicateSessions: 1, backupSessions: 1 });
+    expect(S().sessions).toHaveLength(1);
+    expect(S().sessions[0].climbs[0].id).toBe('new');
+  });
+
+  it('同一次攀岩里重复 climb id 去重,保留 createdAt 较新的', () => {
+    const res = S().importJSON(backupOf([sess('s1', 1, [climb('c1', 10), climb('c1', 20)])]));
+    expect(res.summary).toMatchObject({ duplicateClimbs: 1, backupClimbs: 1 });
+    expect(S().sessions[0].climbs[0].createdAt).toBe(20);
+  });
+
+  it('version 大于 2 拒绝导入并说明先更新 App', () => {
+    const res = S().importJSON(JSON.stringify({ app: 'sendit', version: 99, sessions: [sess('s1', 1)] }));
+    expect(res.ok).toBe(false);
+    expect(res.error).toContain('更新 App');
+    expect(S().sessions).toEqual([]);
+  });
+
+  it('version 缺失、1、2 都照常导入;v1 裸数组也可以', () => {
+    expect(S().importJSON(JSON.stringify({ sessions: [sess('a', 1)] })).ok).toBe(true);
+    expect(S().importJSON(JSON.stringify({ version: 1, sessions: [sess('b', 1)] })).ok).toBe(true);
+    expect(S().importJSON(JSON.stringify([sess('c', 1)])).ok).toBe(true);
+  });
+
+  it('脏 feel 仍被清掉,summary 正常返回', () => {
+    const res = S().importJSON(backupOf([sess('s1', 1, [climb('c1', 1, { feel: 'Soft' })])]));
+    expect(res.ok).toBe(true);
+    expect('feel' in S().sessions[0].climbs[0]).toBe(false);
+  });
+
+  it('撤销快照能把导入前的数据原样恢复', () => {
+    const id = S().startSession({ date: '2026-12-21', gym: 'LOCAL' });
+    S().addClimb(id, { grade: 6, attempts: 2, result: 'send' });
+    S().addVideo({ id: 'v-local', sessionId: id, sizeBytes: 1, mime: 'video/mp4' });
+    const snapshot = takeImportSnapshot(S());
+    S().importJSON(backupOf([sess('other', 1)]));
+    expect(S().sessions).toHaveLength(1);
+    expect(S().videos).toEqual([]);
+    useStore.setState(snapshot);
+    expect(S().sessions[0].gym).toBe('LOCAL');
+    expect(S().sessions[0].climbs[0].grade).toBe(6);
+    expect(S().videos.map((v) => v.id)).toEqual(['v-local']);
   });
 });

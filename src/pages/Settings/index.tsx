@@ -1,8 +1,11 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { toDateStr } from '@/lib/date';
-import { describeLastBackup, downloadBackup, readBackupMeta, type BackupMeta } from '@/lib/backup';
+import {
+  describeImportDiff, describeLastBackup, downloadBackup, hasImportDiff, previewImport, readBackupMeta,
+  takeImportSnapshot, type BackupMeta, type ImportSnapshot, type ImportSummary,
+} from '@/lib/backup';
 import Button from '@/ui/Button';
 import ConfirmDialog from '@/ui/ConfirmDialog';
 import Sticker from '@/ui/Sticker';
@@ -49,7 +52,8 @@ export default function SettingsPage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [confirm, setConfirm] = useState<ConfirmKind>(null);
   const [backupMeta, setBackupMeta] = useState<BackupMeta>(() => readBackupMeta());
-  const [pendingJson, setPendingJson] = useState<string | null>(null);
+  const [pendingImport, setPendingImport] = useState<{ json: string; summary: ImportSummary } | null>(null);
+  const [undo, setUndo] = useState<{ snapshot: ImportSnapshot; left: number; message: string } | null>(null);
 
   const counts = useMemo(() => {
     const climbs = sessions.reduce((n, x) => n + x.climbs.length, 0);
@@ -64,18 +68,50 @@ export default function SettingsPage() {
   };
 
   const runImport = (json: string) => {
+    // 撤销快照:内存里留一份导入前的状态,10 秒内可恢复(刷新后失效)
+    const snapshot = takeImportSnapshot(useStore.getState());
     const res = importJSON(json);
-    if (res.ok) toast('数据已导入');
-    else toast(res.error ?? '导入失败', { tone: 'orange', duration: 3600 });
-    setPendingJson(null);
+    if (res.ok) {
+      const sum = res.summary;
+      const detail = sum
+        ? `已导入 ${sum.backupSessions} 次攀岩、${sum.backupClimbs} 条线路${sum.droppedSessions > 0 ? ` · 丢弃 ${sum.droppedSessions} 次旧记录` : ''}`
+        : '数据已导入';
+      // 成功提示不另发 toast:撤销条本身就是带操作的提示,两条会叠在一起把「撤销」盖住
+      setUndo({ snapshot, left: 10, message: detail });
+    } else {
+      toast(res.error ?? '导入失败', { tone: 'orange', duration: 3600 });
+    }
+    setPendingImport(null);
   };
+
+  const undoImport = () => {
+    if (!undo) return;
+    useStore.setState(undo.snapshot);
+    setUndo(null);
+    toast('已撤销导入,恢复到导入前的数据', { tone: 'paper' });
+  };
+
+  // 撤销条倒计时;到 0 自动消失(快照只在内存,刷新后本来也没了)
+  useEffect(() => {
+    if (!undo) return;
+    const t = window.setInterval(() => {
+      setUndo((u) => (u && u.left > 1 ? { ...u, left: u.left - 1 } : null));
+    }, 1000);
+    return () => window.clearInterval(t);
+  }, [undo !== null]);
 
   const onFile = async (file: File | undefined) => {
     if (!file) return;
     try {
       const text = await file.text();
+      const state = useStore.getState();
+      const preview = previewImport(text, { sessions: state.sessions, videos: state.videos });
+      if (!preview.ok) {
+        toast(preview.error, { tone: 'orange', duration: 4200 });
+        return;
+      }
       if (hasData) {
-        setPendingJson(text);
+        setPendingImport({ json: text, summary: preview.summary });
         setConfirm('import');
       } else {
         runImport(text);
@@ -94,10 +130,14 @@ export default function SettingsPage() {
     } else if (kind === 'clear') {
       clearAll();
       toast('已清空 · 重新开始', { tone: 'orange' });
-    } else if (kind === 'import' && pendingJson) {
-      runImport(pendingJson);
+    } else if (kind === 'import' && pendingImport) {
+      runImport(pendingImport.json);
     }
   };
+
+  const importMessage = pendingImport && hasImportDiff(pendingImport.summary)
+    ? describeImportDiff(pendingImport.summary)
+    : '这份文件里的记录会替换掉现在的战绩本。';
 
   const confirmCopy = {
     demo: {
@@ -114,7 +154,7 @@ export default function SettingsPage() {
     },
     import: {
       title: '导入会覆盖当前数据',
-      message: '这份文件里的记录会替换掉现在的战绩本。',
+      message: importMessage,
       confirmText: '覆盖导入',
       danger: true,
     },
@@ -216,6 +256,15 @@ export default function SettingsPage() {
         </div>
       </section>
 
+      {undo && (
+        <div className={s.undoBar} role="status" aria-live="polite">
+          <span className={s.undoText}>
+            {undo.message} · 撤销只剩 {undo.left} 秒(刷新后失效)
+          </span>
+          <button type="button" className={s.undoBtn} onClick={undoImport}>撤销</button>
+        </div>
+      )}
+
       <ConfirmDialog
         open={confirm !== null}
         title={confirm ? confirmCopy[confirm].title : ''}
@@ -224,7 +273,7 @@ export default function SettingsPage() {
         danger={confirm ? confirmCopy[confirm].danger : false}
         onCancel={() => {
           setConfirm(null);
-          setPendingJson(null);
+          setPendingImport(null);
         }}
         onConfirm={onConfirm}
       />
