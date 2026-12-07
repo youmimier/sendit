@@ -42,12 +42,17 @@
 .gear:active { color: var(--c-paper); background: var(--c-graphite); }
 
 .brand {
-  margin: 0;
+  margin: 6px 0 0;
   font-family: var(--f-display);
-  font-size: 46px;
+  /* R3 第二轮:恢复巨型字身份;纸白 + 6px 荧光偏移,不再铺满荧光 */
+  font-weight: 400;
+  font-size: 96px;
   line-height: 0.9;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
   color: var(--c-paper);
+  text-shadow: 6px 6px 0 var(--c-neon);
+  transform: rotate(-2deg);
+  transform-origin: left top;
 }
 
 .brandDot { color: var(--c-orange); }
