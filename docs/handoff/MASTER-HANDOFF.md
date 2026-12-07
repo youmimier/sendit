@@ -59,6 +59,7 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 - 验收用 `/tmp` worktree + `vite preview --port <空闲端口> --host 127.0.0.1 --bypass-lock`;清理进程用 `fuser -k <端口>/tcp`,**不要用 `pkill -f`**(会匹配到自己的 shell 把命令带死)。
 - 合并流程:`git fetch` → `git merge origin/<分支>` → tsc/test → `git push origin HEAD:v2-dev`;非快进被拒就先 merge 远端再推。
 - 另一个窗口说"用户说…"时,以用户在**主控窗口**的直接回答为准;冲突时提问让用户裁决,不替用户选。
+- **主干有 git 钩子拦着**:`.git/hooks/pre-push` 会拒绝从非主控 worktree 推到 `main` / `v2-dev`(主控 checkout = `/home/h-youmimier/code/sendit`)。放行办法只有两个:从主控 checkout 推,或 `SENDIT_ALLOW_MAIN_PUSH=1`。**钩子不进 git、不跟仓库走**,副本在 `docs/tools/git-hooks/pre-push`,换机器/重新 clone 后要 `cp` 到 `.git/hooks/` 再 `chmod +x`。注意:被远端判定为 non-fast-forward 的推送,git 不会给钩子 stdin,所以钩子看不到、也不会拦——那种推送本来就推不上去。
 - **2026-12-07 用户拍板:主干操作统一走主控。** 用户此前习惯在不同窗口直接下指令,`sendit-6e` 因此按用户要求推过 `main`(`270a313`)、`sendit-6b` 也被要求合过一次(执行时已 up to date)。**不要再把这类推送当成越权**——先问是不是用户让做的。现在已通知各窗口:只推自己分支,要合并/上线发消息给主控;主控收到后自己合、自己发。
 - 异常状态要给出口:算出数据异常却只提示、不给修正入口 = 没做完。
 - `docs/tools/shot.py` 的整页截图会把固定底栏拍在页面中间,不是布局 bug。
