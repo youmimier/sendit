@@ -19,7 +19,9 @@
 ## 2. 进行中
 | 任务 | 窗口 | 分支 | 状态 |
 |---|---|---|---|
-| **R3-D 徽章解锁层不吞撤销** | `sendit-de` | `fix/badge-overlay`(worktree `/home/h-youmimier/code/sendit-badge-overlay`) | 已确认开工,**未推**,等它回报 |
+| **R3-D 徽章解锁层不吞撤销** | `sendit-de` | `fix/badge-overlay` @ `0843fe9`(worktree `/home/h-youmimier/code/sendit-badge-overlay`) | **已推,待验收,未合并。** 我只做了门禁:范围无越界、tsc 通过、16 文件 345 用例全绿。**浏览器实测我没做**,下面验收要点请新主控自己跑。 |
+
+R3-D 自述改动(未经我独立验证):autoHideMs 用默认 2800(并修了计时器被 Log 每秒重渲染重置、永远不触发的隐患);多徽章合并一层「解锁 3 个徽章」;撤销条 portal 到 body、z-index 970(徽章 960),徽章层打开时撤销条移到屏幕顶部;关闭按钮 aria 改「收下」。已知限制:徽章层仍是全屏模态,撤销条会盖住顶部计时器。交接文档 `docs/handoff/v3-badge-overlay.md`。
 
 R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个徽章合并成一层;撤销必须点得到(徽章层不盖撤销条,或顺延撤销窗口,二选一并写文档);关闭按钮文案统一为「收下」。允许改 `src/features/badges/*`、`src/pages/Log/*`、测试、`docs/handoff/v3-badge-overlay.md`。
 **验收要点**:记一条会解锁多徽章的线 → 只出现一层;徽章层在时点撤销生效;≤3 秒自动关;375×812 关闭按钮 ≥44px;控制台 0 报错;tsc/build/test 全绿。依据 `docs/handoff/review-badge-overlay.md`(z-index 960 盖住撤销条 850,Log 页传 `autoHideMs={0}`)。
