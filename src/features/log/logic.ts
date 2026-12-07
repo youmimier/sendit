@@ -94,7 +94,7 @@ export function toNewClimb(draft: ClimbDraft): NewClimb | null {
   return base;
 }
 
-/** 由已有线路生成草稿(编辑 / 长按复制) */
+/** 由已有线路生成草稿(编辑用)。routeId 一起带上,线路不存在时由调用方清掉 */
 export function draftFromClimb(c: Climb): ClimbDraft {
   return {
     grade: clampGrade(c.grade),
@@ -103,12 +103,32 @@ export function draftFromClimb(c: Climb): ClimbDraft {
     name: c.name ?? '',
     holdColor: c.holdColor ?? null,
     note: c.note ?? '',
+    routeId: c.routeId,
   };
 }
 
-/** 长按「记上去」= 复制上一条(同难度同结果同尝试) */
-export function copyDraft(c: Climb): ClimbDraft {
-  return draftFromClimb(c);
+/**
+ * 同步提交锁:enter() 成功后,同一任务里的重复调用一律返回 false。
+ * releaseAfterTask() 把释放推到微任务 —— 同一帧的后续 click 不会拿到旧闭包重复提交;
+ * 真正的用户下一次点击是新的任务,锁已经释放。
+ */
+export function createSyncLock() {
+  let locked = false;
+  return {
+    enter(): boolean {
+      if (locked) return false;
+      locked = true;
+      return true;
+    },
+    release(): void {
+      locked = false;
+    },
+    releaseAfterTask(): void {
+      queueMicrotask(() => {
+        locked = false;
+      });
+    },
+  };
 }
 
 export interface SessionStats {
