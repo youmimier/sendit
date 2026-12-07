@@ -227,8 +227,11 @@ def run(w, h):
         real_clicks = pg.evaluate('() => window.__clicks')
         pg.wait_for_timeout(400)
         n_now = len(pg.evaluate(STORE)['active']['climbs'])
-        check(f'{tag} 连续 10 条:真实点击 {real_clicks} 次(≤30)且 10 条全部落库',
-              real_clicks <= 30 and n_now == base_n + 10,
+        # 上界 30 = 产品要求(≤3 击/条);下界 20 是给仪器用的:计数器万一失效恒返回 0,
+        # 只写下界的话这条照样 PASS —— 仪器坏了断言看不出来。10 条至少 30 次点击,
+        # 允许 10 次余量是给「以后某处少点一下」这类正常优化,不是给漏计留的。
+        check(f'{tag} 连续 10 条:真实点击 {real_clicks} 次(20–30)且 10 条全部落库',
+              20 <= real_clicks <= 30 and n_now == base_n + 10,
               f'clicks={real_clicks} climbs={base_n}->{n_now}')
 
         # ---- 撤销 + 5 秒自动消失
