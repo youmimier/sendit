@@ -1,4 +1,3 @@
-import { toPng } from 'html-to-image';
 import { POSTER_H, POSTER_W } from './types';
 import { loadPosterFonts } from './fonts';
 
@@ -20,6 +19,8 @@ function dataUrlToBlob(dataUrl: string): Blob {
  */
 export async function renderPosterPng(node: HTMLElement, backgroundColor = '#0B0B0B'): Promise<string> {
   await loadPosterFonts(node.textContent ?? '');
+  // html-to-image 只有导海报时才用得到:动态引入,别让它占首屏包(主包曾因它顶到 500 kB)
+  const { toPng } = await import('html-to-image');
 
   const options = {
     width: POSTER_W,
