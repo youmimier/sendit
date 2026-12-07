@@ -41,8 +41,11 @@
 /* ---------- 进度卡 ---------- */
 .summary {
   padding: 16px;
+  border: 2px solid var(--c-black);
   border-radius: var(--r-sm);
-  background: var(--c-graphite);
+  background: var(--c-neon);
+  color: var(--c-black);
+  box-shadow: var(--shadow-hard);
 }
 
 .summaryTop {
@@ -56,20 +59,20 @@
   font-family: var(--f-display);
   font-size: 40px;
   line-height: 0.9;
-  color: var(--c-paper);
+  color: var(--c-black);
 }
 
 .summaryNum small {
   font-family: var(--f-mono);
   font-size: 13px;
-  color: var(--c-mute-on-dark);
+  color: var(--c-mute-on-light);
 }
 
 .summaryLabel {
   font-family: var(--f-mono);
   font-size: 10px;
   letter-spacing: 0.12em;
-  color: var(--c-mute-on-dark);
+  color: var(--c-mute-on-light);
 }
 
 .summaryBar {
@@ -82,7 +85,7 @@
 .summaryBar i {
   display: block;
   height: 100%;
-  background: var(--c-bone);
+  background: var(--c-paper);
   transition: width 0.6s ease;
 }
 
@@ -90,14 +93,14 @@
   margin: var(--sp-3) 0 0;
   font-size: 12px;
   line-height: 1.65;
-  color: var(--c-mute-on-dark);
+  color: var(--c-mute-on-light);
 }
 
 .link {
   margin-left: 4px;
   font-family: var(--f-mono);
   font-weight: 700;
-  color: var(--c-paper);
+  color: var(--c-black);
   text-decoration: underline;
 }
 

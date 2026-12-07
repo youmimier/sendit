@@ -136,6 +136,12 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--sp-3);
   margin-top: var(--sp-4);
+  padding: 10px 12px;
+  border: 2px solid var(--c-black);
+  border-radius: var(--r-sm);
+  background: var(--c-neon);
+  color: var(--c-black);
+  box-shadow: var(--shadow-hard);
 }
 
 .num {
@@ -153,10 +159,12 @@
   color: var(--c-paper);
 }
 
-/* 全页唯一的荧光绿数字 */
-.numAccent {
-  color: var(--c-neon);
-}
+/* 荧光带上统一黑字 */
+.nums .num { justify-content: space-between; }
+.nums .numVal { color: var(--c-black); }
+.nums .numAccent { color: var(--c-black); }
+.nums .numLabel { color: var(--c-mute-on-light); }
+.nums .dash { color: var(--c-mute-on-light); }
 
 .gradeSlot {
   display: flex;

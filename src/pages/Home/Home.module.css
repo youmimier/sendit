@@ -60,6 +60,12 @@
   margin-top: var(--sp-5);
 }
 
+/* R3:主 CTA 是首页唯一的荧光块,加大到 96px 让首屏有一个真正的「大东西」 */
+.ctaBlock > button {
+  min-height: 96px;
+  font-size: 26px;
+}
+
 .activeRow {
   display: flex;
   align-items: center;
@@ -302,6 +308,8 @@
 .recent { margin-top: var(--sp-6); }
 
 .recentCard {
+  border: 2px solid var(--c-black);
+  box-shadow: var(--shadow-hard);
   display: block;
   margin-top: var(--sp-3);
   padding: var(--sp-4);
@@ -386,6 +394,8 @@
 .footLink {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
+  min-width: 44px;
   min-height: 44px;
   margin: -12px -4px;
   padding: 0 4px;

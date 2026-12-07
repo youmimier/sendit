@@ -8,8 +8,10 @@
   min-height: 80px;
   padding: 12px 14px;
   margin-bottom: 10px;
+  border: 2px solid var(--c-black);
   border-radius: var(--r-sm);
   background: var(--c-paper);
+  box-shadow: var(--shadow-hard-sm);
   color: var(--c-black);
   text-decoration: none;
   transition: opacity 0.1s ease;
