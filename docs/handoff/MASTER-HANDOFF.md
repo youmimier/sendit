@@ -1,0 +1,71 @@
+# 主控交接(2026-12-07)
+
+> 给接手的新主控窗口。我(旧主控)的角色:**规划 / 写任务书 / 派给其他窗口 / 独立验收 / 合并**。用户明确要求"你不用全部事情都自己干",所以默认派活,自己只验收。
+
+## 0. 先做这四件事
+1. `cd /home/h-youmimier/code/sendit && git fetch && git status -sb`(应在 `v2-dev`,干净)。
+2. 读本文件 + `docs/QUALITY.md` + `docs/briefs/R3-fixes.md`。
+3. `ListAgents` 看哪些窗口在、谁 idle。
+4. 查 **R3-D**(见 §2)有没有推出 `fix/badge-overlay`,有就验收。
+
+## 1. 当前线上状态
+- `origin/main` = `a33dec2`,已推。GitHub Actions(pages.yml)那次部署我离开时**还在 in_progress**,需要确认它 success:`gh run list --workflow=pages.yml --limit 3`。
+- 线上两个入口:`https://youmimier.github.io/sendit/`(国内可直接访问,主入口)和 `https://sendit.youmimi060917.workers.dev`(Cloudflare,国内需代理)。
+- `main` 已包含:R2 导入安全、R3-A 视觉修复两轮、R3-B 记录流、复验脚本、R1 三份审查中的两份报告。
+- **`main` 不含 R3-D**(徽章层修复,尚未做完)。
+- 分支关系:其他窗口在我之前往 `main` 做了一个 release 合并(`77cac31`),所以 `main` 的历史比 `v2-dev`(`60fcb96`)多了这个合并提交;我随后把 `v2-dev` 合进 `main`(`a33dec2`,只多了 `review-badge-overlay.md` 一个文档)。**内容上 `main` ⊇ `v2-dev`。** 接手后第一件事:`git checkout v2-dev && git merge origin/main`,把 `v2-dev` 追平 `main` 再继续。
+- **线上数据按域名隔离**(localStorage/IndexedDB):github.io 与 workers.dev 是两个独立本地库,互不相通;视频文件不在备份里。
+
+## 2. 进行中
+| 任务 | 窗口 | 分支 | 状态 |
+|---|---|---|---|
+| **R3-D 徽章解锁层不吞撤销** | `sendit-de` | `fix/badge-overlay` @ `0843fe9`(worktree `/home/h-youmimier/code/sendit-badge-overlay`) | **已推,待验收,未合并。** 我只做了门禁:范围无越界、tsc 通过、16 文件 345 用例全绿。**浏览器实测我没做**,下面验收要点请新主控自己跑。 |
+
+R3-D 自述改动(未经我独立验证):autoHideMs 用默认 2800(并修了计时器被 Log 每秒重渲染重置、永远不触发的隐患);多徽章合并一层「解锁 3 个徽章」;撤销条 portal 到 body、z-index 970(徽章 960),徽章层打开时撤销条移到屏幕顶部;关闭按钮 aria 改「收下」。已知限制:徽章层仍是全屏模态,撤销条会盖住顶部计时器。交接文档 `docs/handoff/v3-badge-overlay.md`。
+
+R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个徽章合并成一层;撤销必须点得到(徽章层不盖撤销条,或顺延撤销窗口,二选一并写文档);关闭按钮文案统一为「收下」。允许改 `src/features/badges/*`、`src/pages/Log/*`、测试、`docs/handoff/v3-badge-overlay.md`。
+**验收要点**:记一条会解锁多徽章的线 → 只出现一层;徽章层在时点撤销生效;≤3 秒自动关;375×812 关闭按钮 ≥44px;控制台 0 报错;tsc/build/test 全绿。依据 `docs/handoff/review-badge-overlay.md`(z-index 960 盖住撤销条 850,Log 页传 `autoHideMs={0}`)。
+
+## 3. 用户已拍板的决定(不要重新问)
+- **视觉走 C 折中**:卡片黑描边 + 硬阴影恢复,荧光绿面积低于改版前;之后用户又选"徽章卡和首页大标题都恢复"(已做,第二轮)。徽章页荧光绿 21.55% 贴着判据上限 22%,若用户在手机上嫌满再收。
+- **删掉长按「记上去」复制上一条**(已删,R3-B)。⚠ `sendit-52` 曾转述用户说"保留长按复制",与用户在我窗口的明确回答冲突,我坚持了用户在主控窗口的直接回答;`fix/log-copy` 分支已作废,**不要合**。如用户日后在主控窗口改口再说。
+- **云账号 / 多设备同步先不做**,先补手动备份。
+- **没有用户明确同意不要推 `origin/main`**(这次已获同意并已推)。
+
+> **未决冲突(请新主控向用户确认一次):** 长按复制。用户在主控窗口说"删掉"(已按此上线);`sendit-52` 称用户在它那边连续三次说"保留长按复制,合 fix/log-copy"。我不替用户选。如果用户确认要保留:撤回 R3-B 里删长按的部分比较麻烦,`fix/log-copy`(b245d63,只补 routeId + 防重锁)与 R3-B 会在 `logic.ts`、`ClimbComposer.submit()` 上冲突,需另做。
+
+## 4. 待办(按优先级,均需派给其他窗口)
+1. **R3-C 手动备份提示与备份状态**(未派):设置页加"导出到网盘"提示、"上次备份时间"状态、备份提醒。R2 已做导入安全,可在其基础上做。
+2. **读 `review/data-sync` 报告**(`git show origin/review/data-sync:docs/handoff/review-data-sync.md`,204 行):我**一直没读**,sendit-de 写的。里面是同步前提/数据模型风险,云同步启动前必读。没验证过,不要直接采信,按 R1-B 的方式对着代码核。
+3. **"我的"页面**(需求文档页面结构:个人信息·徽章·搭子·设置):其中"搭子"需要后端,做不了;只能先做个人信息/徽章/设置合并。需用户先定。
+4. **iPhone 真机清单** `docs/IPHONE-TEST.md`(16 项):用户一直没反馈。长按手感、PWA 安装离线、存储配额、分享文件、拍摄都只能真机验。**"是否正式放出 V2 功能"仍受它约束。**
+5. 评分(`score.ts`)仍未校准;`gymFeelStats` 需要 ≥10 条有体感标记的攀爬才出;岩馆名未归一(同馆不同写法会拆开);改难度后 `feel` 可能过期。
+6. 字体子集化、`Sheet` 其它对比度、T6 UI 整合(已推迟)。
+7. 云同步(D 块)启动前提:数据加 `updatedAt`、墓碑、设备 ID、备份 version 3、合并 API、视频按需拉取、账号合规;后端候选:Cloudflare Workers+D1+R2 / BaaS。**先出方案和费用估算,不直接开发,需用户批准成本。**
+
+## 5. 窗口名册(名字即地址,`SendMessage({to: name})`)
+- `sendit-de`:R2 导入安全、R3-B 记录流、R3-D(进行中)。靠谱,文档规范。
+- `sendit-6e`:R3-A 视觉两轮。**有一次没处理我的消息(第二轮),要确认它回了"收到,开始"。**
+- `sendit-6b`:复验员,脚本 `docs/tools/visual-verify.py`(用法 `docs/tools/visual-verify.md`)。**它不改 src/**,只验收。可用于复验 R3-D 之外的视觉改动。
+- `sendit-52`:审查员(R1-B、徽章层报告)。**它早期没收到我的一条派工**,所以派工后一定要等"收到,开始"。别信它转述的"用户说…"。
+- 其余 idle 窗口(sendit-8c、sendit-56、youmimi-* 等)不确定职责,没用过。
+
+## 6. 工作纪律(必须遵守,都是踩过坑的)
+- **派工前**:`git fetch`、`git ls-remote --heads origin` 查有没有同名分支;**还要查本地 worktree**(`git worktree list`),别让两个窗口各做一遍同一个任务。
+- 任务书写进仓库(`docs/briefs/`),消息里只给路径和要点;**要求先回"收到,开始"**;窗口只推自己的分支、**不合并、不推 main/v2-dev**、用自己的独立 worktree(不占 `/home/h-youmimier/code/sendit`)。
+- **验收不信自述**:自己跑 `tsc --noEmit`、`vitest run`、`vite build`,并在 375×812 真实浏览器里复现关键行为;视觉用 `visual-verify.py`;实施者不给自己验收。
+- 验收用 `/tmp` worktree + `vite preview --port <空闲端口> --host 127.0.0.1 --bypass-lock`;清理进程用 `fuser -k <端口>/tcp`,**不要用 `pkill -f`**(会匹配到自己的 shell 把命令带死)。
+- 合并流程:`git fetch` → `git merge origin/<分支>` → tsc/test → `git push origin HEAD:v2-dev`;非快进被拒就先 merge 远端再推。
+- 另一个窗口说"用户说…"时,以用户在**主控窗口**的直接回答为准;冲突时提问让用户裁决,不替用户选。
+- 异常状态要给出口:算出数据异常却只提示、不给修正入口 = 没做完。
+- `docs/tools/shot.py` 的整页截图会把固定底栏拍在页面中间,不是布局 bug。
+- Node 22:`export PATH=$HOME/.local/node/bin:$PATH`。
+- 偶发:合并 `fix/log-flow` 后我跑 `vitest` 出现过一次 `1 failed | 14 passed`,重跑 7 次全绿,**没定位原因**;若再出现,查是哪个文件。
+
+## 7. 关键文件索引
+- 质量规范 `docs/QUALITY.md`(§2 风格、§4 对比度);设计 token `src/styles/tokens.css`(`--c-mute-on-dark/light`)。
+- 部署 `docs/DEPLOY.md`;GitHub Pages `.github/workflows/pages.yml`;子路径靠 `BASE_PATH`。
+- 任务书 `docs/briefs/`(`V2-next.md`、`R1-review.md`、`R3-fixes.md`、`V3-ui-refresh.md`);交接/报告 `docs/handoff/`(`v2-audit.md`、`review-*.md`、`v2-import-safety.md`、`v3-*.md`)。
+- 备份:`src/lib/backup.ts`(`previewImport`、版本闸门 `BACKUP_MAX_VERSION`),导出 `version: 2`;孤儿视频清理守卫 `videosLoad !== 'ok'` + 5 分钟宽限,**不要动**。
+- 完整旧对话:`/home/h-youmimier/.u1s1/agents/claude/config/projects/-home-h-youmimier-code-sendit/543e2f4c-dc88-4cff-a60b-755e595212e5.jsonl`。
+- 记忆目录里有 `sendit-decisions-2026-12.md` 等条目,新窗口会自动加载。
