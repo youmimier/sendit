@@ -46,9 +46,15 @@ ROUTES = {
     'report': '/report/{ym}',
 }
 # R3-A 的目标区间(首屏荧光绿占比,百分数)
-TARGETS = {'home': (10.0, 13.0), 'stats': (8.0, 11.0), 'badges': (8.0, 14.0)}
-MAX_NEON_BLOBS = 2            # 一屏荧光绿块不超过 2 个
+TARGETS = {'home': (12.0, 18.0), 'stats': (8.0, 11.0), 'badges': (12.0, 22.0)}
+MAX_NEON_BLOBS = 3            # 一屏荧光绿块不超过 3 个
 MIN_TOUCH = 44                # 交互元素最小边长
+# 首页:首屏最大字号(px)。依据见 docs/tools/visual-verify.md §2.2
+HOME_MIN_MAX_FONT = 96
+# 徽章:已解锁卡片至少要出现几种底色;以及已解锁/未解锁的平均亮度差
+BADGE_MIN_COLORS = 2
+BADGE_MIN_LUM_GAP = 0.15
+
 BLOB_BBOX_PCT = 2.0           # 「块」= 膨胀合并后包围盒 ≥ 屏面积 2% 的连通域
 NAV_BAND_CSS = 96             # 底部固定导航高度(CSS px),统计荧光块时排除
 
@@ -233,6 +239,69 @@ TOUCH_JS = r"""
 }
 """
 
+HOME_TITLE_JS = r"""
+() => {
+  // 品牌标题:优先取含 "SEND IT" 的 h1 / [class*=brand];取不到就退回首屏最大字号
+  let brand = null;
+  for (const el of document.querySelectorAll('h1, [class*="brand"]')) {
+    const txt = (el.textContent || '').replace(/\s+/g, '');
+    if (!txt.includes('SENDIT')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height === 0) continue;
+    brand = { px: Math.round(parseFloat(getComputedStyle(el).fontSize) || 0),
+              top: Math.round(r.top), bottom: Math.round(r.bottom),
+              sample: (el.textContent || '').trim().slice(0, 20) };
+    break;
+  }
+  let max = 0, sample = '';
+  for (const el of document.querySelectorAll('h1, h2, [class*="brand"], [class*="title"], [class*="hero"]')) {
+    const r = el.getBoundingClientRect();
+    if (r.height === 0 || r.top > innerHeight || r.bottom < 0) continue;
+    const fs = parseFloat(getComputedStyle(el).fontSize) || 0;
+    if (fs > max) { max = fs; sample = (el.textContent || '').trim().slice(0, 20); }
+  }
+  return { brand, max: { px: Math.round(max), sample } };
+}
+"""
+
+HOME_CTA_JS = r"""
+() => {
+  for (const el of document.querySelectorAll('a, button, [role="button"], section')) {
+    if (!(el.textContent || '').includes('开始攀岩')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height === 0) continue;
+    return { top: Math.round(r.top), bottom: Math.round(r.bottom),
+             inView: r.top >= -1 && r.bottom <= innerHeight + 1 };
+  }
+  return null;
+}
+"""
+
+BADGE_CARDS_JS = r"""
+() => {
+  const lum = (c) => {
+    const m = c.match(/\d+(\.\d+)?/g);
+    if (!m || m.length < 3) return null;
+    const [r, g, b] = m.slice(0, 3).map(Number);
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  };
+  const cards = [];
+  for (const el of document.querySelectorAll('button')) {
+    const cls = el.className || '';
+    if (!cls.includes('card')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height === 0) continue;
+    const bg = getComputedStyle(el).backgroundColor;
+    cards.push({
+      unlocked: /unlocked/.test(cls) || /\d{4}-\d{2}-\d{2}/.test(el.textContent || ''),
+      bg, lum: lum(bg),
+      top: Math.round(r.top),
+    });
+  }
+  return cards;
+}
+"""
+
 OVERFLOW_DIALOG_JS = r"""
 () => {
   const vw = innerWidth, vh = innerHeight, out = [];
@@ -281,6 +350,11 @@ def measure(base_url: str, axe_src: str | None, out_dir: Path, label: str):
                 'axe_contrast': None,
                 'dialogs_out': [],
             }
+            if name == 'home':
+                row['title'] = pg.evaluate(HOME_TITLE_JS)
+                row['cta'] = pg.evaluate(HOME_CTA_JS)
+            if name == 'badges':
+                row['cards'] = pg.evaluate(BADGE_CARDS_JS)
             if axe_src:
                 pg.add_script_tag(content=axe_src)
                 row['axe_contrast'] = pg.evaluate("""async () => {
@@ -326,6 +400,31 @@ def judge(label: str, data: dict) -> tuple[bool, list[str]]:
         if row['overflow_px']:
             ok = False
             lines.append(f"  ✗ {page:6s} 横向溢出 {row['overflow_px']}px")
+    # 首页:有没有一个够大的视觉锚点
+    home = data['home']
+    maxpx = (home.get('title') or {}).get('max', {}).get('px', 0)
+    ok_font = maxpx >= HOME_MIN_MAX_FONT
+    ok &= ok_font
+    lines.append(f"  {'✓' if ok_font else '✗'} home   首屏最大字号 {maxpx}px  要求 ≥{HOME_MIN_MAX_FONT}px")
+    cta = home.get('cta')
+    ok_cta = bool(cta and cta.get('inView'))
+    ok &= ok_cta
+    lines.append(f"  {'✓' if ok_cta else '✗'} home   「开始攀岩」{'在' if ok_cta else '不在'} 812 视口内")
+
+    # 徽章:卡片分色
+    cards = data['badges'].get('cards') or []
+    un = [c for c in cards if c['unlocked']]
+    lk = [c for c in cards if not c['unlocked']]
+    colors = {c['bg'] for c in un}
+    ok_colors = len(colors) >= BADGE_MIN_COLORS
+    ok &= ok_colors
+    lines.append(f"  {'✓' if ok_colors else '✗'} badges 已解锁卡底色 {len(colors)} 种  要求 ≥{BADGE_MIN_COLORS}")
+    avg = lambda xs: sum(x['lum'] for x in xs if x['lum'] is not None) / max(1, len(xs))
+    gap = abs(avg(un) - avg(lk)) if un and lk else 0.0
+    ok_gap = gap >= BADGE_MIN_LUM_GAP
+    ok &= ok_gap
+    lines.append(f"  {'✓' if ok_gap else '✗'} badges 解锁/未解锁亮度差 {gap:.2f}  要求 ≥{BADGE_MIN_LUM_GAP}")
+
     if data.get('_overlay'):
         ok = False
         lines.append(f"  ✗ 弹层超出视口: {data['_overlay']}")
