@@ -282,3 +282,32 @@
 .undoBtn:active {
   transform: translate(2px, 2px);
 }
+
+/* ---- 备份说明(常驻,首页「备份说明」跳这里) ---- */
+.backupNote {
+  margin-top: var(--sp-4);
+  padding: var(--sp-4);
+  background: var(--c-paper);
+  color: var(--c-black);
+  border: 3px solid var(--c-black);
+  box-shadow: var(--shadow-hard-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scroll-margin-top: var(--sp-4);
+}
+.backupNoteTitle { margin: 0; font-family: var(--f-cn-display); font-size: 22px; line-height: 1.15; }
+.backupNoteText { margin: 0; font-size: 13px; line-height: 1.6; }
+.backupNoteWarn { margin: 0; font-size: 13px; line-height: 1.6; font-weight: 700; }
+
+/* ---- 导入确认弹窗里的差异清单:一行一句,换线清空那句带橙色标记 ---- */
+.importDiff { display: flex; flex-direction: column; gap: 6px; }
+.importLine { margin: 0; font-size: 14px; line-height: 1.5; }
+.importDanger {
+  margin: 0;
+  padding-left: 8px;
+  border-left: 4px solid var(--c-orange);
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 700;
+}

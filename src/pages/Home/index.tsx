@@ -3,11 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { currentYM, monthCn, splitYM, toDateStr, weekdayCn } from '@/lib/date';
 import { monthStats } from '@/lib/stats';
-import { downloadBackup, readBackupMeta, shouldRemindBackup, writeBackupMeta } from '@/lib/backup';
+import { describeBackupStatus, downloadBackup, readBackupMeta, shouldRemindBackup, writeBackupMeta } from '@/lib/backup';
 import Button from '@/ui/Button';
 import GradeBadge from '@/ui/GradeBadge';
 import ConfirmDialog from '@/ui/ConfirmDialog';
 import { useToast } from '@/ui/Toast';
+import BackupResultSheet from '@/pages/Settings/BackupResultSheet';
 import s from './Home.module.css';
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
@@ -23,6 +24,7 @@ export default function HomePage() {
   const [demoAsk, setDemoAsk] = useState(false);
   const exportJSON = useStore((st) => st.exportJSON);
   const [backupMeta, setBackupMeta] = useState(() => readBackupMeta());
+  const [exportResult, setExportResult] = useState<{ ok: boolean; json: string } | null>(null);
 
   const ym = currentYM();
   const stat = useMemo(() => monthStats(sessions, ym), [sessions, ym]);
@@ -36,8 +38,13 @@ export default function HomePage() {
   const remindBackup = shouldRemindBackup({ climbs: totalClimbs, isDemo, now: Date.now() }, backupMeta);
 
   const onBackup = () => {
-    setBackupMeta(downloadBackup(exportJSON(), `sendit-${toDateStr()}.json`, totalClimbs));
-    toast('已备份 · 文件存好,换手机也不怕');
+    const json = exportJSON();
+    try {
+      setBackupMeta(downloadBackup(json, `sendit-${toDateStr()}.json`, totalClimbs));
+      setExportResult({ ok: true, json });
+    } catch {
+      setExportResult({ ok: false, json });
+    }
   };
   const onSnooze = () => setBackupMeta(writeBackupMeta({ dismissedAt: Date.now() }));
 
@@ -153,7 +160,13 @@ export default function HomePage() {
       {/* ---------- 备份提醒 ---------- */}
       {remindBackup && (
         <aside className={s.backup} aria-label="备份提醒">
-          <p className={s.backupText}>{totalClimbs} 条线路只存在这台手机里</p>
+          <div className={s.backupText}>
+            <p className={s.backupLine}>{totalClimbs} 条线路只存在这台手机里</p>
+            <p className={s.backupStatus}>{describeBackupStatus(backupMeta, totalClimbs)}</p>
+            <button type="button" className={s.backupHelp} onClick={() => navigate('/settings#backup')}>
+              备份说明
+            </button>
+          </div>
           <button type="button" className={s.backupBtn} onClick={onBackup}>备份</button>
           <button type="button" className={s.backupLater} onClick={onSnooze}>稍后</button>
         </aside>
@@ -190,6 +203,14 @@ export default function HomePage() {
         confirmText="载入演示"
         onCancel={() => setDemoAsk(false)}
         onConfirm={onDemoConfirm}
+      />
+
+      <BackupResultSheet
+        open={exportResult !== null}
+        ok={exportResult?.ok ?? true}
+        json={exportResult?.json ?? ''}
+        onClose={() => setExportResult(null)}
+        onRetry={onBackup}
       />
     </div>
   );

@@ -429,6 +429,26 @@ describe('R2 导入安全:预览、去重、版本、撤销', () => {
     expect('feel' in S().sessions[0].climbs[0]).toBe(false);
   });
 
+  it('导入不带 routeSets 的备份:summary 报出会被清空的换线/线路,导入后日历为空', () => {
+    const rs = S().addRouteSet({ gym: '岩时', setDate: '2026-12-01' });
+    S().addRoute({ routeSetId: rs.id, label: '红 1', grade: 3 });
+    const res = S().importJSON(backupOf([sess('s1', 1)]));
+    expect(res.ok).toBe(true);
+    expect(res.summary).toMatchObject({ droppedRouteSets: 1, droppedRoutes: 1, hasRouteSets: false });
+    expect(S().routeSets).toEqual([]);
+    expect(S().routes).toEqual([]);
+  });
+
+  it('导入带 routeSets 的备份:日历保留,不报清空', () => {
+    const rs = { id: 'rs1', gym: '岩时', setDate: '2026-12-01' };
+    const route = { id: 'r1', routeSetId: 'rs1', label: '红 1', grade: 3 };
+    const res = S().importJSON(JSON.stringify({ app: 'sendit', version: 2, sessions: [sess('s1', 1)], routeSets: [rs], routes: [route] }));
+    expect(res.ok).toBe(true);
+    expect(res.summary).toMatchObject({ droppedRouteSets: 0, droppedRoutes: 0, invalidRouteSets: 0, invalidRoutes: 0 });
+    expect(S().routeSets.map((x) => x.id)).toEqual(['rs1']);
+    expect(S().routes.map((x) => x.id)).toEqual(['r1']);
+  });
+
   it('撤销快照能把导入前的数据原样恢复', () => {
     const id = S().startSession({ date: '2026-12-21', gym: 'LOCAL' });
     S().addClimb(id, { grade: 6, attempts: 2, result: 'send' });
