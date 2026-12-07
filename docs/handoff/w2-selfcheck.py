@@ -163,14 +163,8 @@ def run(w, h):
         check(f'{tag} 撤销条 5 秒后消失且不误删',
               pg.get_by_role('button', name='撤销').count() == 0 and len(pg.evaluate(STORE)['active']['climbs']) == n1 + 1)
 
-        # ---- 长按复制
-        n2 = len(pg.evaluate(STORE)['active']['climbs'])
-        box = pg.locator('button[aria-label^="记上去"]').bounding_box()
-        pg.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
-        pg.mouse.down(); pg.wait_for_timeout(700); pg.mouse.up(); pg.wait_for_timeout(400)
-        check(f'{tag} 长按「记上去」复制上一条', len(pg.evaluate(STORE)['active']['climbs']) == n2 + 1)
-
         # ---- 编辑 / 删除线路
+        # 注:长按「记上去」复制上一条已于 R3-B 删除,这里不再断言(用户 2026-12 拍板:删掉)
         pg.locator('[role=button][aria-label*="点击编辑"]').first.click(); pg.wait_for_timeout(350)
         dlg = pg.get_by_role('dialog')
         dlg.locator('button').filter(has_text=re.compile(r'^V12$')).first.click()
