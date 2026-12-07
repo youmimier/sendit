@@ -127,3 +127,47 @@
     animation: none;
   }
 }
+
+/* ---- 一次解锁多个:同一层里排开 ---- */
+.icons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: var(--sp-2) 0 2px;
+}
+.miniIcon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: var(--c-black);
+  background: var(--c-neon);
+  border: 3px solid var(--c-black);
+  border-radius: var(--r-pill);
+}
+.miniIcon.rare { background: var(--c-blue); color: var(--c-white); }
+.miniIcon.epic { background: var(--c-orange); color: var(--c-black); }
+.moreIcons {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  opacity: 0.6;
+}
+.list {
+  width: 100%;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 8px;
+  border-bottom: 2px dashed rgba(11, 11, 11, 0.22);
+}
+.itemName { font-family: var(--f-cn-display); font-size: 16px; line-height: 1.2; }
+.itemEn { font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.1em; opacity: 0.55; }
