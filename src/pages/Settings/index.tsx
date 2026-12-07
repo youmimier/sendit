@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { toDateStr } from '@/lib/date';
 import {
-  describeImportDiff, describeLastBackup, downloadBackup, hasImportDiff, previewImport, readBackupMeta,
-  takeImportSnapshot, type BackupMeta, type ImportSnapshot, type ImportSummary,
+  backupDestination, describeBackupStatus, describeImportDiff, detectBackupPlatform, downloadBackup,
+  hasImportDiff, previewImport, readBackupMeta, takeImportSnapshot,
+  type BackupMeta, type ImportSnapshot, type ImportSummary,
 } from '@/lib/backup';
+import BackupResultSheet from './BackupResultSheet';
 import Button from '@/ui/Button';
 import ConfirmDialog from '@/ui/ConfirmDialog';
 import Sticker from '@/ui/Sticker';
@@ -54,17 +56,35 @@ export default function SettingsPage() {
   const [backupMeta, setBackupMeta] = useState<BackupMeta>(() => readBackupMeta());
   const [pendingImport, setPendingImport] = useState<{ json: string; summary: ImportSummary } | null>(null);
   const [undo, setUndo] = useState<{ snapshot: ImportSnapshot; left: number; message: string } | null>(null);
+  const [exportResult, setExportResult] = useState<{ ok: boolean; json: string } | null>(null);
+  const backupNoteRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (window.location.hash === '#backup') backupNoteRef.current?.scrollIntoView({ block: 'start' });
+  }, []);
 
   const counts = useMemo(() => {
     const climbs = sessions.reduce((n, x) => n + x.climbs.length, 0);
     return { sessions: sessions.length, climbs };
   }, [sessions]);
   const hasData = sessions.length > 0;
+  const platform = detectBackupPlatform(
+    typeof navigator === 'undefined' ? '' : navigator.userAgent,
+    typeof navigator === 'undefined' ? 0 : navigator.maxTouchPoints,
+  );
+  const dest = backupDestination(platform);
 
   const doExport = () => {
-    const meta = downloadBackup(exportJSON(), `sendit-${toDateStr()}.json`, counts.climbs);
-    setBackupMeta(meta);
-    toast('已导出 json · 存好它');
+    const json = exportJSON();
+    try {
+      const meta = downloadBackup(json, `sendit-${toDateStr()}.json`, counts.climbs);
+      setBackupMeta(meta);
+      // 成功也给出口:下载目录里的文件不算备份,复制 JSON 是另一条退路
+      setExportResult({ ok: true, json });
+    } catch {
+      // 浏览器拦了下载(无痕/权限/不支持):JSON 还在,给复制与重试
+      setExportResult({ ok: false, json });
+    }
   };
 
   const runImport = (json: string) => {
@@ -74,7 +94,7 @@ export default function SettingsPage() {
     if (res.ok) {
       const sum = res.summary;
       const detail = sum
-        ? `已导入 ${sum.backupSessions} 次攀岩、${sum.backupClimbs} 条线路${sum.droppedSessions > 0 ? ` · 丢弃 ${sum.droppedSessions} 次旧记录` : ''}`
+        ? `已导入 ${sum.backupSessions} 次攀岩、${sum.backupClimbs} 条线路${sum.droppedSessions > 0 ? ` · 丢弃 ${sum.droppedSessions} 次旧记录` : ''}${sum.droppedRouteSets > 0 ? ` · 清空 ${sum.droppedRouteSets} 个换线` : ''}`
         : '数据已导入';
       // 成功提示不另发 toast:撤销条本身就是带操作的提示,两条会叠在一起把「撤销」盖住
       setUndo({ snapshot, left: 10, message: detail });
@@ -105,7 +125,12 @@ export default function SettingsPage() {
     try {
       const text = await file.text();
       const state = useStore.getState();
-      const preview = previewImport(text, { sessions: state.sessions, videos: state.videos });
+      const preview = previewImport(text, {
+        sessions: state.sessions,
+        videos: state.videos,
+        routeSets: state.routeSets,
+        routes: state.routes,
+      });
       if (!preview.ok) {
         toast(preview.error, { tone: 'orange', duration: 4200 });
         return;
@@ -190,9 +215,7 @@ export default function SettingsPage() {
               <span className={s.rowTitle}>导出 JSON</span>
               <span className={s.rowDesc}>{!hasData
                   ? '还没有数据可以导出'
-                  : describeLastBackup(backupMeta)
-                    ? `上次备份:${describeLastBackup(backupMeta)}`
-                    : '还没备份过 · 战绩可带走,视频文件不在里面'}</span>
+                  : describeBackupStatus(backupMeta, counts.climbs)}</span>
             </span>
             <span className={s.chev} aria-hidden="true">→</span>
           </button>
@@ -238,6 +261,15 @@ export default function SettingsPage() {
         />
       </section>
 
+      <section className={s.backupNote} id="backup" ref={backupNoteRef} aria-labelledby="backup-note-title">
+        <h2 id="backup-note-title" className={s.backupNoteTitle}>备份到哪了?</h2>
+        <p className={s.backupNoteText}>
+          {dest.title}。{dest.steps.join(';')}。
+        </p>
+        <p className={s.backupNoteWarn}>{dest.truth}</p>
+        <p className={s.backupNoteText}>建议每个月、或每新增 20 条线路导出一次。视频文件不在备份里。</p>
+      </section>
+
       <section className={s.about}>
         <div className={s.aboutCard}>
           <Sticker tone="neon" rotate={-5} size="sm" className={s.aboutSticker}>SEND IT.</Sticker>
@@ -264,6 +296,14 @@ export default function SettingsPage() {
           <button type="button" className={s.undoBtn} onClick={undoImport}>撤销</button>
         </div>
       )}
+
+      <BackupResultSheet
+        open={exportResult !== null}
+        ok={exportResult?.ok ?? true}
+        json={exportResult?.json ?? ''}
+        onClose={() => setExportResult(null)}
+        onRetry={doExport}
+      />
 
       <ConfirmDialog
         open={confirm !== null}

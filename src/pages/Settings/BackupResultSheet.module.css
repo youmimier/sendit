@@ -1,0 +1,20 @@
+.body { display: flex; flex-direction: column; gap: 12px; }
+.where {
+  padding: 12px;
+  border: 3px solid var(--c-black);
+  background: var(--c-paper);
+  box-shadow: var(--shadow-hard-sm);
+}
+.whereTitle { margin: 0 0 6px; font-family: var(--f-cn-display); font-size: 17px; line-height: 1.25; }
+.steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.5; }
+.truth { margin: 0; font-size: 13px; line-height: 1.55; font-weight: 700; }
+.note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--c-mute-on-light); }
+.fail {
+  margin: 0;
+  padding: 10px 12px;
+  border: 2px dashed var(--c-orange);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.copiedNote { margin: 0; font-family: var(--f-mono); font-size: 11px; line-height: 1.5; color: var(--c-mute-on-light); }

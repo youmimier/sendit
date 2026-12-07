@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
-  describeImportDiff, describeLastBackup, hasImportDiff, previewImport, shouldRemindBackup,
-  takeImportSnapshot, type ImportCurrent,
+  backupDestination, describeBackupStatus, describeImportDiff, describeLastBackup, detectBackupPlatform,
+  hasImportDiff, previewImport, shouldRemindBackup, takeImportSnapshot, type ImportCurrent,
 } from './backup';
 import type { Session, VideoClip } from '@/types';
 
@@ -50,7 +50,7 @@ const sessions = (n: number) =>
   })) as Session[];
 
 const clip = (id: string, sessionId: string): VideoClip => ({ id, sessionId, createdAt: 1, sizeBytes: 1, mime: 'video/mp4' });
-const empty: ImportCurrent = { sessions: [], videos: [] };
+const empty: ImportCurrent = { sessions: [], videos: [], routeSets: [], routes: [] };
 
 describe('previewImport', () => {
   it('空库:全算新增,无丢弃,差异为真', () => {
@@ -62,7 +62,7 @@ describe('previewImport', () => {
   });
 
   it('同一份数据再导入:只有替换,差异为 0(确认弹窗走简短文案)', () => {
-    const current = { sessions: sessions(2), videos: [] };
+    const current = { sessions: sessions(2), videos: [], routeSets: [], routes: [] };
     const p = previewImport(JSON.stringify({ version: 2, sessions: sessions(2) }), current);
     expect(p.ok).toBe(true);
     if (!p.ok) return;
@@ -71,7 +71,7 @@ describe('previewImport', () => {
   });
 
   it('本地多出来的攀岩/线路/视频都计入将被丢弃', () => {
-    const current = { sessions: sessions(3), videos: [clip('v1', 's2'), clip('v2', 'gone')] };
+    const current = { sessions: sessions(3), videos: [clip('v1', 's2'), clip('v2', 'gone')], routeSets: [], routes: [] };
     const p = previewImport(JSON.stringify({ version: 2, sessions: sessions(1) }), current);
     expect(p.ok).toBe(true);
     if (!p.ok) return;
@@ -119,5 +119,90 @@ describe('takeImportSnapshot', () => {
     expect(snap.videos).toBe(current.videos);
     expect(snap.activeSessionId).toBe('s0');
     expect(snap.lastGrade).toBe(3);
+  });
+});
+
+
+describe('换线日历差异(C)', () => {
+  const rs = (id: string) => ({ id, gym: '岩时', setDate: '2026-12-01' });
+  const route = (id: string, setId: string) => ({ id, routeSetId: setId, label: `线 ${id}`, grade: 3 });
+  const current = {
+    sessions: [],
+    videos: [],
+    routeSets: [rs('set-a'), rs('set-b')] as never,
+    routes: [route('r-a', 'set-a'), route('r-b', 'set-b')] as never,
+  };
+
+  it('备份里没有 routeSets:本机换线/线路全部计入将被清空,弹窗明确写出来', () => {
+    const p = previewImport(JSON.stringify({ version: 2, sessions: [] }), current as ImportCurrent);
+    expect(p.ok).toBe(true);
+    if (!p.ok) return;
+    expect(p.summary).toMatchObject({ droppedRouteSets: 2, droppedRoutes: 2, hasRouteSets: false });
+    const text = describeImportDiff(p.summary);
+    expect(text).toContain('备份里没有换线日历');
+    expect(text).toContain('2 个换线、2 条线路会被清空');
+    expect(hasImportDiff(p.summary)).toBe(true);
+  });
+
+  it('备份里只有一部分换线:只算文件里没有的那些', () => {
+    const payload = { version: 2, sessions: [], routeSets: [rs('set-a')], routes: [route('r-a', 'set-a')] };
+    const p = previewImport(JSON.stringify(payload), current as ImportCurrent);
+    expect(p.ok).toBe(true);
+    if (!p.ok) return;
+    expect(p.summary).toMatchObject({ droppedRouteSets: 1, droppedRoutes: 1, hasRouteSets: true });
+    expect(describeImportDiff(p.summary)).toContain('备份里的换线日历不全');
+  });
+
+  it('备份里结构不对的换线/线路计数报出来,不默默丢', () => {
+    const payload = {
+      version: 2, sessions: [],
+      routeSets: [rs('set-a'), { id: 'bad' }],
+      routes: [route('r-a', 'set-a'), { id: 'bad-route' }, route('r-x', 'missing-set')],
+    };
+    const p = previewImport(JSON.stringify(payload), empty);
+    expect(p.ok).toBe(true);
+    if (!p.ok) return;
+    expect(p.summary).toMatchObject({ invalidRouteSets: 1, invalidRoutes: 2, droppedRouteSets: 0, droppedRoutes: 0 });
+    expect(describeImportDiff(p.summary)).toContain('结构不对');
+  });
+
+  it('备份与本地换线一致时,确认弹窗不出现清空警告', () => {
+    const payload = { version: 2, sessions: [], routeSets: current.routeSets, routes: current.routes };
+    const p = previewImport(JSON.stringify(payload), current as ImportCurrent);
+    expect(p.ok).toBe(true);
+    if (!p.ok) return;
+    expect(p.summary).toMatchObject({ droppedRouteSets: 0, droppedRoutes: 0 });
+    expect(hasImportDiff(p.summary)).toBe(false);
+    expect(describeImportDiff(p.summary)).not.toContain('清空');
+  });
+});
+
+describe('备份去向与状态(A)', () => {
+  it('平台识别:iOS / Android / 桌面,iPadOS 伪装成 Mac 时用触摸点补判', () => {
+    expect(detectBackupPlatform('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)')).toBe('ios');
+    expect(detectBackupPlatform('Mozilla/5.0 (Linux; Android 14)')).toBe('android');
+    expect(detectBackupPlatform('Mozilla/5.0 (Windows NT 10.0)')).toBe('desktop');
+    expect(detectBackupPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5)).toBe('ios');
+    expect(detectBackupPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 0)).toBe('desktop');
+  });
+
+  it('分平台文案都说明「下载目录不算备份」', () => {
+    for (const p of ['ios', 'android', 'desktop'] as const) {
+      const d = backupDestination(p);
+      expect(d.title.length).toBeGreaterThan(0);
+      expect(d.steps.length).toBeGreaterThan(0);
+      expect(d.truth).toContain('不算备份');
+    }
+  });
+
+  it('备份状态:没备份过 / 天数与新增条数', () => {
+    const now = Date.UTC(2026, 11, 7);
+    expect(describeBackupStatus({}, 10, now)).toContain('还没备份过');
+    expect(describeBackupStatus({ lastExportAt: now - 3 * DAY, lastExportClimbs: 40 }, 47, now))
+      .toBe('上次备份:3 天前 · 当时 40 条,之后新增 7 条');
+    expect(describeBackupStatus({ lastExportAt: now - 1000, lastExportClimbs: 40 }, 40, now))
+      .toBe('上次备份:今天 · 当时 40 条,没有新增');
+    expect(describeBackupStatus({ lastExportAt: now - 5 * DAY, lastExportClimbs: 40 }, 30, now))
+      .toContain('现在 30 条');
   });
 });
