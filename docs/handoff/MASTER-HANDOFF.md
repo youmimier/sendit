@@ -10,6 +10,10 @@
 
 ## 1. 当前线上状态
 - **2026-12-07 11:56 发布**:`origin/main` = `8c0a8fb`(R3-C 手动备份 + 自检脚本盲区修复 + 纪律文档),Pages run `47815346396` success。线上 bundle `assets/index-DGhBef_3.js`(495,588 B)已含「备份文件已导出」「备份里没有换线日历」「NEW BADGES」。`v2-dev` = `2312d61`,内容已在 main 内。**Cloudflare `workers.dev` 是否同步未确认**(仓库内只有 pages.yml,那条链路在仓库外)。
+  - **workers.dev 是手动发**:`wrangler.jsonc` + 本地 `wrangler deploy`,没有 CI 触发。**国内网络下 DNS 被投毒**(`face:b00c` 段),DoH 也被封,主控与复验窗口都访问不到,所以**"它现在是哪一版"至今没有结论**,不要据此判断发布成败。
+  - 线上自检(6b,`github.io`):11 项冒烟全过、`≥44px` 全过、横向溢出 0、控制台 0 error/warning、SW scope `/sendit/` 正确;R3-C 线上实证:真下载到 `sendit-2026-12-07.json`(含 routeSets/routes/sessions),「备份到哪了?」整段在。
+  - **`w2-selfcheck.py` 不能直接跑线上**:它用 `pg.goto(BASE + '/log')`,线上 BASE 带尾斜杠会拼成 `/sendit//log` 落到 404 页。要用得把导航改成 App 内点击,别拿它跑线上然后误判成产品坏了。
+  - **两个已知小瑕疵(未修,记档)**:①直接输入子路径(如 `/sendit/history`)返回 404 但内容正常渲染(DEPLOY.md §29 的 `404.html` 回退,副作用是控制台一条 404);②未知路径(`/sendit/data`)渲染 react-router 默认**英文** "Unexpected Application Error",要中文友好页得自己加 `errorElement`(P2)。
 - **2026-12-07 03:19 更新(新主控 sendit-21)**:`origin/main` = `59d9fb3`,含 R3-D 与 `fix/v2-code-split`(html-to-image 动态 import,主包 489 kB、无 chunk 警告)。Pages 部署 run `47741590796` **success**,线上 `assets/index-BeYUPrKa.js` 已含 `NEW BADGES` 文案,即 R3-D 已上线(用 `curl` 核对 bundle 字符串;hash 与本地不同是因为 `BASE_PATH` 注入)。**Cloudflare workers.dev 入口仓库里没有自动化 workflow,是否同步需人工确认**(主控网络打不开该域名)。
 - 以下为旧记录:`origin/main` 原为 `a33dec2`。
 - 线上两个入口:`https://youmimier.github.io/sendit/`(国内可直接访问,主入口)和 `https://sendit.youmimi060917.workers.dev`(Cloudflare,国内需代理)。
