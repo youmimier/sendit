@@ -95,18 +95,55 @@ def submit(pg):
     pg.locator('button[aria-label^="记上去"]').click()
 
 
-def settle_after_submit(pg):
-    """记完一条后等徽章解锁层彻底消失。
+OVERLAY = '[role=dialog][aria-label^="解锁"]'
 
-    R3-D 的徽章层:约 1s 后出现、2.8s 后自动关闭,期间是全屏遮罩(z=960),
-    会吃掉所有点击。这里固定等 4.2s 覆盖「出现 + 自动关」,再兜底轮询到 dialog 清空。
-    **一律不点「收下」**——点了会多算一次点击,把「10 条 ≤30 击」的口径弄脏。
+
+class StopRun(Exception):
+    """观测到「徽章层不自动关」时主动中止:再往下点只会撞在遮罩上,
+    报出来是一堆 Playwright 超时,结论会被堆栈淹没。"""
+
+
+def guard_overlay(pg, tag, when='记线路后'):
+    """观测徽章层;如果它出现了却不自动关,记一条失败断言并中止本轮。
+
+    R3-D 的徽章层:提交后约 1s 出现、2.8s 后自动关闭,期间是全屏遮罩(z=960)吃掉所有点击。
+    这里**只观测、不点击**——点「收下」会多算一次点击,把「10 条 ≤30 击」的口径弄脏。
     """
-    pg.wait_for_timeout(4200)
-    for _ in range(15):
-        if pg.evaluate("() => document.querySelectorAll('[role=dialog]').length") == 0:
-            return
-        pg.wait_for_timeout(200)
+    o = watch_overlay(pg)
+    if o['appeared'] and not o['closed']:
+        check(f'{tag} {when}徽章层自动关闭', False, '层一直没关(6s 内),后续点击不可信')
+        print(f'{tag} 中止:徽章层未自动关闭,后面的断言跑不了')
+        raise StopRun()
+    return o
+
+
+def watch_overlay(pg, appear_by_ms=3500, timeout_ms=6000, step=100):
+    """盯着徽章解锁层,记录「出现」和「自动消失」的时间点。
+
+    R3-D 的徽章层:提交后约 1s 出现、2.8s 后自动关闭,期间是全屏遮罩(z=960)吃掉所有点击。
+    这里**只观测、不点击**——点「收下」会多算一次点击,把「10 条 ≤30 击」的口径弄脏。
+
+    返回 {'appeared', 'appear_ms', 'visible_ms', 'closed'}:
+      - 没出现:appeared=False,等 appear_by_ms 就收工(别傻等满)
+      - 出现了但一直不关:closed=False,调用方应当判定失败并中止,别让后续点击超时淹没结论
+    """
+    waited = 0
+    appear_at = None
+    while waited < timeout_ms:
+        pg.wait_for_timeout(step)
+        waited += step
+        if pg.evaluate(f"() => document.querySelectorAll('{OVERLAY}').length") > 0:
+            if appear_at is None:
+                appear_at = waited
+        elif appear_at is not None:
+            return {'appeared': True, 'appear_ms': appear_at,
+                    'visible_ms': waited - appear_at, 'closed': True}
+        elif waited >= appear_by_ms:
+            break
+    return {'appeared': appear_at is not None,
+            'appear_ms': appear_at,
+            'visible_ms': None,
+            'closed': False}
 
 
 def run(w, h):
@@ -131,12 +168,29 @@ def run(w, h):
         pg.get_by_role('button', name=re.compile('开始攀岩')).click(); pg.wait_for_timeout(350)
         check(f'{tag} 开始攀岩后进入进行中', pg.evaluate(STORE)['active'] is not None)
 
-        # 反馈动效全程不越视口(三种结果)
+        # 反馈动效全程不越视口(三种结果);顺便观测徽章解锁层的时间线
+        overlays = []
         for g, res in [(6, '完攀'), (6, 'FLASH'), (3, '未完成')]:
             grade(pg, g); result(pg, res); pg.evaluate(FX_SAMPLER); submit(pg)
-            pg.wait_for_timeout(1450)
+            overlays.append(guard_overlay(pg, tag))
             r = pg.evaluate('window.__probe')
             check(f'{tag} {res} 反馈动效全程不越视口', r['bad'] == 0 and r['frames'] > 10, json.dumps(r))
+
+        # ---- 徽章解锁层必须真的出现过,而且自己关掉
+        seen = [o for o in overlays if o['appeared']]
+        check(f'{tag} 记线路后弹出过徽章解锁层', len(seen) > 0,
+              f'{len(seen)}/{len(overlays)} 次观测到')
+        if seen:
+            first = seen[0]
+            check(f'{tag} 徽章层在提交后 1–3s 内出现', 300 <= first['appear_ms'] <= 3000,
+                  f"实测 {first['appear_ms']}ms")
+            check(f'{tag} 徽章层 3s 内自动关闭(不靠点「收下」)', first['closed'] and first['visible_ms'] <= 3000,
+                  f"停留 {first['visible_ms']}ms" if first['closed'] else '一直没关')
+            if not first['closed']:
+                # 层没关会让后续所有点击撞在遮罩上,变成一堆 Playwright 超时;
+                # 这里主动中止,让结论停在「徽章层没自动关」而不是超时堆栈
+                print(f'{tag} 中止:徽章层未自动关闭,后续点击不可信')
+                raise StopRun()
         st = pg.evaluate(STORE)
         cs = st['active']['climbs']
         check(f'{tag} 不变量:完攀 attempts≥2', cs[0]['r'] == 'send' and cs[0]['a'] >= 2, json.dumps(cs[0]))
@@ -159,16 +213,26 @@ def run(w, h):
         check(f'{tag} 刷新后线路不丢', len(after['active']['climbs']) == len(before['active']['climbs']))
 
         # ---- 连续 10 条 ≤30 击
-        # 每条之后等徽章层自己关(不点收下),点击口径仍是 3 击/条,只是慢
-        clicks = 0
+        # 点击数由页面上真实的 pointerdown 事件统计,不是脚本自己 +=1(那样恒等于 30,等于没测)
+        pg.evaluate("""() => {
+          window.__clicks = 0;
+          document.addEventListener('pointerdown', () => { window.__clicks += 1; }, true);
+        }""")
         base_n = len(after['active']['climbs'])
         for i in range(10):
-            grade(pg, i % 13); clicks += 1
-            result(pg, '完攀' if i % 2 else 'FLASH'); clicks += 1
-            submit(pg); clicks += 1
-            settle_after_submit(pg)
+            grade(pg, i % 13)
+            result(pg, '完攀' if i % 2 else 'FLASH')
+            submit(pg);
+            guard_overlay(pg, tag, '连续录入中')
+        real_clicks = pg.evaluate('() => window.__clicks')
         pg.wait_for_timeout(400)
-        check(f'{tag} 连续 10 条共 {clicks} 击(≤30)', clicks <= 30 and len(pg.evaluate(STORE)['active']['climbs']) == base_n + 10)
+        n_now = len(pg.evaluate(STORE)['active']['climbs'])
+        # 上界 30 = 产品要求(≤3 击/条);下界 20 是给仪器用的:计数器万一失效恒返回 0,
+        # 只写下界的话这条照样 PASS —— 仪器坏了断言看不出来。10 条至少 30 次点击,
+        # 允许 10 次余量是给「以后某处少点一下」这类正常优化,不是给漏计留的。
+        check(f'{tag} 连续 10 条:真实点击 {real_clicks} 次(20–30)且 10 条全部落库',
+              20 <= real_clicks <= 30 and n_now == base_n + 10,
+              f'clicks={real_clicks} climbs={base_n}->{n_now}')
 
         # ---- 撤销 + 5 秒自动消失
         n1 = len(pg.evaluate(STORE)['active']['climbs'])
@@ -260,9 +324,9 @@ def run(w, h):
             if sess['flashes'] > 0:
                 want_hero.append(f'{sess["flashes"]} FLASH')
             check(f'{tag} 小结·标题数字一致', ui['hero'] == want_hero, json.dumps(ui['hero'], ensure_ascii=False))
-            check(f'{tag} 小结·徽章区块存在且条目不重复',
-                  ui['hasBadgeBlock'] and len(ui['badges']) == len(set(ui['badges'])),
-                  json.dumps(ui['badges'], ensure_ascii=False))
+            check(f'{tag} 小结·徽章区块有内容且条目不重复',
+                  ui['hasBadgeBlock'] and len(ui['badges']) > 0 and len(ui['badges']) == len(set(ui['badges'])),
+                  f"{len(ui['badges'])} 条 " + json.dumps(ui['badges'], ensure_ascii=False))
         exits = all(dlg.get_by_role('button', name=re.compile(n)).count() > 0 for n in ('继续爬', '去看战绩', '结束并回首页'))
         check(f'{tag} 小结三个出口都在', exits)
         pg.get_by_role('dialog').get_by_role('button', name='去看战绩').click(); pg.wait_for_timeout(700)
@@ -362,7 +426,10 @@ def run(w, h):
         b.close()
 
 
-run(375, 812)
-run(390, 844)
+for _w, _h in ((375, 812), (390, 844)):
+    try:
+        run(_w, _h)
+    except StopRun:
+        pass
 print('\nRESULT', 'PASS' if not fails else f'FAIL {fails}')
 sys.exit(0 if not fails else 1)
