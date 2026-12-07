@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { toDateStr } from '@/lib/date';
 import {
-  backupDestination, describeBackupStatus, describeImportDiff, detectBackupPlatform, downloadBackup,
+  backupDestination, describeBackupStatus, detectBackupPlatform, downloadBackup,
+  importDiffLines,
   hasImportDiff, previewImport, readBackupMeta, takeImportSnapshot,
   type BackupMeta, type ImportSnapshot, type ImportSummary,
 } from '@/lib/backup';
@@ -161,7 +162,15 @@ export default function SettingsPage() {
   };
 
   const importMessage = pendingImport && hasImportDiff(pendingImport.summary)
-    ? describeImportDiff(pendingImport.summary)
+    ? (
+      <div className={s.importDiff}>
+        {importDiffLines(pendingImport.summary).map((line) => (
+          <p key={line.text} className={line.danger ? s.importDanger : s.importLine}>
+            {line.text}
+          </p>
+        ))}
+      </div>
+    )
     : '这份文件里的记录会替换掉现在的战绩本。';
 
   const confirmCopy = {

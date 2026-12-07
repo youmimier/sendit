@@ -204,13 +204,14 @@ export default function HomePage() {
         onCancel={() => setDemoAsk(false)}
         onConfirm={onDemoConfirm}
       />
-          <BackupResultSheet
+
+      <BackupResultSheet
         open={exportResult !== null}
         ok={exportResult?.ok ?? true}
         json={exportResult?.json ?? ''}
         onClose={() => setExportResult(null)}
         onRetry={onBackup}
       />
-</div>
+    </div>
   );
 }

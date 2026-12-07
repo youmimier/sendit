@@ -385,29 +385,44 @@ const countText = (sessions: number, climbs: number): string => {
 };
 
 /** 确认弹窗里的人话差异说明。数字全部来自 previewImport,和真正导入的一致。 */
-export function describeImportDiff(sum: ImportSummary): string {
-  const parts: string[] = [];
+export interface ImportDiffLine {
+  text: string;
+  /** true = 换线日历会被清空,弹窗里要更显眼 */
+  danger?: boolean;
+}
+
+/** 拆成短句,一行一句;弹窗按行渲染,不再是一整句分号长串。 */
+export function importDiffLines(sum: ImportSummary): ImportDiffLine[] {
+  const lines: ImportDiffLine[] = [];
   if (sum.droppedSessions > 0 || sum.droppedClimbs > 0) {
-    parts.push(`将丢弃你备份之后新记的 ${countText(sum.droppedSessions, sum.droppedClimbs)}`);
+    lines.push({ text: `将丢弃你备份之后新记的 ${countText(sum.droppedSessions, sum.droppedClimbs)}。` });
   }
   if (sum.droppedVideos > 0) {
-    parts.push(`另有 ${sum.droppedVideos} 段视频的记录会失去归属,视频文件之后会被清理`);
+    lines.push({ text: `另有 ${sum.droppedVideos} 段视频的记录会失去归属,视频文件之后会被清理。` });
   }
   if (sum.addedSessions > 0 || sum.addedClimbs > 0) {
-    parts.push(`备份里有 ${countText(sum.addedSessions, sum.addedClimbs)} 会一起导入`);
+    lines.push({ text: `备份里有 ${countText(sum.addedSessions, sum.addedClimbs)} 会一起导入。` });
   }
   if (sum.replacedSessions > 0) {
-    parts.push(`${sum.replacedSessions} 次已有攀岩会被备份里的记录替换`);
+    lines.push({ text: `${sum.replacedSessions} 次已有攀岩会被备份里的记录替换。` });
   }
   if (sum.duplicateSessions > 0 || sum.duplicateClimbs > 0) {
-    parts.push(`文件里有 ${sum.duplicateSessions} 条重复攀岩、${sum.duplicateClimbs} 条重复线路,已合并`);
+    lines.push({ text: `文件里有 ${sum.duplicateSessions} 条重复攀岩、${sum.duplicateClimbs} 条重复线路,已合并。` });
   }
   if (sum.droppedRouteSets > 0 || sum.droppedRoutes > 0) {
     const head = sum.hasRouteSets ? '备份里的换线日历不全' : '备份里没有换线日历';
-    parts.push(`${head},导入后你现在的 ${sum.droppedRouteSets} 个换线、${sum.droppedRoutes} 条线路会被清空`);
+    lines.push({
+      text: `${head},导入后你现在的 ${sum.droppedRouteSets} 个换线、${sum.droppedRoutes} 条线路会被清空。`,
+      danger: true,
+    });
   }
   if (sum.invalidRouteSets > 0 || sum.invalidRoutes > 0) {
-    parts.push(`文件里有 ${sum.invalidRouteSets} 个换线、${sum.invalidRoutes} 条线路结构不对,已跳过`);
+    lines.push({ text: `文件里有 ${sum.invalidRouteSets} 个换线、${sum.invalidRoutes} 条线路结构不对,已跳过。` });
   }
-  return `${parts.join(';')}。`;
+  return lines;
+}
+
+/** 兼容旧调用:同一套短句用分号串起来(测试与日志用) */
+export function describeImportDiff(sum: ImportSummary): string {
+  return importDiffLines(sum).map((l) => l.text).join('');
 }
