@@ -20,7 +20,8 @@
 ## 2. 进行中
 | 任务 | 窗口 | 分支 | 状态 |
 |---|---|---|---|
-| **R3-D 徽章解锁层不吞撤销** | `sendit-de` | `fix/badge-overlay` @ `0843fe9`(worktree `/home/h-youmimier/code/sendit-badge-overlay`) | **已推,待验收,未合并。** 我只做了门禁:范围无越界、tsc 通过、16 文件 345 用例全绿。**浏览器实测我没做**,下面验收要点请新主控自己跑。 |
+| R3-D 徽章解锁层不吞撤销 | `sendit-de` | `fix/badge-overlay` @ `0843fe9` | **已验收并合并**(`034d676`),验收记录 `docs/handoff/verify-r3d.md`。 |
+| R3-C 手动备份 UX | `sendit-de` | `fix/backup-ux` @ `da1e25b` | **已验收并合并**(`356b3b6`),验收记录 `docs/handoff/verify-r3c.md`。 |
 
 R3-D 自述改动(未经我独立验证):autoHideMs 用默认 2800(并修了计时器被 Log 每秒重渲染重置、永远不触发的隐患);多徽章合并一层「解锁 3 个徽章」;撤销条 portal 到 body、z-index 970(徽章 960),徽章层打开时撤销条移到屏幕顶部;关闭按钮 aria 改「收下」。已知限制:徽章层仍是全屏模态,撤销条会盖住顶部计时器。交接文档 `docs/handoff/v3-badge-overlay.md`。
 
@@ -32,8 +33,10 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 - **删掉长按「记上去」复制上一条**(已删,R3-B)。⚠ `sendit-52` 曾转述用户说"保留长按复制",与用户在我窗口的明确回答冲突,我坚持了用户在主控窗口的直接回答;`fix/log-copy` 分支已作废,**不要合**。如用户日后在主控窗口改口再说。
 - **云账号 / 多设备同步先不做**,先补手动备份。
 - **没有用户明确同意不要推 `origin/main`**(这次已获同意并已推)。
+- **V2 上线时机(2026-12-07 新主控窗口确认):先等 iPhone 真机测试**,`docs/IPHONE-TEST.md` 16 项有结论再合并 `v2-dev → main`;在此之前 `main` 不动。
+- **长按复制最终结论:保持删掉**(用户在新主控窗口确认)。
 
-> **未决冲突(请新主控向用户确认一次,这是新主控的第一个问题):** 长按复制。最新进展:`sendit-52` 又转述"用户让我去主控窗口说『保留长按复制』"(共称四次),我在主控窗口问用户时,用户没有回答这个问题,而是让我先把任务和记忆交给新主控。所以**用户在主控窗口里的最后一次明确回答仍是"删掉"**,但用户可能确实想保留。请新主控在新窗口里直接问用户,以用户在新窗口的回答为准。用户在主控窗口说"删掉"(已按此上线);`sendit-52` 称用户在它那边连续三次说"保留长按复制,合 fix/log-copy"。我不替用户选。如果用户确认要保留:撤回 R3-B 里删长按的部分比较麻烦,`fix/log-copy`(b245d63,只补 routeId + 防重锁)与 R3-B 会在 `logic.ts`、`ClimbComposer.submit()` 上冲突,需另做。
+> **长按复制(已于 2026-12-07 由新主控窗口向用户确认,冲突关闭):** 用户最终选择**保持删掉**。线上与 `v2-dev` 均按 R3-B「删长按复制」发布,`fix/log-copy` 不再考虑;恢复方案(补 routeId + 防重锁)如需再议另开。
 
 ## 4. 待办(按优先级,均需派给其他窗口)
 1. **R3-C 手动备份提示与备份状态**(未派):设置页加"导出到网盘"提示、"上次备份时间"状态、备份提醒。R2 已做导入安全,可在其基础上做。
@@ -53,15 +56,21 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 
 ## 6. 工作纪律(必须遵守,都是踩过坑的)
 - **派工前**:`git fetch`、`git ls-remote --heads origin` 查有没有同名分支;**还要查本地 worktree**(`git worktree list`),别让两个窗口各做一遍同一个任务。
+- **`docs/handoff/` 里提到的远端分支可能已经合并后删除**(`feat/v3-w2`、`fix/v2-code-split`、`feat/v2-contrast` 等 14 处)。文档没写"已合并删除",照着 `git checkout` 会失败——先 `git ls-remote --heads origin` 确认,找不到就说明已合入主干,从 `v2-dev` 开新分支即可。**这不是文档过期,别挨个改。**
+- **只删自己建的 worktree。** 2026-12-07 03:05–03:30 之间,worktree 清单里 `badge-overlay`、`r3a`、`review-badge`、`split` 四个目录凭空消失,`sendit-w4` 被删后重建,查不出是谁。删别人的目录会把里面**没推的改动**一起删掉,且事后无法追溯。要清理别人的先发消息问;删自己的之前先 `push` 分支。
 - 任务书写进仓库(`docs/briefs/`),消息里只给路径和要点;**要求先回"收到,开始"**;窗口只推自己的分支、**不合并、不推 main/v2-dev**、用自己的独立 worktree(不占 `/home/h-youmimier/code/sendit`)。
 - **验收不信自述**:自己跑 `tsc --noEmit`、`vitest run`、`vite build`,并在 375×812 真实浏览器里复现关键行为;视觉用 `visual-verify.py`;实施者不给自己验收。
 - 验收用 `/tmp` worktree + `vite preview --port <空闲端口> --host 127.0.0.1 --bypass-lock`;清理进程用 `fuser -k <端口>/tcp`,**不要用 `pkill -f`**(会匹配到自己的 shell 把命令带死)。
+- **自动化脚本的选择器要先限定容器再按文本找**。`sendit-8c` 踩过:`get_by_role('button', name=/FLASH/)` 会先命中历史里的 FLASH 线路行(行的无障碍名字里也含「FLASH」),点下去打开的是「编辑这条线」,表现为"点了没反应"。正解:`[role=group][aria-label="结果"] button` 再 filter 文本。同理,`ClimbRow` 的行现在是 `div[role=button]`、**没有 aria-label**(`e38662c` 为了把 `label-content-name-mismatch` 归零特意去掉的),别为测试把它加回去。
 - 合并流程:`git fetch` → `git merge origin/<分支>` → tsc/test → `git push origin HEAD:v2-dev`;非快进被拒就先 merge 远端再推。
 - 另一个窗口说"用户说…"时,以用户在**主控窗口**的直接回答为准;冲突时提问让用户裁决,不替用户选。
+- **主干有 git 钩子拦着**:`.git/hooks/pre-push` 会拒绝从非主控 worktree 推到 `main` / `v2-dev`(主控 checkout = `/home/h-youmimier/code/sendit`)。放行办法只有两个:从主控 checkout 推,或 `SENDIT_ALLOW_MAIN_PUSH=1`。**钩子不进 git、不跟仓库走**,副本在 `docs/tools/git-hooks/pre-push`,换机器/重新 clone 后要 `cp` 到 `.git/hooks/` 再 `chmod +x`。注意:被远端判定为 non-fast-forward 的推送,git 不会给钩子 stdin,所以钩子看不到、也不会拦——那种推送本来就推不上去。
+- **2026-12-07 用户拍板:主干操作统一走主控。** 用户此前习惯在不同窗口直接下指令,`sendit-6e` 因此按用户要求推过 `main`(`270a313`)、`sendit-6b` 也被要求合过一次(执行时已 up to date)。**不要再把这类推送当成越权**——先问是不是用户让做的。现在已通知各窗口:只推自己分支,要合并/上线发消息给主控;主控收到后自己合、自己发。
 - 异常状态要给出口:算出数据异常却只提示、不给修正入口 = 没做完。
 - `docs/tools/shot.py` 的整页截图会把固定底栏拍在页面中间,不是布局 bug。
 - Node 22:`export PATH=$HOME/.local/node/bin:$PATH`。
 - 偶发:合并 `fix/log-flow` 后我跑 `vitest` 出现过一次 `1 failed | 14 passed`,重跑 7 次全绿,**没定位原因**;若再出现,查是哪个文件。
+  - **2026-12-07 新主控追查**:当前套件(16 文件 345 用例)连跑 20 次全绿,再 `--sequence.shuffle` 跑 10 次也全绿,**没复现**。`1 failed | 14 passed` 说明当时只有 15 个测试文件,今天的 16 个里多出来的那个不在嫌疑范围内。真再碰到:别急着重跑,先 `npx vitest run --reporter=verbose 2>&1 | tee /tmp/flake.log` 抓现场,`grep -E "FAIL|✕"` 看是哪个文件、哪条用例。
 
 ## 7. 关键文件索引
 - 质量规范 `docs/QUALITY.md`(§2 风格、§4 对比度);设计 token `src/styles/tokens.css`(`--c-mute-on-dark/light`)。

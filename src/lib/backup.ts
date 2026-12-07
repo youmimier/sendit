@@ -60,6 +60,96 @@ export function writeBackupMeta(patch: BackupMeta): BackupMeta {
   return next;
 }
 
+/* ---- 备份去向与状态(A) ---- */
+
+export type BackupPlatform = 'ios' | 'android' | 'desktop';
+
+/** 只用 UA 粗分三档;iPadOS 13+ 会伪装成 Macintosh,用触摸点补判 */
+export function detectBackupPlatform(ua: string, touchPoints = 0): BackupPlatform {
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+  if (/Macintosh/i.test(ua) && touchPoints > 1) return 'ios';
+  if (/Android/i.test(ua)) return 'android';
+  return 'desktop';
+}
+
+export interface BackupDestination {
+  title: string;
+  steps: string[];
+  truth: string;
+}
+
+export function backupDestination(platform: BackupPlatform): BackupDestination {
+  if (platform === 'ios') {
+    return {
+      title: '文件存到了「文件」App → 下载',
+      steps: [
+        '打开「文件」App,进「浏览」→「下载」找到这个 json',
+        '长按它 →「移动」,存进 iCloud 云盘或网盘',
+        '也可以点分享,发到微信收藏或网盘',
+      ],
+      truth: '只躺在「下载」里不算备份:清空间、换手机、无痕窗口都可能把它弄没。',
+    };
+  }
+  if (platform === 'android') {
+    return {
+      title: '文件存到了系统的「下载」文件夹',
+      steps: [
+        '打开文件管理器 →「下载」找到这个 json',
+        '把它移到网盘文件夹,或分享到网盘/微信收藏',
+        '再传到电脑留一份更稳',
+      ],
+      truth: '只留在下载目录不算备份:清理缓存、换手机都可能一起没。',
+    };
+  }
+  return {
+    title: '文件存到了浏览器的下载目录',
+    steps: [
+      '打开下载目录找到这个 json',
+      '把它挪到网盘、移动硬盘或另一台电脑',
+      '不要只留在临时下载目录里',
+    ],
+    truth: '只留在下载目录不算备份:重装系统、清下载都可能删掉。',
+  };
+}
+
+/** 设置页/首页展示的备份状态:多久没备份、当时多少条、之后新增多少 */
+export function describeBackupStatus(meta: BackupMeta, currentClimbs: number, now = Date.now()): string {
+  if (!meta.lastExportAt) return '还没备份过 · 战绩可带走,视频文件不在里面';
+  const days = Math.floor((now - meta.lastExportAt) / DAY);
+  const when = days <= 0 ? '今天' : `${days} 天前`;
+  const at = meta.lastExportClimbs ?? 0;
+  const added = currentClimbs - at;
+  const tail = added > 0 ? `之后新增 ${added} 条` : added < 0 ? `现在 ${currentClimbs} 条` : '没有新增';
+  return `上次备份:${when} · 当时 ${at} 条,${tail}`;
+}
+
+/** 复制到剪贴板;不支持或失败返回 false(调用方给「复制失败」的出口) */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // 继续走下面的兜底
+  }
+  try {
+    if (typeof document === 'undefined') return false;
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 /** 触发浏览器下载 JSON,并记下"刚备份过" */
 export function downloadBackup(json: string, fileName: string, climbs: number): BackupMeta {
   const blob = new Blob([json], { type: 'application/json' });
@@ -89,6 +179,17 @@ export function isValidSession(s: unknown): s is Session {
     && typeof x.startedAt === 'number' && Array.isArray(x.climbs);
 }
 
+export function isValidRouteSet(x: unknown): x is RouteSet {
+  const v = x as RouteSet | null;
+  return !!v && typeof v.id === 'string' && typeof v.gym === 'string' && typeof v.setDate === 'string';
+}
+
+export function isValidRoute(x: unknown): x is Route {
+  const v = x as Route | null;
+  return !!v && typeof v.id === 'string' && typeof v.routeSetId === 'string'
+    && typeof v.label === 'string' && typeof v.grade === 'number';
+}
+
 export interface ImportSummary {
   /** 备份(去重后)里的总次数与总线路数 */
   backupSessions: number;
@@ -107,22 +208,40 @@ export interface ImportSummary {
   /** 文件里重复的 session / climb id(已合并) */
   duplicateSessions: number;
   duplicateClimbs: number;
+  /** 本地有、备份里没有的换线批次/线路 —— 导入后会从日历里消失 */
+  droppedRouteSets: number;
+  droppedRoutes: number;
+  /** 文件里结构不合法(或所属批次不在文件里)而被跳过的条目 */
+  invalidRouteSets: number;
+  invalidRoutes: number;
+  /** 备份里到底有没有 routeSets 字段(决定弹窗文案怎么说) */
+  hasRouteSets: boolean;
 }
 
 export interface ImportCurrent {
   sessions: Session[];
   videos: VideoClip[];
+  routeSets: RouteSet[];
+  routes: Route[];
 }
 
 export type ImportPreview =
-  | { ok: true; sessions: Session[]; payload: unknown; summary: ImportSummary }
+  | {
+      ok: true;
+      sessions: Session[];
+      routeSets: RouteSet[];
+      routes: Route[];
+      payload: unknown;
+      summary: ImportSummary;
+    }
   | { ok: false; error: string };
 
 /** 差异为 0(没有新增/丢弃/重复)时,确认弹窗用简短文案 */
 export function hasImportDiff(summary: ImportSummary): boolean {
   return summary.addedSessions + summary.addedClimbs + summary.droppedSessions
     + summary.droppedClimbs + summary.droppedVideos + summary.duplicateSessions
-    + summary.duplicateClimbs > 0;
+    + summary.duplicateClimbs + summary.droppedRouteSets + summary.droppedRoutes
+    + summary.invalidRouteSets + summary.invalidRoutes > 0;
 }
 
 const climbCount = (sessions: Session[]) => sessions.reduce((n, s) => n + s.climbs.length, 0);
@@ -185,6 +304,19 @@ export function previewImport(json: string, current: ImportCurrent): ImportPrevi
   const backupIds = new Set(sessions.map((s) => s.id));
   const localIds = new Set(current.sessions.map((s) => s.id));
 
+  // 换线日历:文件里有就覆盖,没有 = 导入后会清空本地日历。
+  // 结构不合法、或所属批次不在文件里的线路都要计数,不能默默丢。
+  const rawSets: unknown[] = !Array.isArray(payload) && Array.isArray((payload as { routeSets?: unknown })?.routeSets)
+    ? (payload as { routeSets: unknown[] }).routeSets : [];
+  const rawRoutes: unknown[] = !Array.isArray(payload) && Array.isArray((payload as { routes?: unknown })?.routes)
+    ? (payload as { routes: unknown[] }).routes : [];
+  const routeSets = rawSets.filter(isValidRouteSet);
+  const invalidRouteSets = rawSets.length - routeSets.length;
+  const setIds = new Set(routeSets.map((x) => x.id));
+  const routes = rawRoutes.filter(isValidRoute).filter((r) => setIds.has(r.routeSetId));
+  const invalidRoutes = rawRoutes.length - routes.length;
+  const routeIds = new Set(routes.map((r) => r.id));
+
   const summary: ImportSummary = {
     backupSessions: sessions.length,
     backupClimbs: climbCount(sessions),
@@ -197,6 +329,11 @@ export function previewImport(json: string, current: ImportCurrent): ImportPrevi
     droppedVideos: current.videos.filter((v) => !backupIds.has(v.sessionId)).length,
     duplicateSessions,
     duplicateClimbs,
+    droppedRouteSets: current.routeSets.filter((x) => !setIds.has(x.id)).length,
+    droppedRoutes: current.routes.filter((x) => !routeIds.has(x.id)).length,
+    invalidRouteSets,
+    invalidRoutes,
+    hasRouteSets: rawSets.length > 0,
   };
 
   for (const s of sessions) {
@@ -215,7 +352,7 @@ export function previewImport(json: string, current: ImportCurrent): ImportPrevi
     }
   }
 
-  return { ok: true, sessions, payload, summary };
+  return { ok: true, sessions, routeSets, routes, payload, summary };
 }
 
 /* ---- 撤销导入:内存快照(刷新页面即失效) ---- */
@@ -248,22 +385,44 @@ const countText = (sessions: number, climbs: number): string => {
 };
 
 /** 确认弹窗里的人话差异说明。数字全部来自 previewImport,和真正导入的一致。 */
-export function describeImportDiff(sum: ImportSummary): string {
-  const parts: string[] = [];
+export interface ImportDiffLine {
+  text: string;
+  /** true = 换线日历会被清空,弹窗里要更显眼 */
+  danger?: boolean;
+}
+
+/** 拆成短句,一行一句;弹窗按行渲染,不再是一整句分号长串。 */
+export function importDiffLines(sum: ImportSummary): ImportDiffLine[] {
+  const lines: ImportDiffLine[] = [];
   if (sum.droppedSessions > 0 || sum.droppedClimbs > 0) {
-    parts.push(`将丢弃你备份之后新记的 ${countText(sum.droppedSessions, sum.droppedClimbs)}`);
+    lines.push({ text: `将丢弃你备份之后新记的 ${countText(sum.droppedSessions, sum.droppedClimbs)}。` });
   }
   if (sum.droppedVideos > 0) {
-    parts.push(`另有 ${sum.droppedVideos} 段视频的记录会失去归属,视频文件之后会被清理`);
+    lines.push({ text: `另有 ${sum.droppedVideos} 段视频的记录会失去归属,视频文件之后会被清理。` });
   }
   if (sum.addedSessions > 0 || sum.addedClimbs > 0) {
-    parts.push(`备份里有 ${countText(sum.addedSessions, sum.addedClimbs)} 会一起导入`);
+    lines.push({ text: `备份里有 ${countText(sum.addedSessions, sum.addedClimbs)} 会一起导入。` });
   }
   if (sum.replacedSessions > 0) {
-    parts.push(`${sum.replacedSessions} 次已有攀岩会被备份里的记录替换`);
+    lines.push({ text: `${sum.replacedSessions} 次已有攀岩会被备份里的记录替换。` });
   }
   if (sum.duplicateSessions > 0 || sum.duplicateClimbs > 0) {
-    parts.push(`文件里有 ${sum.duplicateSessions} 条重复攀岩、${sum.duplicateClimbs} 条重复线路,已合并`);
+    lines.push({ text: `文件里有 ${sum.duplicateSessions} 条重复攀岩、${sum.duplicateClimbs} 条重复线路,已合并。` });
   }
-  return `${parts.join(';')}。`;
+  if (sum.droppedRouteSets > 0 || sum.droppedRoutes > 0) {
+    const head = sum.hasRouteSets ? '备份里的换线日历不全' : '备份里没有换线日历';
+    lines.push({
+      text: `${head},导入后你现在的 ${sum.droppedRouteSets} 个换线、${sum.droppedRoutes} 条线路会被清空。`,
+      danger: true,
+    });
+  }
+  if (sum.invalidRouteSets > 0 || sum.invalidRoutes > 0) {
+    lines.push({ text: `文件里有 ${sum.invalidRouteSets} 个换线、${sum.invalidRoutes} 条线路结构不对,已跳过。` });
+  }
+  return lines;
+}
+
+/** 兼容旧调用:同一套短句用分号串起来(测试与日志用) */
+export function describeImportDiff(sum: ImportSummary): string {
+  return importDiffLines(sum).map((l) => l.text).join('');
 }

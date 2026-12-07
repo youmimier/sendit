@@ -96,13 +96,6 @@ function unlinkRoutes(sessions: Session[], gone: Set<string>): Session[] {
   );
 }
 
-function isValidRouteSet(x: any): x is RouteSet {
-  return x && typeof x.id === 'string' && typeof x.gym === 'string' && typeof x.setDate === 'string';
-}
-function isValidRoute(x: any): x is Route {
-  return x && typeof x.id === 'string' && typeof x.routeSetId === 'string' && typeof x.label === 'string' && typeof x.grade === 'number';
-}
-
 /** localStorage / IndexedDB 写失败时广播,AppShell 监听并提示用户去导出备份 */
 export const STORAGE_ERROR_EVENT = 'sendit:storage-error';
 
@@ -233,23 +226,21 @@ export const useStore = create<State>()(
       importJSON(json) {
         // 解析/版本/去重/差异都在 previewImport 里算,和确认弹窗共用同一套逻辑。
         // 版本比当前新 → 拒绝(避免旧代码把新字段截断);缺失或 1/2 照常导入。
-        const preview = previewImport(json, { sessions: get().sessions, videos: get().videos });
+        const preview = previewImport(json, {
+          sessions: get().sessions,
+          videos: get().videos,
+          routeSets: get().routeSets,
+          routes: get().routes,
+        });
         if (!preview.ok) return { ok: false, error: preview.error };
-        const { sessions: parsed, payload, summary } = preview;
+        const { sessions: parsed, routeSets, routes, summary } = preview;
 
         const sessions: Session[] = parsed
           .map((s) => ({ ...s, climbs: s.climbs.map((c) => ({ ...normalizeClimb(c), sessionId: s.id })).sort(byCreatedAsc) }))
           .sort(byStartDesc);
         const ids = new Set(sessions.map((s) => s.id));
-        // 换线数据:文件里有就覆盖,没有(v1 老文件)视为空。结构不对的条目直接丢弃
-        const data = payload;
-        const rawSets: unknown[] = !Array.isArray(data) && Array.isArray((data as { routeSets?: unknown })?.routeSets)
-          ? (data as { routeSets: unknown[] }).routeSets : [];
-        const rawRoutes: unknown[] = !Array.isArray(data) && Array.isArray((data as { routes?: unknown })?.routes)
-          ? (data as { routes: unknown[] }).routes : [];
-        const routeSets = rawSets.filter(isValidRouteSet);
-        const setIds = new Set(routeSets.map((x) => x.id));
-        const routes = rawRoutes.filter(isValidRoute).filter((r) => setIds.has(r.routeSetId));
+        // 换线数据由 previewImport 统一校验(和确认弹窗的差异数字同一套),
+        // 文件里有就覆盖、没有就视为空;不合法的条目已在 summary 里计数。
         const routeIds = new Set(routes.map((r) => r.id));
         // Climb.routeId 指向不存在的线路 → 清掉,避免悬空引用
         for (const s of sessions) for (const c of s.climbs) if (c.routeId && !routeIds.has(c.routeId)) delete c.routeId;

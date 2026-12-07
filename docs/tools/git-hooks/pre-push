@@ -1,0 +1,52 @@
+#!/bin/sh
+echo "RAN gitdir=[$(git rev-parse --absolute-git-dir 2>/dev/null)] abs=[$GIT_DIR] pwd=[$PWD]" >> /tmp/hook-debug.log
+# 主干保护:main / v2-dev 只允许从主控 checkout 推。
+#
+# 背景:多个会话同时在这个仓库上干活,曾出现过两个会话轮流往 main / v2-dev 推,
+# 以及同一个 checkout 被两个会话同时提交。消息通知只能事后告知,这道钩子是事前拦住。
+#
+# 放行条件(满足其一):
+#   1. 从主控 checkout(/home/h-youmimier/code/sendit)推;
+#   2. 环境变量 SENDIT_ALLOW_MAIN_PUSH=1(主控临时从别处推时用)。
+# 其它分支一律照常推,不受影响。
+
+MASTER_GITDIR="/home/h-youmimier/code/sendit/.git"
+PROTECTED="refs/heads/main refs/heads/v2-dev"
+
+if [ "${SENDIT_ALLOW_MAIN_PUSH:-0}" = "1" ]; then
+  exit 0
+fi
+
+# 用 gitdir 判断"这是哪个 worktree",不用 cwd:
+# 主控 checkout 的 gitdir 就是 <repo>/.git;链接 worktree 是 <repo>/.git/worktrees/<名字>。
+GITDIR=$(git rev-parse --absolute-git-dir 2>/dev/null || echo "")
+if [ "$GITDIR" = "$MASTER_GITDIR" ]; then
+  exit 0
+fi
+
+blocked=""
+while read -r local_ref local_sha remote_ref remote_sha; do
+  for p in $PROTECTED; do
+    if [ "$remote_ref" = "$p" ]; then
+      blocked="$blocked $p"
+    fi
+  done
+done
+
+if [ -n "$blocked" ]; then
+  echo "" >&2
+  echo "推送被拦下:主干分支只由主控窗口推。" >&2
+  echo "" >&2
+  echo "  你在:  ${GITDIR:-未知目录}" >&2
+  echo "  想推:  $blocked" >&2
+  echo "" >&2
+  echo "请改推自己的分支:" >&2
+  echo "  git push origin HEAD:<你的分支名>" >&2
+  echo "" >&2
+  echo "需要合进主干,发消息给主控 sendit-21,由它来合、来推。" >&2
+  echo "(主控临时从别处推:  SENDIT_ALLOW_MAIN_PUSH=1 git push ...)" >&2
+  echo "" >&2
+  exit 1
+fi
+
+exit 0
