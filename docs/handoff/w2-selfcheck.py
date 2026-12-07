@@ -87,11 +87,26 @@ def grade(pg, n):
 
 
 def result(pg, txt):
-    pg.get_by_role('button', name=re.compile(txt)).first.click()
+    # 必须限定在结果组里选:线路行的无障碍名字里也含「FLASH」,用全局 get_by_role 会点到行上
+    pg.locator('[role=group][aria-label="结果"] button').filter(has_text=re.compile(txt)).first.click()
 
 
 def submit(pg):
     pg.locator('button[aria-label^="记上去"]').click()
+
+
+def settle_after_submit(pg):
+    """记完一条后等徽章解锁层彻底消失。
+
+    R3-D 的徽章层:约 1s 后出现、2.8s 后自动关闭,期间是全屏遮罩(z=960),
+    会吃掉所有点击。这里固定等 4.2s 覆盖「出现 + 自动关」,再兜底轮询到 dialog 清空。
+    **一律不点「收下」**——点了会多算一次点击,把「10 条 ≤30 击」的口径弄脏。
+    """
+    pg.wait_for_timeout(4200)
+    for _ in range(15):
+        if pg.evaluate("() => document.querySelectorAll('[role=dialog]').length") == 0:
+            return
+        pg.wait_for_timeout(200)
 
 
 def run(w, h):
@@ -144,13 +159,14 @@ def run(w, h):
         check(f'{tag} 刷新后线路不丢', len(after['active']['climbs']) == len(before['active']['climbs']))
 
         # ---- 连续 10 条 ≤30 击
+        # 每条之后等徽章层自己关(不点收下),点击口径仍是 3 击/条,只是慢
         clicks = 0
         base_n = len(after['active']['climbs'])
         for i in range(10):
             grade(pg, i % 13); clicks += 1
             result(pg, '完攀' if i % 2 else 'FLASH'); clicks += 1
             submit(pg); clicks += 1
-            pg.wait_for_timeout(50)
+            settle_after_submit(pg)
         pg.wait_for_timeout(400)
         check(f'{tag} 连续 10 条共 {clicks} 击(≤30)', clicks <= 30 and len(pg.evaluate(STORE)['active']['climbs']) == base_n + 10)
 
@@ -165,13 +181,13 @@ def run(w, h):
 
         # ---- 编辑 / 删除线路
         # 注:长按「记上去」复制上一条已于 R3-B 删除,这里不再断言(用户 2026-12 拍板:删掉)
-        pg.locator('[role=button][aria-label*="点击编辑"]').first.click(); pg.wait_for_timeout(350)
+        pg.get_by_role('button', name=re.compile(r'^V\d+')).first.click(); pg.wait_for_timeout(350)
         dlg = pg.get_by_role('dialog')
         dlg.locator('button').filter(has_text=re.compile(r'^V12$')).first.click()
         dlg.get_by_role('button', name='保存').first.click(); pg.wait_for_timeout(400)
         check(f'{tag} 编辑线路落库(V12)', pg.evaluate(STORE)['active']['climbs'][-1]['g'] == 12)
         n3 = len(pg.evaluate(STORE)['active']['climbs'])
-        pg.locator('[role=button][aria-label*="点击编辑"]').first.click(); pg.wait_for_timeout(300)
+        pg.get_by_role('button', name=re.compile(r'^V\d+')).first.click(); pg.wait_for_timeout(300)
         pg.get_by_role('dialog').get_by_role('button', name='删除').first.click(); pg.wait_for_timeout(300)
         check(f'{tag} 删除线路需二次确认', pg.get_by_role('alertdialog').count() == 1)
         pg.get_by_role('alertdialog').get_by_role('button', name='删除').click(); pg.wait_for_timeout(400)
