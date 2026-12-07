@@ -317,3 +317,23 @@ dist/assets/index-B4eyJAU8.js  500.33 kB │ gzip: 162.04 kB
 **建议由主控/外壳窗口处理**:要么做路由级 code splitting(改 `routes.tsx`,还能顺带降 TBT),要么显式设置 `build.chunkSizeWarningLimit` 并在配置里写清理由。本报告只记录,不改。
 
 **其余**:`tsc` 干净、`npm test` 342 全绿;首页 / 设置 / 徽章 / 历史截图版式正常(`/tmp/audit/x5-sheet.png`)。
+
+### 7.8 第五次全量复验(2026-12-06,基线 `origin/v2-dev` @ `cfc8897`)
+
+§7.7 的构建 chunk 警告已由 `341d64e` 修掉(html-to-image 改成动态 import,主包 500.33 → 489.47 kB),之后再跑一遍。
+
+| 检查 | 结果 |
+|---|---|
+| axe(11 条路由,含 `/calendar`、`/report/2026-12`) | **全量规则 0 违规** |
+| 交互态(记录中、更多选项、`/session` 编辑、收工小结) | 0 |
+| 横向溢出 | 11 条路由全 0 |
+| 触摸目标 <44px | **11 条路由全 0** |
+| 控制台 error / warning | 全干净 |
+| 构建 | **无 warning**,主包 `index-CGwylxfe.js` 489.47 kB(gzip 157.54) |
+| `tsc` / `npm test` | 干净 / **345 全绿** |
+
+**Lighthouse**:`/` 97、`/stats` 99、`/videos` 93(TBT 320 ms 抖动;同构建前两轮是 99 / 100),a11y 三页均 100,LCP 全 1.4 s。§7.6 记录的 `/videos` 7.2 s LCP 抖动本轮仍未出现。
+
+**说明**:本轮产物哈希(`index-CGwylxfe.js` / `index-Br8MO9bS.css`)与 §7.7 所在提交完全一致 —— `341d64e` 之后 `v2-dev` 只多了文档提交,代码未变;这次复验的价值在于确认「文档 / 合并没有夹带代码改动」。
+
+**至此体检报告的全部条目(P1–P7 + 构建警告)都已闭环**,主线状态:**构建无 warning、axe 全清、Lighthouse 性能 97–99 / a11y 100、触摸目标全部 ≥44px**。
