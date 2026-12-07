@@ -57,6 +57,7 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 - 任务书写进仓库(`docs/briefs/`),消息里只给路径和要点;**要求先回"收到,开始"**;窗口只推自己的分支、**不合并、不推 main/v2-dev**、用自己的独立 worktree(不占 `/home/h-youmimier/code/sendit`)。
 - **验收不信自述**:自己跑 `tsc --noEmit`、`vitest run`、`vite build`,并在 375×812 真实浏览器里复现关键行为;视觉用 `visual-verify.py`;实施者不给自己验收。
 - 验收用 `/tmp` worktree + `vite preview --port <空闲端口> --host 127.0.0.1 --bypass-lock`;清理进程用 `fuser -k <端口>/tcp`,**不要用 `pkill -f`**(会匹配到自己的 shell 把命令带死)。
+- **自动化脚本的选择器要先限定容器再按文本找**。`sendit-8c` 踩过:`get_by_role('button', name=/FLASH/)` 会先命中历史里的 FLASH 线路行(行的无障碍名字里也含「FLASH」),点下去打开的是「编辑这条线」,表现为"点了没反应"。正解:`[role=group][aria-label="结果"] button` 再 filter 文本。同理,`ClimbRow` 的行现在是 `div[role=button]`、**没有 aria-label**(`e38662c` 为了把 `label-content-name-mismatch` 归零特意去掉的),别为测试把它加回去。
 - 合并流程:`git fetch` → `git merge origin/<分支>` → tsc/test → `git push origin HEAD:v2-dev`;非快进被拒就先 merge 远端再推。
 - 另一个窗口说"用户说…"时,以用户在**主控窗口**的直接回答为准;冲突时提问让用户裁决,不替用户选。
 - **主干有 git 钩子拦着**:`.git/hooks/pre-push` 会拒绝从非主控 worktree 推到 `main` / `v2-dev`(主控 checkout = `/home/h-youmimier/code/sendit`)。放行办法只有两个:从主控 checkout 推,或 `SENDIT_ALLOW_MAIN_PUSH=1`。**钩子不进 git、不跟仓库走**,副本在 `docs/tools/git-hooks/pre-push`,换机器/重新 clone 后要 `cp` 到 `.git/hooks/` 再 `chmod +x`。注意:被远端判定为 non-fast-forward 的推送,git 不会给钩子 stdin,所以钩子看不到、也不会拦——那种推送本来就推不上去。
