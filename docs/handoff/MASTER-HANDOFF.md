@@ -62,6 +62,7 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 - `docs/tools/shot.py` 的整页截图会把固定底栏拍在页面中间,不是布局 bug。
 - Node 22:`export PATH=$HOME/.local/node/bin:$PATH`。
 - 偶发:合并 `fix/log-flow` 后我跑 `vitest` 出现过一次 `1 failed | 14 passed`,重跑 7 次全绿,**没定位原因**;若再出现,查是哪个文件。
+  - **2026-12-07 新主控追查**:当前套件(16 文件 345 用例)连跑 20 次全绿,再 `--sequence.shuffle` 跑 10 次也全绿,**没复现**。`1 failed | 14 passed` 说明当时只有 15 个测试文件,今天的 16 个里多出来的那个不在嫌疑范围内。真再碰到:别急着重跑,先 `npx vitest run --reporter=verbose 2>&1 | tee /tmp/flake.log` 抓现场,`grep -E "FAIL|✕"` 看是哪个文件、哪条用例。
 
 ## 7. 关键文件索引
 - 质量规范 `docs/QUALITY.md`(§2 风格、§4 对比度);设计 token `src/styles/tokens.css`(`--c-mute-on-dark/light`)。
