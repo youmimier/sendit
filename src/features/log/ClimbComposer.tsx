@@ -10,6 +10,7 @@ import {
   chooseGrade,
   chooseResult,
   createDraft,
+  createSyncLock,
   normalizeAttempts,
   toNewClimb,
   type ClimbDraft,
@@ -22,12 +23,8 @@ import s from './ClimbComposer.module.css';
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
 export interface ClimbComposerProps {
-  /** 上一条线路,供长按复制 */
-  lastClimb?: Climb;
   /** 成功写入返回新线路;返回 null 表示失败(面板不重置) */
   onSubmit: (payload: NewClimb) => Climb | null;
-  /** 长按「记上去」= 复制上一条 */
-  onCopyLast: (climb: Climb) => void;
   initialGrade: number;
   /** 当前岩馆,用来只列这家馆墙上的线路 */
   gym?: string;
@@ -37,19 +34,21 @@ export interface ClimbComposerProps {
  * 底部固定录入面板。主路径:难度(默认 lastGrade)→ 结果 → 记上去,最多 3 击。
  * 不变量由 logic.ts 保证:FLASH 恒 1 次,完攀恒 ≥2 次。
  */
-export default function ClimbComposer({ lastClimb, onSubmit, onCopyLast, initialGrade, gym }: ClimbComposerProps) {
+export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComposerProps) {
   const routes = useStore((st) => st.routes);
   const [draft, setDraft] = useState<ClimbDraft>(() => createDraft(initialGrade));
   const [moreOpen, setMoreOpen] = useState(false);
   const [routeOpen, setRouteOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
   const noticeTimer = useRef<number | null>(null);
-  const pressTimer = useRef<number | null>(null);
-  const longFired = useRef(false);
+  const submitPulse = useRef<number | null>(null);
+  /** 同一帧内连点只记 1 条:同步锁,不用 debounce */
+  const submitLock = useRef(createSyncLock()).current;
 
   useEffect(() => () => {
     if (noticeTimer.current) window.clearTimeout(noticeTimer.current);
-    if (pressTimer.current) window.clearTimeout(pressTimer.current);
+    if (submitPulse.current) window.clearTimeout(submitPulse.current);
   }, []);
 
   const flashNotice = (msg: string) => {
@@ -59,17 +58,31 @@ export default function ClimbComposer({ lastClimb, onSubmit, onCopyLast, initial
   };
 
   const submit = () => {
+    // 同步锁:同一个任务里连点 N 次只走第一次。成功后锁到下一个任务再释放,
+    // 否则同一帧里的后续 click 仍会拿到旧的 draft 闭包。
+    if (!submitLock.enter()) return;
     const payload = toNewClimb(draft);
     if (!payload) {
+      submitLock.release();
       flashNotice('先选个结果:完攀 / FLASH / 未完成');
       return;
     }
-    const created = onSubmit(payload);
+    let created = null;
+    try {
+      created = onSubmit(payload);
+    } finally {
+      if (!created) submitLock.release();
+      else submitLock.releaseAfterTask();
+    }
     if (!created) return;
     // 清空为默认值,难度沿用刚记录的(lastGrade)
     setDraft(createDraft(payload.grade));
     setMoreOpen(false);
     setNotice(null);
+    // 按钮给一记短暂的「记上了」反馈,避免以为没点上
+    setSubmitted(true);
+    if (submitPulse.current) window.clearTimeout(submitPulse.current);
+    submitPulse.current = window.setTimeout(() => setSubmitted(false), 320);
   };
 
   /** 选线路:顺手带上难度 / 颜色 / 名字,少点几下;再点一次取消挂载 */
@@ -90,36 +103,11 @@ export default function ClimbComposer({ lastClimb, onSubmit, onCopyLast, initial
     }));
   };
 
-  const clearPress = () => {
-    if (pressTimer.current) {
-      window.clearTimeout(pressTimer.current);
-      pressTimer.current = null;
-    }
-  };
-
-  const onPressStart = () => {
-    longFired.current = false;
-    clearPress();
-    pressTimer.current = window.setTimeout(() => {
-      longFired.current = true;
-      if (lastClimb) onCopyLast(lastClimb);
-      else flashNotice('还没有可复制的线路');
-    }, 500);
-  };
-
-  const onClickSubmit = () => {
-    if (longFired.current) {
-      longFired.current = false;
-      return;
-    }
-    submit();
-  };
-
   const attempts = normalizeAttempts(draft.result, draft.attempts);
   const bounds = attemptsBounds(draft.result);
   const locked = draft.result === 'flash';
   const ready = draft.result !== null;
-  const hint = notice ?? (locked ? 'FLASH 锁 1 次' : '长按记上去 = 复制上一条');
+  const hint = notice ?? (locked ? 'FLASH 锁 1 次' : '选好难度和结果,点「记上去」');
 
   return (
     <section className={s.panel} aria-label="记录一条线路">
@@ -196,17 +184,12 @@ export default function ClimbComposer({ lastClimb, onSubmit, onCopyLast, initial
           variant={ready ? 'neon' : 'black'}
           size="lg"
           shadow={ready ? 'orange' : 'none'}
-          className={s.submitBtn}
+          className={cx(s.submitBtn, submitted && s.submitPulse)}
           aria-disabled={!ready}
-          aria-label="记上去(长按复制上一条)"
-          onPointerDown={onPressStart}
-          onPointerUp={clearPress}
-          onPointerLeave={clearPress}
-          onPointerCancel={clearPress}
-          onContextMenu={(e) => e.preventDefault()}
-          onClick={onClickSubmit}
+          aria-label="记上去"
+          onClick={submit}
         >
-          记上去
+          {submitted ? '记上了 ✓' : '记上去'}
         </Button>
         <button
           type="button"

@@ -6,6 +6,7 @@ import {
   bumpAttempts,
   chooseResult,
   createDraft,
+  createSyncLock,
   draftFromClimb,
   normalizeAttempts,
   sessionDuration,
@@ -156,5 +157,41 @@ describe('单次战绩统计', () => {
       const same = [base([climb({ grade: 3, attempts: 2, result: 'send' })])];
       expect(newlyUnlockedBadges(same, same)).toEqual([]);
     });
+  });
+});
+
+
+describe('draftFromClimb(编辑用)', () => {
+  it('保留 routeId 与其余字段', () => {
+    const d = draftFromClimb(climb({ routeId: 'r-1', name: '红 3 号', holdColor: 'red', note: '起步难' }));
+    expect(d).toMatchObject({ routeId: 'r-1', name: '红 3 号', holdColor: 'red', note: '起步难', grade: 3 });
+  });
+  it('没有 routeId 时草稿里是 undefined', () => {
+    expect(draftFromClimb(climb()).routeId).toBeUndefined();
+  });
+});
+
+describe('createSyncLock(同一帧防重)', () => {
+  it('同一任务里只有第一次能进', () => {
+    const lock = createSyncLock();
+    expect(lock.enter()).toBe(true);
+    expect(lock.enter()).toBe(false);
+    expect(lock.enter()).toBe(false);
+  });
+
+  it('releaseAfterTask 之后(微任务)才重新可进', async () => {
+    const lock = createSyncLock();
+    lock.enter();
+    lock.releaseAfterTask();
+    expect(lock.enter()).toBe(false); // 同一个任务里仍然锁着
+    await Promise.resolve();
+    expect(lock.enter()).toBe(true);
+  });
+
+  it('release 立即释放(提交失败时用)', () => {
+    const lock = createSyncLock();
+    lock.enter();
+    lock.release();
+    expect(lock.enter()).toBe(true);
   });
 });
