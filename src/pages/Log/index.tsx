@@ -81,8 +81,8 @@ export default function LogPage() {
   const [undo, setUndo] = useState<UndoState | null>(null);
   /** 最近一次写 localStorage 失败:此时不能再显示「已记下」 */
   const [storageFailed, setStorageFailed] = useState(false);
-  /** 刚解锁、等着弹的徽章队列(队首正在展示) */
-  const [badgeQueue, setBadgeQueue] = useState<BadgeState[]>([]);
+  /** 每次提交解锁的徽章打成一包;一次只展示一包(合并成一层),关掉再出下一包 */
+  const [badgeBatches, setBadgeBatches] = useState<BadgeState[][]>([]);
   const [endOpen, setEndOpen] = useState(false);
   const [videoFor, setVideoFor] = useState<{ sessionId: string; climbId: string } | null>(null);
   const [infoOpen, setInfoOpen] = useState(false);
@@ -156,7 +156,7 @@ export default function LogPage() {
         const cid = created.id;
         window.setTimeout(() => {
           const still = useStore.getState().sessions.find((x) => x.id === sid)?.climbs.some((c) => c.id === cid);
-          if (still) setBadgeQueue((q) => [...q, ...unlocked]);
+          if (still) setBadgeBatches((q) => [...q, unlocked]);
         }, 1000);
       }
       fxNonce.current += 1;
@@ -176,6 +176,7 @@ export default function LogPage() {
     if (!undo) return;
     removeClimb(undo.sessionId, undo.climbId);
     setUndo(null);
+    setBadgeBatches([]); // 撤销了就不该再弹这次解锁
     toast('已撤销,那条线当没记过', { tone: 'paper' });
   };
 
@@ -407,7 +408,9 @@ export default function LogPage() {
         <UndoToast
           message={`已记下 ${undo.label}`}
           extra="5 秒内可撤销"
-          bottom={`calc(var(--nav-h) + var(--safe-b) + ${panelH}px + 30px)`}
+          {...(badgeBatches[0]
+            ? { top: 'calc(var(--safe-t) + 12px)' }
+            : { bottom: `calc(var(--nav-h) + var(--safe-b) + ${panelH}px + 30px)` })}
           onAction={undoAdd}
           secondaryLabel="+ 拍下"
           onSecondary={() => {
@@ -426,12 +429,11 @@ export default function LogPage() {
       />
 
       <Feedback fx={fx} onDone={onFxDone} />
-      {badgeQueue[0] && (
+      {badgeBatches[0] && (
         <BadgeUnlock
-          key={badgeQueue[0].def.id}
-          state={badgeQueue[0]}
-          autoHideMs={0}
-          onClose={() => setBadgeQueue((q) => q.slice(1))}
+          key={badgeBatches[0].map((b) => b.def.id).join('|')}
+          states={badgeBatches[0]}
+          onClose={() => setBadgeBatches((q) => q.slice(1))}
         />
       )}
 

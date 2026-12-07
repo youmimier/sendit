@@ -1,26 +1,43 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { BadgeState } from '@/lib/achievements';
 import BadgeIcon from './BadgeIcon';
+import { badgeUnlockView } from './unlock';
 import styles from './BadgeUnlock.module.css';
 
 export interface BadgeUnlockProps {
-  state: BadgeState;
+  /** 单个徽章(徽章页预览等) */
+  state?: BadgeState;
+  /** 一次解锁多个:合并成一层显示,不再连弹 */
+  states?: BadgeState[];
   /** 点击遮罩 / 按钮 / 到时后回调;不传则只能靠父组件控制卸载 */
   onClose?: () => void;
   /** 自动关闭毫秒数;0 = 不自动关 */
   autoHideMs?: number;
 }
 
-/** 解锁动效:贴纸砸落。给小结弹层、徽章页复用。 */
-export default function BadgeUnlock({ state, onClose, autoHideMs = 2800 }: BadgeUnlockProps) {
+/** 解锁动效:贴纸砸落。单徽章与「一次解锁多个」共用同一层。 */
+export default function BadgeUnlock({ state, states, onClose, autoHideMs = 2800 }: BadgeUnlockProps) {
+  const list = states && states.length > 0 ? states : state ? [state] : [];
+  // 父组件每秒都会重渲染(计时器),onClose 每次都是新函数;
+  // 放到 ref 里,自动关闭计时器才不会被反复重置(否则永远不会自动关)。
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
+
   useEffect(() => {
     if (!onClose || autoHideMs <= 0) return;
-    const timer = window.setTimeout(onClose, autoHideMs);
+    const timer = window.setTimeout(() => closeRef.current?.(), autoHideMs);
     return () => window.clearTimeout(timer);
-  }, [onClose, autoHideMs]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoHideMs]);
 
-  const tier = state.def.tier;
+  if (list.length === 0) return null;
+
+  const view = badgeUnlockView(list);
+  const tier = list[0].def.tier;
+  const extraIcons = list.slice(3);
 
   // 挂到 body:AppShell 的 <main> 自带 stacking context,页面内 fixed 会压不过底部导航
   return createPortal(
@@ -28,19 +45,46 @@ export default function BadgeUnlock({ state, onClose, autoHideMs = 2800 }: Badge
       className={styles.overlay}
       role="dialog"
       aria-modal="true"
-      aria-label={`解锁徽章:${state.def.name}`}
+      aria-label={view.ariaLabel}
       onClick={onClose}
     >
       <div className={`${styles.card} ${styles[tier]}`} onClick={(e) => e.stopPropagation()}>
-        <span className={styles.kicker}>NEW BADGE / 解锁</span>
-        <span className={styles.icon}>
-          <BadgeIcon icon={state.def.icon} size={76} />
-        </span>
-        <span className={styles.name}>{state.def.name}</span>
-        <span className={styles.en}>{state.def.en}</span>
-        <p className={styles.desc}>{state.def.desc}</p>
+        <span className={styles.kicker}>{view.kicker}</span>
+
+        {view.multiple ? (
+          <>
+            <span className={styles.icons}>
+              {list.slice(0, 3).map((b) => (
+                <span key={b.def.id} className={`${styles.miniIcon} ${styles[b.def.tier]}`}>
+                  <BadgeIcon icon={b.def.icon} size={30} />
+                </span>
+              ))}
+              {extraIcons.length > 0 && <span className={styles.moreIcons}>+{extraIcons.length}</span>}
+            </span>
+            <span className={styles.name}>{view.title}</span>
+            <span className={styles.en}>{view.english}</span>
+            <ul className={styles.list}>
+              {list.map((b) => (
+                <li key={b.def.id} className={styles.item}>
+                  <span className={styles.itemName}>{b.def.name}</span>
+                  <span className={styles.itemEn}>{b.def.en}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <>
+            <span className={styles.icon}>
+              <BadgeIcon icon={list[0].def.icon} size={76} />
+            </span>
+            <span className={styles.name}>{view.title}</span>
+            <span className={styles.en}>{view.english}</span>
+            <p className={styles.desc}>{list[0].def.desc}</p>
+          </>
+        )}
+
         {onClose && (
-          <button type="button" className={styles.close} onClick={onClose} aria-label="关闭">
+          <button type="button" className={styles.close} onClick={onClose} aria-label="收下">
             收下
           </button>
         )}
