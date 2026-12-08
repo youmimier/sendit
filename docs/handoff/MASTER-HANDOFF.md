@@ -67,7 +67,7 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 2. **读 `review/data-sync` 报告**(`git show origin/review/data-sync:docs/handoff/review-data-sync.md`,204 行):云同步启动前必读;没验证过,按 R1-B 的方式对着代码核。
 3. **数据质量**:评分(`score.ts`)未校准;`gymFeelStats` 需 ≥10 条有体感标记;岩馆名未归一(同馆不同写法会拆开);改难度后 `feel` 可能过期。
 4. **V4 收尾**:设置页橙色印章与撕纸边未收敛(不在五页范围);`/insights` 的「AI 成长分析」没做(现在只基于记录,不能假装看动作);搭子/社区/岩馆/云同步仍是 `/me` 占位。
-5. **包体余量**:主包 488.62 kB,离 500 kB 警告线约 11 kB。再往首屏加东西前,先把 `/insights` 或 `/badges` 的重图表再拆一层。
+5. **包体余量**:主包 470.93 kB,离 500 kB 警告线约 29 kB(`/badges` `/insights` 已拆)。再往首屏加东西前先看余量。
 6. **字体子集化、`Sheet` 其它对比度、T6 UI 整合**(已推迟)。
 7. **云同步(D 块)**:前提是数据加 `updatedAt`、墓碑、设备 ID、备份 version 3、合并 API、视频按需拉取、账号合规;后端候选 Cloudflare Workers+D1+R2 / BaaS。**先出方案和费用估算,不直接开发,需用户批准成本。**
 8. **仓库清理**:`docs/v2-audit-r7`(第七次全量复验报告)可合;`fix/log-copy` 已作废可删;`review/visual`、`review/data-sync` 是只读报告;worktree `sendit-doc7`、`sendit-v4-touch`、`sendit-vv4`、`/tmp/w2-mut` 可清。
