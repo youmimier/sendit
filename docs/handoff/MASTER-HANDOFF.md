@@ -13,7 +13,7 @@
   - **部署小插曲**:首次 run `47973045379` 在 `deploy-pages` 报 `No artifacts named "github-pages"`(upload 步骤成功但 artifact 服务没找到,疑似 GitHub 侧瞬时问题),`gh run rerun` 后 success。以后遇到同样报错先重跑,别急着改 workflow。
 - **2026-12-08 02:0x 发布 V4 + R3-E**:`origin/main` = `bcd32e2`(V4 设计重构 + R3-E 中文兜底页),Pages run `47970240913` success;线上 bundle `assets/index-B9MKLT3V.js`(488,661 B),已核对含 `CLIMBING JOURNAL`(V4)、`墙上没这条线`(R3-E)、`备份文件已导出`(R3-C)。线上实测:首页 V4、`/me` 懒加载正常、`/data` 中文兜底、`/history` 正常、横向溢出 0。
   - **发布事故(已修)**:推 main 后 Pages run 被一个 `workflow_dispatch`(ref `v2-dev`)取消,原因是 `concurrency.cancel-in-progress: true`;重跑才成功。修复:`pages.yml` 改 `cancel-in-progress: false` + deploy job `if: github.ref == 'refs/heads/main'`,已随 `main` `e6440eb` 发布(run `47970991454` success);实测在 `v2-dev` 上 dispatch → run `47971107851` **skipped**,不再取消 main 发布。
-  - **随 V4 一起上线的已知问题**:①首页「月报 →」「查看全部 →」两个 15px 行内链接触摸目标 <44px(6e `fix/v4-touch` 修);②徽章英文名 ellipsis(同分支修);③旧荧光判据已按 V4 重定,但两条老判据(首页字号、徽章底色)还在返工(6b)。**iPhone 真机 16 项仍未做**。
+  - **随 V4 一起上线的已知问题(均已修)**:①首页两个 15px 行内链接 → 已修 44px(`fix/v4-touch`,`6483873` 上线);②徽章英文名 ellipsis → 已改 `FLASH ×3`;③旧荧光判据 → 已按 V4 重定,`visual-verify.py` 全 PASS。**iPhone 真机 16 项仍未做**(不再阻塞发布)。
 - **2026-12-07 11:56 发布**:`origin/main` = `8c0a8fb`(R3-C 手动备份 + 自检脚本盲区修复 + 纪律文档),Pages run `47815346396` success。线上 bundle `assets/index-DGhBef_3.js`(495,588 B)已含「备份文件已导出」「备份里没有换线日历」「NEW BADGES」。`v2-dev` = `2312d61`,内容已在 main 内。**Cloudflare `workers.dev` 是否同步未确认**(仓库内只有 pages.yml,那条链路在仓库外)。
   - **workers.dev 是手动发**:`wrangler.jsonc` + 本地 `wrangler deploy`,没有 CI 触发。**国内网络下 DNS 被投毒**(`face:b00c` 段),DoH 也被封,主控与复验窗口都访问不到,所以**"它现在是哪一版"至今没有结论**,不要据此判断发布成败。
   - 线上自检(6b,`github.io`):11 项冒烟全过、`≥44px` 全过、横向溢出 0、控制台 0 error/warning、SW scope `/sendit/` 正确;R3-C 线上实证:真下载到 `sendit-2026-12-07.json`(含 routeSets/routes/sessions),「备份到哪了?」整段在。
@@ -56,13 +56,17 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 > **长按复制(已于 2026-12-07 由新主控窗口向用户确认,冲突关闭):** 用户最终选择**保持删掉**。线上与 `v2-dev` 均按 R3-B「删长按复制」发布,`fix/log-copy` 不再考虑;恢复方案(补 routeId + 防重锁)如需再议另开。
 
 ## 4. 待办(按优先级,均需派给其他窗口)
-1. **R3-C 手动备份提示与备份状态**(未派):设置页加"导出到网盘"提示、"上次备份时间"状态、备份提醒。R2 已做导入安全,可在其基础上做。
-2. **读 `review/data-sync` 报告**(`git show origin/review/data-sync:docs/handoff/review-data-sync.md`,204 行):我**一直没读**,sendit-de 写的。里面是同步前提/数据模型风险,云同步启动前必读。没验证过,不要直接采信,按 R1-B 的方式对着代码核。
-3. **"我的"页面**(需求文档页面结构:个人信息·徽章·搭子·设置):其中"搭子"需要后端,做不了;只能先做个人信息/徽章/设置合并。需用户先定。
-4. **iPhone 真机清单** `docs/IPHONE-TEST.md`(16 项):用户一直没反馈。长按手感、PWA 安装离线、存储配额、分享文件、拍摄都只能真机验。**"是否正式放出 V2 功能"仍受它约束。**
-5. 评分(`score.ts`)仍未校准;`gymFeelStats` 需要 ≥10 条有体感标记的攀爬才出;岩馆名未归一(同馆不同写法会拆开);改难度后 `feel` 可能过期。
-6. 字体子集化、`Sheet` 其它对比度、T6 UI 整合(已推迟)。
-7. 云同步(D 块)启动前提:数据加 `updatedAt`、墓碑、设备 ID、备份 version 3、合并 API、视频按需拉取、账号合规;后端候选:Cloudflare Workers+D1+R2 / BaaS。**先出方案和费用估算,不直接开发,需用户批准成本。**
+
+**已完成、别再派**:R3-C 手动备份、R3-D 徽章层、R3-E 404 兜底、V4 Phase 1(含「我的」页)、首页 44px、徽章英文名、荧光判据重定。
+
+1. **iPhone 真机 16 项**(`docs/IPHONE-TEST.md`):不再阻塞发布,但视频拍摄/分享/持久化、PWA 安全区、存储配额只有真机能验。用户有空就测,发现问题按线上 bug 修。
+2. **读 `review/data-sync` 报告**(`git show origin/review/data-sync:docs/handoff/review-data-sync.md`,204 行):云同步启动前必读;没验证过,按 R1-B 的方式对着代码核。
+3. **数据质量**:评分(`score.ts`)未校准;`gymFeelStats` 需 ≥10 条有体感标记;岩馆名未归一(同馆不同写法会拆开);改难度后 `feel` 可能过期。
+4. **V4 收尾**:设置页橙色印章与撕纸边未收敛(不在五页范围);`/insights` 的「AI 成长分析」没做(现在只基于记录,不能假装看动作);搭子/社区/岩馆/云同步仍是 `/me` 占位。
+5. **包体余量**:主包 488.62 kB,离 500 kB 警告线约 11 kB。再往首屏加东西前,先把 `/insights` 或 `/badges` 的重图表再拆一层。
+6. **字体子集化、`Sheet` 其它对比度、T6 UI 整合**(已推迟)。
+7. **云同步(D 块)**:前提是数据加 `updatedAt`、墓碑、设备 ID、备份 version 3、合并 API、视频按需拉取、账号合规;后端候选 Cloudflare Workers+D1+R2 / BaaS。**先出方案和费用估算,不直接开发,需用户批准成本。**
+8. **仓库清理**:`docs/v2-audit-r7`(第七次全量复验报告)可合;`fix/log-copy` 已作废可删;`review/visual`、`review/data-sync` 是只读报告;worktree `sendit-doc7`、`sendit-v4-touch`、`sendit-vv4`、`/tmp/w2-mut` 可清。
 
 ## 5. 窗口名册(名字即地址,`SendMessage({to: name})`)
 
