@@ -9,6 +9,8 @@
 4. 查 **R3-D**(见 §2)有没有推出 `fix/badge-overlay`,有就验收。
 
 ## 1. 当前线上状态
+- **2026-12-08 02:45 发布**:`origin/main` = `6483873`(首页 44px 触摸目标 + 徽章英文名 `FLASH ×3` + V4 判据重定),线上 bundle `assets/index-PIMQObyw.js`。线上实测:首页无 <44px 交互元素、徽章无 ellipsis、`/data` 中文兜底、V4 正常。**`visual-verify.py` 在 `v2-dev` 上全 PASS**(荧光 10 条 + 字号 + 徽章档位色 + 触摸)。
+  - **部署小插曲**:首次 run `47973045379` 在 `deploy-pages` 报 `No artifacts named "github-pages"`(upload 步骤成功但 artifact 服务没找到,疑似 GitHub 侧瞬时问题),`gh run rerun` 后 success。以后遇到同样报错先重跑,别急着改 workflow。
 - **2026-12-08 02:0x 发布 V4 + R3-E**:`origin/main` = `bcd32e2`(V4 设计重构 + R3-E 中文兜底页),Pages run `47970240913` success;线上 bundle `assets/index-B9MKLT3V.js`(488,661 B),已核对含 `CLIMBING JOURNAL`(V4)、`墙上没这条线`(R3-E)、`备份文件已导出`(R3-C)。线上实测:首页 V4、`/me` 懒加载正常、`/data` 中文兜底、`/history` 正常、横向溢出 0。
   - **发布事故(已修)**:推 main 后 Pages run 被一个 `workflow_dispatch`(ref `v2-dev`)取消,原因是 `concurrency.cancel-in-progress: true`;重跑才成功。修复:`pages.yml` 改 `cancel-in-progress: false` + deploy job `if: github.ref == 'refs/heads/main'`,已随 `main` `e6440eb` 发布(run `47970991454` success);实测在 `v2-dev` 上 dispatch → run `47971107851` **skipped**,不再取消 main 发布。
   - **随 V4 一起上线的已知问题**:①首页「月报 →」「查看全部 →」两个 15px 行内链接触摸目标 <44px(6e `fix/v4-touch` 修);②徽章英文名 ellipsis(同分支修);③旧荧光判据已按 V4 重定,但两条老判据(首页字号、徽章底色)还在返工(6b)。**iPhone 真机 16 项仍未做**。
@@ -33,7 +35,7 @@
 | R3-E 未知路径中文兜底 | `sendit-de` | `fix/not-found` @ `c1ca1e6` | **已验收并合并**(`534632f`),验收记录 `docs/handoff/verify-r3e.md`。主控从干净 worktree 独立复验:tsc 0 / 357 用例 / 497.87 kB;404 页与真实路由、子路径构建、运行时错误兜底全部实测通过。 |
 | V4 设计重构 Phase 1 | `sendit-6e` | `feat/v4-redesign` @ `d739333` | **已验收并合并**(`ddfe38c`),验收记录 `docs/handoff/verify-v4.md`。主包 488.62 kB 无 warning;`/me` `/settings` 懒加载;六页 + 记录页实测 0 溢出 / 0 控制台报错;R3-C 导出弹层、404 兜底、子路径构建均正常。已知:徽章英文名 ellipsis、旧荧光判据待重定。 |
 | 荧光判据重定(V4 色板) | `sendit-6b` | `chore/visual-verify-v4` @ `e7ae5fd` | **已验收并合并**(`552bcaf`)。10 条荧光绿全过(内容区口径);首页字号 60px ≥56 通过;徽章档位色按图标量到 2 种通过。**只剩「home 2 个 <44px」等 6e 修完再跑一次应全 PASS**。 |
-| 首页 44px 触摸目标 | `sendit-6e` | `fix/v4-touch` | **已派**。修「月报 →」「查看全部 →」两个 15px 行内链接(可点区 ≥44px,视觉不变),顺手修徽章英文名 ellipsis。 |
+| 首页 44px 触摸目标 | `sendit-6e` | `fix/v4-touch` @ `327d8c3` | **已验收并合并**(`ae74abf`),已随 `main` `6483873` 上线。首页两个行内链接 160×44 / 60×44,徽章 `FLASH ×3` 无 ellipsis;`visual-verify.py` 全 PASS。 |
 
 **V4 验收门禁(2026-12-08 主控定)**:报门禁前先合最新 `origin/v2-dev` 再构建;主包 **< 500 kB 且无 chunk warning**;不许调 `chunkSizeWarningLimit` 糊过去。别只看执行窗口自述的「无 warning」。
 
