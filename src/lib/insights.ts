@@ -1,6 +1,7 @@
 import type { ClimbFeel, ClimbResult, Session } from '@/types';
 import { isClimbFeel } from '@/types';
 import { addDays, addMonths, parseDate, toDateStr, toYM } from '@/lib/date';
+import { normalizeGymName } from '@/lib/gym';
 import { ratingSample, ratingSeries, type RatingConfidence } from '@/lib/score';
 
 /**
@@ -589,35 +590,44 @@ function readFeel(c: unknown): ClimbFeel | null {
  * 排序:够下结论的在前,其次按标注数、再按总条数。
  */
 export function gymFeelStats(sessions: Session[]): GymFeelStat[] {
-  const byGym = new Map<string, GymFeelStat>();
+  // 按**归一后的名字**分组,同时记下每种原始写法出现了几次 —— 显示名要用最多的那个。
+  const byGym = new Map<string, { stat: GymFeelStat; raws: Map<string, number> }>();
 
   for (const s of sessions) {
     if (!s || typeof s !== 'object' || !Array.isArray(s.climbs)) continue;
     const rawGym = typeof s.gym === 'string' ? s.gym.trim() : '';
-    const gym = rawGym === '' ? UNNAMED_GYM : rawGym;
+    // 没填的单独一档,不参与归一 —— 否则「未命名岩馆」会被当成一个叫「未命名」的馆
+    const raw = rawGym === '' ? UNNAMED_GYM : rawGym;
+    const key = rawGym === '' ? UNNAMED_GYM : normalizeGymName(rawGym) || rawGym;
 
-    let stat = byGym.get(gym);
-    if (!stat) {
-      stat = { gym, soft: 0, fair: 0, hard: 0, labeled: 0, unlabeled: 0, conclusive: false, need: 0 };
-      byGym.set(gym, stat);
+    let entry = byGym.get(key);
+    if (!entry) {
+      entry = {
+        stat: { gym: raw, soft: 0, fair: 0, hard: 0, labeled: 0, unlabeled: 0, conclusive: false, need: 0 },
+        raws: new Map(),
+      };
+      byGym.set(key, entry);
     }
+    entry.raws.set(raw, (entry.raws.get(raw) ?? 0) + 1);
 
     for (const c of s.climbs) {
       const feel = readFeel(c);
       if (feel === null) {
-        stat.unlabeled += 1;
+        entry.stat.unlabeled += 1;
       } else {
-        stat[feel] += 1;
-        stat.labeled += 1;
+        entry.stat[feel] += 1;
+        entry.stat.labeled += 1;
       }
     }
   }
 
   return [...byGym.values()]
-    .map((x) => ({
-      ...x,
-      conclusive: x.labeled >= INSIGHT_CONFIG.feelMinSample,
-      need: Math.max(0, INSIGHT_CONFIG.feelMinSample - x.labeled),
+    .map(({ stat, raws }) => ({
+      ...stat,
+      // 显示名 = 组里出现次数最多的原始写法;并列取字典序最小
+      gym: [...raws.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0],
+      conclusive: stat.labeled >= INSIGHT_CONFIG.feelMinSample,
+      need: Math.max(0, INSIGHT_CONFIG.feelMinSample - stat.labeled),
     }))
     .sort((a, b) => Number(b.conclusive) - Number(a.conclusive)
       || b.labeled - a.labeled
