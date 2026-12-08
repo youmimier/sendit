@@ -9,6 +9,7 @@
 4. 查 **R3-D**(见 §2)有没有推出 `fix/badge-overlay`,有就验收。
 
 ## 1. 当前线上状态
+- **2026-12-08 03:0x 发布**:`origin/main` = `ec24999`(包体拆层:`/badges` `/insights` 懒加载),线上 bundle `assets/index-Dd6XYFmc.js`,主包 **470.93 kB**(gzip 152.85),无 chunk warning。线上实测:`/badges` `/insights` 直达正常、`/me` 跳转正常、`/data` 中文兜底、0 横向溢出;`visual-verify.py` 全 PASS。子路径 404 是 Pages 的 `404.html` 回退设计,不是 bug。
 - **2026-12-08 02:45 发布**:`origin/main` = `6483873`(首页 44px 触摸目标 + 徽章英文名 `FLASH ×3` + V4 判据重定),线上 bundle `assets/index-PIMQObyw.js`。线上实测:首页无 <44px 交互元素、徽章无 ellipsis、`/data` 中文兜底、V4 正常。**`visual-verify.py` 在 `v2-dev` 上全 PASS**(荧光 10 条 + 字号 + 徽章档位色 + 触摸)。
   - **部署小插曲**:首次 run `47973045379` 在 `deploy-pages` 报 `No artifacts named "github-pages"`(upload 步骤成功但 artifact 服务没找到,疑似 GitHub 侧瞬时问题),`gh run rerun` 后 success。以后遇到同样报错先重跑,别急着改 workflow。
 - **2026-12-08 02:0x 发布 V4 + R3-E**:`origin/main` = `bcd32e2`(V4 设计重构 + R3-E 中文兜底页),Pages run `47970240913` success;线上 bundle `assets/index-B9MKLT3V.js`(488,661 B),已核对含 `CLIMBING JOURNAL`(V4)、`墙上没这条线`(R3-E)、`备份文件已导出`(R3-C)。线上实测:首页 V4、`/me` 懒加载正常、`/data` 中文兜底、`/history` 正常、横向溢出 0。
@@ -36,7 +37,7 @@
 | V4 设计重构 Phase 1 | `sendit-6e` | `feat/v4-redesign` @ `d739333` | **已验收并合并**(`ddfe38c`),验收记录 `docs/handoff/verify-v4.md`。主包 488.62 kB 无 warning;`/me` `/settings` 懒加载;六页 + 记录页实测 0 溢出 / 0 控制台报错;R3-C 导出弹层、404 兜底、子路径构建均正常。已知:徽章英文名 ellipsis、旧荧光判据待重定。 |
 | 荧光判据重定(V4 色板) | `sendit-6b` | `chore/visual-verify-v4` @ `e7ae5fd` | **已验收并合并**(`552bcaf`)。10 条荧光绿全过(内容区口径);首页字号 60px ≥56 通过;徽章档位色按图标量到 2 种通过。**只剩「home 2 个 <44px」等 6e 修完再跑一次应全 PASS**。 |
 | 首页 44px 触摸目标 | `sendit-6e` | `fix/v4-touch` @ `327d8c3` | **已验收并合并**(`ae74abf`),已随 `main` `6483873` 上线。首页两个行内链接 160×44 / 60×44,徽章 `FLASH ×3` 无 ellipsis;`visual-verify.py` 全 PASS。 |
-| 包体拆层 | `sendit-6e` | `perf/v4-split` | **已派**。`/insights` `/badges` 懒加载,目标主包 <480 kB、无 chunk warning;首屏四页保持同步。 |
+| 包体拆层 | `sendit-6e` | `perf/v4-split` @ `027f4db` | **已验收并合并**(`acd4225`),已随 `main` `ec24999` 上线。主包 488.62 → **470.93 kB**,`/badges` 6.03 kB、`/insights` 12.19 kB 独立 chunk;直达/`/me` 跳转/子路径均正常,`visual-verify.py` 全 PASS。 |
 | 数据质量诊断 | `sendit-6b` | `chore/data-quality` | **延后**:等 R4 合完再开,避免两个分支同时改 `insights.ts` / `Log/index.tsx`。范围:评分 `score.ts` 校准、改难度后 `feel` 过期;岩馆名那节只写「已由 R4 覆盖」。 |
 | R4 岩馆名归一 | `sendit-6b`(实施)/ `sendit-21`(独立验收) | `fix/gym-normalize` | **进行中**。任务书 `docs/briefs/R4-gym-normalize.md`:保守归一(去后缀/全角转半角/小写,不许模糊匹配),聚合按归一分组、显示最常用写法,不动历史数据。6b 已开工,21 验收。 |
 
