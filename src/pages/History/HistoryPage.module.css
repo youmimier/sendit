@@ -24,8 +24,8 @@
   margin: 0;
   font-family: var(--f-cn-display);
   font-weight: 400;
-  font-size: 52px;
-  line-height: 0.95;
+  font-size: var(--fs-page);
+  line-height: 1.05;
   letter-spacing: 0.02em;
   color: var(--c-paper);
 }
@@ -89,9 +89,9 @@
   font-family: var(--f-display);
   /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
   font-weight: 400;
-  font-size: 18px;
-  line-height: 1;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-section);
+  line-height: 1.1;
+  letter-spacing: 0.04em;
   color: var(--c-paper);
 }
 

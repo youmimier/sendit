@@ -25,6 +25,7 @@ export default function StatsPage() {
   const [selGrade, setSelGrade] = useState<number | null>(null);
   const [demoAsk, setDemoAsk] = useState(false);
   const [growthOpen, setGrowthOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   /** 点中的日期;当天多场时弹出列表让用户选 */
   const [pickedDay, setPickedDay] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -194,6 +195,18 @@ export default function StatsPage() {
         </div>
       </section>
 
+      <button
+        type="button"
+        className={styles.growthToggle}
+        onClick={() => setMoreOpen((v) => !v)}
+        aria-expanded={moreOpen}
+      >
+        <span>{moreOpen ? '收起更多分析' : '更多分析 · 成长 / 出勤 / 连击'}</span>
+        <span className={styles.toggleMark} aria-hidden="true">{moreOpen ? '−' : '+'}</span>
+      </button>
+
+      {moreOpen && (
+        <>
       {/* 成长曲线:默认折叠 */}
       <section className={styles.section} aria-labelledby="growth-title">
         <div className={styles.sectionHead}>
@@ -247,6 +260,8 @@ export default function StatsPage() {
           <span>{st.currentWeeks > 0 ? '别断,手感会跑' : '这周还没去?岩壁在等你'}</span>
         </div>
       </section>
+        </>
+      )}
         </>
       )}
 

@@ -25,7 +25,7 @@
   font-family: var(--f-cn-display);
   /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
   font-weight: 400;
-  font-size: 52px;
+  font-size: var(--fs-page);
   line-height: 0.95;
   letter-spacing: 0.02em;
   color: var(--c-paper);
@@ -150,8 +150,7 @@
 .unlocked {
   background: var(--c-paper);
   color: var(--c-black);
-  border: 2px solid var(--c-black);
-  box-shadow: 2px 2px 0 var(--c-black);
+  border: 1px solid rgba(17, 17, 17, 0.16);
 }
 
 .locked {
@@ -160,22 +159,22 @@
   border: 2px solid transparent;
 }
 
-/* R3 第二轮:已解锁按档位整卡分色,未解锁保持深灰 */
-.tierBg_common { background: var(--c-neon); color: var(--c-black); }
-.tierBg_rare { background: var(--c-blue); color: var(--c-white); }
-.tierBg_epic { background: var(--c-orange); color: var(--c-black); }
+/* V4:已解锁以暖米白为主,稀有/史诗只留一个小色块 */
+.tierBg_common { background: var(--c-paper); color: var(--c-black); }
+.tierBg_rare { background: var(--c-paper); color: var(--c-black); }
+.tierBg_epic { background: var(--c-paper); color: var(--c-black); }
 
 .unlocked .tierDot { display: none; }
 
-.card.tierBg_common .cardEn,
-.card.tierBg_common .cardDate,
-.card.tierBg_common .cardProgress { color: var(--c-mute-on-light); }
-.card.tierBg_rare .cardEn,
-.card.tierBg_rare .cardDate,
-.card.tierBg_rare .cardProgress { color: var(--c-paper); }
-.card.tierBg_epic .cardEn,
-.card.tierBg_epic .cardDate,
-.card.tierBg_epic .cardProgress { color: var(--c-black); }
+.tierBg_rare .cardIcon,
+.tierBg_epic .cardIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--c-white);
+}
+.tierBg_rare .cardIcon { background: var(--c-blue); }
+.tierBg_epic .cardIcon { background: var(--c-orange); color: var(--c-black); }
 
 .card:active {
   transform: translate(2px, 2px);

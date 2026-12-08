@@ -42,17 +42,37 @@
 .gear:active { color: var(--c-paper); background: var(--c-graphite); }
 
 .brand {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   font-family: var(--f-display);
-  /* R3 第二轮:恢复巨型字身份;纸白 + 6px 荧光偏移,不再铺满荧光 */
   font-weight: 400;
-  font-size: 96px;
-  line-height: 0.9;
-  letter-spacing: -0.01em;
+  font-size: 60px;
+  line-height: 1;
+  letter-spacing: 0.01em;
   color: var(--c-paper);
-  text-shadow: 6px 6px 0 var(--c-neon);
-  transform: rotate(-2deg);
-  transform-origin: left top;
+}
+
+.journal {
+  margin: 2px 0 0;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--c-neon);
+}
+
+.tagline {
+  margin: 10px 0 0;
+  font-family: var(--f-cn-display);
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--c-paper);
+}
+
+.taglineSub {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--c-mute-on-dark);
 }
 
 .brandDot { color: var(--c-orange); }
@@ -65,10 +85,9 @@
   margin-top: var(--sp-5);
 }
 
-/* R3:主 CTA 是首页唯一的荧光块,加大到 96px 让首屏有一个真正的「大东西」 */
 .ctaBlock > button {
-  min-height: 96px;
-  font-size: 26px;
+  min-height: 64px;
+  font-size: 20px;
 }
 
 .activeRow {
@@ -109,8 +128,11 @@
 .month {
   margin-top: var(--sp-6);
   padding: var(--sp-4);
+  border: 2px solid var(--c-black);
   border-radius: var(--r-sm);
-  background: var(--c-graphite);
+  background: var(--c-paper);
+  color: var(--c-black);
+  box-shadow: var(--shadow-hard);
 }
 
 .secHead {
@@ -127,8 +149,20 @@
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: 0.02em;
-  color: var(--c-paper);
+  color: var(--c-black);
 }
+
+.secLink {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--c-mute-on-light);
+  white-space: nowrap;
+}
+
+.recent .secTitle { color: var(--c-paper); }
+.recent .secLink { color: var(--c-mute-on-dark); }
 
 .secHint {
   font-family: var(--f-mono);
@@ -158,24 +192,24 @@
   font-family: var(--f-display);
   font-size: 42px;
   line-height: 0.86;
-  color: var(--c-paper);
+  color: var(--c-black);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.numAccent { color: var(--c-orange); }
+.numAccent { color: var(--c-orange-dark); }
 
 .gradeSlot {
   display: flex;
   align-items: center;
-  min-height: 46px;
+  min-height: 40px;
 }
 
 .dash {
   font-family: var(--f-display);
   font-size: 42px;
   line-height: 0.86;
-  color: var(--c-paper);
+  color: var(--c-black);
 }
 
 .numLabel {
@@ -183,18 +217,18 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: var(--c-mute-on-dark);
+  color: var(--c-mute-on-light);
   white-space: nowrap;
 }
 
 .footNote {
   margin: var(--sp-4) 0 0;
   padding-top: var(--sp-3);
-  border-top: 1px solid var(--c-ink);
+  border-top: 1px solid rgba(17, 17, 17, 0.16);
   font-family: var(--f-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.5;
-  color: var(--c-mute-on-dark);
+  color: var(--c-mute-on-light);
 }
 
 .emptyMonth {
@@ -206,14 +240,14 @@
   font-family: var(--f-cn-display);
   font-size: 20px;
   line-height: 1.2;
-  color: var(--c-paper);
+  color: var(--c-black);
 }
 
 .emptyText {
   margin: 4px 0 0;
   font-size: 13px;
   line-height: 1.6;
-  color: var(--c-mute-on-dark);
+  color: var(--c-mute-on-light);
 }
 
 .textBtn {
@@ -225,7 +259,7 @@
   font-family: var(--f-mono);
   font-size: 12px;
   font-weight: 700;
-  color: var(--c-paper);
+  color: var(--c-black);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
