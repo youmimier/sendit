@@ -28,7 +28,7 @@
 | R3-D 徽章解锁层不吞撤销 | `sendit-de` | `fix/badge-overlay` @ `0843fe9` | **已验收并合并**(`034d676`),验收记录 `docs/handoff/verify-r3d.md`。 |
 | R3-C 手动备份 UX | `sendit-de` | `fix/backup-ux` @ `da1e25b` | **已验收并合并**(`356b3b6`),验收记录 `docs/handoff/verify-r3c.md`。 |
 | R3-E 未知路径中文兜底 | `sendit-de` | `fix/not-found` @ `c1ca1e6` | **已验收并合并**(`534632f`),验收记录 `docs/handoff/verify-r3e.md`。主控从干净 worktree 独立复验:tsc 0 / 357 用例 / 497.87 kB;404 页与真实路由、子路径构建、运行时错误兜底全部实测通过。 |
-| V4 设计重构 Phase 1 | `sendit-6e` | `feat/v4-redesign` @ `1d6c049` | **验收中,阻塞**:方向已获用户批准;tsc 0 / 357 用例 / 记录页与六页实测通过,但主包 **502.52 kB 触发 500 kB chunk warning**(`routes.tsx` 没做懒加载),用户要求拆包后再合;徽章英文名截断 nit 仍在。已两次发回 6e。 |
+| V4 设计重构 Phase 1 | `sendit-6e` | `feat/v4-redesign` @ `d739333` | **已验收并合并**(`ddfe38c`),验收记录 `docs/handoff/verify-v4.md`。主包 488.62 kB 无 warning;`/me` `/settings` 懒加载;六页 + 记录页实测 0 溢出 / 0 控制台报错;R3-C 导出弹层、404 兜底、子路径构建均正常。已知:徽章英文名 ellipsis、旧荧光判据待重定。 |
 
 **V4 验收门禁(2026-12-08 主控定)**:报门禁前先合最新 `origin/v2-dev` 再构建;主包 **< 500 kB 且无 chunk warning**;不许调 `chunkSizeWarningLimit` 糊过去。别只看执行窗口自述的「无 warning」。
 
@@ -38,7 +38,7 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 **验收要点**:记一条会解锁多徽章的线 → 只出现一层;徽章层在时点撤销生效;≤3 秒自动关;375×812 关闭按钮 ≥44px;控制台 0 报错;tsc/build/test 全绿。依据 `docs/handoff/review-badge-overlay.md`(z-index 960 盖住撤销条 850,Log 页传 `autoHideMs={0}`)。
 
 ## 3. 用户已拍板的决定(不要重新问)
-- **V4 全面重构(2026-12-08 01:35 用户在主控窗口确认)**:全面按《视觉规范与五页重构》执行,**取代 R3-A 的 C 折中**;批准更换核心色板 `--c-black #111111` / `--c-paper #F1EFDF` / `--c-neon #B5F51A`(tokens.css 的冻结条款对本次不适用)。旧荧光绿面积判据(按 `#C6FF00` 统计)作废,合并后要按新色板重定 `visual-verify.py` 基准或改人工目测。分支 `feat/v4-redesign`(sendit-6e),**阻塞项:主包 502.03 kB 触发 500 kB chunk warning,用户要求拆包后再合**。
+- **V4 全面重构(2026-12-08 01:35 用户在主控窗口确认)**:全面按《视觉规范与五页重构》执行,**取代 R3-A 的 C 折中**;批准更换核心色板 `--c-black #111111` / `--c-paper #F1EFDF` / `--c-neon #B5F51A`(tokens.css 的冻结条款对本次不适用)。分支 `feat/v4-redesign`(sendit-6e)**已验收合并**(`ddfe38c`,主包 488.62 kB 无 warning)。旧荧光绿面积判据(按 `#C6FF00` 统计)作废,**合并后要按新色板重定 `visual-verify.py` 基准或改人工目测**(未做)。
 - **视觉走 C 折中**(已被 V4 取代,保留作历史):卡片黑描边 + 硬阴影恢复,荧光绿面积低于改版前;之后用户又选"徽章卡和首页大标题都恢复"(已做,第二轮)。徽章页荧光绿 21.55% 贴着判据上限 22%,若用户在手机上嫌满再收。
 - **删掉长按「记上去」复制上一条**(已删,R3-B)。⚠ `sendit-52` 曾转述用户说"保留长按复制",与用户在我窗口的明确回答冲突,我坚持了用户在主控窗口的直接回答;`fix/log-copy` 分支已作废,**不要合**。如用户日后在主控窗口改口再说。
 - **云账号 / 多设备同步先不做**,先补手动备份。
