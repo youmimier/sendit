@@ -1,24 +1,45 @@
-/* 历史列表的一条记录:静态纸白卡,无描边/阴影,只靠底色区分 */
+/* V4 历史时间轴:日期列 + 岩馆/数字 + 难度 */
 
 .card {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
+  gap: var(--sp-4);
   width: 100%;
-  min-height: 80px;
-  padding: 12px 14px;
-  margin-bottom: 10px;
-  border: 2px solid var(--c-black);
-  border-radius: var(--r-sm);
+  min-height: 96px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(17, 17, 17, 0.16);
+  border-radius: 8px;
   background: var(--c-paper);
-  box-shadow: var(--shadow-hard-sm);
   color: var(--c-black);
   text-decoration: none;
   transition: opacity 0.1s ease;
 }
 
-.card:active {
-  opacity: 0.8;
+.card:active { opacity: 0.8; }
+
+.dateCol {
+  flex: 0 0 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-right: var(--sp-3);
+  border-right: 1px solid rgba(17, 17, 17, 0.16);
+}
+
+.day {
+  font-family: var(--f-display);
+  font-size: 30px;
+  line-height: 0.9;
+  color: var(--c-black);
+}
+
+.week {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--c-mute-on-light);
 }
 
 .body {
@@ -31,28 +52,15 @@
 
 .topRow {
   display: flex;
-  align-items: baseline;
-  gap: 6px;
+  align-items: center;
+  gap: var(--sp-2);
   min-width: 0;
-}
-
-.date {
-  flex: 0 0 auto;
-  font-family: var(--f-mono);
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  color: var(--c-mute-on-light);
-}
-
-.sep {
-  flex: 0 0 auto;
-  color: var(--c-mute-on-light);
 }
 
 .gym {
   font-family: var(--f-cn-display);
   font-weight: 400;
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -62,37 +70,18 @@
 
 .live {
   flex: 0 0 auto;
-  margin-left: auto;
   padding: 1px 6px;
   border-radius: var(--r-pill);
   background: var(--c-orange);
   color: var(--c-black);
   font-family: var(--f-mono);
   font-size: 9px;
-  letter-spacing: 0.04em;
 }
 
-.metrics {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
+.meta {
   font-family: var(--f-mono);
   font-size: 11px;
-  color: var(--c-mute-on-light);
-}
-
-.metric {
-  white-space: nowrap;
-}
-
-.metric b {
-  font-family: var(--f-display);
-  font-weight: 400;
-  font-size: 15px;
-  color: var(--c-black);
-}
-
-.dot {
+  line-height: 1.5;
   color: var(--c-mute-on-light);
 }
 

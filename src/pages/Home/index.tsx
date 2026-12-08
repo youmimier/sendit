@@ -78,10 +78,11 @@ export default function HomePage() {
           </Link>
         </div>
         <h1 className={s.brand}>
-          SEND
-          <br />
-          IT<span className={s.brandDot}>.</span>
+          SEND IT<span className={s.brandDot}>.</span>
         </h1>
+        <p className={s.journal}>CLIMBING JOURNAL</p>
+        <p className={s.tagline}>今天,去攀岩。</p>
+        <p className={s.taglineSub}>记录每一次尝试和突破。</p>
       </header>
 
       {/* ---------- 开始攀岩 ---------- */}
@@ -103,14 +104,15 @@ export default function HomePage() {
         >
           {active ? '继续攀岩' : '开始攀岩'}
         </Button>
-        <p className={s.ctaNote}>3 秒一条线 · 难度 → 结果 → 记下</p>
       </section>
 
       {/* ---------- 本月战绩 ---------- */}
       <section className={s.month} aria-labelledby="month-title">
         <div className={s.secHead}>
           <h2 id="month-title" className={s.secTitle}>本月战绩</h2>
-          <span className={s.secHint}>{monthLabel} · {monthCn(ym)}</span>
+          <Link to={`/report/${ym}`} className={s.secLink}>
+            {monthLabel} · {monthCn(ym)} · 月报 →
+          </Link>
         </div>
 
         {stat.climbs > 0 ? (
@@ -126,7 +128,7 @@ export default function HomePage() {
               </div>
               <div className={s.num}>
                 <span className={s.gradeSlot}>
-                  {hardest === null ? <span className={s.dash}>—</span> : <GradeBadge grade={hardest} size="lg" />}
+                  {hardest === null ? <span className={s.dash}>—</span> : <GradeBadge grade={hardest} size="md" />}
                 </span>
                 <span className={s.numLabel}>最高完攀</span>
               </div>
@@ -150,13 +152,6 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* ---------- 本月战报 ---------- */}
-      <Link to={`/report/${ym}`} className={s.linkRow}>
-        <span className={s.linkText}>本月战报</span>
-        <span className={s.linkSub}>{stat.climbs > 0 ? '这个月的完整故事' : '先爬几次才有料'}</span>
-        <span className={s.linkArrow} aria-hidden="true">→</span>
-      </Link>
-
       {/* ---------- 备份提醒 ---------- */}
       {remindBackup && (
         <aside className={s.backup} aria-label="备份提醒">
@@ -175,7 +170,10 @@ export default function HomePage() {
       {/* ---------- 最近一次 ---------- */}
       {latest && (
         <section className={s.recent} aria-labelledby="recent-title">
-          <h2 id="recent-title" className={s.secTitle}>最近一次</h2>
+          <div className={s.secHead}>
+            <h2 id="recent-title" className={s.secTitle}>最近一次</h2>
+            <Link to="/history" className={s.secLink}>查看全部 →</Link>
+          </div>
           <Link to={`/session/${latest.id}`} className={s.recentCard}>
             <div className={s.recentMain}>
               <span className={s.recentGym}>{latest.gym ?? '不知名岩馆'}</span>

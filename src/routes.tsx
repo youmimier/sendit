@@ -3,7 +3,6 @@ import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import AppShell from '@/layout/AppShell';
 import HomePage from '@/pages/Home';
-import SettingsPage from '@/pages/Settings';
 import LogPage from '@/pages/Log';
 import HistoryPage from '@/pages/History';
 import SessionDetailPage from '@/pages/SessionDetail';
@@ -13,26 +12,36 @@ import ReportPage from '@/pages/Report';
 import CalendarPage from '@/pages/Calendar';
 import VideosPage from '@/pages/Videos';
 import InsightsPage from '@/pages/Insights';
+import NotFoundPage, { RouteErrorPage } from '@/pages/NotFound';
 
 // W1 设计系统验收页(不进底部导航)。懒加载成独立 chunk,不影响首屏包体积。
 const DevUiPage = lazy(() => import('@/ui/dev/UiShowcase'));
+// 「我的」是二级页,懒加载拆出主包,避免首屏为它买单。
+const MePage = lazy(() => import('@/pages/Me'));
+// 设置页从首页齿轮进入,同样不进首屏。
+const SettingsPage = lazy(() => import('@/pages/Settings'));
 
 export const router = createBrowserRouter([
   {
     element: <AppShell />,
+    // 运行时错误(渲染/懒加载 chunk 失败)的中文兜底;错误只在 DEV 打控制台
+    errorElement: <RouteErrorPage />,
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/history', element: <HistoryPage /> },
       { path: '/log', element: <LogPage /> },
       { path: '/stats', element: <StatsPage /> },
       { path: '/badges', element: <BadgesPage /> },
+      { path: '/me', element: <Suspense fallback={null}><MePage /></Suspense> },
       { path: '/session/:id', element: <SessionDetailPage /> },
       { path: '/report/:ym', element: <ReportPage /> },
       { path: '/calendar', element: <CalendarPage /> },
       { path: '/videos', element: <VideosPage /> },
       { path: '/insights', element: <InsightsPage /> },
-      { path: '/settings', element: <SettingsPage /> },
+      { path: '/settings', element: <Suspense fallback={null}><SettingsPage /></Suspense> },
       { path: '/dev/ui', element: <Suspense fallback={null}><DevUiPage /></Suspense> },
+      // 兜底路由:未知路径正常渲染中文页,不走错误边界(控制台不留英文报错)
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ], {

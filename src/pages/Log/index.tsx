@@ -93,6 +93,10 @@ export default function LogPage() {
   const [date, setDate] = useState(() => toDateStr());
   const [gym, setGym] = useState('');
   const [pastMode, setPastMode] = useState(false);
+  const recentGyms = useMemo(
+    () => [...new Set(sessions.map((x) => x.gym).filter((g): g is string => Boolean(g)))].slice(0, 5),
+    [sessions],
+  );
 
   const panelRef = useRef<HTMLDivElement>(null);
   const fxNonce = useRef(0);
@@ -226,7 +230,7 @@ export default function LogPage() {
           <div className={s.notFound}>
             <h1 className={s.startTitle}>这次攀岩没找到</h1>
             <p className={s.startSub}>可能已经被删掉了,或者链接不完整。</p>
-            <Button variant="neon" size="lg" shadow="blue" onClick={() => navigate('/log')}>
+            <Button variant="neon" size="lg" onClick={() => navigate('/log')}>
               回到记录
             </Button>
           </div>
@@ -260,11 +264,26 @@ export default function LogPage() {
                   placeholder="不填也行"
                   onChange={(e) => setGym(e.target.value)}
                 />
+                {recentGyms.length > 0 && (
+                  <div className={s.gymChips} role="group" aria-label="最近去过的岩馆">
+                    {recentGyms.map((g) => (
+                      <button
+                        key={g}
+                        type="button"
+                        className={`${s.gymChip} ${gym === g ? s.gymChipOn : ''}`}
+                        aria-pressed={gym === g}
+                        onClick={() => setGym(g)}
+                      >
+                        {g}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </label>
 
               {pastMode ? (
                 <div className={s.startActions}>
-                  <Button variant="neon" size="lg" full shadow="blue" onClick={beginPast}>
+                  <Button variant="neon" size="lg" full onClick={beginPast}>
                     创建补录
                   </Button>
                   <Button variant="ghost" full onClick={() => setPastMode(false)}>
@@ -277,7 +296,6 @@ export default function LogPage() {
                     variant="neon"
                     size="lg"
                     full
-                    shadow="blue"
                     trailing={<span aria-hidden="true">→</span>}
                     onClick={begin}
                   >
@@ -314,6 +332,8 @@ export default function LogPage() {
       className={s.page}
       style={{ paddingBottom: `calc(var(--nav-h) + var(--safe-b) + 22px + ${panelH}px + 20px)` }}
     >
+      <h1 className="sr-only">{isPast ? '补录攀岩' : '记录攀岩'}</h1>
+
       <header className={s.topBar}>
         {isPast ? (
           <button type="button" className={s.iconBtn} onClick={() => navigate(`/session/${target.id}`)} aria-label="返回详情">
@@ -396,7 +416,7 @@ export default function LogPage() {
         <div className={s.panelGap} aria-hidden="true" />
       </div>
 
-      {storageFailed ? (
+      {endOpen ? null : storageFailed ? (
         <UndoToast
           message="⚠ 没存上"
           extra="先去导出备份,再把这条补回来"

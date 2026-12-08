@@ -9,6 +9,11 @@
 4. 查 **R3-D**(见 §2)有没有推出 `fix/badge-overlay`,有就验收。
 
 ## 1. 当前线上状态
+- **2026-12-07 11:56 发布**:`origin/main` = `8c0a8fb`(R3-C 手动备份 + 自检脚本盲区修复 + 纪律文档),Pages run `47815346396` success。线上 bundle `assets/index-DGhBef_3.js`(495,588 B)已含「备份文件已导出」「备份里没有换线日历」「NEW BADGES」。`v2-dev` = `2312d61`,内容已在 main 内。**Cloudflare `workers.dev` 是否同步未确认**(仓库内只有 pages.yml,那条链路在仓库外)。
+  - **workers.dev 是手动发**:`wrangler.jsonc` + 本地 `wrangler deploy`,没有 CI 触发。**国内网络下 DNS 被投毒**(`face:b00c` 段),DoH 也被封,主控与复验窗口都访问不到,所以**"它现在是哪一版"至今没有结论**,不要据此判断发布成败。
+  - 线上自检(6b,`github.io`):11 项冒烟全过、`≥44px` 全过、横向溢出 0、控制台 0 error/warning、SW scope `/sendit/` 正确;R3-C 线上实证:真下载到 `sendit-2026-12-07.json`(含 routeSets/routes/sessions),「备份到哪了?」整段在。
+  - **`w2-selfcheck.py` 不能直接跑线上**:它用 `pg.goto(BASE + '/log')`,线上 BASE 带尾斜杠会拼成 `/sendit//log` 落到 404 页。要用得把导航改成 App 内点击,别拿它跑线上然后误判成产品坏了。
+  - **两个已知小瑕疵(未修,记档)**:①直接输入子路径(如 `/sendit/history`)返回 404 但内容正常渲染(DEPLOY.md §29 的 `404.html` 回退,副作用是控制台一条 404);②未知路径(`/sendit/data`)渲染 react-router 默认**英文** "Unexpected Application Error",要中文友好页得自己加 `errorElement`(P2)。
 - **2026-12-07 03:19 更新(新主控 sendit-21)**:`origin/main` = `59d9fb3`,含 R3-D 与 `fix/v2-code-split`(html-to-image 动态 import,主包 489 kB、无 chunk 警告)。Pages 部署 run `47741590796` **success**,线上 `assets/index-BeYUPrKa.js` 已含 `NEW BADGES` 文案,即 R3-D 已上线(用 `curl` 核对 bundle 字符串;hash 与本地不同是因为 `BASE_PATH` 注入)。**Cloudflare workers.dev 入口仓库里没有自动化 workflow,是否同步需人工确认**(主控网络打不开该域名)。
 - 以下为旧记录:`origin/main` 原为 `a33dec2`。
 - 线上两个入口:`https://youmimier.github.io/sendit/`(国内可直接访问,主入口)和 `https://sendit.youmimi060917.workers.dev`(Cloudflare,国内需代理)。
@@ -22,6 +27,11 @@
 |---|---|---|---|
 | R3-D 徽章解锁层不吞撤销 | `sendit-de` | `fix/badge-overlay` @ `0843fe9` | **已验收并合并**(`034d676`),验收记录 `docs/handoff/verify-r3d.md`。 |
 | R3-C 手动备份 UX | `sendit-de` | `fix/backup-ux` @ `da1e25b` | **已验收并合并**(`356b3b6`),验收记录 `docs/handoff/verify-r3c.md`。 |
+| R3-E 未知路径中文兜底 | `sendit-de` | `fix/not-found` @ `c1ca1e6` | **已验收并合并**(`534632f`),验收记录 `docs/handoff/verify-r3e.md`。主控从干净 worktree 独立复验:tsc 0 / 357 用例 / 497.87 kB;404 页与真实路由、子路径构建、运行时错误兜底全部实测通过。 |
+| V4 设计重构 Phase 1 | `sendit-6e` | `feat/v4-redesign` @ `d739333` | **已验收并合并**(`ddfe38c`),验收记录 `docs/handoff/verify-v4.md`。主包 488.62 kB 无 warning;`/me` `/settings` 懒加载;六页 + 记录页实测 0 溢出 / 0 控制台报错;R3-C 导出弹层、404 兜底、子路径构建均正常。已知:徽章英文名 ellipsis、旧荧光判据待重定。 |
+| 荧光判据重定(V4 色板) | `sendit-6b` | `chore/visual-verify-v4` | **已派,等交付**。要求:按 `#B5F51A` 重新实测各页占比再定带宽(不许按旧带宽缩放),保留「一屏最多 2 个荧光块」构图约束,只改 `docs/tools/visual-verify.*`,不改 src。 |
+
+**V4 验收门禁(2026-12-08 主控定)**:报门禁前先合最新 `origin/v2-dev` 再构建;主包 **< 500 kB 且无 chunk warning**;不许调 `chunkSizeWarningLimit` 糊过去。别只看执行窗口自述的「无 warning」。
 
 R3-D 自述改动(未经我独立验证):autoHideMs 用默认 2800(并修了计时器被 Log 每秒重渲染重置、永远不触发的隐患);多徽章合并一层「解锁 3 个徽章」;撤销条 portal 到 body、z-index 970(徽章 960),徽章层打开时撤销条移到屏幕顶部;关闭按钮 aria 改「收下」。已知限制:徽章层仍是全屏模态,撤销条会盖住顶部计时器。交接文档 `docs/handoff/v3-badge-overlay.md`。
 
@@ -29,11 +39,12 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 **验收要点**:记一条会解锁多徽章的线 → 只出现一层;徽章层在时点撤销生效;≤3 秒自动关;375×812 关闭按钮 ≥44px;控制台 0 报错;tsc/build/test 全绿。依据 `docs/handoff/review-badge-overlay.md`(z-index 960 盖住撤销条 850,Log 页传 `autoHideMs={0}`)。
 
 ## 3. 用户已拍板的决定(不要重新问)
-- **视觉走 C 折中**:卡片黑描边 + 硬阴影恢复,荧光绿面积低于改版前;之后用户又选"徽章卡和首页大标题都恢复"(已做,第二轮)。徽章页荧光绿 21.55% 贴着判据上限 22%,若用户在手机上嫌满再收。
+- **V4 全面重构(2026-12-08 01:35 用户在主控窗口确认)**:全面按《视觉规范与五页重构》执行,**取代 R3-A 的 C 折中**;批准更换核心色板 `--c-black #111111` / `--c-paper #F1EFDF` / `--c-neon #B5F51A`(tokens.css 的冻结条款对本次不适用)。分支 `feat/v4-redesign`(sendit-6e)**已验收合并**(`ddfe38c`,主包 488.62 kB 无 warning)。旧荧光绿面积判据(按 `#C6FF00` 统计)作废,**合并后要按新色板重定 `visual-verify.py` 基准或改人工目测**(未做)。
+- **视觉走 C 折中**(已被 V4 取代,保留作历史):卡片黑描边 + 硬阴影恢复,荧光绿面积低于改版前;之后用户又选"徽章卡和首页大标题都恢复"(已做,第二轮)。徽章页荧光绿 21.55% 贴着判据上限 22%,若用户在手机上嫌满再收。
 - **删掉长按「记上去」复制上一条**(已删,R3-B)。⚠ `sendit-52` 曾转述用户说"保留长按复制",与用户在我窗口的明确回答冲突,我坚持了用户在主控窗口的直接回答;`fix/log-copy` 分支已作废,**不要合**。如用户日后在主控窗口改口再说。
 - **云账号 / 多设备同步先不做**,先补手动备份。
 - **没有用户明确同意不要推 `origin/main`**(这次已获同意并已推)。
-- **V2 上线时机(2026-12-07 新主控窗口确认):先等 iPhone 真机测试**,`docs/IPHONE-TEST.md` 16 项有结论再合并 `v2-dev → main`;在此之前 `main` 不动。
+- **V2 上线时机(2026-12-07 新主控窗口确认):先等 iPhone 真机测试**,`docs/IPHONE-TEST.md` 16 项有结论再合并 `v2-dev → main`;在此之前 `main` 不动。**截至 2026-12-08 01:20,`v2-dev` 比 `main` 多 10 个提交**(含 R3-E 未知路径中文兜底这类用户可见改动),上线仍需用户明确同意。
 - **长按复制最终结论:保持删掉**(用户在新主控窗口确认)。
 
 > **长按复制(已于 2026-12-07 由新主控窗口向用户确认,冲突关闭):** 用户最终选择**保持删掉**。线上与 `v2-dev` 均按 R3-B「删长按复制」发布,`fix/log-copy` 不再考虑;恢复方案(补 routeId + 防重锁)如需再议另开。
@@ -48,7 +59,13 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 7. 云同步(D 块)启动前提:数据加 `updatedAt`、墓碑、设备 ID、备份 version 3、合并 API、视频按需拉取、账号合规;后端候选:Cloudflare Workers+D1+R2 / BaaS。**先出方案和费用估算,不直接开发,需用户批准成本。**
 
 ## 5. 窗口名册(名字即地址,`SendMessage({to: name})`)
-- `sendit-de`:R2 导入安全、R3-B 记录流、R3-D(进行中)。靠谱,文档规范。
+
+> **主控 = `sendit-de`(2026-12-08 01:13 用户拍板,以本节为准)。** 主控归属变更时,当场改这一行;下一个接手的人只看这里,不用靠跨会话消息互相确认。`sendit-21` 已交回主控,只做执行与复验。
+>
+> **主干保护**:`.git/hooks/pre-push` 只允许从 `/home/h-youmimier/code/sendit` 推 `main` / `v2-dev`(或临时 `SENDIT_ALLOW_MAIN_PUSH=1`)。**别删钩子**,它是唯一挡住两个会话同时推主干的东西;要改放行名单先告诉主控,改完同步 `docs/tools/git-hooks/pre-push` 副本。
+
+- `sendit-de`:R2 导入安全、R3-B 记录流、R3-D、R3-C、R3-E。靠谱,文档规范。**当前主控。**
+  - ⚠ **2026-12-07 用户曾在 `sendit-de` 窗口说「你是新主控啊」**,它因此按主控做过合并与发布;同一时期用户又在 `sendit-21` 窗口直接下指令(上线、修报错页)。**两个窗口一度都认为自己是主控。** **2026-12-07 00:58 用户拍板:主控 = `sendit-21`**;但 **2026-12-08 01:13 用户又在 `sendit-de` 窗口说「你还是主控,去验收」**,主控回到 `sendit-de`。两个窗口别再同时合并——合并前先看 `origin/v2-dev` 最新提交,别把对方刚合的再合一遍。
 - `sendit-6e`:R3-A 视觉两轮。**有一次没处理我的消息(第二轮),要确认它回了"收到,开始"。**
 - `sendit-6b`:复验员,脚本 `docs/tools/visual-verify.py`(用法 `docs/tools/visual-verify.md`)。**它不改 src/**,只验收。可用于复验 R3-D 之外的视觉改动。
 - `sendit-52`:审查员(R1-B、徽章层报告)。**它早期没收到我的一条派工**,所以派工后一定要等"收到,开始"。别信它转述的"用户说…"。

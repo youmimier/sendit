@@ -34,10 +34,10 @@ const StatsIcon = (
   </svg>
 );
 
-const BadgeIcon = (
+const MeIcon = (
   <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-    <circle cx="12" cy="9" r="6" {...stroke} />
-    <path d="m8.5 14-1.5 7 5-2.6 5 2.6-1.5-7" {...stroke} />
+    <circle cx="12" cy="8" r="4" {...stroke} />
+    <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" {...stroke} />
   </svg>
 );
 
@@ -45,8 +45,8 @@ const items: Item[] = [
   { to: '/', label: '首页', icon: HomeIcon, end: true },
   { to: '/history', label: '历史', icon: HistoryIcon, also: ['/calendar', '/session/'] },
   { to: '/log', label: '记录', icon: null },
-  { to: '/stats', label: '数据', icon: StatsIcon, also: ['/insights', '/report/'] },
-  { to: '/badges', label: '徽章', icon: BadgeIcon },
+  { to: '/stats', label: '数据', icon: StatsIcon, also: ['/report/'] },
+  { to: '/me', label: '我的', icon: MeIcon, also: ['/badges', '/videos', '/insights', '/settings'] },
 ];
 
 /** 底部导航:5 项,中间「＋」凸起大按钮;进行中时变橙并显示「记录中」。 */
@@ -67,7 +67,7 @@ export default function BottomNav() {
               key={item.to}
               to={item.to}
               className={cx(s.slot, s.centerSlot, hasActive && s.centerOn)}
-              aria-label={hasActive ? '继续记录 · 进行中' : '记录一条线路'}
+              aria-label={hasActive ? '记录中 · 进行中' : '记录一条线路'}
             >
               <span className={s.centerBtn} aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="30" height="30">
