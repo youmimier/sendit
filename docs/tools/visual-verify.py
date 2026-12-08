@@ -71,9 +71,12 @@ TARGETS = {
 }
 MAX_NEON_BLOBS = 2            # 一屏荧光绿块不超过 2 个(构图约束,与色值无关)
 MIN_TOUCH = 44                # 交互元素最小边长
-# 首页:首屏最大字号(px)。依据见 docs/tools/visual-verify.md §2.2
-HOME_MIN_MAX_FONT = 96
-# 徽章:已解锁卡片至少要出现几种底色;以及已解锁/未解锁的平均亮度差
+# 首页:首屏最大字号(px)。依据见 docs/tools/visual-verify.md §2.1
+# V4 取代 R3-A 的「巨型标题」要求:用户拍板标题缩小 35–40%,实测 60px。
+# 阈值取 56px = 实测的 93%,留一点余量,但明显高于「标题没了」的量级。
+HOME_MIN_MAX_FONT = 56
+# 徽章:已解锁卡片至少要出现几种**档位色**;以及已解锁/未解锁的平均亮度差。
+# V4 把档位色从卡片底色挪到了图标圆标(.cardIcon),所以量图标而不是卡片背景。
 BADGE_MIN_COLORS = 2
 BADGE_MIN_LUM_GAP = 0.15
 
@@ -319,9 +322,13 @@ BADGE_CARDS_JS = r"""
     const r = el.getBoundingClientRect();
     if (r.height === 0) continue;
     const bg = getComputedStyle(el).backgroundColor;
+    // 档位色在图标圆标上(V4):取 svg 的父元素背景。common 档没有背景 → 透明。
+    const iconEl = el.querySelector('svg')?.parentElement;
+    const iconBg = iconEl ? getComputedStyle(iconEl).backgroundColor : null;
     cards.push({
       unlocked: /unlocked/.test(cls) || /\d{4}-\d{2}-\d{2}/.test(el.textContent || ''),
       bg, lum: lum(bg),
+      iconBg,
       top: Math.round(r.top),
     });
   }
@@ -451,10 +458,14 @@ def judge(label: str, data: dict) -> tuple[bool, list[str]]:
     cards = data['badges'].get('cards') or []
     un = [c for c in cards if c['unlocked']]
     lk = [c for c in cards if not c['unlocked']]
-    colors = {c['bg'] for c in un}
+    # 档位色量的是图标圆标底色(V4 把分色从卡片底挪到了图标上);
+    # 透明 = common 档没有底色,不算一种色。
+    colors = {c['iconBg'] for c in un
+              if c.get('iconBg') and c['iconBg'] not in ('rgba(0, 0, 0, 0)', 'transparent')}
     ok_colors = len(colors) >= BADGE_MIN_COLORS
     ok &= ok_colors
-    lines.append(f"  {'✓' if ok_colors else '✗'} badges 已解锁卡底色 {len(colors)} 种  要求 ≥{BADGE_MIN_COLORS}")
+    lines.append(f"  {'✓' if ok_colors else '✗'} badges 已解锁卡档位色 {len(colors)} 种  "
+                 f"要求 ≥{BADGE_MIN_COLORS}  {sorted(colors)}")
     avg = lambda xs: sum(x['lum'] for x in xs if x['lum'] is not None) / max(1, len(xs))
     gap = abs(avg(un) - avg(lk)) if un and lk else 0.0
     ok_gap = gap >= BADGE_MIN_LUM_GAP
