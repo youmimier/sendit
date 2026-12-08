@@ -29,7 +29,8 @@
 | R3-C 手动备份 UX | `sendit-de` | `fix/backup-ux` @ `da1e25b` | **已验收并合并**(`356b3b6`),验收记录 `docs/handoff/verify-r3c.md`。 |
 | R3-E 未知路径中文兜底 | `sendit-de` | `fix/not-found` @ `c1ca1e6` | **已验收并合并**(`534632f`),验收记录 `docs/handoff/verify-r3e.md`。主控从干净 worktree 独立复验:tsc 0 / 357 用例 / 497.87 kB;404 页与真实路由、子路径构建、运行时错误兜底全部实测通过。 |
 | V4 设计重构 Phase 1 | `sendit-6e` | `feat/v4-redesign` @ `d739333` | **已验收并合并**(`ddfe38c`),验收记录 `docs/handoff/verify-v4.md`。主包 488.62 kB 无 warning;`/me` `/settings` 懒加载;六页 + 记录页实测 0 溢出 / 0 控制台报错;R3-C 导出弹层、404 兜底、子路径构建均正常。已知:徽章英文名 ellipsis、旧荧光判据待重定。 |
-| 荧光判据重定(V4 色板) | `sendit-6b` | `chore/visual-verify-v4` | **已派,等交付**。要求:按 `#B5F51A` 重新实测各页占比再定带宽(不许按旧带宽缩放),保留「一屏最多 2 个荧光块」构图约束,只改 `docs/tools/visual-verify.*`,不改 src。 |
+| 荧光判据重定(V4 色板) | `sendit-6b` | `chore/visual-verify-v4` @ `674d2b1` | **验收通过,返工两条老判据**。10 条荧光绿全过(内容区口径,实测三遍一致);已拍板:首页最大字号按 V4 改 ≥56px、徽章底色改量图标档位色;首页 2 个 <44px 链接是真问题,派 6e 修页面。 |
+| 首页 44px 触摸目标 | `sendit-6e` | `fix/v4-touch` | **已派**。修「月报 →」「查看全部 →」两个 15px 行内链接(可点区 ≥44px,视觉不变),顺手修徽章英文名 ellipsis。 |
 
 **V4 验收门禁(2026-12-08 主控定)**:报门禁前先合最新 `origin/v2-dev` 再构建;主包 **< 500 kB 且无 chunk warning**;不许调 `chunkSizeWarningLimit` 糊过去。别只看执行窗口自述的「无 warning」。
 

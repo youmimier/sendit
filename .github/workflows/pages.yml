@@ -14,10 +14,15 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # 不要用 cancel-in-progress: true:任何一次手动 dispatch(哪怕在 v2-dev 上)
+  # 都会取消正在跑的 main 正式发布,线上会停在旧版本(2026-12-08 出过一次)。
+  # 改成排队;非 main 的 dispatch 由下面 job 的 if 直接跳过,不会部署。
+  cancel-in-progress: false
 
 jobs:
   deploy:
+    # 只发布 main。手动 dispatch 到其它分支时跳过,避免把未发布代码推上线。
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
