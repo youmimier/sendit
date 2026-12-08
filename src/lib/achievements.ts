@@ -206,7 +206,7 @@ export const BADGES: BadgeDef[] = [
   {
     id: 'hat-trick',
     name: '闪电三连',
-    en: 'FLASH HAT-TRICK',
+    en: 'FLASH ×3',
     desc: '单次攀岩里 Flash 三条线。',
     icon: 'hattrick',
     tier: 'rare',

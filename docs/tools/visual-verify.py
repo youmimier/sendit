@@ -17,10 +17,14 @@
     --keep              保留导出的源码目录(排查构建失败时用)
     --skip-build        out/refs 下已有 dist 就直接用
 
-判据(R3-A,用户拍板的 C 折中):
-    首页 10–13%、数据 8–11%、徽章 8–14% 的荧光绿首屏占比;
+判据(V4 色板,2026-12-08 实测重定):
+    各页**内容区**荧光绿首屏占比落在 TARGETS 区间内(已排除底部固定导航带);
     一屏荧光块 ≤ 2;交互元素 ≥ 44px;弹层不超出 375×812。
     对比度不设硬阈值,只报告 axe color-contrast 违规数,由人判断是否退步。
+
+    V4 把 --c-neon 从 #C6FF00 换成 #B5F51A,并把荧光绿收成「动作页的强调色」:
+    首页/数据/战报/记录/场次有荧光,历史/徽章/我的/设置内容区为 0(改用纸白卡片 + 档位色)。
+    所以档案类页面的区间是**上界型**(0–2%),只防「又变回一堵绿墙」,不要求有荧光。
 
 依赖:playwright(python)、Pillow、git、node/npx。axe-core 可选,
       找不到就跳过对比度一列(不报错)。
@@ -38,20 +42,41 @@ import time
 import urllib.request
 from pathlib import Path
 
-NEON = (198, 255, 0)          # --c-neon #C6FF00
-PAGES = ['home', 'history', 'stats', 'badges', 'session', 'log', 'settings', 'report']
+NEON = (181, 245, 26)         # --c-neon #B5F51A(V4 色板;旧值 #C6FF00 已废)
+PAGES = ['home', 'history', 'stats', 'badges', 'me', 'settings',
+         'session', 'report', 'log_start', 'log_active']
 ROUTES = {
     'home': '/', 'history': '/history', 'stats': '/stats', 'badges': '/badges',
-    'session': '/session/{sid}', 'log': '/log', 'settings': '/settings',
-    'report': '/report/{ym}',
+    'me': '/me', 'settings': '/settings',
+    'session': '/session/{sid}', 'report': '/report/{ym}',
+    'log_start': '/log', 'log_active': '/log',
 }
-# R3-A 的目标区间(首屏荧光绿占比,百分数)
-TARGETS = {'home': (12.0, 18.0), 'stats': (8.0, 11.0), 'badges': (12.0, 22.0)}
-MAX_NEON_BLOBS = 3            # 一屏荧光绿块不超过 3 个
+# 记录页两态:开始(无进行中场次)/ 进行中。其余页面用 demo 数据原样。
+SETUP = {'log_start': 'end', 'log_active': 'start'}
+
+# V4 色板下的目标区间(**内容区**荧光绿占比,百分数;已排除底部固定导航带)。
+# 依据:2026-12-08 在 origin/v2-dev(8c40129)上 loadDemo、375×812 实测,连跑三遍一致。
+# 括号里是实测值;带宽按「动作页 ±30% 相对、档案页 ±2 个百分点绝对」给,不按旧带宽缩放。
+TARGETS = {
+    'home':       (6.0, 10.0),   # 实测 7.47 —— 荧光 = 主 CTA + 副标题 + 导航
+    'stats':      (7.0, 11.0),   # 实测 8.55
+    'report':     (6.5, 11.0),   # 实测 8.39
+    'log_start':  (5.0,  9.0),   # 实测 6.29
+    'session':    (4.5,  8.0),   # 实测 5.76
+    'log_active': (0.3,  2.5),   # 实测 0.73 —— 进行中只剩「记录中」小标记
+    'history':    (0.0,  2.0),   # 实测 0.00 —— 档案页:纸白卡片,荧光只做点缀
+    'badges':     (0.0,  2.0),   # 实测 0.00
+    'me':         (0.0,  2.0),   # 实测 0.00
+    'settings':   (0.0,  2.0),   # 实测 0.00
+}
+MAX_NEON_BLOBS = 2            # 一屏荧光绿块不超过 2 个(构图约束,与色值无关)
 MIN_TOUCH = 44                # 交互元素最小边长
-# 首页:首屏最大字号(px)。依据见 docs/tools/visual-verify.md §2.2
-HOME_MIN_MAX_FONT = 96
-# 徽章:已解锁卡片至少要出现几种底色;以及已解锁/未解锁的平均亮度差
+# 首页:首屏最大字号(px)。依据见 docs/tools/visual-verify.md §2.1
+# V4 取代 R3-A 的「巨型标题」要求:用户拍板标题缩小 35–40%,实测 60px。
+# 阈值取 56px = 实测的 93%,留一点余量,但明显高于「标题没了」的量级。
+HOME_MIN_MAX_FONT = 56
+# 徽章:已解锁卡片至少要出现几种**档位色**;以及已解锁/未解锁的平均亮度差。
+# V4 把档位色从卡片底色挪到了图标圆标(.cardIcon),所以量图标而不是卡片背景。
 BADGE_MIN_COLORS = 2
 BADGE_MIN_LUM_GAP = 0.15
 
@@ -144,10 +169,13 @@ def build_and_preview(work: Path, node_modules: Path, port: int, skip_build: boo
 # ---------------------------------------------------------------- 测量
 
 def neon_stats(path: Path):
-    """返回(荧光绿占比 %, 「块」的个数, 最大块占屏比 %)。
+    """返回(整屏占比 %, 内容区占比 %, 「块」的个数, 最大块占屏比 %)。
 
-    占比按整屏算;「块」排除底部导航带,并做一次膨胀把字母/文字的碎片
-    并成视觉上的一块 —— 否则「SEND IT.」六个字母会被数成 6 块。
+    整屏占比含底部导航;内容区占比排除导航带 —— **判据用内容区那个**。
+    原因:V4 的固定导航自带约 1.5% 荧光,若按整屏判,内容区一点荧光都没有
+    也能落在「1.2–1.8%」区间里,判据就废了。
+    「块」同样排除导航带,并做一次膨胀把字母/文字的碎片并成视觉上的一块
+    —— 否则「SEND IT.」六个字母会被数成 6 块。
     """
     from PIL import Image
     im = Image.open(path).convert('RGB')
@@ -172,8 +200,10 @@ def neon_stats(path: Path):
     # 内容区(去掉底部导航带)
     content = [row[:] for row in mask[:nav_gh]]
     ch = len(content)
+    content_hit = sum(1 for row in content for v in row if v)
+    content_ratio = content_hit / (gw * ch) * 100 if gw * ch else 0.0
     if ch == 0:
-        return round(ratio, 2), 0, 0.0
+        return round(ratio, 2), round(content_ratio, 2), 0, 0.0
 
     # 膨胀:5 格(=20 device px ≈ 10 CSS px)内相邻的荧光碎片算同一块
     rad = 5
@@ -216,7 +246,7 @@ def neon_stats(path: Path):
             if pct >= BLOB_BBOX_PCT:
                 blobs += 1
                 largest = max(largest, pct)
-    return round(ratio, 2), blobs, round(largest, 1)
+    return round(ratio, 2), round(content_ratio, 2), blobs, round(largest, 1)
 
 
 TOUCH_JS = r"""
@@ -292,9 +322,13 @@ BADGE_CARDS_JS = r"""
     const r = el.getBoundingClientRect();
     if (r.height === 0) continue;
     const bg = getComputedStyle(el).backgroundColor;
+    // 档位色在图标圆标上(V4):取 svg 的父元素背景。common 档没有背景 → 透明。
+    const iconEl = el.querySelector('svg')?.parentElement;
+    const iconBg = iconEl ? getComputedStyle(iconEl).backgroundColor : null;
     cards.push({
       unlocked: /unlocked/.test(cls) || /\d{4}-\d{2}-\d{2}/.test(el.textContent || ''),
       bg, lum: lum(bg),
+      iconBg,
       top: Math.round(r.top),
     });
   }
@@ -334,13 +368,20 @@ def measure(base_url: str, axe_src: str | None, out_dir: Path, label: str):
         for name in PAGES:
             url = base_url + ROUTES[name].format(sid=sid, ym=ym)
             pg.goto(url, wait_until='load')
+            # 记录页两态:先确保没有进行中场次(开始态),再开一场(进行中态)
+            if SETUP.get(name) == 'end':
+                pg.evaluate("() => { const s = window.__store.getState();"
+                            " if (s.activeSessionId) s.endSession(); }")
+            elif SETUP.get(name) == 'start':
+                pg.evaluate("window.__store.getState().startSession()")
             pg.evaluate("document.fonts.ready")
             pg.wait_for_timeout(1200)
             shot = out_dir / f'{label}-{name}.png'
             pg.screenshot(path=str(shot))
-            ratio, blobs, largest = neon_stats(shot)
+            ratio, content_ratio, blobs, largest = neon_stats(shot)
             row = {
                 'neon_pct': ratio,
+                'neon_content_pct': content_ratio,
                 'neon_blobs': blobs,
                 'neon_largest': largest,
                 'touch_small': pg.evaluate(TOUCH_JS)['bad'],
@@ -381,12 +422,14 @@ def measure(base_url: str, axe_src: str | None, out_dir: Path, label: str):
 def judge(label: str, data: dict) -> tuple[bool, list[str]]:
     lines = []
     ok = True
-    for page in ('home', 'stats', 'badges'):
+    for page in PAGES:
+        if page not in TARGETS:
+            continue
         lo, hi = TARGETS[page]
-        val = data[page]['neon_pct']
+        val = data[page]['neon_content_pct']
         good = lo <= val <= hi
         ok &= good
-        lines.append(f"  {'✓' if good else '✗'} {page:6s} 荧光绿 {val:5.2f}%  目标 {lo}–{hi}%")
+        lines.append(f"  {'✓' if good else '✗'} {page:10s} 内容区荧光绿 {val:5.2f}%  目标 {lo}–{hi}%")
     for page, row in data.items():
         if page.startswith('_'):
             continue
@@ -415,10 +458,14 @@ def judge(label: str, data: dict) -> tuple[bool, list[str]]:
     cards = data['badges'].get('cards') or []
     un = [c for c in cards if c['unlocked']]
     lk = [c for c in cards if not c['unlocked']]
-    colors = {c['bg'] for c in un}
+    # 档位色量的是图标圆标底色(V4 把分色从卡片底挪到了图标上);
+    # 透明 = common 档没有底色,不算一种色。
+    colors = {c['iconBg'] for c in un
+              if c.get('iconBg') and c['iconBg'] not in ('rgba(0, 0, 0, 0)', 'transparent')}
     ok_colors = len(colors) >= BADGE_MIN_COLORS
     ok &= ok_colors
-    lines.append(f"  {'✓' if ok_colors else '✗'} badges 已解锁卡底色 {len(colors)} 种  要求 ≥{BADGE_MIN_COLORS}")
+    lines.append(f"  {'✓' if ok_colors else '✗'} badges 已解锁卡档位色 {len(colors)} 种  "
+                 f"要求 ≥{BADGE_MIN_COLORS}  {sorted(colors)}")
     avg = lambda xs: sum(x['lum'] for x in xs if x['lum'] is not None) / max(1, len(xs))
     gap = abs(avg(un) - avg(lk)) if un and lk else 0.0
     ok_gap = gap >= BADGE_MIN_LUM_GAP
@@ -516,12 +563,13 @@ def main():
     print()
     head = f"{'页面':<9}" + ''.join(f"{l:>22}" for l in labels)
     print(head)
-    print(f"{'':<9}" + ''.join(f"{'荧光%  块 最大%  对比 <44':>24}" for _ in labels))
+    print(f"{'':<9}" + ''.join(f"{'整屏% 内容% 块 最大% 对比 <44':>28}" for _ in labels))
     for page in PAGES:
         cells = []
         for l in labels:
             r = all_data[l][page]
-            cells.append(f"{r['neon_pct']:5.2f} {r['neon_blobs']:3d} {r['neon_largest']:5.1f} "
+            cells.append(f"{r['neon_pct']:5.2f} {r['neon_content_pct']:5.2f} {r['neon_blobs']:3d} "
+                         f"{r['neon_largest']:5.1f} "
                          f"{(r['axe_contrast'] if r['axe_contrast'] is not None else -1):4d} "
                          f"{len(r['touch_small']):3d}")
         print(f'{page:<9}' + ''.join(f'{c:>24}' for c in cells))

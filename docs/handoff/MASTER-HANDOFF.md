@@ -9,6 +9,9 @@
 4. 查 **R3-D**(见 §2)有没有推出 `fix/badge-overlay`,有就验收。
 
 ## 1. 当前线上状态
+- **2026-12-08 02:0x 发布 V4 + R3-E**:`origin/main` = `bcd32e2`(V4 设计重构 + R3-E 中文兜底页),Pages run `47970240913` success;线上 bundle `assets/index-B9MKLT3V.js`(488,661 B),已核对含 `CLIMBING JOURNAL`(V4)、`墙上没这条线`(R3-E)、`备份文件已导出`(R3-C)。线上实测:首页 V4、`/me` 懒加载正常、`/data` 中文兜底、`/history` 正常、横向溢出 0。
+  - **发布事故(已修)**:推 main 后 Pages run 被一个 `workflow_dispatch`(ref `v2-dev`)取消,原因是 `concurrency.cancel-in-progress: true`;重跑才成功。修复:`pages.yml` 改 `cancel-in-progress: false` + deploy job `if: github.ref == 'refs/heads/main'`,已随 `main` `e6440eb` 发布(run `47970991454` success);实测在 `v2-dev` 上 dispatch → run `47971107851` **skipped**,不再取消 main 发布。
+  - **随 V4 一起上线的已知问题**:①首页「月报 →」「查看全部 →」两个 15px 行内链接触摸目标 <44px(6e `fix/v4-touch` 修);②徽章英文名 ellipsis(同分支修);③旧荧光判据已按 V4 重定,但两条老判据(首页字号、徽章底色)还在返工(6b)。**iPhone 真机 16 项仍未做**。
 - **2026-12-07 11:56 发布**:`origin/main` = `8c0a8fb`(R3-C 手动备份 + 自检脚本盲区修复 + 纪律文档),Pages run `47815346396` success。线上 bundle `assets/index-DGhBef_3.js`(495,588 B)已含「备份文件已导出」「备份里没有换线日历」「NEW BADGES」。`v2-dev` = `2312d61`,内容已在 main 内。**Cloudflare `workers.dev` 是否同步未确认**(仓库内只有 pages.yml,那条链路在仓库外)。
   - **workers.dev 是手动发**:`wrangler.jsonc` + 本地 `wrangler deploy`,没有 CI 触发。**国内网络下 DNS 被投毒**(`face:b00c` 段),DoH 也被封,主控与复验窗口都访问不到,所以**"它现在是哪一版"至今没有结论**,不要据此判断发布成败。
   - 线上自检(6b,`github.io`):11 项冒烟全过、`≥44px` 全过、横向溢出 0、控制台 0 error/warning、SW scope `/sendit/` 正确;R3-C 线上实证:真下载到 `sendit-2026-12-07.json`(含 routeSets/routes/sessions),「备份到哪了?」整段在。
@@ -29,7 +32,7 @@
 | R3-C 手动备份 UX | `sendit-de` | `fix/backup-ux` @ `da1e25b` | **已验收并合并**(`356b3b6`),验收记录 `docs/handoff/verify-r3c.md`。 |
 | R3-E 未知路径中文兜底 | `sendit-de` | `fix/not-found` @ `c1ca1e6` | **已验收并合并**(`534632f`),验收记录 `docs/handoff/verify-r3e.md`。主控从干净 worktree 独立复验:tsc 0 / 357 用例 / 497.87 kB;404 页与真实路由、子路径构建、运行时错误兜底全部实测通过。 |
 | V4 设计重构 Phase 1 | `sendit-6e` | `feat/v4-redesign` @ `d739333` | **已验收并合并**(`ddfe38c`),验收记录 `docs/handoff/verify-v4.md`。主包 488.62 kB 无 warning;`/me` `/settings` 懒加载;六页 + 记录页实测 0 溢出 / 0 控制台报错;R3-C 导出弹层、404 兜底、子路径构建均正常。已知:徽章英文名 ellipsis、旧荧光判据待重定。 |
-| 荧光判据重定(V4 色板) | `sendit-6b` | `chore/visual-verify-v4` @ `674d2b1` | **验收通过,返工两条老判据**。10 条荧光绿全过(内容区口径,实测三遍一致);已拍板:首页最大字号按 V4 改 ≥56px、徽章底色改量图标档位色;首页 2 个 <44px 链接是真问题,派 6e 修页面。 |
+| 荧光判据重定(V4 色板) | `sendit-6b` | `chore/visual-verify-v4` @ `e7ae5fd` | **已验收并合并**(`552bcaf`)。10 条荧光绿全过(内容区口径);首页字号 60px ≥56 通过;徽章档位色按图标量到 2 种通过。**只剩「home 2 个 <44px」等 6e 修完再跑一次应全 PASS**。 |
 | 首页 44px 触摸目标 | `sendit-6e` | `fix/v4-touch` | **已派**。修「月报 →」「查看全部 →」两个 15px 行内链接(可点区 ≥44px,视觉不变),顺手修徽章英文名 ellipsis。 |
 
 **V4 验收门禁(2026-12-08 主控定)**:报门禁前先合最新 `origin/v2-dev` 再构建;主包 **< 500 kB 且无 chunk warning**;不许调 `chunkSizeWarningLimit` 糊过去。别只看执行窗口自述的「无 warning」。
@@ -45,7 +48,7 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 - **删掉长按「记上去」复制上一条**(已删,R3-B)。⚠ `sendit-52` 曾转述用户说"保留长按复制",与用户在我窗口的明确回答冲突,我坚持了用户在主控窗口的直接回答;`fix/log-copy` 分支已作废,**不要合**。如用户日后在主控窗口改口再说。
 - **云账号 / 多设备同步先不做**,先补手动备份。
 - **没有用户明确同意不要推 `origin/main`**(这次已获同意并已推)。
-- **V2 上线时机(2026-12-07 新主控窗口确认):先等 iPhone 真机测试**,`docs/IPHONE-TEST.md` 16 项有结论再合并 `v2-dev → main`;在此之前 `main` 不动。**截至 2026-12-08 01:20,`v2-dev` 比 `main` 多 10 个提交**(含 R3-E 未知路径中文兜底这类用户可见改动),上线仍需用户明确同意。
+- **上线策略(2026-12-08 02:15 用户在主控窗口拍板):看着没问题就发**,不再等 iPhone 真机 16 项。真机清单 `docs/IPHONE-TEST.md` 仍建议测(尤其视频拍摄/分享/持久化、PWA 安全区),但**不再阻塞发布**;发现问题按线上 bug 修。此前「先等真机」的决定作废。
 - **长按复制最终结论:保持删掉**(用户在新主控窗口确认)。
 
 > **长按复制(已于 2026-12-07 由新主控窗口向用户确认,冲突关闭):** 用户最终选择**保持删掉**。线上与 `v2-dev` 均按 R3-B「删长按复制」发布,`fix/log-copy` 不再考虑;恢复方案(补 routeId + 防重锁)如需再议另开。
