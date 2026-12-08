@@ -9,6 +9,7 @@ import HistoryPage from '@/pages/History';
 import SessionDetailPage from '@/pages/SessionDetail';
 import StatsPage from '@/pages/Stats';
 import BadgesPage from '@/pages/Badges';
+import MePage from '@/pages/Me';
 import ReportPage from '@/pages/Report';
 import CalendarPage from '@/pages/Calendar';
 import VideosPage from '@/pages/Videos';
@@ -29,6 +30,7 @@ export const router = createBrowserRouter([
       { path: '/log', element: <LogPage /> },
       { path: '/stats', element: <StatsPage /> },
       { path: '/badges', element: <BadgesPage /> },
+      { path: '/me', element: <MePage /> },
       { path: '/session/:id', element: <SessionDetailPage /> },
       { path: '/report/:ym', element: <ReportPage /> },
       { path: '/calendar', element: <CalendarPage /> },

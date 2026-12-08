@@ -3,11 +3,11 @@
 
 :root {
   /* 色彩:撞色成块,不用渐变 */
-  --c-black: #0b0b0b;
+  --c-black: #111111;
   --c-ink: #161616;
-  --c-paper: #f2eee3;
+  --c-paper: #f1efdf;
   --c-white: #ffffff;
-  --c-neon: #c6ff00;
+  --c-neon: #b5f51a;
   --c-orange: #ff5a1f;
   --c-blue: #2b4bff;
   --c-neon-dark: #8db800;
@@ -37,6 +37,14 @@
   --r-sm: 6px;
   --r-md: 12px;
   --r-pill: 999px;
+
+  /* V4 字号阶梯(移动端):页面 30–36 / 模块 19–22 / 数字 32–44 / 正文 14–16 / 辅助 12–13 */
+  --fs-page: 34px;
+  --fs-section: 20px;
+  --fs-num: 40px;
+  --fs-body: 15px;
+  --fs-meta: 12px;
+  --fs-label: 11px;
 
   /* 间距 */
   --sp-1: 4px;

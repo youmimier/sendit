@@ -10,7 +10,7 @@ export interface SessionTicketProps {
   session: Session;
 }
 
-/** 历史列表的一条记录:两行,日期 · 岩馆 / 条数 · 完攀 · FLASH + 最高难度。 */
+/** 历史时间轴的一条记录:日期做主锚点,岩馆次之,数字收在第二行。 */
 function SessionTicket({ session }: SessionTicketProps) {
   const stats = sessionStats(session);
   const [, m, d] = session.date.split('-');
@@ -18,22 +18,20 @@ function SessionTicket({ session }: SessionTicketProps) {
 
   return (
     <Link className={s.card} to={`/session/${session.id}`}>
+      <span className={s.dateCol}>
+        <span className={s.day}>{Number(d)}</span>
+        <span className={s.week}>{weekdayCn(session.date)}</span>
+      </span>
+
       <span className={s.body}>
         <span className={s.topRow}>
-          <span className={s.date}>{m}.{d} {weekdayCn(session.date)}</span>
-          <span className={s.sep} aria-hidden="true">·</span>
           <span className={s.gym}>{session.gym || '未命名岩馆'}</span>
           {active ? <span className={s.live}>进行中</span> : null}
         </span>
-        <span className={s.metrics}>
-          <span className={s.metric}><b>{stats.climbs}</b> 条</span>
-          <span className={s.dot} aria-hidden="true">·</span>
-          <span className={s.metric}><b>{stats.sends}</b> 完攀</span>
-          <span className={s.dot} aria-hidden="true">·</span>
-          <span className={s.metric}><b>{stats.flashes}</b> FLASH</span>
+        <span className={s.meta}>
+          {stats.climbs} 条 · {stats.sends} 完攀
+          {stats.flashes > 0 ? ` · ${stats.flashes} FLASH` : ''}
         </span>
-        {/* 可见文字已经说清是哪一场,这里只补「点进去干什么」 */}
-        <span className="sr-only">,查看详情</span>
       </span>
 
       <span className={s.badgeSlot}>
