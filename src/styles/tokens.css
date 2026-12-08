@@ -1,4 +1,5 @@
-/* 设计 Token —— docs/CONTRACTS.md §7。冻结:需要新增请先告知主控。 */
+/* 设计 Token —— docs/CONTRACTS.md §7。冻结:需要新增请先告知主控。
+   V4 换色板经用户 2026-12-07 批准(见 docs/briefs/V4-redesign.md)。 */
 @import './fonts.css';
 
 :root {
