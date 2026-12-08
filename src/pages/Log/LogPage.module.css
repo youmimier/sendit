@@ -39,7 +39,7 @@
   animation: blink 1.6s ease-in-out infinite;
   flex: 0 0 auto;
 }
-.timerText { font-family: var(--f-mono); font-size: 13px; color: var(--c-neon); letter-spacing: 0.04em; }
+.timerText { font-family: var(--f-mono); font-size: var(--fs-meta); color: var(--c-neon); letter-spacing: 0.04em; }
 .gymBtn {
   display: flex;
   align-items: center;
@@ -53,17 +53,17 @@
   border: 2px solid rgba(242, 238, 227, 0.5);
   border-radius: var(--r-sm);
   font-family: var(--f-cn-display);
-  font-size: 15px;
+  font-size: var(--fs-body);
 }
 .gymBtn:active { background: rgba(242, 238, 227, 0.1); }
 .gymName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
 .dateStrip { display: flex; align-items: center; justify-content: space-between; padding: 10px 2px 6px; }
-.dateText { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--c-grey); }
+.dateText { font-family: var(--f-mono); font-size: var(--fs-label); letter-spacing: 0.1em; color: var(--c-grey); }
 .liveTag,
 .pastTag {
   font-family: var(--f-mono);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.12em;
   padding: 2px 8px;
   border-radius: var(--r-pill);
@@ -75,13 +75,13 @@
 .statWrap { margin: 4px 0 6px; }
 
 .listHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 16px 0 8px; }
-.listTitle { margin: 0; font-family: var(--f-cn-display); font-weight: 400; font-size: 20px; color: var(--c-paper); }
-.listHint { font-family: var(--f-mono); font-size: 9px; color: var(--c-grey); }
+.listTitle { margin: 0; font-family: var(--f-cn-display); font-weight: 400; font-size: var(--fs-section); color: var(--c-paper); }
+.listHint { font-family: var(--f-mono); font-size: var(--fs-label); color: var(--c-grey); }
 .list { display: block; }
 .pastNote { margin: 10px 0 0; text-align: center; font-family: var(--f-mono); font-size: 10px; color: var(--c-orange); }
 
 .emptyList {
-  border: 3px dashed rgba(242, 238, 227, 0.3);
+  border: 2px dashed rgba(241, 239, 223, 0.3);
   border-radius: var(--r-md);
   padding: 26px 16px;
   text-align: center;
@@ -89,7 +89,7 @@
   background: rgba(242, 238, 227, 0.03);
 }
 .emptyTitle { margin: 0 0 6px; font-family: var(--f-hand); font-size: 22px; color: var(--c-neon); }
-.emptySub { margin: 0; font-family: var(--f-mono); font-size: 10px; color: var(--c-grey); line-height: 1.6; }
+.emptySub { margin: 0; font-family: var(--f-mono); font-size: var(--fs-label); color: var(--c-grey); line-height: 1.6; }
 
 .panelDock {
   position: fixed;
@@ -124,8 +124,8 @@
   margin: 6px 0 0;
   font-family: var(--f-display);
   font-weight: 400;
-  font-size: clamp(64px, 19vw, 88px);
-  line-height: 0.86;
+  font-size: 40px;
+  line-height: 1;
   color: var(--c-paper);
   letter-spacing: 0.01em;
 }
@@ -143,9 +143,9 @@
 .startCard {
   background: var(--c-paper);
   color: var(--c-black);
-  border: 3px solid var(--c-black);
-  border-radius: var(--r-md);
-  box-shadow: 6px 6px 0 var(--c-neon);
+  border: 2px solid var(--c-black);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-hard);
   padding: 16px;
 }
 .startField { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
@@ -156,12 +156,30 @@
   padding: 0 10px;
   background: var(--c-white);
   color: var(--c-black);
-  border: 3px solid var(--c-black);
+  border: 2px solid var(--c-black);
   border-radius: var(--r-sm);
   font-family: var(--f-body);
   font-size: 16px;
 }
 .startInput:focus { outline: 3px solid var(--c-blue); outline-offset: 1px; }
+
+.gymChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.gymChip {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--c-black);
+  border-radius: var(--r-pill);
+  background: var(--c-paper);
+  color: var(--c-black);
+  font-family: var(--f-mono);
+  font-size: 11px;
+}
+.gymChipOn { background: var(--c-black); color: var(--c-paper); }
 
 .startActions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 .startHint {
@@ -205,7 +223,7 @@
   padding: 0 10px;
   background: var(--c-white);
   color: var(--c-black);
-  border: 3px solid var(--c-black);
+  border: 2px solid var(--c-black);
   border-radius: var(--r-sm);
   font-family: var(--f-body);
   font-size: 15px;

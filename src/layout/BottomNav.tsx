@@ -67,7 +67,7 @@ export default function BottomNav() {
               key={item.to}
               to={item.to}
               className={cx(s.slot, s.centerSlot, hasActive && s.centerOn)}
-              aria-label={hasActive ? '继续记录 · 进行中' : '记录一条线路'}
+              aria-label={hasActive ? '记录中 · 进行中' : '记录一条线路'}
             >
               <span className={s.centerBtn} aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="30" height="30">
