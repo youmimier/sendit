@@ -37,7 +37,7 @@
 | 荧光判据重定(V4 色板) | `sendit-6b` | `chore/visual-verify-v4` @ `e7ae5fd` | **已验收并合并**(`552bcaf`)。10 条荧光绿全过(内容区口径);首页字号 60px ≥56 通过;徽章档位色按图标量到 2 种通过。**只剩「home 2 个 <44px」等 6e 修完再跑一次应全 PASS**。 |
 | 首页 44px 触摸目标 | `sendit-6e` | `fix/v4-touch` @ `327d8c3` | **已验收并合并**(`ae74abf`),已随 `main` `6483873` 上线。首页两个行内链接 160×44 / 60×44,徽章 `FLASH ×3` 无 ellipsis;`visual-verify.py` 全 PASS。 |
 | 包体拆层 | `sendit-6e` | `perf/v4-split` | **已派**。`/insights` `/badges` 懒加载,目标主包 <480 kB、无 chunk warning;首屏四页保持同步。 |
-| 数据质量诊断 | `sendit-21` | `chore/data-quality` | **已派**。评分校准 / 改难度后 `feel` 过期,先出方案不改 src,交付 `docs/handoff/data-quality.md`;岩馆名那节只写「已由 R4 覆盖」。 |
+| 数据质量诊断 | `sendit-6b` | `chore/data-quality` | **已派**。评分校准 / 改难度后 `feel` 过期,先出方案不改 src,交付 `docs/handoff/data-quality.md`;岩馆名那节只写「已由 R4 覆盖」。 |
 | R4 岩馆名归一 | `sendit-21` | `fix/gym-normalize` | **已派,优先做**。任务书 `docs/briefs/R4-gym-normalize.md`:保守归一(去后缀/全角转半角/小写,不许模糊匹配),聚合按归一分组、显示最常用写法,不动历史数据。 |
 
 **V4 验收门禁(2026-12-08 主控定)**:报门禁前先合最新 `origin/v2-dev` 再构建;主包 **< 500 kB 且无 chunk warning**;不许调 `chunkSizeWarningLimit` 糊过去。别只看执行窗口自述的「无 warning」。
