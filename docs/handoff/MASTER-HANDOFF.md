@@ -28,7 +28,9 @@
 | R3-D 徽章解锁层不吞撤销 | `sendit-de` | `fix/badge-overlay` @ `0843fe9` | **已验收并合并**(`034d676`),验收记录 `docs/handoff/verify-r3d.md`。 |
 | R3-C 手动备份 UX | `sendit-de` | `fix/backup-ux` @ `da1e25b` | **已验收并合并**(`356b3b6`),验收记录 `docs/handoff/verify-r3c.md`。 |
 | R3-E 未知路径中文兜底 | `sendit-de` | `fix/not-found` @ `c1ca1e6` | **已验收并合并**(`534632f`),验收记录 `docs/handoff/verify-r3e.md`。主控从干净 worktree 独立复验:tsc 0 / 357 用例 / 497.87 kB;404 页与真实路由、子路径构建、运行时错误兜底全部实测通过。 |
-| V4 设计重构 Phase 1 | `sendit-6e` | `feat/v4-redesign` @ `067cada` | **验收中,阻塞**:方向已获用户批准;tsc 0 / 357 用例 / 页面实测通过,但主包 **502.03 kB 触发 500 kB chunk warning**,用户要求拆包后再合;另有徽章英文名截断 nit。已发回 6e。 |
+| V4 设计重构 Phase 1 | `sendit-6e` | `feat/v4-redesign` @ `1d6c049` | **验收中,阻塞**:方向已获用户批准;tsc 0 / 357 用例 / 记录页与六页实测通过,但主包 **502.52 kB 触发 500 kB chunk warning**(`routes.tsx` 没做懒加载),用户要求拆包后再合;徽章英文名截断 nit 仍在。已两次发回 6e。 |
+
+**V4 验收门禁(2026-12-08 主控定)**:报门禁前先合最新 `origin/v2-dev` 再构建;主包 **< 500 kB 且无 chunk warning**;不许调 `chunkSizeWarningLimit` 糊过去。别只看执行窗口自述的「无 warning」。
 
 R3-D 自述改动(未经我独立验证):autoHideMs 用默认 2800(并修了计时器被 Log 每秒重渲染重置、永远不触发的隐患);多徽章合并一层「解锁 3 个徽章」;撤销条 portal 到 body、z-index 970(徽章 960),徽章层打开时撤销条移到屏幕顶部;关闭按钮 aria 改「收下」。已知限制:徽章层仍是全屏模态,撤销条会盖住顶部计时器。交接文档 `docs/handoff/v3-badge-overlay.md`。
 
