@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { Climb, ClimbResult } from '@/types';
 import { STORAGE_ERROR_EVENT, useStore, type NewClimb } from '@/store';
 import { formatDuration, toDateStr, weekdayCn } from '@/lib/date';
+import { groupGymNames } from '@/lib/gym';
 import Button from '@/ui/Button';
 import GradeBadge from '@/ui/GradeBadge';
 import Sheet from '@/ui/Sheet';
@@ -93,8 +94,10 @@ export default function LogPage() {
   const [date, setDate] = useState(() => toDateStr());
   const [gym, setGym] = useState('');
   const [pastMode, setPastMode] = useState(false);
+  // 「岩时」和「岩时攀岩馆」是同一家 —— 按归一结果去重,显示用户最常用的那个写法。
+  // 新输入不强制改写:想写全称就写全称,只是聚合时会被认出来。
   const recentGyms = useMemo(
-    () => [...new Set(sessions.map((x) => x.gym).filter((g): g is string => Boolean(g)))].slice(0, 5),
+    () => groupGymNames(sessions.map((x) => x.gym ?? '')).map((g) => g.display).slice(0, 5),
     [sessions],
   );
 
