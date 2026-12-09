@@ -1,18 +1,22 @@
-/* R3:恢复「贴上去」手感 —— 2px 实线黑边 + 硬阴影;静态卡也保留描边。 */
 .card {
   position: relative;
-  border: 2px solid var(--c-black);
-  box-shadow: var(--shadow-hard);
-  border-radius: var(--r-sm);
-  transform: rotate(var(--card-rot, 0deg));
-  color: var(--c-black);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-card);
+  border-radius: var(--r-md);
+  color: var(--ink-primary);
+  background: var(--bg-surface);
 }
 
-.paper { background: var(--c-paper); }
-.black { background: var(--c-ink); color: var(--c-paper); border-color: var(--c-paper); box-shadow: 4px 4px 0 var(--c-neon); }
-.neon { background: var(--c-neon); color: var(--c-black); }
-.orange { background: var(--c-orange); color: var(--c-black); }
-.blue { background: var(--c-blue); color: var(--c-white); }
+.paper { background: var(--bg-surface); color: var(--ink-primary); }
+.black {
+  background: var(--bg-obsidian);
+  color: var(--ink-on-dark);
+  border-color: var(--border-on-dark);
+  box-shadow: var(--shadow-float);
+}
+.neon { background: var(--accent-send-soft); color: var(--ink-primary); border-color: rgba(14, 130, 86, 0.22); }
+.orange { background: var(--accent-primary-soft); color: var(--ink-primary); border-color: rgba(217, 66, 20, 0.22); }
+.blue { background: var(--accent-cobalt); color: #ffffff; border-color: transparent; }
 
 .pad-none { padding: 0; }
 .pad-sm { padding: var(--sp-3); }
@@ -20,17 +24,7 @@
 
 .clickable {
   cursor: pointer;
-  border: 2px solid var(--c-black);
-  box-shadow: var(--shadow-hard);
-  transition: transform 70ms linear, box-shadow 70ms linear;
+  transition: transform 110ms ease, box-shadow 140ms ease;
   user-select: none;
 }
-.black.clickable {
-  border-color: var(--c-paper);
-  box-shadow: 4px 4px 0 var(--c-neon);
-}
-.clickable:active {
-  transform: rotate(var(--card-rot, 0deg)) translate(4px, 4px);
-  box-shadow: 0 0 0 var(--c-black);
-}
-.black.clickable:active { box-shadow: 0 0 0 var(--c-neon); }
+.clickable:active { transform: scale(0.985); }

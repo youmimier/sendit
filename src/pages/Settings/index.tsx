@@ -11,8 +11,6 @@ import {
 import BackupResultSheet from './BackupResultSheet';
 import Button from '@/ui/Button';
 import ConfirmDialog from '@/ui/ConfirmDialog';
-import Sticker from '@/ui/Sticker';
-import TornEdge from '@/ui/TornEdge';
 import { useToast } from '@/ui/Toast';
 import s from './Settings.module.css';
 
@@ -204,11 +202,9 @@ export default function SettingsPage() {
         </button>
         <span className={s.kicker}>SETTINGS · 数据与设置</span>
         <h1 className={s.title}>设置</h1>
-        <span className={s.stamp}>SEND IT. 岩记</span>
-        <p className={s.lead}>数据只存在本机。换手机就导出带走;视频文件不在备份里。</p>
+        <p className={s.lead}>数据只存在本机。换手机就导出带走；视频文件不在备份里。</p>
       </header>
 
-      <TornEdge edge="top" color="var(--c-paper)" height={13} />
       <section className={s.panel} aria-labelledby="data-title">
         <div className={s.panelHead}>
           <h2 id="data-title" className={s.panelTitle}>数据</h2>
@@ -281,7 +277,7 @@ export default function SettingsPage() {
 
       <section className={s.about}>
         <div className={s.aboutCard}>
-          <Sticker tone="neon" rotate={-5} size="sm" className={s.aboutSticker}>SEND IT.</Sticker>
+          <span className={s.aboutBadge}>SEND IT.</span>
           <h2 className={s.aboutTitle}>岩记</h2>
           <p className={s.aboutLine}>抱石战绩本 · 月度战报 · 成绩海报</p>
           <dl className={s.meta}>

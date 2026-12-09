@@ -1,72 +1,82 @@
 .btn {
-  --btn-bg: var(--c-neon);
-  --btn-fg: var(--c-black);
-  --btn-bd: var(--c-black);
-  --btn-sh: var(--c-black);
+  --btn-bg: var(--accent-primary);
+  --btn-fg: #ffffff;
+  --btn-bd: transparent;
 
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--sp-2);
-  padding: 0 var(--sp-5);
+  gap: 8px;
+  padding: 0 20px;
   min-height: 48px;
-  border: 2px solid var(--btn-bd);
-  border-radius: var(--r-sm);
+  border: 1px solid var(--btn-bd);
+  border-radius: 14px;
   background: var(--btn-bg);
   color: var(--btn-fg);
-  font-family: var(--f-display);
-  font-size: 17px;
-  letter-spacing: 0.035em;
+  font-family: var(--f-body);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.01em;
   line-height: 1;
-  text-transform: uppercase;
   text-align: center;
-  box-shadow: 3px 3px 0 var(--btn-sh);
-  transition: transform 60ms linear, box-shadow 60ms linear;
+  box-shadow: 0 2px 8px rgba(21, 22, 20, 0.08);
+  transition: transform 100ms ease, opacity 120ms ease, background-color 140ms ease, box-shadow 140ms ease;
   user-select: none;
   -webkit-user-select: none;
 }
 
 .btn:active:not(:disabled) {
-  transform: translate(3px, 3px);
-  box-shadow: 0 0 0 var(--btn-sh);
+  transform: scale(0.98);
+  opacity: 0.92;
 }
 
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.42;
   cursor: not-allowed;
-  box-shadow: 2px 2px 0 var(--btn-sh);
+  box-shadow: none;
 }
 
-/* ---- size ---- */
-.md { min-height: 48px; font-size: 17px; padding: 0 var(--sp-5); }
+.md { min-height: 46px; font-size: 14px; padding: 0 18px; }
 .lg {
-  min-height: 60px;
-  font-size: 22px;
-  padding: 0 var(--sp-5);
-  border-radius: var(--r-sm);
-  box-shadow: 5px 5px 0 var(--btn-sh);
+  min-height: 54px;
+  font-size: 16px;
+  padding: 0 22px;
+  border-radius: 16px;
 }
-.lg:active:not(:disabled) { transform: translate(5px, 5px); }
 
 .full { display: flex; width: 100%; }
-
 .noShadow { box-shadow: none; }
-.noShadow:active:not(:disabled) { transform: translate(2px, 2px); }
 
-/* ---- variant ---- */
-.neon  { --btn-bg: var(--c-neon);   --btn-fg: var(--c-black); --btn-bd: var(--c-black); }
-.orange{ --btn-bg: var(--c-orange); --btn-fg: var(--c-black); --btn-bd: var(--c-black); }
-.blue  { --btn-bg: var(--c-blue);   --btn-fg: var(--c-white); --btn-bd: var(--c-black); }
-.black { --btn-bg: var(--c-ink);    --btn-fg: var(--c-paper); --btn-bd: var(--c-paper); }
-/* ghost 跟随父级字色,黑底上是纸白、纸底上是黑 */
+.neon {
+  --btn-bg: var(--accent-primary);
+  --btn-fg: #ffffff;
+  --btn-bd: transparent;
+  box-shadow: 0 6px 18px -4px rgba(217, 66, 20, 0.4);
+}
+.orange {
+  --btn-bg: var(--accent-primary);
+  --btn-fg: #ffffff;
+  --btn-bd: transparent;
+  box-shadow: 0 6px 18px -4px rgba(217, 66, 20, 0.38);
+}
+.blue {
+  --btn-bg: var(--accent-cobalt);
+  --btn-fg: #ffffff;
+  --btn-bd: transparent;
+}
+.black {
+  --btn-bg: var(--bg-obsidian);
+  --btn-fg: var(--ink-on-dark);
+  --btn-bd: rgba(255, 255, 255, 0.14);
+}
 .ghost {
   --btn-bg: transparent;
   --btn-fg: currentColor;
-  --btn-bd: currentColor;
+  --btn-bd: var(--border-strong);
   box-shadow: none;
 }
-.ghost:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+.ghost:active:not(:disabled) { background: rgba(21, 22, 20, 0.05); }
 
 .label { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .icon { display: inline-flex; align-items: center; flex: none; }

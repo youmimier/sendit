@@ -3,21 +3,22 @@
   align-items: center;
   justify-content: center;
   min-width: 40px;
-  border: 3px solid var(--c-black);
-  border-radius: var(--r-sm);
+  border: 1px solid rgba(21, 22, 20, 0.12);
+  border-radius: 8px;
   font-family: var(--f-display);
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: 0.02em;
-  box-shadow: 2px 2px 0 var(--c-black);
+  letter-spacing: 0.03em;
   flex: none;
 }
 
-.sm { min-width: 30px; height: 26px; font-size: 13px; border-width: 2px; box-shadow: none; padding: 0 4px; }
-.md { height: 34px; font-size: 18px; padding: 0 6px; }
-.lg { height: 52px; min-width: 62px; font-size: 30px; padding: 0 8px; box-shadow: 3px 3px 0 var(--c-black); }
+.sm { min-width: 34px; height: 26px; font-size: 14px; padding: 0 7px; border-radius: 7px; }
+.md { height: 34px; min-width: 44px; font-size: 18px; padding: 0 9px; border-radius: 9px; }
+.lg { height: 46px; min-width: 58px; font-size: 26px; padding: 0 12px; border-radius: 12px; }
 
-/* V7+ 黑底:黑底上要看得见,所以描边改荧光绿 */
-.black { border-color: var(--c-neon); box-shadow: 2px 2px 0 var(--c-neon-dark); }
-.black.lg { box-shadow: 3px 3px 0 var(--c-neon-dark); }
+.black {
+  border-color: rgba(166, 223, 66, 0.45);
+  box-shadow: 0 2px 8px rgba(21, 22, 20, 0.22);
+}
 
 .flat { box-shadow: none; }

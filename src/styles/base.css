@@ -1,4 +1,3 @@
-/* 全局基础样式。W1 可在末尾"扩展"(噪点纹理、半调网点工具类等),不要改上面的 reset。 */
 @import './tokens.css';
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -7,12 +6,13 @@ html, body, #root { height: 100%; }
 
 body {
   margin: 0;
-  background: var(--c-black);
-  color: var(--c-paper);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
   font-family: var(--f-body);
-  font-size: 16px;
-  line-height: 1.4;
+  font-size: 15px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
   overflow-x: hidden;
@@ -21,7 +21,6 @@ body {
 button { font: inherit; color: inherit; cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 img, svg { display: block; max-width: 100%; }
-
 button, [role='button'], a { touch-action: manipulation; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -32,20 +31,13 @@ button, [role='button'], a { touch-action: manipulation; }
   }
 }
 
-/* ===== W1 扩展区(以下由 W1 维护) ===== */
+::selection { background: var(--accent-primary); color: #ffffff; }
 
-/* 选中文字:荧光绿块 */
-::selection { background: var(--c-neon); color: var(--c-black); }
-
-/* 键盘可达性:只在键盘导航时出现,不影响触屏 */
 :focus-visible {
-  outline: 3px solid var(--c-neon);
-  outline-offset: 3px;
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
 }
 
-/* ---- 纹理工具类 ---- */
-
-/* 轻噪点:压在色块上做旧。用 feTurbulence data-URI,不上外部图片。 */
 .noise {
   position: relative;
   isolation: isolate;
@@ -56,54 +48,48 @@ button, [role='button'], a { touch-action: manipulation; }
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.16;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 140px 140px;
 }
 
-/* 半调网点:做背景散点,颜色跟 currentColor 走 */
 .halftone {
-  background-image: radial-gradient(currentColor 1.4px, transparent 1.5px);
-  background-size: 9px 9px;
+  background-image: radial-gradient(currentColor 1px, transparent 1.2px);
+  background-size: 10px 10px;
 }
 
-/* 细网格:纸面/海报底纹 */
 .grid-paper {
   background-image:
-    linear-gradient(to right, rgba(11, 11, 11, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(11, 11, 11, 0.06) 1px, transparent 1px);
-  background-size: 18px 18px;
+    linear-gradient(to right, rgba(21, 22, 20, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 22, 20, 0.04) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
-/* 隐藏滚动条(横向跑马灯/横向列表) */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* 视觉隐藏但读屏可见 */
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-/* 页面主体:统一安全区(BottomNav 的留白由 AppShell 负责) */
 .page {
   min-height: 100%;
   padding: var(--sp-4) var(--page-pad) var(--sp-6);
 }
 
-/* 通用动画关键帧 */
 @keyframes sendit-slam {
-  0%   { transform: scale(2.4) rotate(var(--sticker-rot, -6deg)); opacity: 0; }
-  60%  { transform: scale(0.94) rotate(var(--sticker-rot, -6deg)); opacity: 1; }
-  100% { transform: scale(1) rotate(var(--sticker-rot, -6deg)); opacity: 1; }
+  0%   { transform: scale(1.18) translateY(-6px); opacity: 0; }
+  65%  { transform: scale(0.98) translateY(0); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
 }
 @keyframes sendit-marquee {
   from { transform: translate3d(0, 0, 0); }
   to   { transform: translate3d(-50%, 0, 0); }
 }
 @keyframes sendit-pop-in {
-  from { transform: translate3d(0, 18px, 0) scale(0.98); opacity: 0; }
+  from { transform: translate3d(0, 14px, 0) scale(0.98); opacity: 0; }
   to   { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
 }
 @keyframes sendit-fade-in {
@@ -111,8 +97,5 @@ button, [role='button'], a { touch-action: manipulation; }
   to   { opacity: 1; }
 }
 
-/* ===== 主控:标题字重全局重置 =====
-   Anton / ZCOOL QingKe HuangYou / Permanent Marker / Bebas Neue 都只有 400 一个字重。
-   h1–h6、b、strong 默认 bold,浏览器会"合成粗体"把笔画拉糊(如「分布」糊成「分析」)。
-   统一归 400;确实需要加粗的正文,在自己的选择器里显式写 700(Noto Sans SC / Space Mono 有 700)。 */
-h1, h2, h3, h4, h5, h6, b, strong { font-weight: 400; }
+h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.02em; }
+b, strong { font-weight: 700; }

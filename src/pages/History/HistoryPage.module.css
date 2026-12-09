@@ -1,44 +1,41 @@
-/* 历史页 */
-
 .page {
   max-width: 520px;
   margin: 0 auto;
-  padding: calc(var(--safe-t) + 22px) var(--page-pad) var(--sp-6);
+  padding: calc(var(--safe-t) + 18px) var(--page-pad) 24px;
 }
 
 .head {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-bottom: var(--sp-4);
+  gap: 4px;
+  margin-bottom: 16px;
 }
 
 .kicker {
   font-family: var(--f-mono);
   font-size: 10px;
-  letter-spacing: 0.18em;
-  color: var(--c-mute-on-dark);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--ink-tertiary);
 }
 
 .title {
   margin: 0;
   font-family: var(--f-cn-display);
-  font-weight: 400;
+  font-weight: 700;
   font-size: var(--fs-page);
-  line-height: 1.05;
-  letter-spacing: 0.02em;
-  color: var(--c-paper);
+  line-height: 1.15;
+  color: var(--ink-primary);
 }
 
 .sub {
   margin: 0;
   font-family: var(--f-mono);
   font-size: 11px;
-  color: var(--c-mute-on-dark);
-  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+  letter-spacing: 0.02em;
 }
 
-/* ---------- 筛选:一行,44px 命中,无阴影 ---------- */
 .filters {
   position: sticky;
   top: var(--safe-t);
@@ -46,8 +43,11 @@
   display: flex;
   gap: 8px;
   overflow-x: auto;
+  margin-top: 10px;
   padding: 8px 0;
-  background: var(--c-black);
+  background: rgba(243, 240, 232, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   scrollbar-width: none;
 }
 .filters::-webkit-scrollbar { display: none; }
@@ -55,75 +55,75 @@
 .filter {
   flex: 0 0 auto;
   min-height: 44px;
-  padding: 0 14px;
-  border: 2px solid var(--c-graphite);
+  padding: 0 15px;
+  border: 1px solid var(--border-strong);
   border-radius: var(--r-pill);
-  background: transparent;
-  color: var(--c-mute-on-dark);
-  font-family: var(--f-mono);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  transition: background-color 0.1s ease, color 0.1s ease;
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
-.filter:active { opacity: 0.75; }
+.filter:active { opacity: 0.78; }
 
 .filterOn {
-  background: var(--c-paper);
-  color: var(--c-black);
-  border-color: var(--c-paper);
+  background: var(--bg-obsidian);
+  color: var(--ink-on-dark);
+  border-color: var(--bg-obsidian);
+  font-weight: 700;
 }
 
-/* ---------- 月分组 ---------- */
-.group { margin-top: var(--sp-6); }
+.group { margin-top: 22px; }
 
 .monthTitle {
   display: flex;
   align-items: baseline;
+  justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  margin: 0 0 var(--sp-3);
+  margin: 0 0 10px;
+  padding: 0 2px;
 }
 
 .monthEn {
   font-family: var(--f-display);
-  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
   font-weight: 400;
-  font-size: var(--fs-section);
+  font-size: 20px;
   line-height: 1.1;
-  letter-spacing: 0.04em;
-  color: var(--c-paper);
+  letter-spacing: 0.03em;
+  color: var(--ink-primary);
 }
 
 .monthCn {
   font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  color: var(--c-mute-on-dark);
+  font-size: 11px;
+  color: var(--ink-secondary);
 }
 
-/* ---------- 空状态 ---------- */
 .empty {
-  margin-top: var(--sp-5);
-  padding: 32px 18px;
-  border: 1px dashed var(--c-graphite);
-  border-radius: var(--r-sm);
+  margin-top: 20px;
+  padding: 36px 20px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 20px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
   text-align: center;
 }
 
 .emptyTitle {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-family: var(--f-cn-display);
-  font-size: 20px;
-  color: var(--c-paper);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--ink-primary);
 }
 
 .emptySub {
   margin: 0 0 20px;
-  font-family: var(--f-mono);
-  font-size: 11px;
-  line-height: 1.65;
-  color: var(--c-mute-on-dark);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
 }
 
 .emptyAction { display: flex; justify-content: center; }

@@ -1,33 +1,14 @@
-.wrap {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-}
-
-.weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
-}
-
+.wrap { display: flex; flex-direction: column; gap: 6px; }
+.weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .wd {
   font-family: var(--f-mono);
   font-size: 10px;
   letter-spacing: 0.08em;
-  color: var(--c-mute-on-dark);
+  color: var(--ink-on-dark-muted);
   text-align: center;
 }
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
-}
-
-.blank {
-  min-height: 44px;
-}
-
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.blank { min-height: 44px; }
 .cell {
   position: relative;
   display: flex;
@@ -36,34 +17,17 @@
   min-height: 44px;
   aspect-ratio: 1 / 1;
   padding: 0;
-  border: 2px solid transparent;
-  border-radius: var(--r-sm);
+  border: 1.5px solid transparent;
+  border-radius: 10px;
   background: transparent;
   font: inherit;
   color: inherit;
   -webkit-tap-highlight-color: transparent;
 }
-
-.live {
-  cursor: pointer;
-  transition: transform 90ms ease;
-}
-
-.live:active {
-  transform: translate(1px, 2px) scale(0.97);
-}
-
-.live:focus-visible {
-  outline: 2px solid var(--c-neon);
-  outline-offset: 1px;
-}
-
-/* 今天:一圈虚线,不抢岩点的风头 */
-.today {
-  border-color: var(--c-neon);
-  border-style: dashed;
-}
-
+.live { cursor: pointer; transition: transform 90ms ease; }
+.live:active { transform: scale(0.94); }
+.live:focus-visible { outline: 2px solid var(--accent-primary-bright); outline-offset: 1px; }
+.today { border-color: var(--accent-primary-bright); }
 .num {
   position: relative;
   z-index: 3;
@@ -71,71 +35,43 @@
   font-size: 12px;
   line-height: 1;
   font-weight: 700;
-  color: var(--c-mute-on-dark);
+  color: var(--ink-on-dark-muted);
 }
-
-.cell.live .num {
-  color: var(--c-black);
-}
-
-/*
- * 未来:用一圈点线表示,不把字调淡。
- * 之前这里叠了 opacity: .5,字被压到 1.83:1,15–31 号基本读不出来。
- * 现在三种状态靠"线型"区分:没框=已过、荧光虚线=今天、灰点线=未来。
- */
+.cell.live .num { color: var(--ink-primary); }
 .future::after {
   content: '';
   position: absolute;
-  left: 32%;
-  right: 32%;
+  left: 34%;
+  right: 34%;
   bottom: 5px;
   height: 2px;
   border-radius: 1px;
-  background: var(--c-mute-on-dark);
-  opacity: 0.6;
+  background: var(--ink-on-dark-muted);
+  opacity: 0.45;
   pointer-events: none;
 }
-
-/* 我去爬过:纸白方块 */
 .paper {
   position: absolute;
-  inset: 3px;
+  inset: 4px;
   z-index: 0;
-  border-radius: 4px;
-  background: var(--c-paper);
+  border-radius: 8px;
+  background: var(--bg-canvas);
 }
-
-.hold {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  margin: auto;
-}
-
-/* 拆线:岩点右上角打叉。不打横杠划掉整格 —— 那会把日期数字盖没 */
-.x {
-  position: absolute;
-  z-index: 4;
-  right: 3px;
-  top: 3px;
-  width: 12px;
-  height: 12px;
-}
-
+.hold { position: absolute; z-index: 1; inset: 0; margin: auto; }
+.x { position: absolute; z-index: 4; right: 3px; top: 3px; width: 12px; height: 12px; }
 .count {
   position: absolute;
   z-index: 5;
   right: 2px;
   bottom: 2px;
-  min-width: 13px;
+  min-width: 14px;
   padding: 0 3px;
-  border-radius: 3px;
-  background: var(--c-black);
-  color: var(--c-neon);
+  border-radius: 4px;
+  background: var(--accent-primary);
+  color: #ffffff;
   font-family: var(--f-mono);
   font-size: 9px;
-  line-height: 13px;
+  line-height: 14px;
   text-align: center;
 }
-/* 条数由 attr() 画出来,不进 DOM 文字(见 MonthGrid.tsx 的注释) */
 .count::after { content: attr(data-count); }

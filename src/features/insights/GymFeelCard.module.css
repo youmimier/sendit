@@ -2,68 +2,57 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
-  padding: 18px 14px 12px;
-  background: var(--c-paper);
-  color: var(--c-black);
-  border: 3px solid var(--c-black);
-  border-radius: 2px;
-  box-shadow: var(--shadow-hard);
-  transform: rotate(-0.4deg);
+  gap: 12px;
+  padding: 16px 18px;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
 }
 
-.tape {
-  position: absolute;
-  top: -10px;
-  left: 16px;
-  width: 54px;
-  height: 18px;
-  background: rgba(255, 255, 255, 0.45);
-  border: 1px solid rgba(11, 11, 11, 0.15);
-  transform: rotate(-5deg);
-}
+.tape { display: none; }
 
 .head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--sp-2);
+  gap: 8px;
 }
 
 .gym {
   margin: 0;
   font-family: var(--f-cn-display);
-  font-weight: 400;
-  font-size: 22px;
-  line-height: 1.1;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
 .count {
   flex: none;
   font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  color: var(--c-mute-on-light);
+  font-size: 11px;
+  color: var(--ink-secondary);
 }
 
-/* 占比条:三段硬色块,没有渐变 */
 .bar {
   display: flex;
-  height: 18px;
-  border: 2px solid var(--c-black);
-  border-radius: 2px;
+  height: 10px;
+  border-radius: var(--r-pill);
   overflow: hidden;
+  gap: 2px;
+  background: var(--bg-subtle);
 }
 
-.segSoft { background: var(--c-blue); }
-.segFair { background: var(--c-neon); }
-.segHard { background: var(--c-orange); }
+.segSoft { background: var(--accent-cobalt); }
+.segFair { background: var(--accent-send); }
+.segHard { background: var(--accent-primary); }
 
 .legend {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
   margin: 0;
 }
 
@@ -76,12 +65,10 @@
 .legendItem dt {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   margin: 0;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  color: var(--c-black);
+  font-size: 11px;
+  color: var(--ink-secondary);
 }
 
 .legendItem dd {
@@ -89,48 +76,50 @@
   display: flex;
   flex-direction: column;
   font-family: var(--f-display);
+  font-weight: 400;
   font-size: 20px;
-  line-height: 1;
+  line-height: 1.05;
+  color: var(--ink-primary);
 }
 
 .legendItem dd em {
   font-family: var(--f-mono);
   font-style: normal;
-  font-size: 9px;
-  opacity: 0.6;
+  font-size: 10px;
+  color: var(--ink-tertiary);
   margin-top: 2px;
 }
 
 .dotSoft,
 .dotFair,
 .dotHard {
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--c-black);
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   flex: none;
 }
 
-.dotSoft { background: var(--c-blue); }
-.dotFair { background: var(--c-neon); }
-.dotHard { background: var(--c-orange); }
+.dotSoft { background: var(--accent-cobalt); }
+.dotFair { background: var(--accent-send); }
+.dotHard { background: var(--accent-primary); }
 
 .thin {
   margin: 0;
-  font-family: var(--f-body);
   font-size: 13px;
   line-height: 1.6;
+  color: var(--ink-secondary);
 }
 
 .thin b {
-  font-family: var(--f-display);
-  font-size: 18px;
+  font-family: var(--f-mono);
+  font-size: 14px;
+  color: var(--ink-primary);
   padding: 0 2px;
 }
 
 .unlabeled {
   margin: 0;
   font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--c-mute-on-light);
+  font-size: 11px;
+  color: var(--ink-tertiary);
 }

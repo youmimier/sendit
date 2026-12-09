@@ -1,8 +1,8 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-6);
-  padding: calc(var(--safe-t) + 22px) var(--page-pad) var(--sp-6);
+  gap: 18px;
+  padding: calc(var(--safe-t) + 18px) var(--page-pad) 24px;
   overflow-x: hidden;
 }
 
@@ -10,33 +10,31 @@
 .hero {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .heroKicker {
   font-family: var(--f-mono);
   font-size: 10px;
-  letter-spacing: 0.18em;
-  color: var(--c-mute-on-dark);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--ink-tertiary);
 }
 
 .title {
   margin: 0;
   font-family: var(--f-cn-display);
-  /* ZCOOL QingKe HuangYou 只有 400 一个字重;h1/h2 默认 font-weight:bold 会让浏览器
-     合成粗体,笔画被拉宽糊在一起(「分布」看着像「分析」)。必须显式写 400。 */
-  font-weight: 400;
+  font-weight: 700;
   font-size: var(--fs-page);
-  line-height: 0.95;
-  letter-spacing: 0.02em;
-  color: var(--c-paper);
+  line-height: 1.15;
+  color: var(--ink-primary);
 }
 
 .sub {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.65;
-  color: var(--c-mute-on-dark);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
 }
 
 /* ---------- 空状态 ---------- */
@@ -44,29 +42,33 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--sp-3);
-  padding: var(--sp-4);
-  border: 1px dashed var(--c-mute-on-dark);
-  border-radius: var(--r-sm);
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 20px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .emptyTitle {
   font-family: var(--f-cn-display);
-  font-size: 24px;
-  color: var(--c-paper);
+  font-weight: 700;
+  font-size: 19px;
+  color: var(--ink-primary);
 }
 
 .emptyText {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.65;
-  color: var(--c-mute-on-dark);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
 }
 
 .emptyActions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-3);
+  gap: 10px;
+  margin-top: 4px;
 }
 
 .btnPrimary,
@@ -74,262 +76,258 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 0 var(--sp-4);
-  border: 2px solid var(--c-black);
-  border-radius: var(--r-sm);
-  font-family: var(--f-mono);
-  font-size: 13px;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: none;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  transition: transform 100ms ease, opacity 120ms ease;
 }
 
 .btnPrimary {
-  background: var(--c-neon);
-  color: var(--c-black);
-  box-shadow: 3px 3px 0 var(--c-black);
+  border: 0;
+  background: var(--accent-primary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px -2px rgba(217, 66, 20, 0.35);
 }
 
 .btnGhost {
-  background: var(--c-bone);
-  color: var(--c-black);
-  box-shadow: 2px 2px 0 var(--c-black);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
 }
 
 .btnPrimary:active,
-.btnGhost:active {
-  transform: translate(2px, 2px);
-  box-shadow: none;
-}
+.btnGhost:active { transform: scale(0.97); }
 
-/* ---------- 首屏总览 ---------- */
+/* ---------- 首屏总览：雕塑玄武岩卡 ---------- */
 .overview {
-  padding: 16px;
-  border-radius: var(--r-sm);
-  background: var(--c-graphite);
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--bg-obsidian);
+  color: var(--ink-on-dark);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--shadow-float);
 }
 
 .overviewHead {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--sp-3);
+  gap: 10px;
 }
 
 .overviewLabel {
   font-family: var(--f-mono);
   font-size: 10px;
-  letter-spacing: 0.12em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--c-mute-on-dark);
+  color: var(--ink-on-dark-muted);
 }
 
 .overviewMeta {
   font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--c-mute-on-dark);
+  font-size: 11px;
+  color: var(--ink-on-dark-muted);
 }
 
 .nums {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-3);
-  margin-top: var(--sp-4);
-  padding: 10px 12px;
-  border: 2px solid var(--c-black);
-  border-radius: var(--r-sm);
-  background: var(--c-neon);
-  color: var(--c-black);
-  box-shadow: var(--shadow-hard);
+  gap: 10px;
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .num {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 6px;
   min-width: 0;
 }
 
 .numVal {
   font-family: var(--f-display);
-  font-size: 40px;
+  font-weight: 400;
+  font-size: 36px;
   line-height: 0.92;
-  letter-spacing: 0.01em;
-  color: var(--c-paper);
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
 }
 
-/* 荧光带上统一黑字 */
-.nums .num { justify-content: space-between; }
-.nums .numVal { color: var(--c-black); }
-.nums .numAccent { color: var(--c-black); }
-.nums .numLabel { color: var(--c-mute-on-light); }
-.nums .dash { color: var(--c-mute-on-light); }
+.numAccent { color: #7ae2b5; }
 
 .gradeSlot {
   display: flex;
   align-items: center;
-  min-height: 38px;
+  min-height: 36px;
 }
 
 .dash {
   font-family: var(--f-display);
-  font-size: 34px;
+  font-size: 32px;
   line-height: 1;
-  color: var(--c-mute-on-dark);
+  color: var(--ink-on-dark-muted);
 }
 
 .numLabel {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  color: var(--c-mute-on-dark);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-on-dark-muted);
 }
 
 .overviewFoot {
-  margin: var(--sp-4) 0 0;
+  margin: 14px 0 0;
   font-family: var(--f-mono);
   font-size: 11px;
-  color: var(--c-mute-on-dark);
+  color: var(--ink-on-dark-muted);
 }
 
 .deltaUp {
-  color: var(--c-orange);
+  color: #7ae2b5;
   font-weight: 700;
 }
 
 .deltaDown {
-  color: var(--c-paper);
+  color: var(--accent-primary-bright);
   font-weight: 700;
 }
 
-/* ---------- 行入口(本月战报 / 分析报告) ---------- */
+/* ---------- 月报入口行 ---------- */
 .reportRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-3);
+  gap: 12px;
   min-height: 64px;
-  padding: 14px 16px;
-  border-radius: var(--r-sm);
-  background: var(--c-bone);
-  color: var(--c-black);
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-card);
   text-decoration: none;
-  transition: opacity 0.1s ease;
+  transition: transform 110ms ease;
 }
-
-.reportRow:active {
-  opacity: 0.8;
-}
+.reportRow:active { transform: scale(0.985); }
 
 .reportMain {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
 
 .reportText {
   font-family: var(--f-cn-display);
-  font-size: 18px;
-  line-height: 1.15;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.2;
 }
 
 .reportSub {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--c-mute-on-light);
+  font-size: 12px;
+  color: var(--ink-secondary);
 }
 
 .rowArrow {
   flex: 0 0 auto;
   font-family: var(--f-mono);
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink-tertiary);
 }
 
-/* ---------- 区块 ---------- */
+/* ---------- 图表仪器区块：深玄武岩面板让 SVG 图表极高对比呈现 ---------- */
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  gap: 12px;
+  padding: 18px 16px;
+  border-radius: 22px;
+  background: var(--bg-obsidian);
+  color: var(--ink-on-dark);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--shadow-card);
 }
 
 .sectionHead {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--sp-3);
+  gap: 10px;
 }
 
 .kicker {
   display: block;
   font-family: var(--f-mono);
   font-size: 10px;
-  letter-spacing: 0.16em;
-  color: var(--c-mute-on-dark);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink-on-dark-muted);
 }
 
 .h2 {
   margin: 2px 0 0;
   font-family: var(--f-cn-display);
-  /* 同上:字体只有 400,不写就会被合成粗体糊掉 */
-  font-weight: 400;
-  font-size: 20px;
-  line-height: 1.1;
-  letter-spacing: 0.02em;
-  color: var(--c-paper);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.2;
+  color: #ffffff;
 }
 
 .sectionMeta {
   font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--c-mute-on-dark);
+  font-size: 11px;
+  color: var(--ink-on-dark-muted);
 }
 
 .detail {
   margin: 0;
-  min-height: 16px;
+  min-height: 20px;
   font-family: var(--f-mono);
   font-size: 11px;
-  letter-spacing: 0.02em;
-  color: var(--c-mute-on-dark);
+  color: var(--ink-on-dark-muted);
 }
 
-/* 选中某一级时的明细:一行排下,数字用展示字,不折行 */
 .detailRow {
   display: flex;
   flex-wrap: nowrap;
   align-items: baseline;
   gap: 10px;
-  min-height: 24px;
+  min-height: 26px;
   overflow: hidden;
 }
 
 .detailGrade {
   flex: 0 0 auto;
-  padding: 0 6px;
+  padding: 2px 8px;
   font-family: var(--f-display);
-  font-size: 18px;
+  font-weight: 400;
+  font-size: 16px;
   line-height: 1.1;
-  color: var(--c-black);
-  background: var(--c-neon);
-  border-radius: 2px;
+  color: #ffffff;
+  background: var(--accent-primary);
+  border-radius: 6px;
 }
 
 .detailItem {
   display: inline-flex;
   align-items: baseline;
-  gap: 3px;
+  gap: 4px;
   white-space: nowrap;
-  color: var(--c-paper);
+  color: var(--ink-on-dark);
 }
 
 .detailItem i {
   font-style: normal;
-  font-size: 9px;
-  letter-spacing: 0.04em;
-  color: var(--c-mute-on-dark);
+  font-size: 10px;
+  color: var(--ink-on-dark-muted);
 }
 
 .detailItem em {
@@ -340,8 +338,8 @@
 }
 
 .detailHint {
-  font-size: 10px;
-  color: var(--c-mute-on-dark);
+  font-size: 11px;
+  color: var(--ink-on-dark-muted);
   white-space: nowrap;
 }
 
@@ -349,11 +347,10 @@
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-4);
+  gap: 14px;
   font-family: var(--f-mono);
   font-size: 10px;
-  letter-spacing: 0.06em;
-  color: var(--c-mute-on-dark);
+  color: var(--ink-on-dark-muted);
 }
 
 .legendItem {
@@ -366,118 +363,110 @@
   display: inline-block;
   width: 10px;
   height: 10px;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
-.swatchSend {
-  background: var(--c-bone);
-}
-
-.swatchOrange {
-  background: var(--c-orange);
-}
-
-/* 与图表里的「未完成」斜线纹理保持一致 */
+.swatchSend { background: var(--c-bone); }
+.swatchOrange { background: var(--c-orange); }
 .swatchGhost {
-  background: var(--c-graphite);
-  border: 1px solid var(--c-mute-on-dark);
+  background: var(--bg-obsidian-elev);
+  border: 1px solid var(--ink-on-dark-muted);
   background-image: repeating-linear-gradient(
     45deg,
-    var(--c-mute-on-dark) 0 1px,
+    var(--ink-on-dark-muted) 0 1px,
     transparent 1px 4px
   );
 }
-
 .swatchPaperRound {
-  background: var(--c-paper);
+  background: var(--ink-on-dark);
   border-radius: 50%;
 }
 
 /* ---------- 范围切换 ---------- */
-.chips {
-  display: flex;
-  gap: 6px;
-}
+.chips { display: flex; gap: 6px; }
 
 .chip {
   min-height: 44px;
-  padding: 0 14px;
-  background: transparent;
-  color: var(--c-mute-on-dark);
-  border: 2px solid var(--c-graphite);
-  border-radius: var(--r-pill);
+  padding: 0 12px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink-on-dark-muted);
+  border: 0;
+  border-radius: 10px;
   font-family: var(--f-mono);
   font-size: 12px;
-  transition: background-color 0.1s ease, color 0.1s ease;
+  font-weight: 700;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 
-.chip:active {
-  opacity: 0.75;
-}
+.chip:active { opacity: 0.78; }
 
 .chipActive {
-  background: var(--c-paper);
-  color: var(--c-black);
-  border-color: var(--c-paper);
+  background: #ffffff;
+  color: var(--ink-primary);
 }
 
-/* ---------- 成长曲线折叠 ---------- */
+/* ---------- 折叠开关 ---------- */
 .growthToggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
   min-height: 52px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: var(--c-graphite);
-  color: var(--c-paper);
-  font-family: var(--f-mono);
-  font-size: 12px;
+  padding: 0 18px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-card);
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.04em;
 }
+.growthToggle:active { opacity: 0.8; }
 
-.growthToggle:active {
-  opacity: 0.8;
+/* 在深色 section 内部时的折叠开关 */
+.section .growthToggle {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--ink-on-dark);
+  box-shadow: none;
 }
 
 .toggleMark {
-  font-family: var(--f-display);
-  font-size: 22px;
+  font-family: var(--f-mono);
+  font-size: 18px;
   line-height: 1;
-  color: var(--c-mute-on-dark);
+  color: var(--ink-tertiary);
 }
+.section .toggleMark { color: var(--ink-on-dark-muted); }
 
 .growthPanel {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
-  padding: 12px 8px;
-  border-radius: var(--r-sm);
-  background: var(--c-graphite);
+  gap: 10px;
+  padding: 8px 2px 0;
 }
 
 /* ---------- 连击 ---------- */
 .streak {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
-  padding: 14px 16px;
-  border-radius: var(--r-sm);
-  background: var(--c-graphite);
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-card);
 }
 
 .streakIcon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   flex: 0 0 auto;
-  border-radius: var(--r-pill);
-  background: var(--c-black);
-  color: var(--c-neon);
+  border-radius: 14px;
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
 }
 
 .streakMain {
@@ -488,15 +477,16 @@
 
 .streakNum {
   font-family: var(--f-display);
-  font-size: 38px;
+  font-weight: 400;
+  font-size: 36px;
   line-height: 0.9;
-  color: var(--c-paper);
+  color: var(--ink-primary);
 }
 
 .streakUnit {
-  font-family: var(--f-cn-display);
-  font-size: 15px;
-  color: var(--c-paper);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-primary);
 }
 
 .streakMeta {
@@ -506,15 +496,15 @@
   margin-left: auto;
   text-align: right;
   font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--c-mute-on-dark);
+  font-size: 11px;
+  color: var(--ink-secondary);
 }
 
 .footnote {
   margin: 0;
-  padding-top: var(--sp-3);
+  padding-top: 8px;
   font-family: var(--f-mono);
   font-size: 10px;
-  color: var(--c-mute-on-dark);
+  color: var(--ink-tertiary);
   text-align: center;
 }

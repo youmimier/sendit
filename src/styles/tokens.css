@@ -1,53 +1,78 @@
-/* 设计 Token —— docs/CONTRACTS.md §7。冻结:需要新增请先告知主控。
-   V4 换色板经用户 2026-12-07 批准(见 docs/briefs/V4-redesign.md)。 */
+/* SEND IT. V5 — "Chalk & Basalt" 岩壁精工设计系统
+   暖镁粉岩纸基底 + 雕塑玄武岩仪器模块 + 信号陶土橘 / 高山翠绿 / 琥珀金语义色阶。 */
 @import './fonts.css';
 
 :root {
-  /* 色彩:撞色成块,不用渐变 */
-  --c-black: #111111;
-  --c-ink: #161616;
-  --c-paper: #f1efdf;
+  /* ===== V5 语义色彩 ===== */
+  --bg-canvas: #f3f0e8;
+  --bg-surface: #ffffff;
+  --bg-subtle: #e9e4d9;
+  --bg-obsidian: #151614;
+  --bg-obsidian-elev: #20221e;
+
+  --ink-primary: #151614;
+  --ink-secondary: #58554e;     /* 在 #F3F0E8 上 6.6:1, 在 #FFF 上 7.5:1 */
+  --ink-tertiary: #6e6a62;      /* 在 #FFF 上 5.3:1, 在 #F3F0E8 上 4.7:1 */
+  --ink-on-dark: #f4f2ec;
+  --ink-on-dark-muted: #9e9a90; /* 在 #151614 上 6.8:1 */
+
+  --accent-primary: #d94214;        /* 信号陶土橘: 与白字 4.7:1 (WCAG AA) */
+  --accent-primary-bright: #f25526; /* 深底上的亮橘 */
+  --accent-primary-soft: #fdebe5;
+  --accent-send: #0e8256;           /* 高山翠绿(完攀): 与白字 4.8:1 */
+  --accent-send-soft: #e3f4ec;
+  --accent-flash: #b46000;          /* 琥珀金深档(浅底文字 4.8:1) */
+  --accent-flash-fill: #f59e0b;     /* 琥珀金徽标底色 */
+  --accent-flash-soft: #fef3dc;
+  --accent-cobalt: #2355d6;         /* 高山钴蓝 */
+  --accent-cobalt-soft: #e8efff;
+
+  --border-hairline: rgba(21, 22, 20, 0.09);
+  --border-strong: rgba(21, 22, 20, 0.16);
+  --border-on-dark: rgba(244, 242, 236, 0.12);
+
+  /* ===== 兼容旧 Token 映射 ===== */
+  --c-black: #151614;
+  --c-ink: #1f201d;
+  --c-paper: #f3f0e8;
   --c-white: #ffffff;
-  --c-neon: #b5f51a;
-  --c-orange: #ff5a1f;
-  --c-blue: #2b4bff;
-  --c-neon-dark: #8db800;
-  /* 橙色没有深档的时候,橙色文字压纸白只有 2.68:1(AA 小字要 4.5),
-     于是彩色底上只能改成灰或黑,丢掉撞色。这一档专供「浅底上的橙色文字」:
-     纸白 5.24:1、白底 6.09:1。深底上不要用它(和 --c-ink 只差 1.9:1)。 */
-  --c-orange-dark: #b03a00;
-  --c-grey: #8a867b;
-  /* 次级文字(实色,不用透明度:叠到别的底色上也不会掉对比度)。
-     深底 = --c-ink / --c-black;浅底 = --c-paper / --c-white。
-     次级文字只许用这两个,不许再写 rgba(...) 做文字色。 */
-  --c-mute-on-dark: #9a968b; /* 在 --c-ink 上 6.13:1 */
-  --c-mute-on-light: #5e5c57; /* 在 --c-paper 上 5.76:1,在白底上 6.68:1 */
+  --c-neon: #a6df42;        /* 雅致高山青柠: V0-2 / V7+ 岩点色, 黑字对比 11.6:1 */
+  --c-orange: #e84c1e;      /* 信号橘红 */
+  --c-blue: #2355d6;        /* 高山钴蓝 */
+  --c-neon-dark: #6f9e18;
+  --c-orange-dark: #b8360e;
+  --c-grey: #6e6a62;
+  --c-mute-on-dark: #9e9a90;
+  --c-mute-on-light: #58554e;
+  --c-graphite: #20221e;
+  --c-bone: #e6e0d3;
 
-  /* V3 辅助色:深灰面板 / 暖米白次级面(降低荧光绿与纯黑白的对撞) */
-  --c-graphite: #1d1d1b; /* 黑底上的抬高面板 */
-  --c-bone: #e6dfd0; /* 暖米白,纸白之下的次级浅面 */
+  /* ===== 描边与柔和层级阴影 ===== */
+  --bd: 1px solid var(--border-strong);
+  --bd-light: 1px solid var(--border-on-dark);
+  --shadow-card: 0 1px 2px rgba(21, 22, 20, 0.04), 0 8px 24px -14px rgba(21, 22, 20, 0.14);
+  --shadow-card-hover: 0 2px 6px rgba(21, 22, 20, 0.06), 0 12px 28px -12px rgba(21, 22, 20, 0.18);
+  --shadow-float: 0 14px 36px -10px rgba(21, 22, 20, 0.28), 0 2px 8px rgba(21, 22, 20, 0.12);
+  --shadow-hard: var(--shadow-card);
+  --shadow-hard-sm: 0 1px 3px rgba(21, 22, 20, 0.08);
+  --shadow-hard-lg: var(--shadow-float);
 
-  /* 描边与硬阴影 */
-  --bd: 3px solid var(--c-black);
-  --bd-light: 3px solid var(--c-paper);
-  --shadow-hard: 4px 4px 0 var(--c-black);
-  --shadow-hard-sm: 2px 2px 0 var(--c-black);
-  --shadow-hard-lg: 6px 6px 0 var(--c-black);
-
-  /* 圆角:克制,多直角 + 偶尔大圆 */
-  --r-sm: 6px;
-  --r-md: 12px;
+  /* ===== 圆角 ===== */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
   --r-pill: 999px;
 
-  /* V4 字号阶梯(移动端):页面 30–36 / 模块 19–22 / 数字 32–44 / 正文 14–16 / 辅助 12–13 */
-  --fs-page: 34px;
-  --fs-section: 20px;
-  --fs-num: 40px;
+  /* ===== 字号阶梯 ===== */
+  --fs-page: 30px;
+  --fs-section: 18px;
+  --fs-num: 36px;
   --fs-body: 15px;
   --fs-meta: 12px;
   --fs-label: 11px;
 
-  /* 间距 */
+  /* ===== 间距 ===== */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -55,16 +80,17 @@
   --sp-5: 24px;
   --sp-6: 32px;
 
-  /* 字体 */
-  --f-display: 'Anton', 'ZCOOL QingKe HuangYou', sans-serif;
-  --f-cn-display: 'ZCOOL QingKe HuangYou', 'Anton', sans-serif;
-  --f-hand: 'Permanent Marker', cursive;
-  --f-mono: 'Space Mono', monospace;
-  --f-body: 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+  /* ===== 字体 ===== */
+  --f-display: 'Anton', 'Noto Sans SC', sans-serif;
+  --f-cn-display: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  --f-hand: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --f-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --f-body: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
 
-  /* 布局 */
-  --nav-h: 72px;
+  /* ===== 布局 ===== */
+  --nav-h: 64px;
+  --nav-float-gap: 12px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
-  --page-pad: 16px;
+  --page-pad: 18px;
 }

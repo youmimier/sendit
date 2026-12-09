@@ -5,30 +5,27 @@
   gap: 4px;
   min-height: 44px;
   padding: 0 14px;
-  border: 2px solid var(--c-black);
+  border: 1px solid var(--border-strong);
   border-radius: var(--r-pill);
-  background: var(--c-paper);
-  color: var(--c-black);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
   font-family: var(--f-mono);
   font-weight: 700;
-  font-size: 15px;
-  letter-spacing: 0.04em;
+  font-size: 13px;
+  letter-spacing: 0.02em;
   white-space: nowrap;
-  box-shadow: 2px 2px 0 var(--c-black);
-  transition: transform 60ms linear, box-shadow 60ms linear, background-color 90ms linear;
+  transition: transform 100ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-.chip:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--c-black); }
-
-/* sm 只收窄视觉尺寸,触控高度仍保持 44px(契约 §8) */
-.sm { min-height: 44px; padding: 0 10px; font-size: 13px; box-shadow: 2px 2px 0 var(--c-black); }
+.chip:active { transform: scale(0.96); }
+.sm { min-height: 44px; padding: 0 12px; font-size: 13px; }
 
 .on {
-  color: var(--c-black);
-  box-shadow: 1px 1px 0 var(--c-black);
-  transform: translate(2px, 2px);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(21, 22, 20, 0.16);
 }
-.on.neon { background: var(--c-neon); }
-.on.orange { background: var(--c-orange); }
-.on.blue { background: var(--c-blue); color: var(--c-white); }
-.on.paper { background: var(--c-white); }
+.on.neon { background: var(--accent-send); color: #ffffff; }
+.on.orange { background: var(--accent-primary); color: #ffffff; }
+.on.blue { background: var(--accent-cobalt); color: #ffffff; }
+.on.paper { background: var(--bg-obsidian); color: var(--ink-on-dark); }

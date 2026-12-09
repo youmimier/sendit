@@ -1,7 +1,7 @@
 .group {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--sp-2);
+  gap: 8px;
 }
 
 .opt {
@@ -9,40 +9,38 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-height: 76px;
-  padding: var(--sp-2) 4px;
-  border: 3px solid currentColor;
-  border-radius: var(--r-sm);
-  background: transparent;
-  font-family: var(--f-display);
-  line-height: 1;
-  transition: transform 70ms linear, background-color 90ms linear, box-shadow 70ms linear;
+  gap: 3px;
+  min-height: 66px;
+  padding: 8px 6px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  font-family: var(--f-cn-display);
+  line-height: 1.1;
+  transition: transform 90ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
   overflow: hidden;
 }
-.opt:active:not(:disabled) { transform: translateY(2px); }
+.opt:active:not(:disabled) { transform: scale(0.97); }
 .opt:disabled { opacity: 0.4; }
 
-.icon { display: grid; place-items: center; height: 22px; }
-.cn { font-size: 19px; letter-spacing: 0.02em; }
+.icon { display: grid; place-items: center; height: 20px; }
+.cn { font-size: 15px; font-weight: 700; letter-spacing: 0.01em; }
 .en {
   font-family: var(--f-mono);
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  opacity: 0.62;
+  letter-spacing: 0.1em;
+  opacity: 0.65;
   text-transform: uppercase;
 }
 
-/* 选中:撞色反转 + 黑边 + 硬阴影 */
 .on {
-  border-color: var(--c-black);
-  color: var(--c-black);
-  box-shadow: 3px 3px 0 var(--c-black);
-  transform: translate(-1px, -1px);
+  border-color: transparent;
+  box-shadow: 0 4px 12px -2px rgba(21, 22, 20, 0.22);
 }
-.on .en { opacity: 0.7; }
+.on .en { opacity: 0.85; }
 
-.send.on { background: var(--c-neon); }
-.flash.on { background: var(--c-orange); }
-.project.on { background: var(--c-paper); }
+.send.on { background: var(--accent-send); color: #ffffff; }
+.flash.on { background: var(--accent-flash-fill); color: var(--ink-primary); }
+.project.on { background: var(--bg-obsidian); color: var(--ink-on-dark); }
