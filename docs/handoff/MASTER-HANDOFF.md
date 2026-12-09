@@ -9,6 +9,7 @@
 4. 查 **R3-D**(见 §2)有没有推出 `fix/badge-overlay`,有就验收。
 
 ## 1. 当前线上状态
+- **2026-12-08 03:2x 发布**:`origin/main` = `a12be56`(R4 岩馆名归一),线上 bundle `assets/index-Dcjp7aU7.js`,主包 471.93 kB。线上实测:`/log` chips 按归一去重、`/insights` 分组正常、0 横向溢出;`visual-verify.py` 全 PASS。
 - **2026-12-08 03:0x 发布**:`origin/main` = `ec24999`(包体拆层:`/badges` `/insights` 懒加载),线上 bundle `assets/index-Dd6XYFmc.js`,主包 **470.93 kB**(gzip 152.85),无 chunk warning。线上实测:`/badges` `/insights` 直达正常、`/me` 跳转正常、`/data` 中文兜底、0 横向溢出;`visual-verify.py` 全 PASS。子路径 404 是 Pages 的 `404.html` 回退设计,不是 bug。
 - **2026-12-08 02:45 发布**:`origin/main` = `6483873`(首页 44px 触摸目标 + 徽章英文名 `FLASH ×3` + V4 判据重定),线上 bundle `assets/index-PIMQObyw.js`。线上实测:首页无 <44px 交互元素、徽章无 ellipsis、`/data` 中文兜底、V4 正常。**`visual-verify.py` 在 `v2-dev` 上全 PASS**(荧光 10 条 + 字号 + 徽章档位色 + 触摸)。
   - **部署小插曲**:首次 run `47973045379` 在 `deploy-pages` 报 `No artifacts named "github-pages"`(upload 步骤成功但 artifact 服务没找到,疑似 GitHub 侧瞬时问题),`gh run rerun` 后 success。以后遇到同样报错先重跑,别急着改 workflow。
@@ -39,7 +40,7 @@
 | 首页 44px 触摸目标 | `sendit-6e` | `fix/v4-touch` @ `327d8c3` | **已验收并合并**(`ae74abf`),已随 `main` `6483873` 上线。首页两个行内链接 160×44 / 60×44,徽章 `FLASH ×3` 无 ellipsis;`visual-verify.py` 全 PASS。 |
 | 包体拆层 | `sendit-6e` | `perf/v4-split` @ `027f4db` | **已验收并合并**(`acd4225`),已随 `main` `ec24999` 上线。主包 488.62 → **470.93 kB**,`/badges` 6.03 kB、`/insights` 12.19 kB 独立 chunk;直达/`/me` 跳转/子路径均正常,`visual-verify.py` 全 PASS。 |
 | 数据质量诊断 | `sendit-6b` | `chore/data-quality` | **延后**:等 R4 合完再开,避免两个分支同时改 `insights.ts` / `Log/index.tsx`。范围:评分 `score.ts` 校准、改难度后 `feel` 过期;岩馆名那节只写「已由 R4 覆盖」。 |
-| R4 岩馆名归一 | `sendit-6b`(实施)/ `sendit-21`(独立验收) | `fix/gym-normalize` | **进行中**。任务书 `docs/briefs/R4-gym-normalize.md`:保守归一(去后缀/全角转半角/小写,不许模糊匹配),聚合按归一分组、显示最常用写法,不动历史数据。6b 已开工,21 验收。 |
+| R4 岩馆名归一 | `sendit-6b`(实施)/ `sendit-21`(独立验收) | `fix/gym-normalize` @ `6424fca` | **已验收并合并**(`badd0e7`),已随 `main` `a12be56` 上线。主控独立复验:6 条验收点全过(岩时 3+岩时攀岩馆 2 → 一行 5 条;A/B 店不合并;「攀岩馆」不变空串;chips 去重;全角/大小写合并;未命名不参与),18 文件 379 用例,`visual-verify.py` 全 PASS。 |
 
 **V4 验收门禁(2026-12-08 主控定)**:报门禁前先合最新 `origin/v2-dev` 再构建;主包 **< 500 kB 且无 chunk warning**;不许调 `chunkSizeWarningLimit` 糊过去。别只看执行窗口自述的「无 warning」。
 
@@ -65,7 +66,7 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 
 1. **iPhone 真机 16 项**(`docs/IPHONE-TEST.md`):不再阻塞发布,但视频拍摄/分享/持久化、PWA 安全区、存储配额只有真机能验。用户有空就测,发现问题按线上 bug 修。
 2. **读 `review/data-sync` 报告**(`git show origin/review/data-sync:docs/handoff/review-data-sync.md`,204 行):云同步启动前必读;没验证过,按 R1-B 的方式对着代码核。
-3. **数据质量**:评分(`score.ts`)未校准;`gymFeelStats` 需 ≥10 条有体感标记;岩馆名未归一(同馆不同写法会拆开);改难度后 `feel` 可能过期。
+3. **数据质量**:岩馆名归一已完成(R4);评分(`score.ts`)未校准、`gymFeelStats` 需 ≥10 条有体感标记、改难度后 `feel` 可能过期——诊断待派(原计划 6b,等 R4 合完再开)。
 4. **V4 收尾**:设置页橙色印章与撕纸边未收敛(不在五页范围);`/insights` 的「AI 成长分析」没做(现在只基于记录,不能假装看动作);搭子/社区/岩馆/云同步仍是 `/me` 占位。
 5. **包体余量**:主包 470.93 kB,离 500 kB 警告线约 29 kB(`/badges` `/insights` 已拆)。再往首屏加东西前先看余量。
 6. **字体子集化、`Sheet` 其它对比度、T6 UI 整合**(已推迟)。
