@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SEND IT 真机验收</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Space+Mono:wght@400;700&family=ZCOOL+QingKe+HuangYou&display=swap">
+<style>
+  /* 配色直接取自 App 自己的 token(src/styles/tokens.css),让这份清单和被测对象是一套东西 */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; }
+  :root {
+    --paper: #f2eee3;
+    --bone: #e6dfd0;
+    --ink: #0b0b0b;
+    --surface: #fbf8ef;
+    --fg: #0b0b0b;
+    --mute: #5e5c57;
+    --line: #0b0b0b;
+    --neon: #c6ff00;
+    --orange: #ff5a1f;
+    --shadow: 3px 3px 0 var(--line);
+    /* 顶部黑带两套主题都用同一套颜色(它本身就是黑底,不该跟着主题反色) */
+    --band-bg: #0b0b0b;
+    --band-fg: #f2eee3;
+    --band-mute: #9a968b;
+    --band-neon: #c6ff00;
+    --f-display: 'ZCOOL QingKe HuangYou', 'Noto Sans SC', system-ui, sans-serif;
+    --f-body: 'Noto Sans SC', system-ui, -apple-system, 'PingFang SC', sans-serif;
+    --f-mono: 'Space Mono', ui-monospace, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0b0b0b;
+      --bone: #1d1d1b;
+      --surface: #161616;
+      --fg: #f2eee3;
+      --mute: #9a968b;
+      --line: #f2eee3;
+      --shadow: 3px 3px 0 rgba(242, 238, 227, 0.42);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0b0b0b;
+    --bone: #1d1d1b;
+    --surface: #161616;
+    --fg: #f2eee3;
+    --mute: #9a968b;
+    --line: #f2eee3;
+    --shadow: 3px 3px 0 rgba(242, 238, 227, 0.42);
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--fg);
+    font-family: var(--f-body);
+    font-size: 15px;
+    line-height: 1.55;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    z-index: 30;
+    background: var(--band-bg);
+  }
+
+  .masthead {
+    margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+    padding: 18px max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px));
+    background: var(--band-bg);
+    color: var(--band-fg);
+    border-bottom: 3px solid var(--band-bg);
+  }
+  .kicker {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--band-neon);
+  }
+  h1 {
+    font-family: var(--f-body);
+    font-weight: 700;
+    font-size: clamp(26px, 8vw, 33px);
+    line-height: 1.15;
+    margin: 6px 0 6px;
+    text-wrap: balance;
+    color: var(--band-fg);
+  }
+  .lead { margin: 0; color: var(--band-mute); font-size: 13px; max-width: 34em; }
+  .lead a { color: var(--band-neon); }
+
+  .meter {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 20;
+    margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+    padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+    background: var(--bone);
+    border-bottom: 2px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .meterText {
+    font-family: var(--f-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .track { flex: 1; height: 10px; min-width: 0; background: var(--surface); border: 2px solid var(--line); }
+  .fill { height: 100%; width: 0; background: var(--neon); transition: width 0.18s ease; }
+
+  .group { margin-top: 28px; }
+  .groupHead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  h2 {
+    font-family: var(--f-body);
+    font-weight: 700;
+    font-size: 20px;
+    margin: 0;
+    letter-spacing: 0.01em;
+  }
+  .groupSub {
+    margin: 0 0 12px;
+    color: var(--mute);
+    font-size: 13px;
+  }
+  .items { display: flex; flex-direction: column; gap: 14px; }
+
+  .item {
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 12px 12px 10px;
+  }
+  .itemTop { display: flex; gap: 10px; align-items: flex-start; }
+  .num {
+    flex: none;
+    min-width: 30px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    font-family: var(--f-mono);
+    font-size: 12px;
+    border: 2px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper);
+    font-variant-numeric: tabular-nums;
+  }
+  .item[data-status="pass"] .num { background: var(--neon); }
+  .item[data-status="fail"] .num { background: var(--orange); }
+  .itemTitle {
+    font-family: var(--f-body);
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .how, .expect { margin: 8px 0 0; font-size: 13.5px; }
+  .how { color: var(--fg); }
+  .how b, .expect b {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mute);
+    display: block;
+    margin-bottom: 2px;
+  }
+  .expect { color: var(--mute); }
+  .expect b { color: var(--mute); }
+
+  .controls { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .btn {
+    font-family: var(--f-body);
+    font-weight: 700;
+    font-size: 13px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--fg);
+    cursor: pointer;
+    flex: 1 1 auto;
+  }
+  .btn:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+  .btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--line); }
+  .btnPass[aria-pressed="true"] { background: var(--neon); color: #0b0b0b; }
+  .btnFail[aria-pressed="true"] { background: var(--orange); color: #0b0b0b; }
+  .btnSkip[aria-pressed="true"] { background: var(--mute); color: var(--paper); }
+
+  .noteLabel {
+    display: block;
+    margin-top: 10px;
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  textarea {
+    width: 100%;
+    margin-top: 4px;
+    box-sizing: border-box;
+    font-family: var(--f-body);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--paper);
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    resize: vertical;
+    min-height: 44px;
+  }
+  textarea:focus-visible { outline: 3px solid var(--orange); outline-offset: 1px; }
+
+  .finish { margin-top: 32px; padding-top: 20px; border-top: 3px solid var(--line); }
+  .finish h2 { font-size: 21px; margin-bottom: 6px; }
+  .finish p { margin: 0 0 14px; color: var(--mute); font-size: 13px; }
+  .wide { width: 100%; }
+  .copyBtn { background: var(--neon); color: #0b0b0b; }
+  .resetBtn { background: var(--paper); color: var(--fg); }
+  .out {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 12px;
+    font-family: var(--f-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    min-height: 90px;
+    color: var(--fg);
+    background: var(--bone);
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .hint { margin-top: 8px; font-size: 12.5px; color: var(--mute); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <span class="kicker">SEND IT · 岩记 / V2 真机验收</span>
+  <h1>iPhone 实测清单</h1>
+  <p class="lead">被测地址 <a href="https://youmimier.github.io/sendit/">youmimier.github.io/sendit</a>。勾完点最下面的「复制结果」发给我。</p>
+</header>
+
+<div class="meter">
+  <span class="meterText" id="meterText">0 / 19</span>
+  <div class="track" role="progressbar" aria-labelledby="meterText" aria-valuemin="0" aria-valuemax="19" aria-valuenow="0" id="track">
+    <div class="fill" id="fill"></div>
+  </div>
+</div>
+
+<main id="list"></main>
+
+<section class="finish">
+  <h2>测完了</h2>
+  <p>不通过的条目请一定写清现象;能截图更好,截图直接微信发我。</p>
+  <button type="button" class="btn copyBtn wide" id="copy">复制结果</button>
+  <textarea class="out" id="out" readonly aria-label="结果文本" placeholder="点「复制结果」后会出现在这里;"></textarea>
+  <p class="hint" id="hint">勾选状态只存在这台手机上,刷新不会丢。</p>
+  <button type="button" class="btn resetBtn wide" id="reset" style="margin-top:10px;">清空全部勾选</button>
+</section>
+
+<script>
+(function () {
+  var GROUPS = [
+    {
+      title: '准备',
+      sub: '这两步没做,后面的结果都不算数。',
+      items: [
+        {
+          id: 'p1',
+          title: '先存一份旧备份',
+          how: '旧版本(或当前线上)→「设置」→「导出 JSON」→ 存到「文件」里。',
+          expect: '文件存下来了,之后还能在「导入 JSON」里重新选到它。'
+        },
+        {
+          id: 'p2',
+          title: '添加到主屏幕',
+          how: 'Safari 打开测试地址 →「分享」→「添加到主屏幕」。',
+          expect: '主屏幕出现 SEND IT 图标。注意:Safari 里打开、和主屏幕图标打开,是两套独立数据,都要各测一遍。'
+        }
+      ]
+    },
+    {
+      title: '刚上线的新代码',
+      sub: '今天才发布的徽章解锁层修复,iOS 上一条都没验过,优先看这个。',
+      items: [
+        {
+          id: 'b1',
+          title: '徽章层不再吞掉「撤销」',
+          how: '记一条新线:难度 V5、结果「完攀」、点「记上去」,然后等 1 秒。',
+          expect: '只弹出一层,写「解锁 3 个徽章」。徽章弹着的时候,点屏幕顶部那条的「撤销」,记录应该真的少一条。整层大约 3 秒自己消失。'
+        }
+      ]
+    },
+    {
+      title: '视频',
+      sub: '这一段历史上问题最多,前四条务必做完。',
+      items: [
+        {
+          id: 'v1',
+          title: '拍摄入口',
+          how: '相册页 →「添加视频」→「拍摄」。',
+          expect: '直接调起相机。要记下来:它调起的是拍照还是录像。'
+        },
+        {
+          id: 'v2',
+          title: '从系统相册选视频',
+          how: '「添加视频」→ 从相册选一段普通视频。',
+          expect: '能选上,封面和时长都显示出来。'
+        },
+        {
+          id: 'v3',
+          title: 'HEVC / .mov',
+          how: '选一段 iPhone 自己拍的视频(默认就是 HEVC/.mov)。',
+          expect: '能播放,封面能出来。'
+        },
+        {
+          id: 'v4',
+          title: '200MB 以上的大文件',
+          how: '选一段 200MB 以上的视频存进去,中途别切走。',
+          expect: '有大文件提示,确认后能存完,中途不被打断、不报错。'
+        },
+        {
+          id: 'v5',
+          title: '播放',
+          how: '点开刚存的视频。',
+          expect: '不被强制全屏,竖屏方向是对的。'
+        },
+        {
+          id: 'v6',
+          title: '分享',
+          how: '播放页点「分享」。',
+          expect: '唤起系统分享面板,能发到微信或存进相册。'
+        },
+        {
+          id: 'v7',
+          title: '杀掉 Safari 重开',
+          how: '上滑关掉 Safari / 主屏幕 App,再打开。',
+          expect: '视频和封面都还在,没有变空白。'
+        },
+        {
+          id: 'v8',
+          title: '主屏幕版再导入一段',
+          how: '用主屏幕图标打开,再导入一段视频。',
+          expect: '提示里不再出现「浏览器没给持久化存储」这类警告。'
+        },
+        {
+          id: 'v9',
+          title: '删除一段',
+          how: '删掉一段视频,再看存储用量。',
+          expect: '确认弹窗盖在播放器上面(不是被压在底下);删完空间用量下降。'
+        },
+        {
+          id: 'v10',
+          title: '200 条滚动',
+          how: '没造够数据可以跳过。',
+          expect: '相册列表滚动不明显卡顿。'
+        }
+      ]
+    },
+    {
+      title: '记录页接入',
+      sub: '线路、撤销条、详情页的胶片条。',
+      items: [
+        {
+          id: 'l1',
+          title: '选线路',
+          how: '先在「换线日历」建一批线路,再去记录页「更多」→「选一条线路」。',
+          expect: '弹层不超出屏幕;选中后难度、颜色、线路名自动带进录入面板。'
+        },
+        {
+          id: 'l2',
+          title: '撤销条上的「+ 拍下」',
+          how: '记一条后,点撤销条上的「+ 拍下」。',
+          expect: '弹出添加视频,并且已经预选好这次攀岩和那条线。'
+        },
+        {
+          id: 'l3',
+          title: '详情页胶片条',
+          how: '进攀岩详情页的「视频」横向胶片条。',
+          expect: '横向滑动顺畅;点缩略图能播放;「+ 拍一段」能用。'
+        }
+      ]
+    },
+    {
+      title: 'PWA',
+      sub: '装到主屏幕之后才有的三条。',
+      items: [
+        {
+          id: 'w1',
+          title: '主屏幕图标打开',
+          how: '从主屏幕图标打开 App。',
+          expect: '全屏、没有地址栏;顶部刘海和底部横条都没挡住按钮和文字。'
+        },
+        {
+          id: 'w2',
+          title: '飞行模式离线',
+          how: '开飞行模式,再从主屏幕打开。',
+          expect: '之前打开过的页面还能用,不会白屏。'
+        },
+        {
+          id: 'w3',
+          title: '新版本提示',
+          how: '这次发版后重新打开 App。',
+          expect: '出现「有新版本」提示,点了能更新到新版本。'
+        }
+      ]
+    }
+  ];
+
+  var KEY = 'sendit.iphone-check.v1';
+  var state = readState();
+  var all = [];
+  GROUPS.forEach(function (g) {
+    g.items.forEach(function (it) { all.push(it); });
+  });
+  var TOTAL = all.length;
+
+  function readState() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      var v = raw ? JSON.parse(raw) : null;
+      return v && typeof v === 'object' ? v : {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* 无痕模式:勾选会丢,页面照常能用 */ }
+  }
+
+  var list = document.getElementById('list');
+
+  GROUPS.forEach(function (g) {
+    var section = document.createElement('section');
+    section.className = 'group';
+
+    var head = document.createElement('div');
+    head.className = 'groupHead';
+    var h2 = document.createElement('h2');
+    h2.textContent = g.title;
+    head.appendChild(h2);
+    section.appendChild(head);
+
+    var sub = document.createElement('p');
+    sub.className = 'groupSub';
+    sub.textContent = g.sub;
+    section.appendChild(sub);
+
+    var wrap = document.createElement('div');
+    wrap.className = 'items';
+
+    g.items.forEach(function (it, i) {
+      wrap.appendChild(buildItem(it));
+    });
+    section.appendChild(wrap);
+    list.appendChild(section);
+  });
+
+  function buildItem(it) {
+    var cur = state[it.id] || {};
+    var el = document.createElement('article');
+    el.className = 'item';
+    el.id = 'item-' + it.id;
+    el.setAttribute('data-status', cur.status || '');
+
+    var top = document.createElement('div');
+    top.className = 'itemTop';
+    var num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = String(all.indexOf(it) + 1);
+    num.setAttribute('aria-hidden', 'true');
+    var title = document.createElement('span');
+    title.className = 'itemTitle';
+    title.textContent = it.title;
+    top.appendChild(num);
+    top.appendChild(title);
+    el.appendChild(top);
+
+    var how = document.createElement('p');
+    how.className = 'how';
+    how.innerHTML = '<b>怎么做</b>';
+    how.appendChild(document.createTextNode(it.how));
+    el.appendChild(how);
+
+    var expect = document.createElement('p');
+    expect.className = 'expect';
+    expect.innerHTML = '<b>期望</b>';
+    expect.appendChild(document.createTextNode(it.expect));
+    el.appendChild(expect);
+
+    var controls = document.createElement('div');
+    controls.className = 'controls';
+    controls.setAttribute('role', 'group');
+    controls.setAttribute('aria-label', it.title + ' 的结果');
+
+    var opts = [
+      { v: 'pass', label: '通过', cls: 'btnPass' },
+      { v: 'fail', label: '不通过', cls: 'btnFail' },
+      { v: 'skip', label: '跳过', cls: 'btnSkip' }
+    ];
+    opts.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn ' + o.cls;
+      b.textContent = o.label;
+      b.setAttribute('aria-pressed', cur.status === o.v ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        var s = state[it.id] || {};
+        s.status = s.status === o.v ? '' : o.v;
+        state[it.id] = s;
+        save();
+        el.setAttribute('data-status', s.status || '');
+        controls.querySelectorAll('button').forEach(function (x, idx) {
+          x.setAttribute('aria-pressed', s.status === opts[idx].v ? 'true' : 'false');
+        });
+        renderMeter();
+      });
+      controls.appendChild(b);
+    });
+    el.appendChild(controls);
+
+    var lab = document.createElement('label');
+    lab.className = 'noteLabel';
+    lab.setAttribute('for', 'note-' + it.id);
+    lab.textContent = '现象 / 备注';
+    el.appendChild(lab);
+
+    var ta = document.createElement('textarea');
+    ta.id = 'note-' + it.id;
+    ta.rows = 2;
+    ta.placeholder = '没通过就写清楚看到了什么(可选)';
+    ta.value = cur.note || '';
+    ta.addEventListener('input', function () {
+      var s = state[it.id] || {};
+      s.note = ta.value;
+      state[it.id] = s;
+      save();
+      renderMeter();
+    });
+    el.appendChild(ta);
+
+    return el;
+  }
+
+  var meterText = document.getElementById('meterText');
+  var track = document.getElementById('track');
+  var fill = document.getElementById('fill');
+
+  function counts() {
+    var done = 0, pass = 0, fail = 0, skip = 0;
+    all.forEach(function (it) {
+      var s = state[it.id] || {};
+      if (s.status === 'pass') { pass++; done++; }
+      else if (s.status === 'fail') { fail++; done++; }
+      else if (s.status === 'skip') { skip++; done++; }
+    });
+    return { done: done, pass: pass, fail: fail, skip: skip };
+  }
+
+  function renderMeter() {
+    var c = counts();
+    meterText.textContent = c.done + ' / ' + TOTAL + (c.fail ? ' · 失败 ' + c.fail : '');
+    fill.style.width = (TOTAL ? (c.done / TOTAL) * 100 : 0) + '%';
+    track.setAttribute('aria-valuenow', String(c.done));
+    track.setAttribute('aria-valuemax', String(TOTAL));
+  }
+
+  var out = document.getElementById('out');
+  var hint = document.getElementById('hint');
+
+  document.getElementById('copy').addEventListener('click', function () {
+    var text = buildText();
+    out.value = text;
+    var done = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        hint.textContent = '已复制,回到微信/对话里粘贴发我。';
+      }).catch(function () {
+        hint.textContent = '这台设备不让自动复制,长按下面的文字手动复制。';
+      });
+    } else {
+      hint.textContent = '这台设备不让自动复制,长按下面的文字手动复制。';
+    }
+    out.focus();
+    out.select();
+  });
+
+  function buildText() {
+    var lines = ['SEND IT 真机验收 ' + new Date().toLocaleString('zh-CN')];
+    var c = counts();
+    lines.push('汇总:' + c.pass + ' 通过 / ' + c.fail + ' 不通过 / ' + c.skip + ' 跳过 / ' + (TOTAL - c.done) + ' 未测');
+    GROUPS.forEach(function (g) {
+      var rows = g.items.map(function (it) {
+        var s = state[it.id] || {};
+        var mark = s.status === 'pass' ? '✅' : s.status === 'fail' ? '❌' : s.status === 'skip' ? '⏭' : '⬜';
+        var note = (s.note || '').trim();
+        return mark + ' ' + it.title + (note ? ' — ' + note : '');
+      });
+      lines.push('');
+      lines.push('【' + g.title + '】');
+      lines.push.apply(lines, rows);
+    });
+    return lines.join('\n');
+  }
+
+  var resetArmed = false;
+  document.getElementById('reset').addEventListener('click', function () {
+    var btn = document.getElementById('reset');
+    if (!resetArmed) {
+      resetArmed = true;
+      btn.textContent = '再点一次,真的清空';
+      window.setTimeout(function () {
+        resetArmed = false;
+        btn.textContent = '清空全部勾选';
+      }, 4000);
+      return;
+    }
+    state = {};
+    save();
+    document.querySelectorAll('.item').forEach(function (el) {
+      el.setAttribute('data-status', '');
+      el.querySelectorAll('[aria-pressed]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+      var ta = el.querySelector('textarea');
+      if (ta) ta.value = '';
+    });
+    out.value = '';
+    resetArmed = false;
+    btn.textContent = '清空全部勾选';
+    hint.textContent = '已清空。';
+    renderMeter();
+  });
+
+  renderMeter();
+})();
+</script>
+</body>
+</html>
