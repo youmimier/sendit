@@ -103,11 +103,12 @@ describe('V2 增补:换线 / 线路 / 视频', () => {
     expect(S().sessions.length).toBeGreaterThan(10);
   });
 
-  it('导出 version=2,含换线与线路,但不含视频文件(只有元数据)', () => {
+  it('导出 version=3,含换线、线路与墓碑,但不含视频文件(只有元数据)', () => {
     const rs = S().addRouteSet({ gym: '岩时', wall: 'A墙', setDate: '2026-12-01' });
     S().addRoute({ routeSetId: rs.id, label: '红 12 号', grade: 4 });
     const out = JSON.parse(S().exportJSON());
-    expect(out.version).toBe(2);
+    expect(out.version).toBe(3);
+    expect(out.tombstones).toBeDefined();
     expect(out.routeSets).toHaveLength(1);
     expect(out.routes).toHaveLength(1);
     expect(Array.isArray(out.videos)).toBe(true);
@@ -328,11 +329,11 @@ describe('T5 体感 feel', () => {
     expect(b.feel).toBe('hard');
   });
 
-  it('导出 → 导入往返:feel 不丢,version 仍是 2', () => {
+  it('导出 → 导入往返:feel 不丢,version 升级为 3', () => {
     const sid = S().startSession({ gym: '岩时' });
     S().addClimb(sid, { grade: 5, attempts: 3, result: 'send', feel: 'hard' });
     const json = S().exportJSON();
-    expect(JSON.parse(json).version).toBe(2);
+    expect(JSON.parse(json).version).toBe(3);
     S().clearAll();
     expect(S().importJSON(json).ok).toBe(true);
     expect(S().sessions[0].climbs[0].feel).toBe('hard');
@@ -340,87 +341,139 @@ describe('T5 体感 feel', () => {
 });
 
 
-describe('R2 导入安全:预览、去重、版本、撤销', () => {
+describe('R2 & V5.1 导入安全:预览、合并/覆盖、版本闸门、重复 ID 拒收、撤销', () => {
   beforeEach(() => S().clearAll());
 
   const backupOf = (sessions: unknown[], extra: Record<string, unknown> = {}) =>
-    JSON.stringify({ app: 'sendit', version: 2, sessions, ...extra });
+    JSON.stringify({ app: 'sendit', version: 3, sessions, ...extra });
 
-  const sess = (id: string, startedAt: number, climbs: unknown[] = []) => ({
-    id, date: '2026-11-01', startedAt, climbs,
+  const sess = (id: string, startedAt: number, climbs: unknown[] = [], extra: Record<string, unknown> = {}) => ({
+    id, date: '2026-11-01', startedAt, updatedAt: startedAt, climbs, ...extra,
   });
   const climb = (id: string, createdAt = 1, extra: Record<string, unknown> = {}) => ({
-    id, sessionId: 'x', grade: 3, attempts: 1, result: 'flash', createdAt, ...extra,
+    id, sessionId: 'x', grade: 3, attempts: 1, result: 'flash', createdAt, updatedAt: createdAt, ...extra,
   });
 
   it('空库导入:summary 统计新增,没有丢弃', () => {
     const res = S().importJSON(backupOf([sess('s1', 1, [climb('c1')]), sess('s2', 2, [climb('c2'), climb('c3')])]));
     expect(res.ok).toBe(true);
     expect(res.summary).toMatchObject({
+      mode: 'merge',
       backupSessions: 2, backupClimbs: 3,
       addedSessions: 2, addedClimbs: 3,
       droppedSessions: 0, droppedClimbs: 0, droppedVideos: 0,
     });
   });
 
-  it('导入同一份两次幂等,第二次没有新增也没有丢弃', () => {
+  it('导入同一份两次幂等:默认合并与显式覆盖均无新增也无丢弃', () => {
     const json = backupOf([sess('s1', 1, [climb('c1')])]);
     S().importJSON(json);
-    const again = S().importJSON(json);
-    expect(again.ok).toBe(true);
-    expect(again.summary).toMatchObject({ addedSessions: 0, droppedSessions: 0, replacedSessions: 1 });
+    const againMerge = S().importJSON(json);
+    expect(againMerge.ok).toBe(true);
+    expect(againMerge.summary).toMatchObject({ addedSessions: 0, droppedSessions: 0, replacedSessions: 0 });
+
+    const againReplace = S().importJSON(json, { mode: 'replace' });
+    expect(againReplace.ok).toBe(true);
+    expect(againReplace.summary).toMatchObject({ addedSessions: 0, droppedSessions: 0, replacedSessions: 1 });
   });
 
-  it('导入旧备份会丢新记录:summary 数字对得上', () => {
+  it('默认合并导入旧备份不丢本机新记录;显式 replace 覆盖模式则丢弃并准确汇报', () => {
     const id = S().startSession({ date: '2026-12-20', gym: 'NEW' });
     S().addClimb(id, { grade: 5, attempts: 1, result: 'flash' });
     S().addClimb(id, { grade: 4, attempts: 1, result: 'flash' });
     S().endSession(id);
-    const before = S().sessions.length;
     const old = backupOf([sess('s-old', 1, [climb('c-old')])]);
-    const res = S().importJSON(old);
-    expect(res.ok).toBe(true);
-    expect(before).toBe(1);
-    expect(res.summary).toMatchObject({ droppedSessions: before, droppedClimbs: 2 });
+
+    // 默认 merge: 保留本机 NEW + 合入 s-old → 共 2 条
+    const merged = S().importJSON(old);
+    expect(merged.ok).toBe(true);
+    expect(merged.summary).toMatchObject({ droppedSessions: 0, droppedClimbs: 0, addedSessions: 1, keptLocalSessions: 1 });
+    expect(S().sessions).toHaveLength(2);
+
+    // 显式 replace: 只留 s-old，准确汇报丢弃本机 1 次攀岩 2 条线路
+    const replaced = S().importJSON(old, { mode: 'replace' });
+    expect(replaced.ok).toBe(true);
+    expect(replaced.summary).toMatchObject({ droppedSessions: 1, droppedClimbs: 2 });
     expect(S().sessions).toHaveLength(1);
+    expect(S().sessions[0].id).toBe('s-old');
   });
 
-  it('会丢视频元数据时 summary 给出条数,导入后确实被丢', () => {
+  it('视频元数据:默认合并保留本机场次视频并统计 backupVideosIgnored;replace 丢弃时汇报 droppedVideos', () => {
     const sid = S().startSession();
     S().addVideo({ id: 'v1', sessionId: sid, sizeBytes: 1, mime: 'video/mp4' });
     S().addVideo({ id: 'v2', sessionId: sid, sizeBytes: 1, mime: 'video/mp4' });
-    const res = S().importJSON(backupOf([sess('other', 1)]));
-    expect(res.summary).toMatchObject({ droppedVideos: 2 });
+    const backupWithVideos = backupOf(
+      [sess('other', 1)],
+      { videos: [{ id: 'v-remote', sessionId: 'other', createdAt: 1, sizeBytes: 10, mime: 'video/mp4' }] },
+    );
+
+    const mergeRes = S().importJSON(backupWithVideos);
+    expect(mergeRes.ok).toBe(true);
+    expect(mergeRes.summary).toMatchObject({ droppedVideos: 0, backupVideosIgnored: 1 });
+    expect(S().videos.map((v) => v.id).sort()).toEqual(['v1', 'v2']);
+
+    const replaceRes = S().importJSON(backupWithVideos, { mode: 'replace' });
+    expect(replaceRes.ok).toBe(true);
+    expect(replaceRes.summary).toMatchObject({ droppedVideos: 2, backupVideosIgnored: 1 });
     expect(S().videos).toEqual([]);
   });
 
-  it('重复 session id 去重,保留 startedAt 较新的那条', () => {
-    const res = S().importJSON(backupOf([
-      sess('dup', 100, [climb('old')]),
-      sess('dup', 200, [climb('new')]),
-    ]));
-    expect(res.summary).toMatchObject({ duplicateSessions: 1, backupSessions: 1 });
+  it('重复 session / climb / routeSet / route id 全部拒收且不污染现有数据', () => {
+    const existing = S().startSession({ gym: 'KEEP' });
+    S().endSession(existing);
+
+    const r1 = S().importJSON(backupOf([sess('dup', 100, [climb('c1')]), sess('dup', 200, [climb('c2')])]));
+    expect(r1.ok).toBe(false);
+    expect(r1.error).toContain('攀岩记录');
+
+    const r2 = S().importJSON(backupOf([sess('s1', 1, [climb('c1', 10), climb('c1', 20)])]));
+    expect(r2.ok).toBe(false);
+    expect(r2.error).toContain('线路记录');
+
+    const r3 = S().importJSON(backupOf([], {
+      routeSets: [
+        { id: 'rs1', gym: '岩时', setDate: '2026-12-01' },
+        { id: 'rs1', gym: '岩时', setDate: '2026-12-02' },
+      ],
+    }));
+    expect(r3.ok).toBe(false);
+    expect(r3.error).toContain('换线批次');
+
+    const r4 = S().importJSON(backupOf([], {
+      routeSets: [{ id: 'rs1', gym: '岩时', setDate: '2026-12-01' }],
+      routes: [
+        { id: 'r1', routeSetId: 'rs1', label: '红 1', grade: 3 },
+        { id: 'r1', routeSetId: 'rs1', label: '红 2', grade: 4 },
+      ],
+    }));
+    expect(r4.ok).toBe(false);
+    expect(r4.error).toContain('换线线路');
+
+    // 原有数据毫发无损
     expect(S().sessions).toHaveLength(1);
-    expect(S().sessions[0].climbs[0].id).toBe('new');
+    expect(S().sessions[0].gym).toBe('KEEP');
   });
 
-  it('同一次攀岩里重复 climb id 去重,保留 createdAt 较新的', () => {
-    const res = S().importJSON(backupOf([sess('s1', 1, [climb('c1', 10), climb('c1', 20)])]));
-    expect(res.summary).toMatchObject({ duplicateClimbs: 1, backupClimbs: 1 });
-    expect(S().sessions[0].climbs[0].createdAt).toBe(20);
-  });
+  it('version > 3 或非法 version 拒绝导入并给出清晰中文报错', () => {
+    const rHigh = S().importJSON(JSON.stringify({ app: 'sendit', version: 99, sessions: [sess('s1', 1)] }));
+    expect(rHigh.ok).toBe(false);
+    expect(rHigh.error).toContain('更新 App');
 
-  it('version 大于 2 拒绝导入并说明先更新 App', () => {
-    const res = S().importJSON(JSON.stringify({ app: 'sendit', version: 99, sessions: [sess('s1', 1)] }));
-    expect(res.ok).toBe(false);
-    expect(res.error).toContain('更新 App');
+    for (const badV of [0, -2, 1.5, '3', null]) {
+      const rBad = S().importJSON(JSON.stringify({ app: 'sendit', version: badV, sessions: [sess('s1', 1)] }));
+      expect(rBad.ok).toBe(false);
+      expect(rBad.error).toContain('版本号无效');
+    }
     expect(S().sessions).toEqual([]);
   });
 
-  it('version 缺失、1、2 都照常导入;v1 裸数组也可以', () => {
+  it('version 缺失、1、2、3 与 v1 裸数组都照常导入', () => {
     expect(S().importJSON(JSON.stringify({ sessions: [sess('a', 1)] })).ok).toBe(true);
-    expect(S().importJSON(JSON.stringify({ version: 1, sessions: [sess('b', 1)] })).ok).toBe(true);
-    expect(S().importJSON(JSON.stringify([sess('c', 1)])).ok).toBe(true);
+    expect(S().importJSON(JSON.stringify({ version: 1, sessions: [sess('b', 2)] })).ok).toBe(true);
+    expect(S().importJSON(JSON.stringify({ version: 2, sessions: [sess('c', 3)] })).ok).toBe(true);
+    expect(S().importJSON(JSON.stringify({ version: 3, sessions: [sess('d', 4)] })).ok).toBe(true);
+    expect(S().importJSON(JSON.stringify([sess('e', 5)])).ok).toBe(true);
+    expect(S().sessions).toHaveLength(5);
   });
 
   it('脏 feel 仍被清掉,summary 正常返回', () => {
@@ -429,12 +482,19 @@ describe('R2 导入安全:预览、去重、版本、撤销', () => {
     expect('feel' in S().sessions[0].climbs[0]).toBe(false);
   });
 
-  it('导入不带 routeSets 的备份:summary 报出会被清空的换线/线路,导入后日历为空', () => {
+  it('不带 routeSets 的备份:默认合并保留本地日历;replace 模式清空并报出数量', () => {
     const rs = S().addRouteSet({ gym: '岩时', setDate: '2026-12-01' });
     S().addRoute({ routeSetId: rs.id, label: '红 1', grade: 3 });
-    const res = S().importJSON(backupOf([sess('s1', 1)]));
-    expect(res.ok).toBe(true);
-    expect(res.summary).toMatchObject({ droppedRouteSets: 1, droppedRoutes: 1, hasRouteSets: false });
+
+    const merged = S().importJSON(backupOf([sess('s1', 1)]));
+    expect(merged.ok).toBe(true);
+    expect(merged.summary).toMatchObject({ droppedRouteSets: 0, droppedRoutes: 0 });
+    expect(S().routeSets).toHaveLength(1);
+    expect(S().routes).toHaveLength(1);
+
+    const replaced = S().importJSON(backupOf([sess('s1', 1)]), { mode: 'replace' });
+    expect(replaced.ok).toBe(true);
+    expect(replaced.summary).toMatchObject({ droppedRouteSets: 1, droppedRoutes: 1, hasRouteSets: false });
     expect(S().routeSets).toEqual([]);
     expect(S().routes).toEqual([]);
   });
@@ -449,17 +509,132 @@ describe('R2 导入安全:预览、去重、版本、撤销', () => {
     expect(S().routes.map((x) => x.id)).toEqual(['r1']);
   });
 
-  it('撤销快照能把导入前的数据原样恢复', () => {
+  it('撤销快照能把导入前的数据(含 tombstones)原样恢复', () => {
     const id = S().startSession({ date: '2026-12-21', gym: 'LOCAL' });
-    S().addClimb(id, { grade: 6, attempts: 2, result: 'send' });
+    const c = S().addClimb(id, { grade: 6, attempts: 2, result: 'send' });
     S().addVideo({ id: 'v-local', sessionId: id, sizeBytes: 1, mime: 'video/mp4' });
+    const gone = S().createPastSession('2026-12-01', 'GONE');
+    S().removeSession(gone);
+    expect(S().tombstones.sessions[gone]).toBeGreaterThan(0);
+
     const snapshot = takeImportSnapshot(S());
-    S().importJSON(backupOf([sess('other', 1)]));
+    S().importJSON(backupOf([sess('other', 1)]), { mode: 'replace' });
     expect(S().sessions).toHaveLength(1);
     expect(S().videos).toEqual([]);
+    expect(S().tombstones.sessions[gone]).toBeUndefined();
+
     useStore.setState(snapshot);
     expect(S().sessions[0].gym).toBe('LOCAL');
-    expect(S().sessions[0].climbs[0].grade).toBe(6);
+    expect(S().sessions[0].climbs[0].id).toBe(c.id);
     expect(S().videos.map((v) => v.id)).toEqual(['v-local']);
+    expect(S().tombstones.sessions[gone]).toBeGreaterThan(0);
+  });
+});
+
+describe('V5.1 数据可信: updatedAt 写入、墓碑传播与 28+27 防丢合并', () => {
+  beforeEach(() => S().clearAll());
+
+  it('创建/更新各实体均自动写入 updatedAt;删除各实体均写入 tombstones 并随 v3 导出', () => {
+    const sid = S().startSession({ gym: '岩时' });
+    const c = S().addClimb(sid, { grade: 4, attempts: 2, result: 'send' });
+    const rs = S().addRouteSet({ gym: '岩时', setDate: '2026-12-01' });
+    const r = S().addRoute({ routeSetId: rs.id, label: '蓝 1', grade: 4 });
+    const v = S().addVideo({ id: 'v-ts', sessionId: sid, climbId: c.id, sizeBytes: 100, mime: 'video/mp4' });
+
+    expect(S().sessions[0].updatedAt).toBeGreaterThan(0);
+    expect(c.updatedAt).toBeGreaterThan(0);
+    expect(rs.updatedAt).toBeGreaterThan(0);
+    expect(r.updatedAt).toBeGreaterThan(0);
+    expect(v.updatedAt).toBeGreaterThan(0);
+
+    S().updateSession(sid, { note: '手感好' });
+    S().updateClimb(sid, c.id, { grade: 5 });
+    S().updateRouteSet(rs.id, { wall: 'B墙' });
+    S().updateRoute(r.id, { grade: 5 });
+    S().updateVideo(v.id, { durationSec: 12 });
+
+    expect(S().sessions[0].updatedAt).toBeGreaterThanOrEqual(c.updatedAt!);
+    expect(S().routeSets[0].updatedAt).toBeGreaterThanOrEqual(rs.updatedAt!);
+    expect(S().routes[0].updatedAt).toBeGreaterThanOrEqual(r.updatedAt!);
+    expect(S().videos[0].updatedAt).toBeGreaterThanOrEqual(v.updatedAt!);
+
+    S().removeVideo(v.id);
+    S().removeClimb(sid, c.id);
+    S().removeRoute(r.id);
+    S().removeRouteSet(rs.id);
+    S().removeSession(sid);
+
+    const exported = JSON.parse(S().exportJSON());
+    expect(exported.version).toBe(3);
+    expect(exported.tombstones.videos[v.id]).toBeGreaterThan(0);
+    expect(exported.tombstones.climbs[c.id]).toBeGreaterThan(0);
+    expect(exported.tombstones.routes[r.id]).toBeGreaterThan(0);
+    expect(exported.tombstones.routeSets[rs.id]).toBeGreaterThan(0);
+    expect(exported.tombstones.sessions[sid]).toBeGreaterThan(0);
+  });
+
+  it('28 次本地记录导入旧 27 次备份 → 仍保持 28 次且第 28 次视频完好', () => {
+    for (let i = 1; i <= 27; i += 1) {
+      const d = `2026-11-${String(i).padStart(2, '0')}`;
+      const id = S().createPastSession(d, '岩时');
+      S().addClimb(id, { grade: 3, attempts: 1, result: 'flash' });
+    }
+    const old27Backup = S().exportJSON();
+
+    const s28 = S().createPastSession('2026-11-28', '岩时');
+    S().addClimb(s28, { grade: 6, attempts: 2, result: 'send' });
+    S().addVideo({ id: 'v-28', sessionId: s28, sizeBytes: 500, mime: 'video/mp4' });
+    expect(S().sessions).toHaveLength(28);
+
+    const res = S().importJSON(old27Backup);
+    expect(res.ok).toBe(true);
+    expect(S().sessions).toHaveLength(28);
+    expect(S().sessions.some((s) => s.id === s28)).toBe(true);
+    expect(S().videos.map((v) => v.id)).toEqual(['v-28']);
+    expect(res.summary).toMatchObject({ droppedSessions: 0, droppedVideos: 0, keptLocalSessions: 1 });
+  });
+
+  it('墓碑跨设备合并生效:本地删掉后导入旧备份不复活;更新的编辑可恢复', () => {
+    const sid = S().createPastSession('2026-12-01', '岩时');
+    S().addClimb(sid, { grade: 4, attempts: 1, result: 'flash' });
+    const oldBackup = S().exportJSON();
+
+    // 删除该场次，产生墓碑
+    S().removeSession(sid);
+    expect(S().sessions).toHaveLength(0);
+    const delTs = S().tombstones.sessions[sid];
+    expect(delTs).toBeGreaterThan(0);
+
+    // 导入旧备份(updatedAt <= delTs) → 不复活
+    const res1 = S().importJSON(oldBackup);
+    expect(res1.ok).toBe(true);
+    expect(S().sessions).toHaveLength(0);
+
+    // 对方在 delTs 之后修改并导出 → 恢复
+    const parsed = JSON.parse(oldBackup);
+    parsed.sessions[0].updatedAt = delTs + 5000;
+    parsed.sessions[0].gym = '已恢复岩馆';
+    const res2 = S().importJSON(JSON.stringify(parsed));
+    expect(res2.ok).toBe(true);
+    expect(S().sessions).toHaveLength(1);
+    expect(S().sessions[0].gym).toBe('已恢复岩馆');
+    expect(S().tombstones.sessions[sid]).toBeUndefined();
+  });
+
+  it('备份里的 climb 墓碑会删掉同场次较旧的线路，并自动解除挂在该线路上的视频 climbId', () => {
+    const sid = S().startSession({ gym: '岩时' });
+    const c1 = S().addClimb(sid, { grade: 4, attempts: 1, result: 'flash' });
+    const c2 = S().addClimb(sid, { grade: 5, attempts: 2, result: 'send' });
+    S().addVideo({ id: 'v-on-c1', sessionId: sid, climbId: c1.id, sizeBytes: 100, mime: 'video/mp4' });
+    const snap = JSON.parse(S().exportJSON());
+    const delAt = (c1.updatedAt ?? Date.now()) + 1000;
+    snap.sessions[0].climbs = snap.sessions[0].climbs.filter((x: { id: string }) => x.id !== c1.id);
+    snap.tombstones.climbs[c1.id] = delAt;
+
+    const res = S().importJSON(JSON.stringify(snap));
+    expect(res.ok).toBe(true);
+    expect(S().sessions[0].climbs.map((x) => x.id)).toEqual([c2.id]);
+    expect(S().videos).toHaveLength(1);
+    expect(S().videos[0].climbId).toBeUndefined();
   });
 });

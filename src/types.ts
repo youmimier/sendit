@@ -32,6 +32,10 @@ export interface Climb {
   feel?: ClimbFeel;
   /** ms 时间戳,用于排序 */
   createdAt: number;
+  /** V5.1:ms 更新时间戳(老数据缺省按 createdAt 兜底) */
+  updatedAt?: number;
+  /** V5.1:ms 墓碑时间戳(活跃数组仅含未删除项) */
+  deletedAt?: number;
 }
 
 export interface Session {
@@ -45,6 +49,10 @@ export interface Session {
   note?: string;
   /** 内嵌,按 createdAt 升序 */
   climbs: Climb[];
+  /** V5.1:ms 更新时间戳(老数据缺省按 endedAt ?? startedAt 兜底) */
+  updatedAt?: number;
+  /** V5.1:ms 墓碑时间戳(活跃数组仅含未删除项) */
+  deletedAt?: number;
 }
 
 export const MAX_GRADE = 12;
@@ -61,6 +69,10 @@ export interface RouteSet {
   /** 'YYYY-MM-DD' 拆线日期;空 = 还在墙上 */
   teardownDate?: string;
   note?: string;
+  /** V5.1:ms 更新时间戳(老数据缺省按 0 兜底) */
+  updatedAt?: number;
+  /** V5.1:ms 墓碑时间戳(活跃数组仅含未删除项) */
+  deletedAt?: number;
 }
 
 /** 一条线路,属于某个换线批次 */
@@ -71,6 +83,10 @@ export interface Route {
   label: string;
   grade: Grade;
   holdColor?: HoldColor;
+  /** V5.1:ms 更新时间戳(老数据缺省按 0 兜底) */
+  updatedAt?: number;
+  /** V5.1:ms 墓碑时间戳(活跃数组仅含未删除项) */
+  deletedAt?: number;
 }
 
 /**
@@ -88,4 +104,8 @@ export interface VideoClip {
   durationSec?: number;
   /** 小封面(data URL,压到几 KB),相册列表用 */
   thumbDataUrl?: string;
+  /** V5.1:ms 更新时间戳(老数据缺省按 createdAt 兜底) */
+  updatedAt?: number;
+  /** V5.1:ms 墓碑时间戳(活跃数组仅含未删除项) */
+  deletedAt?: number;
 }

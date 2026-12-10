@@ -1,14 +1,11 @@
 // 备份提醒:数据只在本机,iOS 长期不开的站点存储可能被清。
 // 判定逻辑是纯函数(可测),读写 localStorage 的部分单独放在下面。
 
-import type { Grade, Route, RouteSet, Session, VideoClip } from '@/types';
+import type { Climb, Grade, Route, RouteSet, Session, VideoClip } from '@/types';
 
 export interface BackupMeta {
-  /** 上次导出时间戳 */
   lastExportAt?: number;
-  /** 上次导出时的线路总数 */
   lastExportClimbs?: number;
-  /** 上次点"之后再说"的时间戳 */
   dismissedAt?: number;
 }
 
@@ -16,144 +13,96 @@ export const REMIND_MIN_CLIMBS = 20;
 export const REMIND_NEW_CLIMBS = 20;
 export const REMIND_AFTER_DAYS = 30;
 export const SNOOZE_DAYS = 7;
-const DAY = 24 * 60 * 60 * 1000;
+const DAY = 86_400_000;
 
 export function shouldRemindBackup(
-  input: { climbs: number; isDemo: boolean; now: number },
+  { climbs, isDemo, now }: { climbs: number; isDemo: boolean; now: number },
   meta: BackupMeta,
 ): boolean {
-  const { climbs, isDemo, now } = input;
   if (isDemo || climbs < REMIND_MIN_CLIMBS) return false;
   if (meta.dismissedAt && now - meta.dismissedAt < SNOOZE_DAYS * DAY) return false;
-  if (!meta.lastExportAt) return true;
-  const added = climbs - (meta.lastExportClimbs ?? 0);
-  return added >= REMIND_NEW_CLIMBS || now - meta.lastExportAt >= REMIND_AFTER_DAYS * DAY;
+  return !meta.lastExportAt || climbs - (meta.lastExportClimbs ?? 0) >= REMIND_NEW_CLIMBS || now - meta.lastExportAt >= REMIND_AFTER_DAYS * DAY;
 }
 
-/** 「上次备份」的人话描述 */
 export function describeLastBackup(meta: BackupMeta, now = Date.now()): string | null {
   if (!meta.lastExportAt) return null;
   const days = Math.floor((now - meta.lastExportAt) / DAY);
-  if (days <= 0) return '今天';
-  return `${days} 天前`;
+  return days <= 0 ? '今天' : `${days} 天前`;
 }
 
 const KEY = 'sendit.backup.v1';
 
 export function readBackupMeta(): BackupMeta {
   try {
-    const raw = localStorage.getItem(KEY);
-    const v = raw ? JSON.parse(raw) : {};
+    const v = JSON.parse(localStorage.getItem(KEY) || '{}');
     return v && typeof v === 'object' ? (v as BackupMeta) : {};
-  } catch {
-    return {};
-  }
+  } catch { return {}; }
 }
 
 export function writeBackupMeta(patch: BackupMeta): BackupMeta {
   const next = { ...readBackupMeta(), ...patch };
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    /* 无痕模式等:忽略,最坏就是多提醒几次 */
-  }
+  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* ignore */ }
   return next;
 }
 
-/* ---- 备份去向与状态(A) ---- */
-
 export type BackupPlatform = 'ios' | 'android' | 'desktop';
 
-/** 只用 UA 粗分三档;iPadOS 13+ 会伪装成 Macintosh,用触摸点补判 */
 export function detectBackupPlatform(ua: string, touchPoints = 0): BackupPlatform {
-  if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
-  if (/Macintosh/i.test(ua) && touchPoints > 1) return 'ios';
-  if (/Android/i.test(ua)) return 'android';
-  return 'desktop';
+  return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && touchPoints > 1) ? 'ios' : /Android/i.test(ua) ? 'android' : 'desktop';
 }
 
-export interface BackupDestination {
-  title: string;
-  steps: string[];
-  truth: string;
-}
+export interface BackupDestination { title: string; steps: string[]; truth: string }
 
 export function backupDestination(platform: BackupPlatform): BackupDestination {
-  if (platform === 'ios') {
-    return {
-      title: '文件存到了「文件」App → 下载',
-      steps: [
-        '打开「文件」App,进「浏览」→「下载」找到这个 json',
-        '长按它 →「移动」,存进 iCloud 云盘或网盘',
-        '也可以点分享,发到微信收藏或网盘',
-      ],
-      truth: '只躺在「下载」里不算备份:清空间、换手机、无痕窗口都可能把它弄没。',
-    };
-  }
-  if (platform === 'android') {
-    return {
-      title: '文件存到了系统的「下载」文件夹',
-      steps: [
-        '打开文件管理器 →「下载」找到这个 json',
-        '把它移到网盘文件夹,或分享到网盘/微信收藏',
-        '再传到电脑留一份更稳',
-      ],
-      truth: '只留在下载目录不算备份:清理缓存、换手机都可能一起没。',
-    };
-  }
+  const f = '找到这个 json', d = '只留在下载目录不算备份:';
+  if (platform === 'ios') return {
+    title: '文件存到了「文件」App → 下载',
+    steps: [`打开「文件」App,进「浏览」→「下载」${f}`, '长按它 →「移动」,存进 iCloud 云盘或网盘', '也可以点分享,发到微信收藏或网盘'],
+    truth: '只躺在「下载」里不算备份:清空间、换手机、无痕窗口都可能把它弄没。',
+  };
+  if (platform === 'android') return {
+    title: '文件存到了系统的「下载」文件夹',
+    steps: [`打开文件管理器 →「下载」${f}`, '把它移到网盘文件夹,或分享到网盘/微信收藏', '再传到电脑留一份更稳'],
+    truth: `${d}清理缓存、换手机都可能一起没。`,
+  };
   return {
     title: '文件存到了浏览器的下载目录',
-    steps: [
-      '打开下载目录找到这个 json',
-      '把它挪到网盘、移动硬盘或另一台电脑',
-      '不要只留在临时下载目录里',
-    ],
-    truth: '只留在下载目录不算备份:重装系统、清下载都可能删掉。',
+    steps: [`打开下载目录${f}`, '把它挪到网盘、移动硬盘或另一台电脑', '不要只留在临时下载目录里'],
+    truth: `${d}重装系统、清下载都可能删掉。`,
   };
 }
 
-/** 设置页/首页展示的备份状态:多久没备份、当时多少条、之后新增多少 */
 export function describeBackupStatus(meta: BackupMeta, currentClimbs: number, now = Date.now()): string {
   if (!meta.lastExportAt) return '还没备份过 · 战绩可带走,视频文件不在里面';
   const days = Math.floor((now - meta.lastExportAt) / DAY);
-  const when = days <= 0 ? '今天' : `${days} 天前`;
   const at = meta.lastExportClimbs ?? 0;
   const added = currentClimbs - at;
-  const tail = added > 0 ? `之后新增 ${added} 条` : added < 0 ? `现在 ${currentClimbs} 条` : '没有新增';
-  return `上次备份:${when} · 当时 ${at} 条,${tail}`;
+  return `上次备份:${days <= 0 ? '今天' : `${days} 天前`} · 当时 ${at} 条,${added > 0 ? `之后新增 ${added} 条` : added < 0 ? `现在 ${currentClimbs} 条` : '没有新增'}`;
 }
 
-/** 复制到剪贴板;不支持或失败返回 false(调用方给「复制失败」的出口) */
 export async function copyText(text: string): Promise<boolean> {
   try {
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
       return true;
     }
-  } catch {
-    // 继续走下面的兜底
-  }
+  } catch { /* fallback */ }
   try {
     if (typeof document === 'undefined') return false;
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
+    ta.style.cssText = 'position:fixed;opacity:0';
     document.body.appendChild(ta);
     ta.select();
     const ok = document.execCommand('copy');
     ta.remove();
     return ok;
-  } catch {
-    return false;
-  }
+  } catch { return false; }
 }
 
-/** 触发浏览器下载 JSON,并记下"刚备份过" */
 export function downloadBackup(json: string, fileName: string, climbs: number): BackupMeta {
-  const blob = new Blob([json], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
+  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
   a.download = fileName;
@@ -164,57 +113,143 @@ export function downloadBackup(json: string, fileName: string, climbs: number): 
   return writeBackupMeta({ lastExportAt: Date.now(), lastExportClimbs: climbs, dismissedAt: undefined });
 }
 
-/* ===================== 导入安全(R2) =====================
- * 导入是「整库替换」:备份里没有的本地记录会被丢掉。
- * 所以导入前必须先算清差异、让用户看到具体数字;文件里有重复 id 的先去重;
- * 版本比当前 App 新的直接拒绝,避免用旧代码截断新数据。
- */
+/* ===================== 导入安全 & 合并导入(V5.1) ===================== */
 
-/** 当前 App 支持的最新备份格式版本。导出仍写 2(R2 不改导出格式) */
-export const BACKUP_MAX_VERSION = 2;
+export const BACKUP_MAX_VERSION = 3;
+export type ImportMode = 'merge' | 'replace';
+export interface ImportOptions { mode?: ImportMode }
 
-export function isValidSession(s: unknown): s is Session {
+export interface TombstoneMap {
+  sessions: Record<string, number>;
+  climbs: Record<string, number>;
+  routeSets: Record<string, number>;
+  routes: Record<string, number>;
+  videos: Record<string, number>;
+}
+
+const TOMB_KEYS = ['sessions', 'climbs', 'routeSets', 'routes', 'videos'] as const;
+const isStr = (v: unknown): v is string => typeof v === 'string';
+const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+
+export const emptyTombstones = (): TombstoneMap => ({ sessions: {}, climbs: {}, routeSets: {}, routes: {}, videos: {} });
+
+const putTomb = (b: Record<string, number>, id: string, ts?: number) => {
+  const n = num(ts);
+  if (n && n > 0 && !(b[id] >= n)) b[id] = n;
+};
+
+export function normalizeTombstones(raw: unknown): TombstoneMap {
+  const out = emptyTombstones();
+  if (!raw || typeof raw !== 'object') return out;
+  for (const k of TOMB_KEYS) {
+    const rec = (raw as Record<string, unknown>)[k];
+    if (rec && typeof rec === 'object') for (const [id, ts] of Object.entries(rec as Record<string, unknown>)) putTomb(out[k], id, ts as number);
+  }
+  return out;
+}
+
+function mergeTombs(a: TombstoneMap, b: TombstoneMap): TombstoneMap {
+  const out = normalizeTombstones(a);
+  for (const k of TOMB_KEYS) for (const [id, ts] of Object.entries(b[k])) putTomb(out[k], id, ts);
+  return out;
+}
+
+const createdTs = (x: { updatedAt?: number; createdAt?: number }) => num(x.updatedAt) ?? num(x.createdAt) ?? 0;
+const updatedTs = (x: { updatedAt?: number }) => num(x.updatedAt) ?? 0;
+export const sessionUpdatedAt = (s: Session) => num(s.updatedAt) ?? num(s.endedAt) ?? num(s.startedAt) ?? 0;
+export const climbUpdatedAt = createdTs as (c: Climb) => number;
+export const routeSetUpdatedAt = updatedTs as (rs: RouteSet) => number;
+export const routeUpdatedAt = updatedTs as (r: Route) => number;
+export const videoUpdatedAt = createdTs as (v: VideoClip) => number;
+
+const byCreatedAsc = (a: Climb, b: Climb) => a.createdAt - b.createdAt;
+const climbCount = (list: Session[]) => list.reduce((n, s) => n + s.climbs.length, 0);
+const idSet = (xs: { id: string }[]) => new Set(xs.map((x) => x.id));
+const countMissing = (xs: { id: string }[], ids: Set<string>) => xs.filter((x) => !ids.has(x.id)).length;
+
+function cleanLive<T extends { id: string; deletedAt?: number }>(
+  items: T[], tomb: Record<string, number>, tsOf: (x: T) => number,
+): T[] {
+  const out: T[] = [];
+  for (const x of items) {
+    putTomb(tomb, x.id, x.deletedAt);
+    const d = num(x.deletedAt);
+    if (d !== undefined && d >= tsOf(x)) continue;
+    if ('deletedAt' in x) { const c = { ...x }; delete c.deletedAt; out.push(c); } else out.push(x);
+  }
+  return out;
+}
+
+const cleanSessions = (list: Session[], tomb: TombstoneMap, bind: boolean): Session[] =>
+  cleanLive(list, tomb.sessions, sessionUpdatedAt).map((s) => ({
+    ...s,
+    climbs: cleanLive(s.climbs.filter((c) => c && isStr(c.id)), tomb.climbs, climbUpdatedAt)
+      .map((c) => (bind ? { ...c, sessionId: s.id } : c)).sort(byCreatedAsc),
+  }));
+
+type MergeEv = 'k' | 'a' | 'r' | 'd';
+
+function mergeItems<T extends { id: string }>(
+  local: T[], backup: T[], tomb: Record<string, number>, tsOf: (x: T) => number,
+  onEv?: (ev: MergeEv) => void,
+): T[] {
+  const lm = new Map(local.map((x) => [x.id, x]));
+  const bm = new Map(backup.map((x) => [x.id, x]));
+  const out: T[] = [];
+  for (const id of new Set([...lm.keys(), ...bm.keys()])) {
+    const l = lm.get(id), b = bm.get(id), t = tomb[id];
+    const lt = l ? tsOf(l) : -Infinity, bt = b ? tsOf(b) : -Infinity;
+    if (t !== undefined && t >= Math.max(lt, bt)) { if (l) onEv?.('d'); continue; }
+    if (t !== undefined) delete tomb[id];
+    if (l && b) { if (bt > lt) { onEv?.('r'); out.push(b); } else out.push(l); }
+    else if (l) { onEv?.('k'); out.push(l); }
+    else if (b) { onEv?.('a'); out.push(b); }
+  }
+  return out;
+}
+
+export const isValidSession = (s: unknown): s is Session => {
   const x = s as Session | null;
-  return !!x && typeof x.id === 'string' && typeof x.date === 'string'
-    && typeof x.startedAt === 'number' && Array.isArray(x.climbs);
-}
-
-export function isValidRouteSet(x: unknown): x is RouteSet {
+  return !!x && isStr(x.id) && isStr(x.date) && typeof x.startedAt === 'number' && Array.isArray(x.climbs);
+};
+export const isValidRouteSet = (x: unknown): x is RouteSet => {
   const v = x as RouteSet | null;
-  return !!v && typeof v.id === 'string' && typeof v.gym === 'string' && typeof v.setDate === 'string';
-}
-
-export function isValidRoute(x: unknown): x is Route {
+  return !!v && isStr(v.id) && isStr(v.gym) && isStr(v.setDate);
+};
+export const isValidRoute = (x: unknown): x is Route => {
   const v = x as Route | null;
-  return !!v && typeof v.id === 'string' && typeof v.routeSetId === 'string'
-    && typeof v.label === 'string' && typeof v.grade === 'number';
+  return !!v && isStr(v.id) && isStr(v.routeSetId) && isStr(v.label) && typeof v.grade === 'number';
+};
+
+export function shouldKeepLocalVideo(
+  v: VideoClip, sessionIds: ReadonlySet<string>, tombstones: TombstoneMap, mode: ImportMode,
+): boolean {
+  if (!sessionIds.has(v.sessionId)) return false;
+  return mode !== 'merge' || !(tombstones.videos[v.id] >= videoUpdatedAt(v));
 }
 
 export interface ImportSummary {
-  /** 备份(去重后)里的总次数与总线路数 */
+  mode: ImportMode;
   backupSessions: number;
   backupClimbs: number;
-  /** 与本地同 id、将被替换的 */
   replacedSessions: number;
   replacedClimbs: number;
-  /** 备份里有、本地没有的 */
   addedSessions: number;
   addedClimbs: number;
-  /** 本地有、备份里没有的 —— 导入后会消失 */
+  keptLocalSessions: number;
+  keptLocalClimbs: number;
   droppedSessions: number;
   droppedClimbs: number;
-  /** 因所属攀岩不在备份里而被丢掉的视频元数据 */
   droppedVideos: number;
-  /** 文件里重复的 session / climb id(已合并) */
+  backupVideosIgnored: number;
   duplicateSessions: number;
   duplicateClimbs: number;
-  /** 本地有、备份里没有的换线批次/线路 —— 导入后会从日历里消失 */
   droppedRouteSets: number;
   droppedRoutes: number;
-  /** 文件里结构不合法(或所属批次不在文件里)而被跳过的条目 */
+  addedRouteSets: number;
+  addedRoutes: number;
   invalidRouteSets: number;
   invalidRoutes: number;
-  /** 备份里到底有没有 routeSets 字段(决定弹窗文案怎么说) */
   hasRouteSets: boolean;
 }
 
@@ -223,139 +258,157 @@ export interface ImportCurrent {
   videos: VideoClip[];
   routeSets: RouteSet[];
   routes: Route[];
+  tombstones?: TombstoneMap;
 }
 
 export type ImportPreview =
-  | {
-      ok: true;
-      sessions: Session[];
-      routeSets: RouteSet[];
-      routes: Route[];
-      payload: unknown;
-      summary: ImportSummary;
-    }
+  | { ok: true; mode: ImportMode; sessions: Session[]; routeSets: RouteSet[]; routes: Route[]; tombstones: TombstoneMap; payload: unknown; summary: ImportSummary }
   | { ok: false; error: string };
 
-/** 差异为 0(没有新增/丢弃/重复)时,确认弹窗用简短文案 */
-export function hasImportDiff(summary: ImportSummary): boolean {
-  return summary.addedSessions + summary.addedClimbs + summary.droppedSessions
-    + summary.droppedClimbs + summary.droppedVideos + summary.duplicateSessions
-    + summary.duplicateClimbs + summary.droppedRouteSets + summary.droppedRoutes
-    + summary.invalidRouteSets + summary.invalidRoutes > 0;
+export function hasImportDiff(s: ImportSummary): boolean {
+  const base = s.addedSessions + s.addedClimbs + s.droppedSessions + s.droppedClimbs
+    + s.droppedVideos + s.backupVideosIgnored + s.duplicateSessions + s.duplicateClimbs
+    + s.droppedRouteSets + s.droppedRoutes + s.addedRouteSets + s.addedRoutes
+    + s.invalidRouteSets + s.invalidRoutes;
+  return (s.mode === 'merge' ? base + s.replacedSessions + s.replacedClimbs : base) > 0;
 }
 
-const climbCount = (sessions: Session[]) => sessions.reduce((n, s) => n + s.climbs.length, 0);
+function findDup(ids: Iterable<string>): string | null {
+  const seen = new Set<string>();
+  for (const id of ids) { if (seen.has(id)) return id; seen.add(id); }
+  return null;
+}
 
-/**
- * 解析备份 + 版本校验 + 去重 + 差异计算。纯函数,导入确认弹窗与 importJSON 共用,
- * 保证「弹窗里说的」和「真正导入的」是同一套计算。
- */
-export function previewImport(json: string, current: ImportCurrent): ImportPreview {
+export function previewImport(json: string, current: ImportCurrent, options?: ImportOptions): ImportPreview {
+  const mode: ImportMode = options?.mode ?? 'merge';
   let payload: unknown;
-  try {
-    payload = JSON.parse(json);
-  } catch {
-    return { ok: false, error: '不是合法的 JSON 文件' };
+  try { payload = JSON.parse(json); } catch { return { ok: false, error: '不是合法的 JSON 文件' }; }
+
+  const badFmt = '文件格式不对:找不到有效的攀岩记录';
+  const isArr = Array.isArray(payload);
+  const obj = !isArr && payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : null;
+  if (!isArr) {
+    if (!obj) return { ok: false, error: badFmt };
+    const v = obj.version;
+    if (v !== undefined) {
+      if (typeof v !== 'number' || !Number.isInteger(v) || v < 1) return { ok: false, error: '备份文件的版本号无效,无法导入' };
+      if (v > BACKUP_MAX_VERSION) return { ok: false, error: `这份备份来自更新版本的 App(格式 v${v}),请先更新 App 再导入` };
+    }
   }
 
-  const rawVersion = Array.isArray(payload) ? undefined : (payload as { version?: unknown } | null)?.version;
-  const version = rawVersion == null ? undefined : Number(rawVersion);
-  if (version !== undefined && Number.isFinite(version) && version > BACKUP_MAX_VERSION) {
-    return { ok: false, error: `这份备份来自更新版本的 App(格式 v${version}),请先更新 App 再导入` };
+  const list = isArr ? payload : obj?.sessions;
+  if (!Array.isArray(list) || !list.every(isValidSession)) return { ok: false, error: badFmt };
+
+  const rawSessions = list as Session[];
+  const rawSets = Array.isArray(obj?.routeSets) ? obj.routeSets : [];
+  const rawRoutes = Array.isArray(obj?.routes) ? obj.routes : [];
+  const validSets = rawSets.filter(isValidRouteSet);
+  const validRoutes = rawRoutes.filter(isValidRoute);
+
+  for (const [kind, ids] of [
+    ['攀岩记录', rawSessions.map((s) => s.id)],
+    ['线路记录', rawSessions.flatMap((s) => s.climbs.filter((c) => c && isStr(c.id)).map((c) => c.id))],
+    ['换线批次', validSets.map((x) => x.id)],
+    ['换线线路', validRoutes.map((x) => x.id)],
+  ] as [string, Iterable<string>][]) {
+    const dup = findDup(ids);
+    if (dup !== null) return { ok: false, error: `备份文件存在重复的${kind} ID(${dup}),已拒绝导入` };
   }
 
-  const list: unknown = Array.isArray(payload)
-    ? payload
-    : (payload as { sessions?: unknown } | null)?.sessions;
-  if (!Array.isArray(list) || !list.every(isValidSession)) {
-    return { ok: false, error: '文件格式不对:找不到有效的攀岩记录' };
-  }
+  const backupTomb = normalizeTombstones(obj?.tombstones);
+  const localTomb = normalizeTombstones(current.tombstones);
+  const backupSessions = cleanSessions(rawSessions, backupTomb, true);
+  const backupSets = cleanLive(validSets, backupTomb.routeSets, routeSetUpdatedAt);
+  const backupRoutesRaw = cleanLive(validRoutes, backupTomb.routes, routeUpdatedAt);
+  const localSessions = cleanSessions(current.sessions, localTomb, false);
+  const localSets = cleanLive(current.routeSets, localTomb.routeSets, routeSetUpdatedAt);
+  const localRoutes = cleanLive(current.routes, localTomb.routes, routeUpdatedAt);
+  for (const v of current.videos) putTomb(localTomb.videos, v.id, v.deletedAt);
 
-  // session 去重:同 id 保留 startedAt 较新的
-  const byId = new Map<string, Session>();
-  let duplicateSessions = 0;
-  for (const s of list as Session[]) {
-    const prev = byId.get(s.id);
-    if (!prev) {
-      byId.set(s.id, s);
+  const isMerge = mode === 'merge';
+  const resultTomb = isMerge ? mergeTombs(localTomb, backupTomb) : normalizeTombstones(backupTomb);
+  const tombOf = (k: keyof TombstoneMap) => (isMerge ? resultTomb[k] : { ...resultTomb[k] });
+  const lm = new Map((isMerge ? localSessions : []).map((s) => [s.id, s]));
+  const bm = new Map(backupSessions.map((s) => [s.id, s]));
+  const resultSessions: Session[] = [];
+  let replacedSessions = 0, replacedClimbs = 0, addedSessions = 0, addedClimbs = 0;
+  let keptLocalSessions = 0, keptLocalClimbs = 0, droppedSessions = 0, droppedClimbs = 0;
+
+  for (const id of new Set([...lm.keys(), ...bm.keys()])) {
+    const ls = lm.get(id), bs = bm.get(id), t = resultTomb.sessions[id];
+    const lt = ls ? sessionUpdatedAt(ls) : -Infinity, bt = bs ? sessionUpdatedAt(bs) : -Infinity;
+    if (t !== undefined && t >= Math.max(lt, bt)) {
+      if (ls) { droppedSessions += 1; droppedClimbs += ls.climbs.length; }
       continue;
     }
-    duplicateSessions += 1;
-    if (s.startedAt > prev.startedAt) byId.set(s.id, s);
+    if (isMerge && t !== undefined) delete resultTomb.sessions[id];
+
+    let updated = !!(ls && bs && bt > lt);
+    const climbs = mergeItems(ls?.climbs ?? [], bs?.climbs ?? [], tombOf('climbs'), climbUpdatedAt, (ev) => {
+      if (!isMerge) return;
+      if (ev === 'k') keptLocalClimbs += 1;
+      else if (ev === 'a') addedClimbs += 1;
+      else if (ev === 'd') droppedClimbs += 1;
+      else { replacedClimbs += 1; updated = true; }
+    }).map((c) => ({ ...c, sessionId: id })).sort(byCreatedAsc);
+
+    if (isMerge) {
+      if (ls && !bs) keptLocalSessions += 1;
+      else if (!ls && bs) addedSessions += 1;
+      else if (updated) replacedSessions += 1;
+    }
+    resultSessions.push({ ...(bt > lt ? bs! : ls!), climbs });
   }
 
-  // 同一次攀岩里 climb id 重复:保留 createdAt 较新的
-  let duplicateClimbs = 0;
-  const sessions: Session[] = [...byId.values()].map((s) => {
-    const climbs = new Map<string, Session['climbs'][number]>();
-    for (const c of s.climbs) {
-      if (!c || typeof c.id !== 'string') continue;
-      const prev = climbs.get(c.id);
-      if (!prev) {
-        climbs.set(c.id, c);
-        continue;
-      }
-      duplicateClimbs += 1;
-      if ((c.createdAt ?? 0) > (prev.createdAt ?? 0)) climbs.set(c.id, c);
+  const resSessionIds = idSet(resultSessions);
+  if (!isMerge) {
+    const localIds = idSet(localSessions);
+    for (const s of resultSessions) {
+      if (localIds.has(s.id)) { replacedSessions += 1; replacedClimbs += s.climbs.length; }
+      else { addedSessions += 1; addedClimbs += s.climbs.length; }
     }
-    return { ...s, climbs: [...climbs.values()] };
+    for (const s of localSessions) {
+      if (!resSessionIds.has(s.id)) { droppedSessions += 1; droppedClimbs += s.climbs.length; }
+    }
+  }
+
+  const resultRouteSets = mergeItems(isMerge ? localSets : [], backupSets, tombOf('routeSets'), routeSetUpdatedAt);
+  const resSetIds = idSet(resultRouteSets);
+  let orphanRoutes = 0;
+  const scopedBackup = backupRoutesRaw.filter((r) => resSetIds.has(r.routeSetId) || (resultTomb.routeSets[r.routeSetId] === undefined && (orphanRoutes += 1), false));
+  const resultRoutes = mergeItems(isMerge ? localRoutes.filter((r) => resSetIds.has(r.routeSetId)) : [], scopedBackup, tombOf('routes'), routeUpdatedAt);
+  const resRouteIds = idSet(resultRoutes);
+
+  const keptVideos = current.videos.filter((v) => {
+    const keep = shouldKeepLocalVideo(v, resSessionIds, resultTomb, mode);
+    if (keep && isMerge) delete resultTomb.videos[v.id];
+    return keep;
   });
+  const keptVideoIds = idSet(keptVideos);
+  const rawVideos = Array.isArray(obj?.videos) ? obj.videos : [];
+  const counted = isMerge ? backupSessions : resultSessions;
 
-  const backupIds = new Set(sessions.map((s) => s.id));
-  const localIds = new Set(current.sessions.map((s) => s.id));
-
-  // 换线日历:文件里有就覆盖,没有 = 导入后会清空本地日历。
-  // 结构不合法、或所属批次不在文件里的线路都要计数,不能默默丢。
-  const rawSets: unknown[] = !Array.isArray(payload) && Array.isArray((payload as { routeSets?: unknown })?.routeSets)
-    ? (payload as { routeSets: unknown[] }).routeSets : [];
-  const rawRoutes: unknown[] = !Array.isArray(payload) && Array.isArray((payload as { routes?: unknown })?.routes)
-    ? (payload as { routes: unknown[] }).routes : [];
-  const routeSets = rawSets.filter(isValidRouteSet);
-  const invalidRouteSets = rawSets.length - routeSets.length;
-  const setIds = new Set(routeSets.map((x) => x.id));
-  const routes = rawRoutes.filter(isValidRoute).filter((r) => setIds.has(r.routeSetId));
-  const invalidRoutes = rawRoutes.length - routes.length;
-  const routeIds = new Set(routes.map((r) => r.id));
-
-  const summary: ImportSummary = {
-    backupSessions: sessions.length,
-    backupClimbs: climbCount(sessions),
-    replacedSessions: 0,
-    replacedClimbs: 0,
-    addedSessions: 0,
-    addedClimbs: 0,
-    droppedSessions: 0,
-    droppedClimbs: 0,
-    droppedVideos: current.videos.filter((v) => !backupIds.has(v.sessionId)).length,
-    duplicateSessions,
-    duplicateClimbs,
-    droppedRouteSets: current.routeSets.filter((x) => !setIds.has(x.id)).length,
-    droppedRoutes: current.routes.filter((x) => !routeIds.has(x.id)).length,
-    invalidRouteSets,
-    invalidRoutes,
-    hasRouteSets: rawSets.length > 0,
+  return {
+    ok: true, mode, sessions: resultSessions, routeSets: resultRouteSets,
+    routes: resultRoutes, tombstones: resultTomb, payload,
+    summary: {
+      mode, backupSessions: counted.length, backupClimbs: climbCount(counted),
+      replacedSessions, replacedClimbs, addedSessions, addedClimbs,
+      keptLocalSessions, keptLocalClimbs, droppedSessions, droppedClimbs,
+      droppedVideos: current.videos.length - keptVideos.length,
+      backupVideosIgnored: rawVideos.filter((v) => !v || typeof v !== 'object' || !isStr((v as { id?: unknown }).id) || !keptVideoIds.has((v as { id: string }).id)).length,
+      duplicateSessions: 0, duplicateClimbs: 0,
+      droppedRouteSets: countMissing(localSets, resSetIds),
+      droppedRoutes: countMissing(localRoutes, resRouteIds),
+      addedRouteSets: countMissing(resultRouteSets, idSet(localSets)),
+      addedRoutes: countMissing(resultRoutes, idSet(localRoutes)),
+      invalidRouteSets: rawSets.length - validSets.length,
+      invalidRoutes: rawRoutes.length - validRoutes.length + orphanRoutes,
+      hasRouteSets: rawSets.length > 0,
+    },
   };
-
-  for (const s of sessions) {
-    if (localIds.has(s.id)) {
-      summary.replacedSessions += 1;
-      summary.replacedClimbs += s.climbs.length;
-    } else {
-      summary.addedSessions += 1;
-      summary.addedClimbs += s.climbs.length;
-    }
-  }
-  for (const s of current.sessions) {
-    if (!backupIds.has(s.id)) {
-      summary.droppedSessions += 1;
-      summary.droppedClimbs += s.climbs.length;
-    }
-  }
-
-  return { ok: true, sessions, routeSets, routes, payload, summary };
 }
 
-/* ---- 撤销导入:内存快照(刷新页面即失效) ---- */
 export interface ImportSnapshot {
   sessions: Session[];
   routeSets: RouteSet[];
@@ -363,66 +416,42 @@ export interface ImportSnapshot {
   videos: VideoClip[];
   activeSessionId: string | null;
   lastGrade: Grade;
+  tombstones?: TombstoneMap;
 }
 
-/** 快照只保存引用:store 的更新都是整数组替换,不会原地改这些对象 */
-export function takeImportSnapshot(s: ImportSnapshot): ImportSnapshot {
-  return {
-    sessions: s.sessions,
-    routeSets: s.routeSets,
-    routes: s.routes,
-    videos: s.videos,
-    activeSessionId: s.activeSessionId,
-    lastGrade: s.lastGrade,
-  };
-}
+export const takeImportSnapshot = (s: ImportSnapshot): ImportSnapshot => ({
+  sessions: s.sessions, routeSets: s.routeSets, routes: s.routes,
+  videos: s.videos, activeSessionId: s.activeSessionId, lastGrade: s.lastGrade,
+  ...(s.tombstones ? { tombstones: s.tombstones } : {}),
+});
 
-const countText = (sessions: number, climbs: number): string => {
-  const parts: string[] = [];
-  if (sessions > 0) parts.push(`${sessions} 次攀岩`);
-  if (climbs > 0) parts.push(`${climbs} 条线路`);
-  return parts.join('、') || '0 条记录';
-};
+const countText = (s: number, c: number) => [s > 0 ? `${s} 次攀岩` : '', c > 0 ? `${c} 条线路` : ''].filter(Boolean).join('、') || '0 条记录';
 
-/** 确认弹窗里的人话差异说明。数字全部来自 previewImport,和真正导入的一致。 */
-export interface ImportDiffLine {
-  text: string;
-  /** true = 换线日历会被清空,弹窗里要更显眼 */
-  danger?: boolean;
-}
+export interface ImportDiffLine { text: string; danger?: boolean }
 
-/** 拆成短句,一行一句;弹窗按行渲染,不再是一整句分号长串。 */
 export function importDiffLines(sum: ImportSummary): ImportDiffLine[] {
+  const {
+    mode, droppedSessions, droppedClimbs, droppedVideos, backupVideosIgnored,
+    addedSessions, addedClimbs, keptLocalSessions, keptLocalClimbs, replacedSessions,
+    droppedRouteSets, droppedRoutes, hasRouteSets, invalidRouteSets, invalidRoutes,
+  } = sum;
   const lines: ImportDiffLine[] = [];
-  if (sum.droppedSessions > 0 || sum.droppedClimbs > 0) {
-    lines.push({ text: `将丢弃你备份之后新记的 ${countText(sum.droppedSessions, sum.droppedClimbs)}。` });
+  const add = (text: string, danger?: boolean) => lines.push(danger ? { text, danger } : { text });
+  const merge = mode === 'merge';
+  const del = '将按备份里的删除记录移除';
+  const rsPair = (a: number, b: number) => `${a} 个换线、${b} 条线路`;
+  if (droppedSessions || droppedClimbs) add(`${merge ? del : '将丢弃你备份之后新记的'} ${countText(droppedSessions, droppedClimbs)}。`);
+  if (droppedVideos) add(`另有 ${droppedVideos} 段视频的记录会失去归属,视频文件之后会被清理。`);
+  if (backupVideosIgnored) add(`备份里带有 ${backupVideosIgnored} 段视频元数据,因不含视频文件已忽略。`);
+  if (addedSessions || addedClimbs) add(`备份里有 ${countText(addedSessions, addedClimbs)} 会一起导入。`);
+  if (merge && keptLocalSessions) add(`本机独有的 ${countText(keptLocalSessions, keptLocalClimbs)} 会保留。`);
+  if (replacedSessions) add(`${replacedSessions} 次已有攀岩会被备份${merge ? '里较新的记录更新' : '里的记录替换'}。`);
+  if (droppedRouteSets || droppedRoutes) {
+    if (merge) add(`${del} ${rsPair(droppedRouteSets, droppedRoutes)}。`);
+    else add(`${hasRouteSets ? '备份里的换线日历不全' : '备份里没有换线日历'},导入后你现在的 ${rsPair(droppedRouteSets, droppedRoutes)}会被清空。`, true);
   }
-  if (sum.droppedVideos > 0) {
-    lines.push({ text: `另有 ${sum.droppedVideos} 段视频的记录会失去归属,视频文件之后会被清理。` });
-  }
-  if (sum.addedSessions > 0 || sum.addedClimbs > 0) {
-    lines.push({ text: `备份里有 ${countText(sum.addedSessions, sum.addedClimbs)} 会一起导入。` });
-  }
-  if (sum.replacedSessions > 0) {
-    lines.push({ text: `${sum.replacedSessions} 次已有攀岩会被备份里的记录替换。` });
-  }
-  if (sum.duplicateSessions > 0 || sum.duplicateClimbs > 0) {
-    lines.push({ text: `文件里有 ${sum.duplicateSessions} 条重复攀岩、${sum.duplicateClimbs} 条重复线路,已合并。` });
-  }
-  if (sum.droppedRouteSets > 0 || sum.droppedRoutes > 0) {
-    const head = sum.hasRouteSets ? '备份里的换线日历不全' : '备份里没有换线日历';
-    lines.push({
-      text: `${head},导入后你现在的 ${sum.droppedRouteSets} 个换线、${sum.droppedRoutes} 条线路会被清空。`,
-      danger: true,
-    });
-  }
-  if (sum.invalidRouteSets > 0 || sum.invalidRoutes > 0) {
-    lines.push({ text: `文件里有 ${sum.invalidRouteSets} 个换线、${sum.invalidRoutes} 条线路结构不对,已跳过。` });
-  }
+  if (invalidRouteSets || invalidRoutes) add(`文件里有 ${rsPair(invalidRouteSets, invalidRoutes)}结构不对,已跳过。`);
   return lines;
 }
 
-/** 兼容旧调用:同一套短句用分号串起来(测试与日志用) */
-export function describeImportDiff(sum: ImportSummary): string {
-  return importDiffLines(sum).map((l) => l.text).join('');
-}
+export const describeImportDiff = (sum: ImportSummary) => importDiffLines(sum).map((l) => l.text).join('');
