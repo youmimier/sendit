@@ -118,3 +118,15 @@
   /* 用 T3 补的 muted 档位(paper 上 5.76:1),不要用 --c-grey(3.5:1) */
   color: var(--c-mute-on-light);
 }
+
+.feelClearedNote {
+  margin: 8px 0 0;
+  padding: 2px 0 2px 8px;
+  border-left: 3px solid var(--c-orange);
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  /* 浅底(--c-paper)上 --c-orange-dark 对比度 5.26:1 (AA ≥4.5) */
+  color: var(--c-orange-dark);
+}
