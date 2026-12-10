@@ -10,7 +10,10 @@ export interface HeatmapProps {
   showWeekdays?: boolean;
   /** 点中某一天（只对有记录的格子触发） */
   onPickDay?: (date: string) => void;
-  /** 触摸吸附半径（px） */
+  /**
+   * 格子矩形之外还愿意认的容差（px）。只用来吃掉格子之间 2px 的缝,
+   * 别调大:调大了会把相邻空白格的边缘也算进来,点空白日却打开了隔壁那天。
+   */
   maxDistancePx?: number;
   /** 外层折叠区收起时传 false，避免 aria-hidden 内出现可聚焦节点 */
   interactive?: boolean;
@@ -33,7 +36,7 @@ export default function Heatmap({
   cells,
   showWeekdays = true,
   onPickDay,
-  maxDistancePx = 34,
+  maxDistancePx = 2,
   interactive = true,
 }: HeatmapProps) {
   const gridRef = useRef<HTMLDivElement>(null);
@@ -44,13 +47,21 @@ export default function Heatmap({
     if (el) el.scrollLeft = el.scrollWidth;
   }, [cells.length, interactive]);
 
+  /**
+   * 手指坐标 → 命中的「有记录」格子。
+   * 用**格子矩形**判定,不用半径:半径(原来 34px)会把相邻空白格靠边的 11px 也算进来,
+   * 点空白日却打开了隔壁那天。格子本身 44×44,里面的岩点只有 34×34,余量已经够宽容。
+   */
   const pickAt = (clientX: number, clientY: number): string | null => {
     const root = gridRef.current;
     if (!root) return null;
     let best: { date: string; d: number } | null = null;
     root.querySelectorAll<HTMLElement>('[data-date][data-has="1"]').forEach((el) => {
       const r = el.getBoundingClientRect();
-      const d = Math.hypot(clientX - (r.left + r.width / 2), clientY - (r.top + r.height / 2));
+      // 点到矩形外的距离(点在矩形内为 0)
+      const dx = Math.max(r.left - clientX, 0, clientX - r.right);
+      const dy = Math.max(r.top - clientY, 0, clientY - r.bottom);
+      const d = Math.hypot(dx, dy);
       if (!best || d < best.d) best = { date: el.dataset.date!, d };
     });
     const hit = best as { date: string; d: number } | null;
