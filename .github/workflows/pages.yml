@@ -41,8 +41,11 @@ jobs:
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
       # Pages 没有 SPA 回退:直接打开 /sendit/history 会落到 404.html,让它就是 index.html,前端路由接管
       - run: cp dist/index.html dist/404.html
+      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          error_count: 10
