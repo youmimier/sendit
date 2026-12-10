@@ -3,12 +3,13 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 2px solid var(--line-ink);
+  border: 1.5px solid rgba(24, 24, 27, 0.16);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
   flex: 0 0 auto;
 }
 
 .green { background: var(--send); }
 .orange { background: var(--flash); }
 .blue { background: var(--data); }
-.black { background: var(--surface-0); border-color: var(--line-strong); }
-.white { background: var(--surface-white); }
+.black { background: #1c1c1e; border-color: rgba(24, 24, 27, 0.35); }
+.white { background: #ffffff; border-color: rgba(24, 24, 27, 0.24); }

@@ -1,50 +1,31 @@
 .bar {
   position: fixed;
-  left: var(--sp-4);
-  right: var(--sp-4);
-  top: calc(var(--safe-t) + 10px);
-  z-index: 960;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--nav-h) + var(--safe-b) + 12px);
+  z-index: 650;
+  max-width: 440px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
-  max-width: 488px;
-  margin: 0 auto;
-  padding: 6px 6px 6px 14px;
-  border: 3px solid var(--line-ink);
-  border-radius: var(--r-card);
-  background: var(--surface-paper);
-  color: var(--text-on-paper-1);
-  box-shadow: 4px 4px 0 var(--accent);
-  animation: sendit-pop-in var(--dur-fast) var(--ease) both;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px 12px 18px;
+  border-radius: 999px;
+  background: rgba(24, 24, 27, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: #ffffff;
+  box-shadow: var(--shadow-float);
 }
-
-.text {
-  flex: 1;
-  font-family: var(--f-cn-display);
-  font-weight: 400;
-  font-size: 17px;
-}
-
-.go {
-  min-height: 44px;
+.text { font-size: 13px; font-weight: 600; }
+.btn {
+  min-height: 36px;
   padding: 0 14px;
-  border: 2px solid var(--line-ink);
-  border-radius: var(--r-sm);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-family: var(--f-body);
-  font-weight: 700;
-  font-size: 14px;
-}
-.go:active { transform: translate(2px, 2px); }
-
-.later {
-  width: 44px;
-  height: 44px;
   border: 0;
-  background: transparent;
-  color: var(--text-on-paper-1);
-  font-family: var(--f-display);
-  font-weight: 400;
-  font-size: 22px;
+  border-radius: 999px;
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  font-size: 13px;
+  font-weight: 700;
 }

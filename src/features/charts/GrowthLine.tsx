@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useId, type CSSProperties } from 'react';
 import type { ProgressPoint } from '@/lib/stats';
 import { gradeLabel } from '@/lib/grades';
 import ChartEmpty from './ChartEmpty';
@@ -8,33 +8,33 @@ export interface GrowthLineProps {
   data: ProgressPoint[];
   height?: number;
   lineColor?: string;
-  /** 最高点是否贴 PB! 贴纸 */
+  /** 是否给最高点盖 PB 胶囊 */
   showPB?: boolean;
 }
 
 const W = 360;
 
 /**
- * 成长曲线:每月最高完攀难度,最高点贴 PB! 贴纸。
- * 空月断线(不插值),避免误读。
+ * 成长曲线：每月最高完攀难度（空月断线，不欺骗趋势）。
  */
 export default function GrowthLine({
   data,
-  height = 190,
-  lineColor = 'var(--data)',
+  height = 186,
+  lineColor = 'var(--send)',
   showPB = true,
 }: GrowthLineProps) {
+  const uid = useId().replace(/:/g, '');
   const valid = data.filter((d) => d.hardestSend !== null);
-
-  if (data.length === 0 || valid.length === 0) {
-    return <ChartEmpty label="还没有完攀记录" hint="完攀一条,曲线就有了第一个点" height={height} />;
+  if (valid.length === 0) {
+    return <ChartEmpty label="还没有完攀记录" hint="完攀第一条线，曲线就有了第一个点" height={height} />;
   }
 
-  const padX = 14;
-  // 顶部留够 PB 贴纸的高度(贴纸在最高点上方 30px),否则会画到画布外面
+  const padX = 18;
+  // 顶部留够 PB 胶囊的高度，避免最高点贴顶出界
   const top = 36;
   const bottom = 28;
   const plotH = height - top - bottom;
+  const baseY = height - bottom;
   const slot = (W - padX * 2) / Math.max(1, data.length - 1 || 1);
   const maxGrade = Math.max(1, ...valid.map((d) => d.hardestSend as number));
   const x = (i: number) => (data.length === 1 ? W / 2 : padX + slot * i);
@@ -47,7 +47,6 @@ export default function GrowthLine({
   const labelOf = (ym: string) =>
     data.length > 12 ? `${ym.slice(2, 4)}年${Number(ym.slice(5))}月` : `${Number(ym.slice(5))}月`;
 
-  // 连续的点连成段,空月断开
   const segments: { i: number; grade: number }[][] = [];
   let run: { i: number; grade: number }[] = [];
   data.forEach((d, i) => {
@@ -60,12 +59,15 @@ export default function GrowthLine({
   });
   if (run.length > 0) segments.push(run);
 
-  const pb = valid.reduce((best, d) => ((d.hardestSend as number) > (best.hardestSend as number) ? d : best), valid[0]);
+  const pb = valid.reduce(
+    (best, d) => ((d.hardestSend as number) > (best.hardestSend as number) ? d : best),
+    valid[0],
+  );
   const pbIndex = data.indexOf(pb);
   const pbX = x(pbIndex);
   const pbY = y(pb.hardestSend as number);
-  // 贴纸 34px 宽:最高点在首/末月时往里收,别画到画布外面
-  const pbStickerX = Math.min(W - padX - 18, Math.max(padX + 18, pbX));
+  const clampedPbX = Math.max(26, Math.min(W - 26, pbX));
+  const areaGradId = `growth-area-${uid}`;
 
   return (
     <svg
@@ -75,29 +77,53 @@ export default function GrowthLine({
       aria-label={`成长曲线:每月最高完攀难度,最高 ${gradeLabel(pb.hardestSend as number)}`}
       className={styles.root}
     >
-      {/* 顶线(最高难度参考) */}
+      <defs>
+        <linearGradient id={areaGradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#14A85D" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#14A85D" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
+      {/* 参考线 */}
       <line
-        x1={padX} x2={W - padX}
-        y1={y(maxGrade)} y2={y(maxGrade)}
-        stroke="var(--line)"
+        x1={padX}
+        x2={W - padX}
+        y1={y(maxGrade)}
+        y2={y(maxGrade)}
+        stroke="var(--grid-line)"
         strokeWidth={1}
-        strokeDasharray="3 5"
+        strokeDasharray="3 4"
       />
       <text
         x={W - padX}
         y={y(maxGrade) - 6}
         textAnchor="end"
-        style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fill: 'var(--text-2)' }}
+        style={{ fontFamily: 'var(--f-mono)', fontSize: 9.5, fontWeight: 700, fill: 'var(--text-2)' }}
       >
         {gradeLabel(maxGrade)}
       </text>
       <line
-        x1={padX} x2={W - padX}
-        y1={height - bottom} y2={height - bottom}
+        x1={padX}
+        x2={W - padX}
+        y1={baseY}
+        y2={baseY}
         stroke="var(--line-strong)"
-        strokeWidth={1.5}
+        strokeWidth={1}
       />
 
+      {/* 柔和面积渐变 */}
+      {segments.map((seg, si) =>
+        seg.length > 1 ? (
+          <path
+            key={`area${si}`}
+            className={styles.area}
+            d={`M${x(seg[0].i).toFixed(2)},${baseY} L${seg.map((p) => `${x(p.i).toFixed(2)},${y(p.grade).toFixed(2)}`).join(' L')} L${x(seg[seg.length - 1].i).toFixed(2)},${baseY} Z`}
+            fill={`url(#${areaGradId})`}
+          />
+        ) : null,
+      )}
+
+      {/* 折线段 */}
       {segments.map((seg, si) =>
         seg.length > 1 ? (
           <path
@@ -107,15 +133,17 @@ export default function GrowthLine({
             pathLength={1}
             fill="none"
             stroke={lineColor}
-            strokeWidth={3}
+            strokeWidth={2.8}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
         ) : null,
       )}
 
+      {/* 节点：长历史（>24 月）隐藏圆点避免挤成珠串 */}
       {showDots && valid.map((d) => {
         const i = data.indexOf(d);
+        const isPb = i === pbIndex;
         return (
           <circle
             key={d.ym}
@@ -123,31 +151,36 @@ export default function GrowthLine({
             style={{ '--i': i } as CSSProperties}
             cx={x(i)}
             cy={y(d.hardestSend as number)}
-            r={4}
-            fill="var(--surface-paper)"
-            stroke={lineColor}
-            strokeWidth={2.5}
+            r={isPb ? 5 : 3.8}
+            fill={isPb ? 'var(--banana)' : 'var(--surface-1)'}
+            stroke={isPb ? 'var(--banana-ink)' : lineColor}
+            strokeWidth={2.2}
           />
         );
       })}
 
+      {/* 最高 PB 胶囊 */}
       {showPB && (
         <g className={styles.pb}>
           <rect
-            x={pbStickerX - 18}
-            y={pbY - 28}
-            width={36}
+            x={clampedPbX - 20}
+            y={Math.max(2, pbY - 27)}
+            width={40}
             height={18}
-            rx={4}
-            fill="var(--accent)"
-            stroke="var(--line-ink)"
-            strokeWidth={1.5}
+            rx={9}
+            fill="var(--banana)"
           />
           <text
-            x={pbStickerX}
-            y={pbY - 15}
+            x={clampedPbX}
+            y={Math.max(14, pbY - 15)}
             textAnchor="middle"
-            style={{ fontFamily: 'var(--f-display)', fontSize: 11, fill: 'var(--on-accent)', letterSpacing: '0.04em' }}
+            style={{
+              fontFamily: 'var(--f-display)',
+              fontSize: 10.5,
+              fontWeight: 800,
+              fill: 'var(--banana-ink)',
+              letterSpacing: '0.03em',
+            }}
           >
             PB
           </text>
@@ -162,7 +195,7 @@ export default function GrowthLine({
             x={x(i)}
             y={height - 9}
             textAnchor="middle"
-            style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fill: 'var(--text-2)' }}
+            style={{ fontFamily: 'var(--f-body)', fontSize: 10, fontWeight: 600, fill: 'var(--text-2)' }}
           >
             {labelOf(d.ym)}
           </text>

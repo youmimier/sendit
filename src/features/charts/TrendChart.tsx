@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useId, type CSSProperties } from 'react';
 import type { MonthBucket } from '@/lib/stats';
 import ChartEmpty from './ChartEmpty';
 import { rateRuns } from './trend';
@@ -13,27 +13,47 @@ export interface TrendChartProps {
 
 const W = 360;
 
+/** 圆顶竖柱 path */
+function roundedTopBar(x: number, y: number, w: number, h: number): string {
+  const rt = Math.min(w / 2, h / 2, 8);
+  const rb = Math.min(2.5, h / 2, w / 2);
+  const x2 = x + w;
+  const y2 = y + h;
+  return [
+    `M${x.toFixed(2)},${(y + rt).toFixed(2)}`,
+    `Q${x.toFixed(2)},${y.toFixed(2)} ${(x + rt).toFixed(2)},${y.toFixed(2)}`,
+    `L${(x2 - rt).toFixed(2)},${y.toFixed(2)}`,
+    `Q${x2.toFixed(2)},${y.toFixed(2)} ${x2.toFixed(2)},${(y + rt).toFixed(2)}`,
+    `L${x2.toFixed(2)},${(y2 - rb).toFixed(2)}`,
+    `Q${x2.toFixed(2)},${y2.toFixed(2)} ${(x2 - rb).toFixed(2)},${y2.toFixed(2)}`,
+    `L${(x + rb).toFixed(2)},${y2.toFixed(2)}`,
+    `Q${x.toFixed(2)},${y2.toFixed(2)} ${x.toFixed(2)},${(y2 - rb).toFixed(2)}`,
+    'Z',
+  ].join(' ');
+}
+
 /**
- * 月度趋势:柱 = 当月线路数,折线 = 完攀率(0–100%)。
- * 没去攀岩的月份折线断开,不画 0%(见 trend.ts 的 rateRuns)。
- * 纯展示组件,数据由参数传入。
+ * 月度趋势：圆顶香蕉金柱 = 当月线路数，森林绿折线 = 完攀率（0–100%）。
+ * 没去攀岩的月份折线断开，不画 0%（见 trend.ts 的 rateRuns）。
  */
 export default function TrendChart({
   data,
-  height = 200,
-  barColor = 'var(--surface-paper)',
-  lineColor = 'var(--accent)',
+  height = 192,
+  barColor,
+  lineColor = 'var(--send)',
 }: TrendChartProps) {
+  const uid = useId().replace(/:/g, '');
+
   if (data.length === 0 || data.every((d) => d.sessions === 0)) {
-    return <ChartEmpty label="还没有月度数据" hint="记几次攀岩,趋势就出来了" height={height} />;
+    return <ChartEmpty label="还没有月度数据" hint="记几次攀岩，趋势就出来了" height={height} />;
   }
 
-  const padX = 12;
+  const padX = 14;
   const top = 16;
   const bottom = 28;
   const plotH = height - top - bottom;
   const slot = (W - padX * 2) / data.length;
-  const barW = Math.max(5, Math.min(slot * 0.46, 20));
+  const barW = Math.max(8, Math.min(slot * 0.48, 20));
   const maxClimbs = Math.max(1, ...data.map((d) => d.climbs));
   // 月份标签按宽度稀释:最多 8 个;跨年时带年份
   const labelEvery = Math.max(1, Math.ceil(data.length / 8));
@@ -43,6 +63,8 @@ export default function TrendChart({
   const rateY = (rate: number) => top + (1 - Math.max(0, Math.min(1, rate))) * plotH;
   const cx = (i: number) => padX + slot * i + slot / 2;
   const runs = rateRuns(data);
+  const gradId = `trend-bar-${uid}`;
+  const fillBar = barColor ?? `url(#${gradId})`;
 
   return (
     <svg
@@ -52,36 +74,54 @@ export default function TrendChart({
       aria-label="月度趋势:每月线路数与完攀率"
       className={styles.root}
     >
-      {/* 网格:0 / 50 / 100% 完攀率 */}
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFE138" />
+          <stop offset="100%" stopColor="#FFC800" />
+        </linearGradient>
+      </defs>
+
+      {/* 极轻水平参考线：0 / 50 / 100% */}
       {[0, 0.5, 1].map((r) => (
-        <line
-          key={r}
-          x1={padX} x2={W - padX}
-          y1={rateY(r)} y2={rateY(r)}
-          stroke="var(--line)"
-          strokeWidth={1}
-          strokeDasharray={r === 0 ? '0' : '3 5'}
-        />
+        <g key={r}>
+          <line
+            x1={padX}
+            x2={W - padX}
+            y1={rateY(r)}
+            y2={rateY(r)}
+            stroke={r === 0 ? 'var(--line-strong)' : 'var(--grid-line)'}
+            strokeWidth={1}
+            strokeDasharray={r === 0 ? undefined : '3 4'}
+          />
+          {r > 0 && (
+            <text
+              x={W - padX}
+              y={rateY(r) - 4}
+              textAnchor="end"
+              style={{ fontFamily: 'var(--f-mono)', fontSize: 8.5, fill: 'var(--text-3)' }}
+            >
+              {Math.round(r * 100)}%
+            </text>
+          )}
+        </g>
       ))}
 
-      {/* 次数柱 */}
+      {/* 圆顶线路数柱 */}
       {data.map((d, i) => {
-        const h = d.climbs === 0 ? 2 : Math.max(3, (d.climbs / maxClimbs) * plotH);
+        const h = d.climbs === 0 ? 4 : Math.max(8, (d.climbs / maxClimbs) * plotH);
+        const y = height - bottom - h;
         return (
-          <rect
+          <path
             key={d.ym}
             className={styles.bar}
             style={{ '--i': i } as CSSProperties}
-            x={cx(i) - barW / 2}
-            y={height - bottom - h}
-            width={barW}
-            height={h}
-            fill={d.climbs === 0 ? 'var(--line)' : barColor}
+            d={roundedTopBar(cx(i) - barW / 2, y, barW, h)}
+            fill={d.climbs === 0 ? 'var(--surface-2)' : fillBar}
           />
         );
       })}
 
-      {/* 完攀率折线:空月断线;黑描边打底,压过荧光柱时也能看清 */}
+      {/* 完攀率折线：白底柔边打底，压过香蕉金柱依然清爽 */}
       {runs.map((run, ri) => {
         if (run.length < 2) return null;
         const d = `M${run.map((p) => `${cx(p.index).toFixed(2)},${rateY(p.rate).toFixed(2)}`).join('L')}`;
@@ -92,7 +132,7 @@ export default function TrendChart({
               pathLength={1}
               className={styles.line}
               fill="none"
-              stroke="var(--surface-0)"
+              stroke="var(--surface-1)"
               strokeWidth={5.5}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -103,7 +143,7 @@ export default function TrendChart({
               className={styles.line}
               fill="none"
               stroke={lineColor}
-              strokeWidth={2.5}
+              strokeWidth={2.6}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -118,10 +158,10 @@ export default function TrendChart({
             style={{ '--i': p.index } as CSSProperties}
             cx={cx(p.index)}
             cy={rateY(p.rate)}
-            r={3}
-            fill={lineColor}
-            stroke="var(--surface-0)"
-            strokeWidth={1.5}
+            r={3.6}
+            fill="var(--surface-1)"
+            stroke={lineColor}
+            strokeWidth={2.2}
           />
         )),
       )}
@@ -135,7 +175,7 @@ export default function TrendChart({
             x={cx(i)}
             y={height - 9}
             textAnchor="middle"
-            style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fill: 'var(--text-2)' }}
+            style={{ fontFamily: 'var(--f-body)', fontSize: 10, fontWeight: 600, fill: 'var(--text-2)' }}
           >
             {labelOf(d.ym)}
           </text>

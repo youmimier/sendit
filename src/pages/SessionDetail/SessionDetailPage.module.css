@@ -1,17 +1,18 @@
-/* V5 场次详情（纯语义 token，日常页克制） */
+/* 香蕉攀岩 BANANA CLIMB · 场次详情（阳光总结英雄卡 + 强化视频画廊 + 一键海报） */
 
 .page {
   max-width: 520px;
   margin: 0 auto;
-  padding: calc(var(--safe-t) + 8px) var(--page-pad) 40px;
+  padding: calc(var(--safe-t) + 10px) var(--page-pad) calc(var(--nav-h) + 28px);
 }
 
 .topBar {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 0 10px;
+  padding: 4px 0 12px;
 }
+
 .iconBtn {
   width: 44px;
   height: 44px;
@@ -20,113 +21,367 @@
   background: var(--surface-1);
   color: var(--text-1);
   border: 1px solid var(--line);
-  border-radius: var(--r-card);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-card);
   flex: 0 0 auto;
-  transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  transition: transform var(--dur-press) var(--ease-spring), background var(--dur-fast);
 }
-.iconBtn:active { background: var(--surface-2); transform: scale(0.96); }
-.danger { color: var(--danger); border-color: var(--danger); }
+
+.iconBtn:active {
+  background: var(--surface-2);
+  transform: scale(0.93);
+}
+
+.danger {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: rgba(255, 59, 48, 0.18);
+}
+
 .topLabel {
   flex: 1;
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.2em;
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   color: var(--text-2);
+  padding-left: 4px;
 }
-.topActions { display: flex; gap: 8px; }
 
-.head {
-  padding: 12px 0 18px;
-  border-bottom: 1px solid var(--line);
+.topActions {
+  display: flex;
+  gap: 8px;
 }
-.dateRow { display: flex; align-items: flex-end; gap: 12px; }
+
+/* 香蕉攀岩阳光总结英雄卡 */
+.heroCard {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: banana-enter 340ms var(--ease-apple) both;
+}
+
+.heroBrandRow {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brandPill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.brandCn {
+  font-family: var(--f-display);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--banana-ink);
+}
+
+.brandEn {
+  font-family: var(--f-display);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--banana-ink-2);
+}
+
+.heroHeader {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.heroLeft {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.heroMascotWrap {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 82px;
+  height: 82px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  pointer-events: none;
+}
+
+.heroMascot {
+  display: block;
+}
+
+.dateRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
 .bigDate {
   font-family: var(--f-display);
-  font-weight: 400;
-  font-size: clamp(44px, 14vw, 56px);
-  line-height: 0.9;
-  color: var(--accent);
-  letter-spacing: 0.01em;
+  font-weight: 800;
+  font-size: clamp(36px, 10vw, 44px);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--banana-ink);
   font-variant-numeric: tabular-nums;
 }
+
 .dateMeta {
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
-  line-height: 1.65;
-  color: var(--text-2);
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--banana-ink-2);
   padding-bottom: 2px;
 }
-.gym {
-  margin: 14px 0 4px;
-  font-family: var(--f-cn-display);
-  font-weight: 400;
-  font-size: var(--fs-page);
-  line-height: 1.1;
-  color: var(--text-1);
-}
-.note {
-  margin: 4px 0 8px;
-  font-size: var(--fs-body);
-  line-height: 1.5;
-  color: var(--text-2);
-}
+
 .liveTag,
 .doneTag {
-  display: inline-block;
-  margin-top: 6px;
+  flex: 0 0 auto;
+  font-family: var(--f-body);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: var(--r-pill);
+}
+
+.liveTag {
+  background: #ffffff;
+  color: #c44108;
+  box-shadow: 0 2px 8px rgba(27, 25, 23, 0.10);
+}
+
+.doneTag {
+  background: rgba(255, 255, 255, 0.62);
+  color: var(--banana-ink);
+}
+
+.heroIdentity {
+  position: relative;
+  z-index: 2;
+}
+
+.gym {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--banana-ink);
+  word-break: break-word;
+}
+
+.note {
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--banana-ink-2);
+}
+
+.heroMetrics {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 12px 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.heroMetric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.heroMetricVal {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--banana-ink);
+}
+
+.heroMetricLbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--banana-ink-2);
+}
+
+.stats {
+  margin: 14px 0 10px;
+}
+
+.gradeBarWrap {
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 14px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.gradeBarHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.gradeBarSummary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.gradeBar {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.gradeSeg {
+  min-width: 6px;
+  height: 100%;
+  border-radius: var(--r-pill);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0 12px;
+}
+
+.actionBtn {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 强化视频画廊白卡容器 */
+.videoGallery {
+  margin: 6px 0 4px;
+  padding: 14px 14px 10px;
+  border-radius: 22px;
+  background: var(--surface-1);
+  border: 1px solid rgba(240, 185, 0, 0.28);
+  box-shadow: var(--shadow-card);
+}
+
+.videoGalleryBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.videoGalleryTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--banana-soft);
+  color: var(--banana-ink-2);
   font-family: var(--f-mono);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  padding: 3px 9px;
-  border-radius: var(--r-pill);
-  border: 1px solid currentColor;
+  letter-spacing: 0.08em;
 }
-.liveTag { color: var(--flash); }
-.doneTag { color: var(--text-2); }
 
-.stats { margin: 16px 0 12px; }
-.gradeBar {
-  display: flex;
-  gap: 2px;
-  height: 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-pill);
-  overflow: hidden;
-  background: var(--surface-sunken);
-}
-.gradeSeg { min-width: 4px; height: 100%; }
-.gradeSegDark { box-shadow: inset 0 0 0 1px var(--accent); }
-
-.actions { display: flex; gap: 10px; margin: 16px 0 8px; }
-.actionBtn { flex: 1; min-width: 0; }
-
-.listHead { margin: 20px 0 10px; }
-.list { display: block; }
-
-/* 弹层表单（V5 Sheet surface="dark"） */
-.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-.fieldLabel {
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
-  font-weight: 700;
-  letter-spacing: 0.06em;
+.videoGalleryCount {
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 600;
   color: var(--text-2);
 }
+
+.videoGallery > section {
+  margin: 0;
+}
+
+.listHead {
+  margin: 20px 0 10px;
+}
+
+.list {
+  display: block;
+}
+
+/* 弹层表单（Apple 浅色 Sheet） */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.fieldLabel {
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+  padding-left: 2px;
+}
+
 .input {
   height: 46px;
   width: 100%;
-  padding: 0 12px;
-  color-scheme: dark;
-  background: var(--surface-sunken);
+  padding: 0 14px;
+  color-scheme: light;
+  background: var(--surface-0);
   color: var(--text-1);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  border-radius: 14px;
   font-family: var(--f-body);
-  font-size: var(--fs-body);
+  font-size: 15px;
+  transition: background var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast);
 }
-.input::placeholder { color: var(--text-2); }
-.input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+
+.input::placeholder { color: var(--text-3); }
+.input:focus {
+  outline: none;
+  background: var(--surface-1);
+  border-color: var(--banana-deep);
+  box-shadow: 0 0 0 3px var(--banana-tint);
+}
 
 /* 未找到 */
 .notFound {

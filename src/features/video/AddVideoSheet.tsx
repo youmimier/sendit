@@ -44,7 +44,6 @@ export default function AddVideoSheet({
   const fileRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
 
-  // 只在「打开」这一刻取默认值；打开期间 store 变化不重置用户已选的表单
   useEffect(() => {
     if (!open) return;
     const st = useStore.getState();
@@ -69,7 +68,7 @@ export default function AddVideoSheet({
 
   const pick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0] ?? null;
-    e.target.value = ''; // 允许连续选同一个文件
+    e.target.value = '';
     setFile(f);
     setLargeOk(false);
     setError(null);
@@ -108,15 +107,16 @@ export default function AddVideoSheet({
     <Sheet
       open={open}
       onClose={() => !busy && onClose()}
+      surface="paper"
+      className={s.appleSheet}
+      title="添加攀岩视频"
+      subtitle="只存在这台手机上，不上传也不进备份"
       dismissible={!busy}
-      surface="dark"
-      title="加一段攀岩视频"
-      subtitle="视频只存在这台手机上，备份 JSON 不含视频文件。"
       footer={footer}
     >
       {sessions.length === 0 ? (
         <div className={s.noSession}>
-          <p>还没有攀岩记录，视频要挂在某一次上。</p>
+          <p>还没有攀岩记录，视频需要关联在某一次攀岩场次上。</p>
           <Button variant="primary" full onClick={() => { onClose(); navigate('/log'); }}>
             先去记录一次
           </Button>

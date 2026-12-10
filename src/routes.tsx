@@ -7,9 +7,6 @@ import LogPage from '@/pages/Log';
 import HistoryPage from '@/pages/History';
 import SessionDetailPage from '@/pages/SessionDetail';
 import StatsPage from '@/pages/Stats';
-import ReportPage from '@/pages/Report';
-import CalendarPage from '@/pages/Calendar';
-import VideosPage from '@/pages/Videos';
 import NotFoundPage, { RouteErrorPage } from '@/pages/NotFound';
 
 // W1 设计系统验收页(不进底部导航)。懒加载成独立 chunk,不影响首屏包体积。
@@ -18,9 +15,13 @@ const DevUiPage = lazy(() => import('@/ui/dev/UiShowcase'));
 const MePage = lazy(() => import('@/pages/Me'));
 // 设置页从首页齿轮进入,同样不进首屏。
 const SettingsPage = lazy(() => import('@/pages/Settings'));
-// 徽章/分析是二级页,图表与图标较重,拆成独立 chunk;首屏四页保持同步。
+// 徽章/分析/攀岩搭子是二级页,图表与图标较重,拆成独立 chunk;首屏四页保持同步。
 const BadgesPage = lazy(() => import('@/pages/Badges'));
 const InsightsPage = lazy(() => import('@/pages/Insights'));
+const ReportPage = lazy(() => import('@/pages/Report'));
+const CalendarPage = lazy(() => import('@/pages/Calendar'));
+const VideosPage = lazy(() => import('@/pages/Videos'));
+const CommunityPage = lazy(() => import('@/pages/Community'));
 
 export const router = createBrowserRouter([
   {
@@ -32,12 +33,13 @@ export const router = createBrowserRouter([
       { path: '/history', element: <HistoryPage /> },
       { path: '/log', element: <LogPage /> },
       { path: '/stats', element: <StatsPage /> },
+      { path: '/community', element: <Suspense fallback={null}><CommunityPage /></Suspense> },
       { path: '/badges', element: <Suspense fallback={null}><BadgesPage /></Suspense> },
       { path: '/me', element: <Suspense fallback={null}><MePage /></Suspense> },
       { path: '/session/:id', element: <SessionDetailPage /> },
-      { path: '/report/:ym', element: <ReportPage /> },
-      { path: '/calendar', element: <CalendarPage /> },
-      { path: '/videos', element: <VideosPage /> },
+      { path: '/report/:ym', element: <Suspense fallback={null}><ReportPage /></Suspense> },
+      { path: '/calendar', element: <Suspense fallback={null}><CalendarPage /></Suspense> },
+      { path: '/videos', element: <Suspense fallback={null}><VideosPage /></Suspense> },
       { path: '/insights', element: <Suspense fallback={null}><InsightsPage /></Suspense> },
       { path: '/settings', element: <Suspense fallback={null}><SettingsPage /></Suspense> },
       { path: '/dev/ui', element: <Suspense fallback={null}><DevUiPage /></Suspense> },

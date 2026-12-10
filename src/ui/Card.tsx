@@ -1,60 +1,62 @@
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 import { cx } from './cx';
-import Tape from './Tape';
 
-export type CardVariant = 'raised' | 'paper';
-export type CardTone = 'paper' | 'black' | 'neon' | 'orange' | 'blue';
+export type CardVariant = 'base' | 'raised' | 'paper' | 'banana' | 'glass' | 'accent' | 'dark';
+export type CardTone = 'dark' | 'paper' | 'neon' | 'orange' | 'blue' | 'ink';
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
-  children: ReactNode;
   variant?: CardVariant;
+  /** 兼容旧调用，映射到新 variant */
   tone?: CardTone;
-  tape?: boolean | 'tl' | 'tr' | 'bl' | 'br';
-  rotate?: number;
-  pad?: 'none' | 'sm' | 'md';
-  onClick?: () => void;
+  pad?: 'none' | 'sm' | 'md' | 'lg';
+  clickable?: boolean;
+  children?: ReactNode;
 }
 
-const tapePos = {
-  tl: { top: -12, left: 18, angle: -7 },
-  tr: { top: -12, right: 14, angle: 8 },
-  bl: { bottom: -12, left: 18, angle: 6 },
-  br: { bottom: -12, right: 14, angle: -8 },
-} as const;
+function resolveVariant(variant?: CardVariant, tone?: CardTone): CardVariant {
+  if (variant) return variant;
+  if (tone === 'paper') return 'paper';
+  if (tone === 'neon' || tone === 'orange') return 'banana';
+  if (tone === 'dark' || tone === 'ink') return 'dark';
+  return 'raised';
+}
 
 export default function Card({
-  children, variant, tone = 'paper', tape, rotate = 0, pad = 'md', className, style, onClick, onKeyDown, ...rest
+  variant,
+  tone,
+  pad = 'md',
+  clickable,
+  className,
+  onClick,
+  onKeyDown,
+  children,
+  ...rest
 }: CardProps) {
-  const tapeAt = tape === true ? 'tl' : tape;
-  const clickable = typeof onClick === 'function';
-  const vars = rotate ? ({ '--card-rot': `${rotate}deg`, ...style } as CSSProperties) : style;
+  const v = resolveVariant(variant, tone);
+  const isClickable = Boolean(clickable || onClick);
   return (
     <div
       className={cx('si-card', className)}
-      data-v={variant}
-      data-legacy={variant ? undefined : 'true'}
-      data-tone={variant ? undefined : tone}
+      data-v={v}
       data-pad={pad}
-      data-click={clickable ? 'true' : undefined}
-      style={vars}
+      data-click={isClickable ? 'true' : undefined}
       onClick={onClick}
-      role={clickable ? 'button' : undefined}
-      tabIndex={clickable ? 0 : undefined}
+      role={isClickable ? (rest.role ?? 'button') : rest.role}
+      tabIndex={isClickable ? (rest.tabIndex ?? 0) : rest.tabIndex}
       onKeyDown={
-        clickable
+        isClickable
           ? (e) => {
               onKeyDown?.(e);
               if (e.defaultPrevented) return;
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                onClick?.();
+                onClick?.(e as unknown as ReactMouseEvent<HTMLDivElement>);
               }
             }
           : onKeyDown
       }
       {...rest}
     >
-      {tapeAt && <Tape angle={tapePos[tapeAt].angle} width={86} style={tapePos[tapeAt]} />}
       {children}
     </div>
   );

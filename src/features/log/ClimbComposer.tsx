@@ -5,6 +5,7 @@ import Button from '@/ui/Button';
 import Sheet from '@/ui/Sheet';
 import SegmentedResult from '@/ui/SegmentedResult';
 import Stepper from '@/ui/Stepper';
+import { haptic } from '@/ui/haptic';
 import {
   attemptsBounds,
   chooseGrade,
@@ -17,7 +18,7 @@ import {
 } from './logic';
 import { RoutePicker } from '@/features/routes';
 import { useStore } from '@/store';
-import { DotsIcon, GradeChips, HoldColorPicker } from './ui';
+import { APPLE_SHEET_CLASS, DotsIcon, GradeChips, HoldColorPicker } from './ui';
 import s from './ClimbComposer.module.css';
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
@@ -31,8 +32,8 @@ export interface ClimbComposerProps {
 }
 
 /**
- * 底部固定录入面板（V5 紧凑三行）：
- * 行 1 难度横滑 → 行 2 结果三选一 → 行 3 次数步进器 + 记上去 + 更多。
+ * 底部毛玻璃录入面板（Apple iOS 18 紧凑三行）：
+ * 行 1 难度药丸横滑 → 行 2 结果三选一 → 行 3 次数步进器 + 记上去 + 更多。
  * 主路径最多 3 击；不变量由 logic.ts 保证：FLASH 恒 1 次，完攀恒 ≥2 次。
  */
 export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComposerProps) {
@@ -64,7 +65,7 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
     const payload = toNewClimb(draft);
     if (!payload) {
       submitLock.release();
-      flashNotice('先选个结果:完攀 / FLASH / 未完成');
+      flashNotice('先选个结果：完攀 / FLASH / 未完成');
       return;
     }
     let created: Climb | null = null;
@@ -83,7 +84,7 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
     submitPulse.current = window.setTimeout(() => setSubmitted(false), 320);
   };
 
-  /** 选线路:顺手带上难度 / 颜色 / 名字,少点几下;再点一次取消挂载 */
+  /** 选线路：顺手带上难度 / 颜色 / 名字；再点一次取消挂载 */
   const pickRoute = (routeId: string | null) => {
     if (!routeId) {
       setDraft((d) => ({ ...d, routeId: undefined }));
@@ -110,13 +111,16 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
   return (
     <section className={s.panel} aria-label="记录一条线路">
       <div className={s.topRow}>
-        <span className={s.panelLabel}>记一条</span>
+        <span className={s.panelLabel}>
+          <span className={s.panelDot} aria-hidden="true" />
+          记一条
+        </span>
         <span className={cx(s.panelHint, notice && s.notice)} aria-live="polite">
           {hint}
         </span>
       </div>
 
-      {/* 行 1：难度横滑 */}
+      {/* 行 1：难度药丸横滑 */}
       <GradeChips value={draft.grade} onChange={(g) => setDraft((d) => chooseGrade(d, g))} />
 
       {/* 行 2：结果三选一（保留 [role=group][aria-label="结果"]） */}
@@ -129,7 +133,7 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
       {moreOpen ? (
         <div className={s.moreFields}>
           <label className={s.field}>
-            <span className={s.fieldLabel}>线路名 / 编号(可选)</span>
+            <span className={s.fieldLabel}>线路名 / 编号（可选）</span>
             <input
               className={s.input}
               value={draft.name}
@@ -139,10 +143,17 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
             />
           </label>
           <div className={s.field}>
-            <span className={s.fieldLabel}>挂到哪条线(可选,来自「换线日历」)</span>
-            <button type="button" className={s.routeBtn} onClick={() => setRouteOpen(true)}>
+            <span className={s.fieldLabel}>挂到哪条线（可选，来自「换线日历」）</span>
+            <button
+              type="button"
+              className={s.routeBtn}
+              onClick={() => {
+                haptic('light');
+                setRouteOpen(true);
+              }}
+            >
               <span className={s.routeBtnText}>
-                {draft.routeId ? `已挂:${routes.find((x) => x.id === draft.routeId)?.label ?? '这条线'}` : '选一条线路 ›'}
+                {draft.routeId ? `已挂：${routes.find((x) => x.id === draft.routeId)?.label ?? '这条线'}` : '选一条线路 ›'}
               </span>
               {draft.routeId ? (
                 <span
@@ -150,8 +161,18 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
                   tabIndex={0}
                   className={s.routeClear}
                   aria-label="取消挂线路"
-                  onClick={(e) => { e.stopPropagation(); pickRoute(null); }}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); pickRoute(null); } }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    haptic('light');
+                    pickRoute(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      pickRoute(null);
+                    }
+                  }}
                 >
                   ×
                 </span>
@@ -160,23 +181,26 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
           </div>
           <HoldColorPicker value={draft.holdColor} onChange={(c) => setDraft((d) => ({ ...d, holdColor: c }))} />
           <label className={s.field}>
-            <span className={s.fieldLabel}>备注(可选)</span>
+            <span className={s.fieldLabel}>备注（可选）</span>
             <input
               className={s.input}
               value={draft.note}
               maxLength={80}
-              placeholder="一句话,比如 起步那步卡了半小时"
+              placeholder="一句话，比如 起步那步卡了半小时"
               onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))}
             />
           </label>
         </div>
       ) : null}
 
-      {/* 行 3：次数步进器 + 记上去 + 更多 */}
+      {/* 行 3：紧凑步进器 + 大香蕉金「记上去」+ 圆润「更多」 */}
       <div className={s.actionRow}>
         <Stepper
           value={attempts}
-          onChange={(next) => setDraft((d) => ({ ...d, attempts: normalizeAttempts(d.result, next) }))}
+          onChange={(next) => {
+            haptic('light');
+            setDraft((d) => ({ ...d, attempts: normalizeAttempts(d.result, next) }));
+          }}
           min={bounds.min}
           max={bounds.max}
           label=""
@@ -187,8 +211,7 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
         <Button
           variant={ready ? 'primary' : 'secondary'}
           size="lg"
-          shadow={ready ? 'black' : 'none'}
-          className={cx(s.submitBtn, submitted && s.submitPulse)}
+          className={cx(s.submitBtn, ready && s.submitReady, submitted && s.submitPulse)}
           aria-disabled={!ready}
           aria-label="记上去"
           onClick={submit}
@@ -200,7 +223,10 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
           className={cx(s.moreBtn, moreOpen && s.moreBtnOn)}
           aria-expanded={moreOpen}
           aria-label={moreOpen ? '收起更多选项' : '更多选项:线路名、岩点颜色、备注'}
-          onClick={() => setMoreOpen((v) => !v)}
+          onClick={() => {
+            haptic('light');
+            setMoreOpen((v) => !v);
+          }}
         >
           <DotsIcon size={20} />
         </button>
@@ -208,7 +234,8 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
 
       <Sheet
         open={routeOpen}
-        surface="dark"
+        surface="paper"
+        className={APPLE_SHEET_CLASS}
         title="挂到哪条线"
         subtitle={gym ? `${gym} · 墙上现有的线` : '墙上现有的线'}
         onClose={() => setRouteOpen(false)}

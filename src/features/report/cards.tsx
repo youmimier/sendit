@@ -1,10 +1,18 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { MonthStats } from '@/lib/stats';
+import type { BananaRankResult } from '@/lib/bananaRank';
 import type { Grade, Session } from '@/types';
 import { gradeLabel } from '@/lib/grades';
 import { monthEn, splitYM } from '@/lib/date';
 import { evaluate } from '@/lib/achievements';
-import { HoldIcon, type HoldShape } from '@/ui';
+import {
+  BabyBanana,
+  BananaClimbLogo,
+  BigBananaMark,
+  BigBananaSpark,
+  ClimberBanana,
+  WarriorBanana,
+} from '@/ui';
 import BadgeIcon from '@/features/badges/BadgeIcon';
 import { GradeColumns, MonthHeat, useCountUp } from './parts';
 import type { MonthTitle } from './title';
@@ -17,6 +25,7 @@ export interface ReportView {
   ym: string;
   st: MonthStats;
   title: MonthTitle;
+  rank: BananaRankResult;
   dayCounts: Record<string, number>;
   sessions: Session[];
   /** 当前停留的卡片是否就是这张(用于数字滚动动画) */
@@ -26,33 +35,21 @@ export interface ReportView {
 
 /* ---------- 共用小件 ---------- */
 
-function CardHead({ kicker, title, dark }: { kicker: string; title: string; dark?: boolean }) {
+function CardHead({ kicker, title, surface = 'light' }: { kicker: string; title: string; surface?: 'light' | 'gold' | 'dark' }) {
   return (
-    <header className={cx(s.head, dark && s.headDark)}>
+    <header className={cx(s.head, s[`head_${surface}`])}>
       <span className={s.kicker}>{kicker}</span>
       <h2 className={s.headTitle}>{title}</h2>
     </header>
   );
 }
 
-function BigNumber({ value, unit, active }: { value: number; unit: string; active: boolean }) {
+function BigKpi({ value, unit, active }: { value: number; unit: string; active: boolean }) {
   const n = useCountUp(value, active);
   return (
-    <div className={s.big}>
-      <span className={s.bigNum}>{n}</span>
-      <span className={s.bigUnit}>{unit}</span>
-    </div>
-  );
-}
-
-function Row({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className={s.row}>
-      <span className={s.rowLabel}>{label}</span>
-      <span className={s.rowValue}>
-        {value}
-        {sub && <em className={s.rowSub}>{sub}</em>}
-      </span>
+    <div className={s.kpiTile}>
+      <span className={s.kpiNum}>{n}</span>
+      <span className={s.kpiUnit}>{unit}</span>
     </div>
   );
 }
@@ -62,94 +59,162 @@ const md = (date: string) => {
   return `${Number(m)}/${Number(d)}`;
 };
 
-/* ---------- 1 封面 ---------- */
+function formatCoverDelta(delta: MonthStats['delta']): string {
+  if (!delta) return '首份月度成长档案 · 进化起点';
+  const cSign = delta.climbs >= 0 ? '+' : '';
+  const rPct = Math.round(delta.sendRate * 100);
+  const rSign = rPct >= 0 ? '+' : '';
+  return `环比 ${cSign}${delta.climbs} 条 · 完攀率 ${rSign}${rPct}%`;
+}
+
+/* ---------- 1 封面：香蕉攀岩月度报告英雄卡 ---------- */
 
 function CoverCard({ view }: { view: ReportView }) {
-  const { ym, st } = view;
-  const { year } = splitYM(ym);
-  const holds: { shape: HoldShape; c: string; st: CSSProperties }[] = [
-    { shape: 'round', c: 'var(--accent)', st: { top: '18%', right: '-4%', width: '38%', transform: 'rotate(14deg)' } },
-    { shape: 'hive', c: 'var(--flash)', st: { top: '54%', left: '-6%', width: '34%', transform: 'rotate(-18deg)' } },
-    { shape: 'sloper', c: 'var(--data)', st: { bottom: '4%', right: '8%', width: '26%', transform: 'rotate(24deg)' } },
-    { shape: 'jug', c: 'var(--surface-paper)', st: { top: '34%', left: '8%', width: '16%', transform: 'rotate(-8deg)' } },
-  ];
+  const { ym, st, rank } = view;
+  const { year, month } = splitYM(ym);
+  const hardest = st.hardestSend !== null ? gradeLabel(st.hardestSend) : '—';
+  const momSummary = formatCoverDelta(st.delta);
+
   return (
     <div className={cx(s.card, s.cover)}>
-      <div className={s.collage} aria-hidden="true">
-        {holds.map((h, i) => (
-          <span key={i} className={s.holdWrap} style={h.st}>
-            <HoldIcon shape={h.shape} color={h.c} size={200} />
-          </span>
-        ))}
-      </div>
+      <div className={s.coverSheen} aria-hidden="true" />
+
       <div className={s.coverTop}>
-        <span className={s.coverBrand}>SEND IT. 岩记</span>
-        <span className={s.coverYear}>{year}</span>
+        <div className={s.coverLogoWrap}>
+          <BananaClimbLogo size="sm" />
+        </div>
+        <span className={s.coverYear}>
+          {year}.{String(month).padStart(2, '0')}
+        </span>
       </div>
-      <div className={s.coverWords}>
-        <span className={s.coverWord}>{monthEn(ym)}</span>
-        <span className={s.coverWordOutline}>WRAPPED</span>
+
+      <div className={s.coverStage}>
+        <div className={s.coverMascotHalo} aria-hidden="true" />
+        <ClimberBanana size={132} floating className={s.coverMascot} />
+        <span
+          className={s.coverRankBadge}
+          style={{ background: rank.tier.softBg, borderColor: rank.tier.accent }}
+        >
+          <span className={s.coverRankDot} style={{ background: rank.tier.accent }} aria-hidden="true" />
+          <span className={s.coverRankText}>
+            {rank.tier.title} · Lv.{rank.tier.level}
+          </span>
+        </span>
       </div>
-      <p className={s.coverCn}>你的 {splitYM(ym).month} 月战绩</p>
-      <div className={s.coverMeta}>
-        <span>{st.climbs} 条线路</span>
-        <span className={s.coverMetaDot} aria-hidden="true">·</span>
-        <span>{st.sessions} 次进馆</span>
+
+      <div className={s.coverTitleBlock}>
+        <h1 className={s.coverTitle}>香蕉攀岩月度报告</h1>
+        <p className={s.coverSub}>
+          {year} 年 {month} 月 · {monthEn(ym)} WRAPPED
+        </p>
       </div>
-      <p className={s.coverHint}>左右滑动 / 点按继续 ›</p>
+
+      <div className={s.coverDataCard}>
+        <div className={s.coverMetrics}>
+          <div className={s.coverMetric}>
+            <b>{st.climbs}</b>
+            <span>线路数</span>
+          </div>
+          <div className={cx(s.coverMetric, s.coverMetricGold)}>
+            <b>{hardest}</b>
+            <span>最高难度</span>
+          </div>
+          <div className={cx(s.coverMetric, s.coverMetricFlash)}>
+            <b>{st.flashes}</b>
+            <span>FLASH</span>
+          </div>
+          <div className={cx(s.coverMetric, s.coverMetricSend)}>
+            <b>{pct(st.sendRate)}</b>
+            <span>完攀率</span>
+          </div>
+        </div>
+        <div className={s.coverMomRow}>
+          <span className={s.coverMomTag}>
+            <BigBananaSpark size={10} />
+            成长变化
+          </span>
+          <span className={s.coverMomText}>{momSummary}</span>
+        </div>
+      </div>
+
+      <p className={s.coverHint}>左滑或点按右侧继续 ›</p>
     </div>
   );
 }
 
-/* ---------- 2 出勤 ---------- */
+/* ---------- 2 出勤：纯净浮起白卡 ---------- */
 
 function DaysCard({ view }: { view: ReportView }) {
   const { st, ym, dayCounts, active } = view;
   return (
-    <div className={cx(s.card, s.orange)}>
-      <CardHead kicker="02 / 出勤" title="墙上有你的日子" dark />
+    <div className={cx(s.card, s.whiteCard)}>
+      <CardHead kicker="02 · 出勤" title="墙上有你的日子" surface="light" />
       <div className={s.pair}>
-        <BigNumber value={st.sessions} unit="次进馆" active={active} />
-        <BigNumber value={st.activeDays} unit="天在墙上" active={active} />
+        <BigKpi value={st.sessions} unit="次进馆" active={active} />
+        <BigKpi value={st.activeDays} unit="天在墙上" active={active} />
       </div>
-      <MonthHeat ym={ym} counts={dayCounts} accent="neon" />
+      <div className={s.heatCard}>
+        <MonthHeat ym={ym} counts={dayCounts} accent="banana" />
+      </div>
       <p className={s.caption}>
         {st.activeDays >= 8
-          ? '岩馆的空气都快被你吸完了。'
+          ? '岩馆的空气都快被你吸完了，保持这份热爱。'
           : st.activeDays >= 4
-            ? '节奏刚刚好,别断。'
-            : '来得少,但每次都很用力。'}
+            ? '节奏刚刚好，手指一直在状态里。'
+            : '来得不多，但每一次上墙都很用力。'}
       </p>
     </div>
   );
 }
 
-/* ---------- 3 线路总量 ---------- */
+/* ---------- 3 线路总量：深邃黑金高光卡 ---------- */
 
 function VolumeCard({ view }: { view: ReportView }) {
   const { st, active } = view;
   const climbs = useCountUp(st.climbs, active);
+  const ratePct = Math.round(st.sendRate * 100);
   return (
-    <div className={cx(s.card, s.blue)}>
-      <CardHead kicker="03 / 线路" title="你摸过的线" />
-      <div className={s.bgWord} aria-hidden="true">
-        CLIMB
+    <div className={cx(s.card, s.darkCard)}>
+      <div className={s.darkAura} aria-hidden="true" />
+      <CardHead kicker="03 · 线路" title="你摸过的线" surface="dark" />
+
+      <div className={s.volHero}>
+        <div className={s.volNumRow}>
+          <span className={s.volNum}>{climbs}</span>
+          <span className={s.volUnit}>条</span>
+        </div>
+        <span className={s.volSub}>TOTAL CLIMBS THIS MONTH</span>
       </div>
-      <div className={s.hero}>
-        <span className={s.heroNum}>{climbs}</span>
-        <span className={s.heroUnit}>条</span>
+
+      <div className={s.rateCard}>
+        <div className={s.rateTop}>
+          <span className={s.rateLabel}>本月完攀率</span>
+          <span className={s.rateVal}>{ratePct}%</span>
+        </div>
+        <div className={s.rateTrack} aria-hidden="true">
+          <div className={s.rateFill} style={{ width: `${Math.max(4, Math.min(100, ratePct))}%` }} />
+        </div>
+        <div className={s.volSplit}>
+          <span>
+            <b>{st.sends}</b> 完攀
+          </span>
+          <span>
+            <b>{st.flashes}</b> 一把过
+          </span>
+          <span>
+            <b>{st.attempts}</b> 次尝试
+          </span>
+        </div>
       </div>
-      <div className={s.markerRow}>
-        <span className={s.rateText}>完攀率 {pct(st.sendRate)}</span>
-      </div>
-      <p className={s.caption}>
-        {st.sends} 条被你收掉{st.flashes > 0 ? `,其中 ${st.flashes} 条一把过` : ''}。尝试了 {st.attempts} 次。
+
+      <p className={s.captionDark}>
+        {st.sends} 条被你稳稳收掉{st.flashes > 0 ? `，其中 ${st.flashes} 条直接一把 FLASH` : ''}。
       </p>
     </div>
   );
 }
 
-/* ---------- 4 难度分布 ---------- */
+/* ---------- 4 难度分布：纯净浮起白卡 ---------- */
 
 function GradeCard({ view }: { view: ReportView }) {
   const { st } = view;
@@ -158,22 +223,22 @@ function GradeCard({ view }: { view: ReportView }) {
     { grade: null, total: 0 },
   );
   return (
-    <div className={cx(s.card, s.paper)}>
-      <CardHead kicker="04 / 难度" title="你都爬了什么" dark />
+    <div className={cx(s.card, s.whiteCard)}>
+      <CardHead kicker="04 · 难度" title="你都爬了什么" surface="light" />
       {main.grade !== null ? (
         <>
           <div className={s.gradeWrap}>
             <GradeColumns dist={st.gradeDist} highlight={main.grade} />
           </div>
-          <p className={s.mainline}>
-            你的主战场是<span className={s.mainGrade}><b>{gradeLabel(main.grade)}</b></span>
-          </p>
+          <div className={s.mainPill}>
+            <span>你的主战场是</span>
+            <b className={s.mainGrade}>{gradeLabel(main.grade)}</b>
+            <span className={s.mainCount}>{main.total} 条</span>
+          </div>
         </>
       ) : (
         <div className={s.gradeEmpty}>
-          <span className={s.gradeEmptyArt} aria-hidden="true">
-            <HoldIcon shape="round" color="var(--grid-line)" size={132} />
-          </span>
+          <BabyBanana size={88} />
           <p className={s.gradeEmptyText}>
             这个月一条都没记。
             <br />
@@ -185,14 +250,14 @@ function GradeCard({ view }: { view: ReportView }) {
   );
 }
 
-/* ---------- 5 高光时刻 ---------- */
+/* ---------- 5 高光时刻：阳光香蕉金卡 ---------- */
 
-function TicketTag({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function MomentTile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className={s.ticketTag}>
-      <span className={s.ticketLabel}>{label}</span>
-      <span className={s.ticketValue}>{value}</span>
-      {sub && <span className={s.ticketSub}>{sub}</span>}
+    <div className={s.momentTile}>
+      <span className={s.momentLabel}>{label}</span>
+      <span className={s.momentValue}>{value}</span>
+      {sub && <span className={s.momentSub}>{sub}</span>}
     </div>
   );
 }
@@ -200,127 +265,140 @@ function TicketTag({ label, value, sub }: { label: string; value: string; sub?: 
 function HighlightCard({ view }: { view: ReportView }) {
   const { st } = view;
   return (
-    <div className={cx(s.card, s.dark, s.hl)}>
-      <CardHead kicker="05 / 高光" title="值得记一辈子的" />
+    <div className={cx(s.card, s.goldCard)}>
+      <div className={s.goldWatermark} aria-hidden="true">
+        <BigBananaMark size={150} subtle />
+      </div>
+      <CardHead kicker="05 · 高光" title="值得记住的时刻" surface="gold" />
+
       <div className={s.hlHero}>
-        {st.hardestSend !== null ? (
-          <span className={s.hlNum}>{gradeLabel(st.hardestSend)}</span>
-        ) : (
-          <span className={s.hlNone}>NO SEND</span>
-        )}
+        <div className={s.hlBadge}>
+          {st.hardestSend !== null ? (
+            <span className={s.hlNum}>{gradeLabel(st.hardestSend)}</span>
+          ) : (
+            <span className={s.hlNone}>NO SEND</span>
+          )}
+        </div>
         <span className={s.hlCap}>最难完攀 · 本月天花板</span>
       </div>
-      <div className={s.tickets}>
-        <TicketTag
+
+      <div className={s.moments}>
+        <MomentTile
           label="最佳单日"
           value={st.bestDay ? `${st.bestDay.climbs} 条` : '—'}
-          sub={st.bestDay ? md(st.bestDay.date) : '本月没有'}
+          sub={st.bestDay ? md(st.bestDay.date) : '本月暂无'}
         />
-        <TicketTag
-          label="FLASH"
+        <MomentTile
+          label="一把过 FLASH"
           value={`${st.flashes} 次`}
-          sub={st.flashes > 0 ? '第一把就收' : '下个月见'}
+          sub={st.flashes > 0 ? '干脆利落' : '下月拿下'}
         />
-        <TicketTag
-          label="钉子户"
+        <MomentTile
+          label="死磕钉子户"
           value={st.grindiest ? gradeLabel(st.grindiest.grade) : '—'}
-          sub={st.grindiest ? `${st.grindiest.attempts} 次才完攀` : '本月没有'}
+          sub={st.grindiest ? `${st.grindiest.attempts} 次完攀` : '本月暂无'}
         />
       </div>
     </div>
   );
 }
 
-/* ---------- 6 成长对比 ---------- */
+/* ---------- 6 成长对比：纯净浮起白卡 ---------- */
 
-function ArrowIcon({ down }: { down: boolean }) {
+function TrendIcon({ up }: { up: boolean }) {
   return (
-    <svg viewBox="0 0 100 100" className={cx(s.arrowSvg, down && s.arrowDown)} aria-hidden="true">
-      <path
-        d="M50 6 90 52H68v40H32V52H10Z"
-        fill="var(--line-ink)"
-        stroke="var(--surface-white)"
-        strokeWidth="5"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <span className={cx(s.trendBadge, up ? s.trendUp : s.trendDown)} aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+        <path
+          d={up ? 'M6 16L17 7M10 7h7v7' : 'M6 8l11 9M17 10v7h-7'}
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
   );
 }
 
 function GrowthCard({ view }: { view: ReportView }) {
   const { st } = view;
   const d = st.delta;
-  const up = (d?.climbs ?? 0) >= 0;
-  const rateUp = (d?.sendRate ?? 0) >= 0;
-  const big = d ? `${d.climbs >= 0 ? '+' : ''}${d.climbs}` : '';
+  const up = d ? d.climbs >= 0 : true;
+  const rateDelta = d ? Math.round(d.sendRate * 100) : 0;
+  const rateUp = rateDelta >= 0;
+
   return (
-    <div className={cx(s.card, up && rateUp ? s.neon : s.orange, s.growth)}>
-      <CardHead kicker="06 / 对比" title="跟上个月比" dark />
+    <div className={cx(s.card, s.whiteCard)}>
+      <CardHead kicker="06 · 成长" title="比上个月" surface="light" />
       {d ? (
         <>
           <div className={s.growthHero}>
-            <span className={cx(s.growthNum, big.length > 3 && s.growthNumSm)}>{big}</span>
-            <span className={s.growthUnit}>条线路</span>
-            <ArrowIcon down={!up} />
-          </div>
-          <div className={s.growthChips}>
-            <span className={s.growthChip}>
-              完攀率 {d.sendRate >= 0 ? '+' : ''}
-              {Math.round(d.sendRate * 100)}%
+            <span className={cx(s.growthNum, up ? s.growthUp : s.growthDown)}>
+              {d.climbs > 0 ? `+${d.climbs}` : `${d.climbs}`}
             </span>
-            <span className={s.growthChip}>
-              进馆 {d.sessions >= 0 ? '+' : ''}
-              {d.sessions} 次
+            <span className={s.growthUnit}>条</span>
+            <TrendIcon up={up} />
+          </div>
+
+          <div className={s.growthPills}>
+            <span className={s.growthPill}>
+              完攀率 <b>{rateDelta > 0 ? `+${rateDelta}%` : `${rateDelta}%`}</b>
+            </span>
+            <span className={s.growthPill}>
+              进馆 <b>{d.sessions > 0 ? `+${d.sessions}` : d.sessions} 次</b>
             </span>
           </div>
+
           {st.prev && (
             <div className={s.growthBars} aria-hidden="true">
               <div className={s.growthBarCol}>
                 <span className={s.growthBarNum}>{st.prev.climbs}</span>
                 <span
                   className={cx(s.growthBar, s.growthBarPrev)}
-                  style={{ height: 16 + 124 * (st.prev.climbs / Math.max(1, st.prev.climbs, st.climbs)) }}
+                  style={{ height: 22 + 116 * (st.prev.climbs / Math.max(1, st.prev.climbs, st.climbs)) }}
                 />
                 <span className={s.growthBarLabel}>上月</span>
               </div>
               <div className={s.growthBarCol}>
-                <span className={s.growthBarNum}>{st.climbs}</span>
+                <span className={cx(s.growthBarNum, s.growthBarNumCur)}>{st.climbs}</span>
                 <span
-                  className={s.growthBar}
-                  style={{ height: 16 + 124 * (st.climbs / Math.max(1, st.prev.climbs, st.climbs)) }}
+                  className={cx(s.growthBar, s.growthBarCur)}
+                  style={{ height: 22 + 116 * (st.climbs / Math.max(1, st.prev.climbs, st.climbs)) }}
                 />
                 <span className={s.growthBarLabel}>本月</span>
               </div>
             </div>
           )}
-          <p className={s.growthCopy}>
+
+          <p className={s.caption}>
             {up && rateUp
-              ? '手感烫得能点烟。上个月的你在下面给你递粉。'
+              ? '手感滚烫，量质齐飞。上个月的你在下面给你递粉。'
               : up
-                ? '量上去了,质先别急。多爬一条就是多一条经验。'
+                ? '量已经先上去了，多摸一条就是多一条肌肉记忆。'
                 : rateUp
-                  ? '爬得少了,但每条都更准。这叫效率。'
-                  : '低气压的一个月。别复盘了,先去把手指热开。'}
+                  ? '爬得更精了，每条线都更准，这叫效率。'
+                  : '蓄力的一个月，手指热开后下个月直接起飞。'}
           </p>
         </>
       ) : (
-        <>
+        <div className={s.growthFirst}>
           <div className={s.growthHero}>
             <span className={s.growthNum}>01</span>
             <span className={s.growthUnit}>第一份战报</span>
-            <ArrowIcon down={false} />
+            <TrendIcon up />
           </div>
-          <p className={s.growthCopy}>没有上月数据 —— 下个月就有借口吹了。</p>
-        </>
+          <p className={s.caption}>这是你的起点，下个月开始就能看见自己的跃升轨迹。</p>
+        </div>
       )}
     </div>
   );
 }
 
-/* ---------- 7 称号 + 新徽章 + CTA ---------- */
+/* ---------- 7 称号 + 新徽章 + 海报 CTA：深邃黑金终章卡 ---------- */
 
 function TitleCard({ view }: { view: ReportView }) {
-  const { st, title, ym, sessions, onPoster } = view;
+  const { st, title, rank, ym, sessions, onPoster } = view;
   const all = evaluate(sessions);
   const newBadges = all.filter((b) => b.unlocked && b.unlockedOn && b.unlockedOn.startsWith(ym)).slice(0, 3);
   const nextBadge = all
@@ -328,22 +406,31 @@ function TitleCard({ view }: { view: ReportView }) {
     .sort((a, b) => b.progress / b.def.target - a.progress / a.def.target)[0];
 
   return (
-    <div className={cx(s.card, s.ink)}>
-      <CardHead kicker="07 / 你" title="本月称号" />
+    <div className={cx(s.card, s.darkCard, s.finale)}>
+      <div className={s.darkAura} aria-hidden="true" />
+      <div className={s.finaleMascot} aria-hidden="true">
+        <WarriorBanana size={92} />
+      </div>
+
+      <CardHead kicker="07 · 称号" title="你的本月注脚" surface="dark" />
+
       <div className={s.titleBlock}>
-        <span className={s.titleEn}>{title.en}</span>
+        <span className={s.titleEn}>
+          <BigBananaSpark size={12} />
+          {rank.tier.title} · Lv.{rank.tier.level} · {title.en}
+        </span>
         <h3 className={s.titleName}>{title.name}</h3>
         <p className={s.titleDesc}>{title.desc}</p>
       </div>
 
-      <div className={cx(s.badgeBox, newBadges.length === 0 && s.badgeBoxEmpty)}>
+      <div className={s.badgeBox}>
         <span className={s.badgeHead}>本月新徽章</span>
         {newBadges.length > 0 ? (
           <ul className={s.badgeList}>
             {newBadges.map((b) => (
               <li key={b.def.id} className={s.badgeChip}>
                 <span className={s.badgeIcon}>
-                  <BadgeIcon icon={b.def.icon} size={42} />
+                  <BadgeIcon icon={b.def.icon} size={26} />
                 </span>
                 <span className={s.badgeName}>{b.def.name}</span>
               </li>
@@ -352,25 +439,14 @@ function TitleCard({ view }: { view: ReportView }) {
         ) : (
           <div className={s.badgeEmptyRow}>
             <span className={s.badgeGhost} aria-hidden="true">
-              <BadgeIcon icon="first" size={38} />
+              <BadgeIcon icon="first" size={24} />
             </span>
             <span className={s.badgeGhost} aria-hidden="true">
-              <BadgeIcon icon="bolt" size={38} />
+              <BadgeIcon icon="bolt" size={24} />
             </span>
-            <span className={s.badgeGhost} aria-hidden="true">
-              <BadgeIcon icon="ten" size={38} />
-            </span>
-            <p className={s.badgeEmpty}>还没解锁新的。下次一定,真的。</p>
+            <p className={s.badgeEmpty}>还没解锁新的，下一条线就能撞见。</p>
           </div>
         )}
-      </div>
-
-      <div className={s.titleStats}>
-        <span>{st.climbs} 条</span>
-        <span>·</span>
-        <span>完攀 {pct(st.sendRate)}</span>
-        <span>·</span>
-        <span>{st.sessions} 次</span>
       </div>
 
       {nextBadge && (
@@ -379,7 +455,7 @@ function TitleCard({ view }: { view: ReportView }) {
           <span className={s.nextBadgeBar}>
             <span
               className={s.nextBadgeFill}
-              style={{ width: `${Math.min(100, Math.max(4, (nextBadge.progress / nextBadge.def.target) * 100))}%` }}
+              style={{ width: `${Math.min(100, Math.max(6, (nextBadge.progress / nextBadge.def.target) * 100))}%` }}
             />
           </span>
           <span className={s.nextBadgeNum}>
@@ -388,15 +464,15 @@ function TitleCard({ view }: { view: ReportView }) {
         </div>
       )}
 
-      <div className={s.endMark} aria-hidden="true">
-        SEND IT.
+      <div className={s.ctaWrap}>
+        <button type="button" className={s.cta} onClick={onPoster}>
+          <span>生成香蕉攀岩海报</span>
+          <span aria-hidden="true">↗</span>
+        </button>
+        <p className={s.ctaHint}>
+          {st.climbs} 条 · 完攀 {pct(st.sendRate)} · 1080×1920 高清 PNG
+        </p>
       </div>
-
-      <button type="button" className={s.cta} onClick={onPoster}>
-        生成海报
-        <span aria-hidden="true">↗</span>
-      </button>
-      <p className={s.ctaHint}>1080×1920 · 3 套模板 · 可直接发朋友圈</p>
     </div>
   );
 }

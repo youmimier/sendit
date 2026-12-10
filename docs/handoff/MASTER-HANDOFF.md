@@ -9,6 +9,7 @@
 4. 查 **R3-D**(见 §2)有没有推出 `fix/badge-overlay`,有就验收。
 
 ## 1. 当前线上状态
+- **2026-12-10 发布 V6 香蕉攀岩 × Apple Craft + V5.1 数据可信**：主控 `568394c8`（继承 `8f09cf68`）合入 `feat/v6-banana-apple`、V5.1 数据可信（默认合并导入/备份 v3/墓碑/持久存储）、`fix/feel-stale`、`fix/w3-polish`、`fix/w3-lib`（难度脏数据兜底 + 长历史图表稀释 + 不变量测试）与 `docs/banana-climbing`（36 家官方公开门店快照）。独立复验：22 文件 **486 用例全绿**，主包 **452.36 kB**（gzip 144.63，0 warning），375×812 全站 **14 条路由 0 溢出 / 0 `<44px` / 0 控制台报错**，记录流/撤销/收工三出口/合并导入防丢/岩馆归一/子路径构建全 PASS。
 - **2026-12-08 03:2x 发布**:`origin/main` = `a12be56`(R4 岩馆名归一),线上 bundle `assets/index-Dcjp7aU7.js`,主包 471.93 kB。线上实测:`/log` chips 按归一去重、`/insights` 分组正常、0 横向溢出;`visual-verify.py` 全 PASS。
 - **2026-12-08 03:0x 发布**:`origin/main` = `ec24999`(包体拆层:`/badges` `/insights` 懒加载),线上 bundle `assets/index-Dd6XYFmc.js`,主包 **470.93 kB**(gzip 152.85),无 chunk warning。线上实测:`/badges` `/insights` 直达正常、`/me` 跳转正常、`/data` 中文兜底、0 横向溢出;`visual-verify.py` 全 PASS。子路径 404 是 Pages 的 `404.html` 回退设计,不是 bug。
 - **2026-12-08 02:45 发布**:`origin/main` = `6483873`(首页 44px 触摸目标 + 徽章英文名 `FLASH ×3` + V4 判据重定),线上 bundle `assets/index-PIMQObyw.js`。线上实测:首页无 <44px 交互元素、徽章无 ellipsis、`/data` 中文兜底、V4 正常。**`visual-verify.py` 在 `v2-dev` 上全 PASS**(荧光 10 条 + 字号 + 徽章档位色 + 触摸)。
@@ -81,7 +82,7 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 
 ## 5. 窗口名册(名字即地址,`SendMessage({to: name})`)
 
-> **主控 = 会话 `8f09cf68-c6a0-4eac-a06c-7c8604634b63`(2026-12-10 01:24 用户指定,以本节为准)。** 主控归属变更时,当场改这一行;下一个接手的人只看这里,不用靠跨会话消息互相确认。`sendit-de` 交回主控,回到执行窗口(只推自己分支,合并/发布/派活归新主控);`sendit-21` 执行/复验。
+> **主控 = 会话 `568394c8-09b5-4c14-9934-fd9ad5d435bf`（2026-12-10 14:23 用户指定继承 `8f09cf68-c6a0-4eac-a06c-7c8604634b63` 全部职责与使命，以本节为准）。** 主控归属变更时,当场改这一行;下一个接手的人只看这里,不用靠跨会话消息互相确认。`sendit-de` / `sendit-21` 为执行与复验窗口（只推自己分支,合并/发布/派活归主控）。
 >
 > **主干保护**:`.git/hooks/pre-push` 只允许从 `/home/h-youmimier/code/sendit` 推 `main` / `v2-dev`(或临时 `SENDIT_ALLOW_MAIN_PUSH=1`)。**别删钩子**,它是唯一挡住两个会话同时推主干的东西;要改放行名单先告诉主控,改完同步 `docs/tools/git-hooks/pre-push` 副本。
 

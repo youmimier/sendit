@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { BadgeState } from '@/lib/achievements';
 import { useLockBodyScroll } from '@/ui/useLockBodyScroll';
+import { BigBananaSpark, WarriorBanana, haptic } from '@/ui';
 import BadgeIcon from './BadgeIcon';
 import { badgeUnlockView } from './unlock';
 import styles from './BadgeUnlock.module.css';
@@ -17,7 +18,7 @@ export interface BadgeUnlockProps {
   autoHideMs?: number;
 }
 
-/** 解锁动效:贴纸砸落。单徽章与「一次解锁多个」共用同一层。 */
+/** 香蕉战士登场解锁仪式：戴头带披风的 WarriorBanana 贴纸白边圆章 + 旋转阳光射线。单/多徽章合并单层。 */
 export default function BadgeUnlock({ state, states, onClose, autoHideMs = 2800 }: BadgeUnlockProps) {
   const list = states && states.length > 0 ? states : state ? [state] : [];
   // 父组件每秒都会重渲染(计时器),onClose 每次都是新函数;
@@ -41,6 +42,7 @@ export default function BadgeUnlock({ state, states, onClose, autoHideMs = 2800 
 
   useEffect(() => {
     if (!open) return;
+    haptic('success');
     const lastFocus = document.activeElement;
     const timer = window.setTimeout(() => btnRef.current?.focus(), 20);
     const onKey = (e: KeyboardEvent) => {
@@ -78,38 +80,69 @@ export default function BadgeUnlock({ state, states, onClose, autoHideMs = 2800 
       onClick={onClose}
     >
       <div className={`${styles.card} ${styles[tier]}`} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.stage} aria-hidden="true">
+          <div className={styles.raysWrap}>
+            <div className={styles.rays} />
+          </div>
+          <div className={styles.aura} />
+          <span className={styles.sparkLeft}>
+            <BigBananaSpark size={18} />
+          </span>
+          <span className={styles.sparkRight}>
+            <BigBananaSpark size={14} />
+          </span>
+
+          <div className={`${styles.medallion} ${styles[`med_${tier}`]}`}>
+            <div className={styles.stickerRim}>
+              <div className={styles.medallionFace}>
+                <WarriorBanana size={112} className={styles.warriorHero} />
+              </div>
+            </div>
+            <span className={`${styles.badgePin} ${styles[`mini_${tier}`]}`}>
+              {view.multiple ? (
+                <span className={styles.pinCount}>+{list.length}</span>
+              ) : (
+                <BadgeIcon icon={list[0].def.icon} size={18} />
+              )}
+            </span>
+          </div>
+        </div>
+
         <span className={styles.kicker}>{view.kicker}</span>
+        <h2 className={styles.name}>{view.title}</h2>
+        <span className={styles.en}>{view.english}</span>
+
+        <p className={styles.stickerBanner}>
+          <BigBananaSpark size={12} className={styles.bannerSpark} />
+          <span>新贴纸收入香蕉成就馆！</span>
+        </p>
 
         {view.multiple ? (
           <>
-            <span className={styles.icons}>
+            <div className={styles.icons} aria-hidden="true">
               {list.slice(0, 3).map((b) => (
-                <span key={b.def.id} className={`${styles.miniIcon} ${styles[b.def.tier]}`}>
-                  <BadgeIcon icon={b.def.icon} size={30} />
+                <span key={b.def.id} className={`${styles.miniIcon} ${styles[`mini_${b.def.tier}`]}`}>
+                  <BadgeIcon icon={b.def.icon} size={22} />
                 </span>
               ))}
               {extraIcons.length > 0 && <span className={styles.moreIcons}>+{extraIcons.length}</span>}
-            </span>
-            <span className={styles.name}>{view.title}</span>
-            <span className={styles.en}>{view.english}</span>
+            </div>
             <ul className={styles.list}>
               {list.map((b) => (
                 <li key={b.def.id} className={styles.item}>
-                  <span className={styles.itemName}>{b.def.name}</span>
-                  <span className={styles.itemEn}>{b.def.en}</span>
+                  <span className={`${styles.itemDot} ${styles[`mini_${b.def.tier}`]}`} aria-hidden="true">
+                    <BadgeIcon icon={b.def.icon} size={16} />
+                  </span>
+                  <span className={styles.itemBody}>
+                    <span className={styles.itemName}>{b.def.name}</span>
+                    <span className={styles.itemEn}>{b.def.en}</span>
+                  </span>
                 </li>
               ))}
             </ul>
           </>
         ) : (
-          <>
-            <span className={styles.icon}>
-              <BadgeIcon icon={list[0].def.icon} size={76} />
-            </span>
-            <span className={styles.name}>{view.title}</span>
-            <span className={styles.en}>{view.english}</span>
-            <p className={styles.desc}>{list[0].def.desc}</p>
-          </>
+          <p className={styles.desc}>{list[0].def.desc}</p>
         )}
 
         {onClose && (

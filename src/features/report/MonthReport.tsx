@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, typ
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
+import { computeBananaRank } from '@/lib/bananaRank';
 import { currentYM, monthCn, splitYM } from '@/lib/date';
-import { HoldIcon, Marquee, Scribble, Sticker } from '@/ui';
+import { BabyBanana, BigBananaSpark, haptic } from '@/ui';
 import { PosterSheet, posterDataFromMonth } from '@/features/poster';
 import { monthStats } from '@/lib/stats';
 import { monthTitle } from './title';
@@ -19,8 +20,8 @@ export interface MonthReportProps {
 }
 
 /**
- * 月度战报:7 张竖版故事卡,左右点按 / 滑动切换。
- * 全屏 fixed 覆盖 AppShell 的底部导航(路由外壳由 W1 维护,这里不改它)。
+ * 香蕉攀岩月度报告：7 张圆角故事卡左右点按/滑动切换。
+ * 全屏 fixed 覆盖 AppShell 的底部导航(portal 到 body)。
  */
 export function MonthReport({ ymParam }: MonthReportProps) {
   const sessions = useStore((st) => st.sessions);
@@ -38,8 +39,8 @@ export function MonthReport({ ymParam }: MonthReportProps) {
 
   const st = useMemo(() => monthStats(sessions, ym), [sessions, ym]);
   const title = useMemo(() => monthTitle(st), [st]);
+  const rank = useMemo(() => computeBananaRank(sessions), [sessions]);
 
-  // 日历用真实记录;stats 给出的活跃日做兜底(开发期 mock 与真实数据可能不一致)
   const dayCounts = useMemo(() => {
     const map: Record<string, number> = {};
     sessions.forEach((ses) => {
@@ -62,7 +63,7 @@ export function MonthReport({ ymParam }: MonthReportProps) {
     setIndex(0);
   }, [ym]);
 
-  // 全屏战报期间锁住背后的页面滚动(portal 到 body,脱离 AppShell 的 z-index 上下文)
+  // 全屏战报期间锁住背后的页面滚动
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -73,7 +74,11 @@ export function MonthReport({ ymParam }: MonthReportProps) {
 
   const go = useCallback(
     (d: number) => {
-      setIndex((i) => Math.min(cardCount - 1, Math.max(0, i + d)));
+      setIndex((i) => {
+        const next = Math.min(cardCount - 1, Math.max(0, i + d));
+        if (next !== i) haptic('light');
+        return next;
+      });
     },
     [cardCount],
   );
@@ -85,7 +90,10 @@ export function MonthReport({ ymParam }: MonthReportProps) {
 
   const switchMonth = useCallback(
     (target: string | null) => {
-      if (target) navigate(`/report/${target}`, { replace: true });
+      if (target) {
+        haptic('light');
+        navigate(`/report/${target}`, { replace: true });
+      }
     },
     [navigate],
   );
@@ -101,14 +109,17 @@ export function MonthReport({ ymParam }: MonthReportProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [go, back, posterOpen]);
 
-  const openPoster = useCallback(() => setPosterOpen(true), []);
+  const openPoster = useCallback(() => {
+    haptic('medium');
+    setPosterOpen(true);
+  }, []);
 
   const view: ReportView = useMemo(
-    () => ({ ym, st, title, dayCounts, sessions, active: false, onPoster: openPoster }),
-    [ym, st, title, dayCounts, sessions, openPoster],
+    () => ({ ym, st, title, rank, dayCounts, sessions, active: false, onPoster: openPoster }),
+    [ym, st, title, rank, dayCounts, sessions, openPoster],
   );
   const cards = useMemo(() => buildCards(view, index), [view, index]);
-  const posterData = useMemo(() => posterDataFromMonth(st, title), [st, title]);
+  const posterData = useMemo(() => posterDataFromMonth(st, title, rank), [st, title, rank]);
 
   const older = months.find((m) => m < ym) ?? null;
   const newer = [...months].reverse().find((m) => m > ym) ?? null;
@@ -139,10 +150,12 @@ export function MonthReport({ ymParam }: MonthReportProps) {
   };
 
   const content = (
-    <div className={s.root} role="region" aria-label="月度战报">
+    <div className={s.root} role="region" aria-label="香蕉攀岩月度报告">
       <div className={s.bar}>
         <button type="button" className={s.iconBtn} onClick={back} aria-label="返回">
-          ←
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+            <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
 
         <div className={s.monthSwitch}>
@@ -171,7 +184,8 @@ export function MonthReport({ ymParam }: MonthReportProps) {
 
         {hasMonth ? (
           <button type="button" className={s.posterBtn} onClick={openPoster}>
-            海报
+            <BigBananaSpark size={12} />
+            <span>海报</span>
           </button>
         ) : (
           <span className={s.barSpacer} />
@@ -188,7 +202,10 @@ export function MonthReport({ ymParam }: MonthReportProps) {
               aria-selected={i === index}
               aria-label={`第 ${i + 1} 张`}
               className={s.segBtn}
-              onClick={() => setIndex(i)}
+              onClick={() => {
+                haptic('light');
+                setIndex(i);
+              }}
             >
               <span className={`${s.seg} ${i < index ? s.segDone : ''} ${i === index ? s.segOn : ''}`} />
             </button>
@@ -208,29 +225,14 @@ export function MonthReport({ ymParam }: MonthReportProps) {
         </div>
       ) : (
         <div className={s.empty}>
-          <div className={s.emptyBody}>
-            <div className={s.emptyArt} aria-hidden="true">
-              <span className={s.emptyZeroWrap}>
-                <span className={s.emptyZero}>0</span>
-                <Scribble kind="circle" color="var(--flash)" weight={7} className={s.emptyZeroCircle} />
-              </span>
-              <span className={s.emptyHoldA}>
-                <HoldIcon shape="hive" color="var(--data)" size={64} />
-              </span>
-              <span className={s.emptyHoldB}>
-                <HoldIcon shape="sloper" color="var(--data)" size={44} />
-              </span>
-              <span className={s.emptySticker}>
-                <Sticker tone="paper" rotate={-7}>
-                  本月空手
-                </Sticker>
-              </span>
+          <div className={s.emptyCard}>
+            <div className={s.emptyEmblem} aria-hidden="true">
+              <BabyBanana size={110} floating />
             </div>
-
-            <span className={s.emptyKicker}>NO RECORDS · {ym}</span>
-            <h1 className={s.emptyTitle}>这个月墙上没有你</h1>
+            <span className={s.emptyKicker}>BANANA CLIMB · {ym}</span>
+            <h1 className={s.emptyTitle}>这个月墙上还没有你</h1>
             <p className={s.emptyText}>
-              岩点不会跑。去补录一次,或者等下个月把场子找回来 —— 反正墙一直在。
+              小香蕉还在岩壁底下等你热身呢。去记上一条新线，或者切换回有记录的月份看看高光时刻。
             </p>
             <div className={s.emptyActions}>
               <button type="button" className={s.emptyBtn} onClick={() => navigate('/log')}>
@@ -238,35 +240,23 @@ export function MonthReport({ ymParam }: MonthReportProps) {
               </button>
               {months[0] && months[0] !== ym ? (
                 <button type="button" className={s.emptyBtnGhost} onClick={() => switchMonth(months[0])}>
-                  看 {splitYM(months[0]).year} 年 {splitYM(months[0]).month} 月
+                  看 {monthCn(months[0])} 月报
                 </button>
-              ) : (
-                <button type="button" className={s.emptyBtnGhost} onClick={back}>
-                  返回
-                </button>
-              )}
+              ) : null}
             </div>
-          </div>
-
-          <div className={s.emptyTape}>
-            <Marquee tone="neon" rotate={-2} speed={18} items={['NO CLIMBS', 'SEND IT. 岩记', '下个月见']} />
           </div>
         </div>
       )}
 
-      {posterOpen && (
-        <PosterSheet
-          open={posterOpen}
-          onClose={() => setPosterOpen(false)}
-          data={posterData}
-          heading={`${monthCn(ym)}战报海报`}
-        />
-      )}
+      <PosterSheet
+        open={posterOpen}
+        onClose={() => setPosterOpen(false)}
+        data={posterData}
+        heading={`香蕉攀岩 · ${month} 月海报`}
+      />
     </div>
   );
 
-  // 必须 portal 到 body:AppShell 的 .main 有 z-index:1 的独立堆叠上下文,
-  // 留在里面再怎么调 z-index 也盖不过 BottomNav(500)。
   return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 }
 

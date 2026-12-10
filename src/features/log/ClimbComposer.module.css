@@ -1,11 +1,16 @@
-/* V5 底部录入面板（专注模式紧凑三行：难度横滑 → 结果三选一 → 次数步进器 + 记上去 + 更多） */
+/* Big Banana × Apple Craft · 悬浮白毛玻璃底部录入面板（紧凑三行，极致丝滑） */
 
 .panel {
-  background: var(--surface-1);
-  --hold-label: var(--text-2);
-  border-top: 1px solid var(--line-strong);
-  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
-  padding: 8px 12px calc(10px + var(--safe-b));
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-top: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 26px 26px 0 0;
+  box-shadow:
+    0 -10px 34px rgba(24, 24, 27, 0.08),
+    0 -2px 8px rgba(24, 24, 27, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  padding: 10px 14px calc(12px + var(--safe-b));
   touch-action: manipulation;
 }
 
@@ -15,150 +20,219 @@
   justify-content: space-between;
   gap: 8px;
   padding: 0 2px 4px;
-  min-height: 16px;
+  min-height: 18px;
 }
+
 .panelLabel {
-  font-family: var(--f-mono);
-  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--f-body);
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--accent);
-  text-transform: uppercase;
+  color: var(--text-1);
   flex: 0 0 auto;
 }
+
+.panelDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--banana-deep);
+  box-shadow: 0 0 0 3px var(--banana-soft);
+}
+
 .panelHint {
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 500;
   color: var(--text-2);
   text-align: right;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.notice { color: var(--flash); }
 
-/* 第二行：结果三选一紧凑高度（仍 ≥56px 易点） */
+.notice {
+  color: var(--flash);
+  font-weight: 700;
+}
+
+/* 第二行：丝滑 3 选一结果条 */
 .resultRow {
-  margin-top: 4px;
+  margin-top: 2px;
 }
+
 .resultRow :global(.si-res-opt) {
-  min-height: 58px;
-  padding: 6px 4px;
-  border-width: 2px;
-  border-radius: var(--r-card);
-}
-.resultRow :global(.si-res-ico) {
-  height: 18px;
-}
-.resultRow :global(.si-res-cn) {
-  font-size: 16px;
+  min-height: 52px;
+  padding: 5px 4px;
+  border-radius: 16px;
 }
 
 /* 更多选项展开区 */
 .moreFields {
   border-top: 1px solid var(--line);
-  margin-top: 8px;
-  padding-top: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  animation: unfold var(--dur-fast) var(--ease);
+  gap: 10px;
+  animation: unfold 220ms var(--ease-apple);
 }
-.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
 .fieldLabel {
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.06em;
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 600;
   color: var(--text-2);
 }
+
 .input {
   height: 44px;
   width: 100%;
-  padding: 0 10px;
-  color-scheme: dark;
-  background: var(--surface-sunken);
+  padding: 0 14px;
+  color-scheme: light;
+  background: var(--surface-2);
   color: var(--text-1);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  border-radius: 14px;
   font-family: var(--f-body);
-  font-size: var(--fs-body);
+  font-size: 15px;
+  transition: background var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast);
 }
-.input::placeholder { color: var(--text-2); }
-.input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
 
-/* 第三行：紧凑次数步进器 + 记上去 + 更多 */
+.input::placeholder { color: var(--text-3); }
+.input:focus {
+  outline: none;
+  background: var(--surface-1);
+  border-color: var(--banana-deep);
+  box-shadow: 0 0 0 3px var(--banana-tint);
+}
+
+/* 第三行：紧凑圆润步进器 + 大香蕉金渐变「记上去」+ 圆润「更多」 */
 .actionRow {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .stepper {
   flex: 0 0 auto;
-  gap: 0;
 }
+
 .stepper :global(.si-stp-row) {
-  grid-template-columns: 44px 36px 44px;
-  gap: 4px;
-}
-.stepper :global(.si-stp-btn) {
-  width: 44px;
-  height: 56px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-card);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-pill);
   background: var(--surface-2);
+  border: 1px solid rgba(24, 24, 27, 0.05);
+}
+
+.stepper :global(.si-stp-btn) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
   color: var(--text-1);
+  box-shadow: 0 1px 4px rgba(24, 24, 27, 0.08);
+  transition: transform var(--dur-press) var(--ease-spring), background var(--dur-fast);
+}
+
+.stepper :global(.si-stp-btn svg) {
+  width: 18px;
+  height: 18px;
+}
+
+.stepper :global(.si-stp-btn:active:not(:disabled)) {
+  transform: scale(0.9);
+  background: var(--surface-3);
+}
+
+.stepper :global(.si-stp-btn:disabled) {
+  opacity: 0.36;
   box-shadow: none;
 }
-.stepper :global(.si-stp-btn:active:not(:disabled)) {
-  transform: scale(0.95);
-  background: var(--surface-sunken);
-}
+
 .stepper :global(.si-stp-val) {
+  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0;
+  min-width: 32px;
+  padding: 0 2px;
 }
+
 .stepper :global(.si-stp-num) {
-  font-size: 26px;
-  line-height: 1;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  line-height: 1.05;
+  color: var(--text-1);
 }
+
 .stepper :global(.si-stp-unit) {
   font-size: 10px;
+  font-weight: 600;
   line-height: 1.1;
   color: var(--text-2);
-  opacity: 1;
 }
 
 .submitBtn {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 0 12px;
+  min-height: 52px;
+  padding: 0 14px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.submitReady {
+  box-shadow:
+    0 10px 26px rgba(245, 185, 0, 0.38),
+    0 2px 6px rgba(245, 165, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .moreBtn {
-  width: 44px;
-  min-height: 56px;
+  width: 48px;
+  height: 52px;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
   background: var(--surface-2);
   color: var(--text-1);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-card);
-  transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  border: 1px solid rgba(24, 24, 27, 0.05);
+  border-radius: var(--r-pill);
+  transition:
+    transform var(--dur-press) var(--ease-spring),
+    background var(--dur-fast) var(--ease-apple),
+    color var(--dur-fast) var(--ease-apple);
 }
-.moreBtn:active { transform: scale(0.95); }
+
+.moreBtn:active { transform: scale(0.92); }
+
 .moreBtnOn {
-  background: var(--surface-paper);
-  color: var(--text-on-paper-1);
-  border-color: var(--surface-paper);
+  background: var(--banana-soft);
+  color: var(--banana-ink);
+  border-color: rgba(240, 185, 0, 0.35);
 }
 
 @keyframes unfold {
-  from { opacity: 0; transform: translateY(-4px); }
+  from { opacity: 0; transform: translateY(-6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -168,37 +242,44 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 10px;
-  background: var(--surface-sunken);
+  padding: 0 14px;
+  background: var(--surface-2);
   color: var(--text-1);
   border: 1px dashed var(--line-strong);
-  border-radius: var(--r-sm);
+  border-radius: 14px;
   font-family: var(--f-body);
-  font-size: var(--fs-body);
+  font-size: 14px;
+  font-weight: 600;
   text-align: left;
+  transition: background var(--dur-fast);
 }
+
+.routeBtn:active { background: var(--surface-3); }
 .routeBtnText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .routeClear {
   flex: 0 0 auto;
   min-width: 44px;
   min-height: 44px;
-  margin-right: -10px;
+  margin-right: -12px;
   display: grid;
   place-items: center;
   font-family: var(--f-display);
-  font-size: 22px;
+  font-size: 20px;
   color: var(--danger);
 }
 
-/* 提交瞬间的一记反馈 */
+/* 提交瞬间的弹簧反馈 */
 .submitPulse {
-  animation: submit-pulse 320ms var(--ease) both;
+  animation: submit-pulse 320ms var(--ease-spring) both;
 }
+
 @keyframes submit-pulse {
-  0% { transform: translate(0, 0); }
-  35% { transform: translate(2px, 2px); filter: brightness(1.12); }
-  100% { transform: translate(0, 0); }
+  0% { transform: scale(1); }
+  40% { transform: scale(0.94); filter: brightness(1.06); }
+  100% { transform: scale(1); }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .submitPulse { animation: none; }
 }
