@@ -131,6 +131,8 @@
   gap: 16px;
   box-shadow: 0 18px 42px rgba(24, 24, 27, 0.12);
   overflow: hidden;
+  touch-action: pan-y;
+  animation: ios-card-rise 260ms var(--ease-apple) both;
 }
 
 .cardBanana {

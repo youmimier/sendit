@@ -67,8 +67,8 @@ const items: Item[] = [
   { to: '/', label: '首页', icon: HomeIcon, end: true },
   { to: '/history', label: '历史', icon: HistoryIcon, also: ['/calendar', '/session/'] },
   { to: '/log', label: '记录', icon: () => null },
-  { to: '/stats', label: '数据', icon: StatsIcon, also: ['/report/'] },
-  { to: '/me', label: '我的', icon: MeIcon, also: ['/badges', '/videos', '/insights', '/settings'] },
+  { to: '/stats', label: '数据', icon: StatsIcon, also: ['/report/', '/year/'] },
+  { to: '/me', label: '我的', icon: MeIcon, also: ['/badges', '/community', '/videos', '/insights', '/settings'] },
 ];
 
 /** Apple iOS 18 风格悬浮毛玻璃底栏 + 中央大香蕉雕塑金「＋」按钮。 */
