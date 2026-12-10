@@ -1,128 +1,393 @@
-/* 收工小结(高光时刻：纸白票根风 Sheet) */
+/* ==========================================================================
+   EndSummary · Apple Fitness 运动完成 × 大香蕉阳光金小结
+   ========================================================================== */
 
-.footBtn { flex: 1; }
 
-.hero { margin-bottom: 12px; }
+/* ---- 兜底约束 Sheet 面板宽度与圆角（防止被横向滚动展台撑宽） ---- */
+.sheet {
+  position: relative;
+  width: 100%;
+  max-width: min(520px, 100vw);
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 30px 30px 0 0;
+  background: var(--surface-1);
+  color: var(--text-1);
+  box-shadow: 0 -10px 44px rgba(24, 24, 27, 0.18);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.sheet :global(.si-sheet-ht) {
+  min-width: 0;
+  flex: 1;
+}
+
+.sheet :global(.si-sheet-sub) {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.sheet :global(.si-sheet-close) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.sheet :global(.si-sheet-body) {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px 18px 18px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sheet :global(.si-sheet-foot) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px calc(16px + var(--safe-b));
+  border-top: 1px solid var(--line);
+  background: var(--surface-1);
+  flex: none;
+}
+
+.footBtn {
+  flex: 1;
+}
+
+/* ---- 阳光香蕉金核心英雄卡 ---- */
+.heroCard {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 16px 14px;
+  border-radius: 24px;
+  background: linear-gradient(148deg, #fff6b8 0%, #ffe047 52%, #ffd000 100%);
+  color: var(--banana-ink);
+  box-shadow:
+    0 12px 28px rgba(240, 185, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+.heroWatermark {
+  position: absolute;
+  right: -18px;
+  top: -16px;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.heroHead {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.heroEmblem {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 6px 16px rgba(138, 96, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.heroMark {
+  filter: none;
+}
+
+.heroMeta {
+  min-width: 0;
+  flex: 1;
+}
+
 .kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-family: var(--f-mono);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.18em;
-  /* 纸白 Sheet 上的橙色小字：使用深橙档 ≥5.24:1 */
+  letter-spacing: 0.12em;
+  color: var(--text-on-paper-2);
+}
+
+.kickerSpark {
   color: var(--flash-on-paper);
 }
+
 .heroTitle {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 6px 0 0;
+  gap: 5px;
+  margin: 4px 0 0;
   font-family: var(--f-body);
   font-weight: 700;
-  font-size: 16px;
-  line-height: 1.1;
+  font-size: 15px;
+  line-height: 1.15;
   color: var(--text-on-paper-1);
 }
+
 .heroBig {
   font-family: var(--f-display);
-  font-weight: 400;
-  font-size: 42px;
-  line-height: 0.9;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-size: 32px;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
   color: var(--text-on-paper-1);
 }
-.heroUnit { font-family: var(--f-body); font-weight: 700; font-size: 16px; }
-.heroDot { font-family: var(--f-mono); font-size: 18px; color: var(--text-on-paper-2); }
-.heroFlash {
-  font-family: var(--f-mono);
-  font-weight: 700;
-  font-size: 14px;
-  letter-spacing: 0.04em;
-  /* 同 .kicker：纸白上的橙色小字 ≥5.24:1 */
-  color: var(--flash-on-paper);
-  margin-left: 2px;
-}
 
-.stats {
-  /* 纸白 Sheet 上的 NumberStat：标签走浅底档，橙色数字走深橙档 */
-  --stat-label: var(--text-on-paper-2);
-  --stat-orange: var(--flash-on-paper);
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  padding: 10px 0;
-  border-top: 3px dashed var(--line-paper-subtle);
-  border-bottom: 3px dashed var(--line-paper-subtle);
-}
-.stats > * { min-width: 0; }
-.hardest { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-.hardestLabel {
-  font-family: var(--f-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--text-on-paper-2);
-  white-space: nowrap;
-}
-.dash { font-family: var(--f-display); font-size: 30px; line-height: 0.86; color: var(--text-on-paper-1); }
-
-.detail {
-  margin: 10px 0 0;
-  font-family: var(--f-mono);
-  font-size: 11px;
-  color: var(--text-on-paper-2);
-  line-height: 1.6;
-}
-
-.quipWrap { margin: 14px 0 0; }
-.quip {
-  display: inline;
-  padding: 2px 6px;
-  background: var(--accent);
-  color: var(--on-accent);
+.heroUnit {
   font-family: var(--f-body);
   font-weight: 700;
-  font-size: 16px;
-  line-height: 1.6;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  font-size: 14px;
+  color: var(--text-on-paper-1);
 }
 
-.badgeBlock {
-  margin-top: 16px;
-  border-top: 2px dashed var(--line-paper-subtle);
-  padding-top: 10px;
-}
-.badgeLabel {
+.heroDot {
   font-family: var(--f-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-size: 16px;
   color: var(--text-on-paper-2);
-  text-transform: uppercase;
 }
-.badgeList {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
+
+.heroFlash {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.72);
+  font-family: var(--f-mono);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--flash-on-paper);
+}
+
+/* ---- 4 格核心数据毛玻璃瓷砖 ---- */
+.stats {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
 }
-.badge {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 6px 10px;
-  background: var(--surface-white);
-  color: var(--text-on-paper-1);
-  border: 3px solid var(--line-ink);
-  border-radius: var(--r-sm);
-  box-shadow: 2px 2px 0 var(--flash);
-  transform: rotate(-2deg);
-}
-.badge b { font-family: var(--f-cn-display); font-weight: 400; font-size: 15px; }
-.badge i { font-family: var(--f-mono); font-style: normal; font-size: 9px; letter-spacing: 0.06em; color: var(--text-on-paper-2); }
-.badgeEmpty { margin: 8px 0 0; font-size: 13px; color: var(--text-on-paper-2); line-height: 1.5; }
 
-.homeBtn { margin-top: 16px; }
+.statTile {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 2px 8px rgba(120, 86, 0, 0.08);
+}
+
+.statVal {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--text-1);
+}
+
+.statSend {
+  color: #0e8c4c;
+}
+
+.statFlash {
+  color: #c94100;
+}
+
+.dash {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--text-2);
+}
+
+.statLabel {
+  font-family: var(--f-body);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.detail {
+  position: relative;
+  z-index: 1;
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(27, 25, 23, 0.10);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-on-paper-2);
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* ---- 鼓励金句 ---- */
+.quipWrap {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--surface-0);
+  text-align: center;
+}
+
+.quip {
+  font-family: var(--f-body);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-1);
+}
+
+/* ---- 新解锁徽章横排光晕展台 ---- */
+.badgeBlock {
+  margin-top: 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.badgeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.badgeLabel {
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.badgeCount {
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--banana-soft);
+  color: var(--banana-ink-2);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.badgeList {
+  list-style: none;
+  margin: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 2px 2px 6px;
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.badgeList::-webkit-scrollbar {
+  display: none;
+}
+
+.badge {
+  position: relative;
+  flex: none;
+  min-width: 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffdf2 0%, #ffffff 100%);
+  border: 1px solid rgba(255, 200, 0, 0.34);
+  box-shadow:
+    0 6px 18px rgba(240, 185, 0, 0.14),
+    0 1px 3px rgba(24, 24, 27, 0.05);
+  text-align: center;
+}
+
+.badgeIco {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  margin-bottom: 2px;
+  box-shadow: 0 4px 10px rgba(240, 185, 0, 0.25);
+}
+
+.tier_common {
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+}
+
+.tier_rare {
+  background: linear-gradient(145deg, #3b9eff 0%, #007aff 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(0, 122, 255, 0.25);
+}
+
+.tier_epic {
+  background: linear-gradient(145deg, #ff8540 0%, #ff5a1f 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(255, 98, 31, 0.28);
+}
+
+.badge b {
+  font-family: var(--f-body);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--text-1);
+}
+
+.badge i {
+  font-family: var(--f-mono);
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: var(--text-2);
+}
+
+.badgeEmpty {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-0);
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.homeBtn {
+  margin-top: 14px;
+}

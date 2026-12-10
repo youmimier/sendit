@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { haptic } from '@/ui';
 import { Poster } from './Poster';
 import { POSTER_TEMPLATES, type PosterData, type PosterTemplateId } from './types';
 import { downloadDataUrl, renderPosterPng, shareOrDownload } from './exportImage';
@@ -37,11 +38,10 @@ export interface PosterSheetProps {
 }
 
 /**
- * 海报工作台:3 套模板预览 / 昵称编辑 / 保存 PNG / 分享。
- * 月度战报与单次 Session 详情页共用;W2 传 posterDataFromSession(session) 即可。
+ * 海报工作台：3 套大香蕉 × Apple Craft 模板预览 / 昵称编辑 / 1080×1920 高清 PNG 保存与分享。
  */
 export function PosterSheet({ open, onClose, data, heading = '生成海报' }: PosterSheetProps) {
-  const [template, setTemplate] = useState<PosterTemplateId>('sticker');
+  const [template, setTemplate] = useState<PosterTemplateId>('banana');
   const [nickname, setNickname] = useState(readNickname);
   const [busy, setBusy] = useState<'save' | 'share' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -57,13 +57,13 @@ export function PosterSheet({ open, onClose, data, heading = '生成海报' }: P
     toastTimer.current = window.setTimeout(() => setToast(null), 2600);
   }, []);
 
-  // 预览缩放:按舞台可用宽高取小值,保持 1080:1920
+  // 预览缩放：按舞台可用宽高取小值，保持 1080:1920
   useLayoutEffect(() => {
     if (!open) return;
     const el = stageRef.current;
     if (!el) return;
     const update = () => {
-      const s = Math.min(el.clientWidth / 1080, el.clientHeight / 1920);
+      const s = Math.min((el.clientWidth - 24) / 1080, (el.clientHeight - 20) / 1920);
       setScale(Math.max(0.05, s));
     };
     update();
@@ -72,7 +72,7 @@ export function PosterSheet({ open, onClose, data, heading = '生成海报' }: P
     return () => ro.disconnect();
   }, [open]);
 
-  // 打开时预加载字体(昵称文字也可能用中文字体)
+  // 打开时预加载字体
   useEffect(() => {
     if (!open) return;
     void loadPosterFonts(nickname);
@@ -114,10 +114,12 @@ export function PosterSheet({ open, onClose, data, heading = '生成海报' }: P
     setBusy('save');
     try {
       const url = await renderPosterPng(canvasRef.current, meta.swatch);
-      showToast(downloadDataUrl(url, filename) ? 'PNG 已保存,尺寸 1080×1920' : '下载被浏览器拦住了');
+      const ok = downloadDataUrl(url, filename);
+      if (ok) haptic('success');
+      showToast(ok ? 'PNG 已保存，尺寸 1080×1920' : '下载被浏览器拦住了');
     } catch (err) {
       console.error('[poster] export failed', err);
-      showToast('生成失败,换 Chrome / Safari 再试');
+      showToast('生成失败，换 Chrome / Safari 再试');
     } finally {
       setBusy(null);
     }
@@ -129,36 +131,57 @@ export function PosterSheet({ open, onClose, data, heading = '生成海报' }: P
     try {
       const url = await renderPosterPng(canvasRef.current, meta.swatch);
       const result = await shareOrDownload(url, filename, `${data.subline} · ${data.title.name}`);
-      if (result === 'shared') showToast('已分享');
-      else if (result === 'cancelled') showToast('已取消');
-      else if (result === 'downloaded') showToast('当前浏览器不支持分享,已下载 PNG');
-      else showToast('分享失败,试试保存图片');
+      if (result === 'shared') {
+        haptic('success');
+        showToast('已分享');
+      } else if (result === 'cancelled') {
+        showToast('已取消');
+      } else if (result === 'downloaded') {
+        haptic('success');
+        showToast('当前浏览器不支持分享，已下载 PNG');
+      } else {
+        showToast('分享失败，试试保存图片');
+      }
     } catch (err) {
       console.error('[poster] share failed', err);
-      showToast('生成失败,换 Chrome / Safari 再试');
+      showToast('生成失败，换 Chrome / Safari 再试');
     } finally {
       setBusy(null);
     }
   };
 
-  const thumbScale = 84 / 1080;
+  const thumbScale = 76 / 1080;
 
   const content = (
-    <div className={p.root} role="dialog" aria-modal="true" aria-label="生成海报">
-      <div className={p.head}>
-        <button type="button" className={p.iconBtn} onClick={onClose} aria-label="关闭">
-          ✕
+    <div className={p.root} role="dialog" aria-modal="true" aria-label={heading}>
+      <header className={p.head}>
+        <button
+          type="button"
+          className={p.iconBtn}
+          onClick={onClose}
+          disabled={busy !== null}
+          aria-label="关闭"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+          </svg>
         </button>
         <div className={p.headTitle}>
           <h2>{heading}</h2>
-          <span>{meta.name} · 1080×1920</span>
+          <span>1080 × 1920 · {meta.name}</span>
         </div>
         <span className={p.headSpacer} />
-      </div>
+      </header>
 
-      <div className={p.stage} ref={stageRef}>
-        <div className={p.stageBox} style={{ width: 1080 * scale, height: 1920 * scale }}>
-          <div style={{ transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+      <div ref={stageRef} className={p.stage}>
+        <div
+          className={p.stageBox}
+          style={{
+            width: Math.round(1080 * scale),
+            height: Math.round(1920 * scale),
+          }}
+        >
+          <div style={{ transform: `scale(${scale})`, transformOrigin: 'top left', width: 1080, height: 1920 }}>
             <Poster ref={canvasRef} data={data} template={template} nickname={safeNick} />
           </div>
         </div>
@@ -173,9 +196,12 @@ export function PosterSheet({ open, onClose, data, heading = '生成海报' }: P
               role="tab"
               aria-selected={template === t.id}
               className={cx(p.thumb, template === t.id && p.thumbActive)}
-              onClick={() => setTemplate(t.id)}
+              onClick={() => {
+                haptic('light');
+                setTemplate(t.id);
+              }}
             >
-              <span className={p.thumbImg} style={{ width: 84, height: 149 }}>
+              <span className={p.thumbImg} style={{ width: 76, height: 135 }}>
                 <span
                   className={p.thumbInner}
                   style={{ transform: `scale(${thumbScale})`, transformOrigin: 'top left' }}
@@ -189,7 +215,7 @@ export function PosterSheet({ open, onClose, data, heading = '生成海报' }: P
         </div>
 
         <label className={p.nickRow}>
-          <span className={p.nickLabel}>昵称</span>
+          <span className={p.nickLabel}>署 名</span>
           <input
             className={p.nickInput}
             value={nickname}

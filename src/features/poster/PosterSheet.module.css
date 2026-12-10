@@ -1,3 +1,7 @@
+/* ==========================================================================
+   PosterSheet · Apple Share Studio 工作台
+   ========================================================================== */
+
 .root {
   position: fixed;
   inset: 0;
@@ -8,99 +12,148 @@
   background: var(--surface-0);
   color: var(--text-1);
   padding-top: var(--safe-t);
+  overflow: hidden;
 }
 
 .head {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 14px;
-  border-bottom: 3px solid var(--line);
+  padding: 10px 14px 8px;
   flex: none;
 }
+
 .iconBtn {
   width: 44px;
   height: 44px;
+  flex: none;
   display: grid;
   place-items: center;
-  background: var(--surface-1);
+  border: 1px solid rgba(24, 24, 27, 0.06);
+  border-radius: var(--r-pill);
+  background: var(--glass-bg-strong);
   color: var(--text-1);
-  border: 2px solid var(--surface-paper);
-  border-radius: var(--r-sm);
-  font-size: 18px;
-  line-height: 1;
+  box-shadow: 0 2px 10px rgba(24, 24, 27, 0.06);
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-spring);
 }
-.iconBtn:active { transform: translate(2px, 2px); }
-.headTitle { flex: 1; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+
+.iconBtn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.iconBtn:disabled {
+  opacity: 0.45;
+}
+
+.headTitle {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+
 .headTitle h2 {
   margin: 0;
-  font-family: var(--f-cn-display);
-  font-weight: 400;
-  font-size: 18px;
-  letter-spacing: 0.04em;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  color: var(--text-1);
 }
+
 .headTitle span {
   margin-top: 2px;
   font-family: var(--f-mono);
-  font-size: 10px;
-  opacity: 0.55;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
 }
-.headSpacer { width: 44px; }
 
+.headSpacer {
+  width: 44px;
+  flex: none;
+}
+
+/* ---- 居中预览舞台 ---- */
 .stage {
   flex: 1;
   min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px;
+  padding: 8px 12px;
 }
+
 .stageBox {
   position: relative;
   overflow: hidden;
-  border: 3px solid var(--surface-paper);
-  box-shadow: 6px 6px 0 var(--shadow-ink);
-  background: var(--surface-1);
+  border-radius: 22px;
+  box-shadow:
+    0 22px 54px rgba(24, 24, 27, 0.16),
+    0 4px 14px rgba(24, 24, 27, 0.08);
+  background: #ffffff;
   flex: none;
 }
 
+/* ---- 底部磨砂控制面板 ---- */
 .controls {
   flex: none;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 10px 14px calc(12px + var(--safe-b));
-  border-top: 3px solid var(--line);
+  padding: 12px 16px calc(14px + var(--safe-b));
+  background: var(--glass-bg-strong);
+  border-top: 1px solid rgba(24, 24, 27, 0.06);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -8px 32px rgba(24, 24, 27, 0.06);
 }
 
 .thumbs {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-  scrollbar-width: none;
 }
-.thumbs::-webkit-scrollbar { display: none; }
+
 .thumb {
-  flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  padding: 4px;
+  gap: 6px;
+  padding: 6px 4px;
   min-height: 44px;
-  background: transparent;
-  border: 3px solid transparent;
-  color: var(--text-1);
+  border-radius: 18px;
+  background: var(--surface-0);
+  border: 2px solid transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-spring),
+    border-color var(--dur-fast) var(--ease-apple),
+    background var(--dur-fast) var(--ease-apple);
 }
-.thumbActive { border-color: var(--accent); }
+
+.thumb:active {
+  transform: scale(0.96);
+}
+
+.thumbActive {
+  background: #fffdf0;
+  border-color: var(--banana-deep);
+  color: var(--text-1);
+  box-shadow: 0 6px 18px rgba(240, 185, 0, 0.18);
+}
+
 .thumbImg {
   position: relative;
   display: block;
   overflow: hidden;
-  background: var(--surface-1);
+  border-radius: 11px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(24, 24, 27, 0.10);
 }
+
 .thumbInner {
   position: absolute;
   top: 0;
@@ -109,77 +162,113 @@
   width: 1080px;
   height: 1920px;
 }
+
 .thumbLabel {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  opacity: 0.75;
+  font-family: var(--f-body);
+  font-size: 11px;
+  font-weight: 700;
   white-space: nowrap;
 }
-.thumbActive .thumbLabel { opacity: 1; color: var(--accent); }
 
+.thumbActive .thumbLabel {
+  color: var(--banana-ink);
+}
+
+/* ---- 署名输入框 ---- */
 .nickRow {
   display: flex;
   align-items: center;
   gap: 10px;
 }
+
 .nickLabel {
-  font-family: var(--f-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  opacity: 0.7;
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
   flex: none;
 }
+
 .nickInput {
   flex: 1;
   min-width: 0;
   min-height: 44px;
-  padding: 0 12px;
-  background: var(--surface-1);
-  border: 3px solid var(--surface-paper);
-  border-radius: var(--r-sm);
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--surface-0);
+  border: 1.5px solid rgba(24, 24, 27, 0.08);
   color: var(--text-1);
-  font-family: var(--f-mono);
+  font-family: var(--f-display);
+  font-weight: 600;
   font-size: 14px;
 }
-.nickInput:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
 
-.actions { display: flex; gap: 10px; }
+.nickInput:focus {
+  outline: none;
+  border-color: var(--banana-deep);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 210, 0, 0.25);
+}
+
+/* ---- 双圆润胶囊主操作 ---- */
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
 .btn {
   flex: 1;
-  min-height: 52px;
-  background: var(--surface-paper);
-  color: var(--text-on-paper-1);
-  border: 3px solid var(--line-ink);
-  box-shadow: var(--shadow-press-sm);
-  font-family: var(--f-cn-display);
-  font-weight: 400;
-  font-size: 17px;
-  letter-spacing: 0.04em;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  min-height: 50px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(24, 24, 27, 0.10);
+  background: #ffffff;
+  color: var(--text-1);
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 15px;
+  box-shadow: 0 2px 8px rgba(24, 24, 27, 0.05);
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-spring);
 }
-.btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
-.btn:disabled { opacity: 0.55; }
-.btnPrimary { background: var(--accent); color: var(--on-accent); }
 
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.btnPrimary {
+  border: 0;
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  box-shadow: var(--shadow-banana);
+}
+
+/* ---- 轻盈胶囊提示 ---- */
 .toast {
   position: absolute;
   left: 50%;
-  bottom: calc(190px + var(--safe-b));
+  top: calc(68px + var(--safe-t));
   transform: translateX(-50%);
   max-width: 86vw;
-  padding: 10px 16px;
-  background: var(--accent);
-  color: var(--text-on-paper-1);
-  border: 3px solid var(--line-ink);
-  box-shadow: var(--shadow-press-sm);
-  font-family: var(--f-mono);
-  font-size: 12px;
+  padding: 10px 18px;
+  border-radius: var(--r-pill);
+  background: rgba(24, 24, 27, 0.90);
+  color: #ffe24a;
+  font-family: var(--f-body);
+  font-weight: 600;
+  font-size: 13px;
   text-align: center;
-  z-index: 2;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+  z-index: 3;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .iconBtn,
+  .thumb,
   .btn {
     transition: none;
   }

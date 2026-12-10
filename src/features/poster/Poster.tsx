@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { gradeLabel } from '@/lib/grades';
-import { Scribble, TornEdge } from '@/ui';
+import { BigBananaMark, BigBananaSpark } from '@/ui';
 import { MiniGradeBars } from '@/features/report/parts';
 import type { PosterData, PosterTemplateId } from './types';
 import { POSTER_H, POSTER_W } from './types';
@@ -16,7 +16,7 @@ export interface PosterProps {
   className?: string;
 }
 
-/* 条码:由字符串确定性地生成,不需要图片 */
+/* 条码：由字符串确定性地生成，纯 CSS 元素，100% 适配 PNG 导出 */
 function hash(str: string): number {
   let h = 2166136261;
   for (let i = 0; i < str.length; i++) {
@@ -28,9 +28,9 @@ function hash(str: string): number {
 
 function Barcode({
   seed,
-  color = 'var(--line-ink)',
-  height = 90,
-  bars = 42,
+  color = '#1B1917',
+  height = 68,
+  bars = 36,
 }: {
   seed: string;
   color?: string;
@@ -51,320 +51,335 @@ function Barcode({
   );
 }
 
-/* ---------------- T1 街头贴纸 ---------------- */
+/* ---------------- 模板 1：大香蕉经典金 ---------------- */
 
-function StickerTemplate({ data, nickname }: { data: PosterData; nickname: string }) {
+function BananaGoldTemplate({ data, nickname }: { data: PosterData; nickname: string }) {
   const [w0, ...rest] = data.headline.split(' ');
   const w1 = rest.join(' ');
+  const hardest = data.hardestSend !== null ? gradeLabel(data.hardestSend) : '—';
+
   return (
     <div className={cx(p.canvas, p.t1)}>
-      <div className={p.t1Noise} aria-hidden="true" />
+      <div className={p.t1Halo} aria-hidden="true" />
+      <div className={p.t1Art} aria-hidden="true">
+        <BigBananaMark size={450} className={p.t1ArtSvg} />
+      </div>
 
+      {/* 顶栏品牌与期号 */}
       <div className={p.t1Top}>
         <span className={p.t1Brand}>
-          SEND IT.<em>岩记</em>
+          <BigBananaMark size={44} className={p.flatSvg} />
+          <span>SEND IT. 岩记</span>
         </span>
         <span className={p.t1Stamp}>{data.stamp}</span>
       </div>
 
-      <div className={p.t1Head}>
-        <span>{w0}</span>
-        {w1 && <span className={p.t1Outline}>{w1}</span>}
-      </div>
-      <div className={p.t1Sub}>{data.subline}</div>
-
+      {/* 标题与大数字 */}
       <div className={p.t1Hero}>
-        <span className={p.t1Label}>LINES CLIMBED</span>
-        <span className={p.t1HeroNum}>{data.climbs}</span>
-      </div>
-      <div className={p.t1RateRow}>
-        <span className={p.t1RateWrap}>
-          <span className={p.t1Rate}>{pct(data.sendRate)}</span>
-          <Scribble kind="circle" color="var(--accent)" weight={6} />
-        </span>
-        <span className={p.t1LabelSm}>SEND RATE</span>
+        <div className={p.t1Head}>
+          <span>{w0}</span>
+          {w1 && <span className={p.t1HeadDim}>{w1}</span>}
+        </div>
+        <div className={p.t1Sub}>{data.subline}</div>
+
+        <div className={p.t1NumRow}>
+          <span className={p.t1Num}>{data.climbs}</span>
+          <div className={p.t1NumSide}>
+            <span className={p.t1Unit}>条攀爬记录</span>
+            <span className={p.t1RatePill}>完攀率 {pct(data.sendRate)}</span>
+          </div>
+        </div>
       </div>
 
-      <div className={p.t1PaperWrap}>
-        <TornEdge edge="top" height={30} color="var(--surface-paper)" />
-        <div className={p.t1Paper}>
-          <div className={p.t1Stats}>
-            <div>
-              <b>{data.sessions}</b>
-              <span>SESSIONS</span>
-            </div>
-            <div>
-              <b>{data.climbs}</b>
-              <span>LINES</span>
-            </div>
-            <div>
-              <b>{pct(data.sendRate)}</b>
-              <span>SEND RATE</span>
-            </div>
-            <div>
-              <b>{data.hardestSend !== null ? gradeLabel(data.hardestSend) : '—'}</b>
-              <span>HARDEST</span>
-            </div>
+      {/* 纯净浮起白卡 Bento 数据面板 */}
+      <div className={p.t1Card}>
+        <div className={p.t1Stats}>
+          <div className={p.t1StatCell}>
+            <b>{data.sessions}</b>
+            <span>进馆次数</span>
+          </div>
+          <div className={p.t1StatCell}>
+            <b>{data.climbs}</b>
+            <span>攀爬条数</span>
+          </div>
+          <div className={p.t1StatCell}>
+            <b>{pct(data.sendRate)}</b>
+            <span>完攀率</span>
+          </div>
+          <div className={cx(p.t1StatCell, p.t1StatGold)}>
+            <b>{hardest}</b>
+            <span>最高完攀</span>
+          </div>
+        </div>
+
+        <div className={p.t1ChartWrap}>
+          <div className={p.t1ChartHead}>
+            <span>GRADE SPECTRUM · 难度分布</span>
+            <span>{data.gradeDist.filter((g) => g.total > 0).length} 个级别</span>
           </div>
           <div className={p.t1Mini}>
-            <MiniGradeBars dist={data.gradeDist} color="var(--line-ink)" />
+            <MiniGradeBars
+              dist={data.gradeDist}
+              color="#2A2825"
+              highlightColor="#F0B400"
+              labelColor="#606067"
+            />
           </div>
         </div>
-        <TornEdge edge="bottom" height={30} color="var(--surface-paper)" />
-      </div>
 
-      <div className={p.t1TitleRow}>
-        <span className={p.t1TitleSticker}>{data.title.name}</span>
-        <span className={p.t1TitleEn}>{data.title.en}</span>
-      </div>
-
-      <div className={p.t1Foot}>
-        <span className={p.t1Name}>BY {nickname}</span>
-        <span className={p.t1Mark}>SEND IT. 岩记 · 月度战报</span>
-      </div>
-    </div>
-  );
-}
-
-/* ---------------- T2 复古目录 ---------------- */
-
-function LeaderRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className={p.t2Row}>
-      <span className={p.t2RowLabel}>{label}</span>
-      <span className={p.t2Dots} />
-      <span className={p.t2RowValue}>{value}</span>
-    </div>
-  );
-}
-
-function CatalogTemplate({ data, nickname }: { data: PosterData; nickname: string }) {
-  const rows = data.gradeDist.filter((g) => g.total > 0);
-  const max = Math.max(1, ...rows.map((r) => r.total));
-  const serial = (hash(data.slug) % 9000) + 1000;
-
-  return (
-    <div className={cx(p.canvas, p.t2)}>
-      <div className={p.t2Halftone} aria-hidden="true" />
-
-      <div className={p.t2Top}>
-        <div>
-          <div className={p.t2Mast}>SEND IT.</div>
-          <div className={p.t2MastCn}>岩记 · 月度档案</div>
-        </div>
-        <div className={p.t2Vol}>
-          VOL. {data.stamp.replace(/\s/g, '')}
-          <em>NO. {serial}</em>
-        </div>
-      </div>
-
-      <div className={p.t2Rule} />
-      <div className={p.t2Head}>{data.headline}</div>
-      <div className={p.t2Sub}>{data.subline}</div>
-
-      <section className={p.t2Sec}>
-        <div className={p.t2SecHead}>01 — PERFORMANCE</div>
-        <LeaderRow label="SESSIONS" value={`${data.sessions}`} />
-        <LeaderRow label="LINES" value={`${data.climbs}`} />
-        <LeaderRow label="SEND RATE" value={pct(data.sendRate)} />
-        <LeaderRow label="HARDEST SEND" value={data.hardestSend !== null ? gradeLabel(data.hardestSend) : '—'} />
-        {data.highlights.slice(0, 2).map((h, i) => (
-          <LeaderRow key={i} label={h.label.toUpperCase()} value={h.value} />
-        ))}
-      </section>
-
-      <section className={p.t2Sec}>
-        <div className={p.t2SecHead}>02 — GRADE PROFILE</div>
-        <div className={p.t2Grades}>
-          {rows.length === 0 && <div className={p.t2RowLabel}>NO RECORDS</div>}
-          {rows.map((g) => (
-            <div key={g.grade} className={p.t2GradeRow}>
-              <span className={p.t2GradeLabel}>{gradeLabel(g.grade)}</span>
-              <span className={p.t2GradeTrack}>
-                <span className={p.t2GradeFill} style={{ width: `${Math.max(4, (g.total / max) * 100)}%` }} />
-              </span>
-              <span className={p.t2GradeNum}>{g.total}</span>
+        <div className={p.t1Highlights}>
+          {data.highlights.map((h) => (
+            <div key={h.label} className={p.t1HlItem}>
+              <span className={p.t1HlLabel}>{h.label}</span>
+              <b className={p.t1HlVal}>{h.value}</b>
             </div>
           ))}
         </div>
-      </section>
-
-      <section className={p.t2TitleBlock}>
-        <div className={p.t2SecHeadInv}>03 — TITLE</div>
-        <div className={p.t2Title}>{data.title.name}</div>
-        <div className={p.t2TitleEn}>{data.title.en}</div>
-      </section>
-
-      <div className={p.t2Climber}>
-        <span>CLIMBER</span>
-        <b>{nickname}</b>
       </div>
 
-      <div className={p.t2Foot}>
-        <Barcode seed={data.slug} height={74} bars={36} />
-        <div className={p.t2FootText}>
-          <span>SEND IT. 岩记 · 每月一册</span>
-          <span>PRINTED LOCALLY · NO SIGNAL REQUIRED</span>
+      {/* 称号黑金徽章条 + 底部落款 */}
+      <div className={p.t1TitleBar}>
+        <div className={p.t1TitleLeft}>
+          <span className={p.t1TitleEn}>
+            <BigBananaSpark size={22} />
+            <span>{data.title.en}</span>
+          </span>
+          <span className={p.t1TitleName}>{data.title.name}</span>
         </div>
+        <span className={p.t1TitleMark} aria-hidden="true">
+          <BigBananaMark size={74} className={p.flatSvg} />
+        </span>
+      </div>
+
+      <div className={p.t1Foot}>
+        <span className={p.t1Nick}>BY {nickname}</span>
+        <span className={p.t1Sign}>SEND IT. 岩记 · {data.kind === 'month' ? '月度回顾' : '单次战绩'}</span>
       </div>
     </div>
   );
 }
 
-/* ---------------- T3 战绩票根 ---------------- */
+/* ---------------- 模板 2：阳光岩粉白 ---------------- */
 
-function RouteArt() {
-  const holds = [
-    { x: 62, y: 392, c: 'var(--flash)', r: 19 },
-    { x: 148, y: 330, c: 'var(--line-ink)', r: 15 },
-    { x: 118, y: 248, c: 'var(--flash)', r: 16 },
-    { x: 250, y: 212, c: 'var(--line-ink)', r: 18 },
-    { x: 360, y: 252, c: 'var(--flash)', r: 15 },
-    { x: 452, y: 168, c: 'var(--line-ink)', r: 19 },
-    { x: 536, y: 104, c: 'var(--flash)', r: 16 },
-  ];
+function ChalkGalleryTemplate({ data, nickname }: { data: PosterData; nickname: string }) {
+  const rows = data.gradeDist.filter((g) => g.total > 0);
+  const max = Math.max(1, ...rows.map((r) => r.total));
+  const serial = (hash(data.slug) % 9000) + 1000;
+  const hardest = data.hardestSend !== null ? gradeLabel(data.hardestSend) : '—';
+
   return (
-    <svg viewBox="0 0 600 440" className={p.t3Route} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      {/* 攀爬路线:从底下磨到顶上 */}
-      <path
-        d="M62 392 C 96 386 120 356 148 330 C 176 304 108 276 118 248 C 130 220 214 226 250 212 C 288 198 320 268 360 252 C 400 236 420 190 452 168 C 486 144 512 128 536 104"
-        fill="none"
-        stroke="var(--line-paper-subtle)"
-        strokeWidth="6"
-        strokeDasharray="16 13"
-        strokeLinecap="round"
-      />
-      {holds.map((h, i) => (
-        <g key={i} transform={`rotate(${26 - i * 14} ${h.x} ${h.y})`}>
-          <rect
-            x={h.x - h.r}
-            y={h.y - h.r * 0.7}
-            width={h.r * 2}
-            height={h.r * 1.4}
-            rx={h.r * 0.45}
-            fill={h.c}
-            stroke="var(--line-ink)"
-            strokeWidth="5"
-          />
-          <circle cx={h.x} cy={h.y} r={3.5} fill="var(--line-ink)" opacity="0.5" />
-        </g>
-      ))}
-      {/* 顶上插旗 */}
-      <g transform="rotate(8 570 76)">
-        <path d="M566 128V38" stroke="var(--line-ink)" strokeWidth="7" strokeLinecap="round" />
-        <path
-          d="M570 40h28l-7 11 7 11h-28z"
-          fill="var(--accent)"
-          stroke="var(--line-ink)"
-          strokeWidth="5"
-          strokeLinejoin="round"
-        />
-      </g>
-    </svg>
+    <div className={cx(p.canvas, p.t2)}>
+      <div className={p.t2GridBg} aria-hidden="true" />
+
+      {/* 杂志级顶部栏 */}
+      <div className={p.t2Top}>
+        <div className={p.t2Brand}>
+          <span className={p.t2Logo}>
+            <BigBananaMark size={50} className={p.flatSvg} />
+          </span>
+          <div>
+            <div className={p.t2Mast}>SEND IT. 岩记</div>
+            <div className={p.t2MastSub}>APPLE CRAFT CLIMBING JOURNAL</div>
+          </div>
+        </div>
+        <div className={p.t2StampBox}>
+          <span className={p.t2Stamp}>{data.stamp}</span>
+          <span className={p.t2Serial}>NO.{serial}</span>
+        </div>
+      </div>
+
+      {/* 标题与香蕉金称号胶囊 */}
+      <div className={p.t2Hero}>
+        <div className={p.t2Headline}>{data.headline}</div>
+        <div className={p.t2SubRow}>
+          <span className={p.t2Sub}>{data.subline}</span>
+          <span className={p.t2TitlePill}>
+            <BigBananaSpark size={20} />
+            <span>{data.title.name}</span>
+          </span>
+        </div>
+      </div>
+
+      {/* 2×2 苹果画廊 Bento 卡片 */}
+      <div className={p.t2Bento}>
+        <div className={p.t2Tile}>
+          <span className={p.t2TileK}>LINES CLIMBED · 条数</span>
+          <b className={p.t2TileV}>{data.climbs}</b>
+        </div>
+        <div className={p.t2Tile}>
+          <span className={p.t2TileK}>SEND RATE · 完攀率</span>
+          <b className={p.t2TileV}>{pct(data.sendRate)}</b>
+        </div>
+        <div className={p.t2Tile}>
+          <span className={p.t2TileK}>SESSIONS · 进馆</span>
+          <b className={p.t2TileV}>{data.sessions}</b>
+        </div>
+        <div className={cx(p.t2Tile, p.t2TileGold)}>
+          <span className={p.t2TileK}>HARDEST · 最高完攀</span>
+          <b className={p.t2TileV}>{hardest}</b>
+        </div>
+      </div>
+
+      {/* 极简难度条目录 */}
+      <div className={p.t2Section}>
+        <div className={p.t2SecHead}>
+          <span>DIFFICULTY INDEX · 难度分布</span>
+          <span>{data.title.en}</span>
+        </div>
+        <div className={p.t2Bars}>
+          {rows.length > 0 ? (
+            rows.slice(0, 7).map((r) => (
+              <div key={r.grade} className={p.t2BarRow}>
+                <span className={p.t2BarGrade}>{gradeLabel(r.grade)}</span>
+                <span className={p.t2BarTrack}>
+                  <span
+                    className={cx(p.t2BarFill, r.total === max && p.t2BarFillHot)}
+                    style={{ width: `${Math.max(10, (r.total / max) * 100)}%` }}
+                  />
+                </span>
+                <span className={p.t2BarNum}>{r.total}</span>
+              </div>
+            ))
+          ) : (
+            <div className={p.t2Empty}>NO CLIMBS RECORDED</div>
+          )}
+        </div>
+      </div>
+
+      {/* 极简索引行 */}
+      <div className={p.t2Leaders}>
+        {data.highlights.map((h) => (
+          <div key={h.label} className={p.t2Row}>
+            <span className={p.t2RowLabel}>{h.label}</span>
+            <span className={p.t2Dots} />
+            <span className={p.t2RowValue}>{h.value}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* 底部落款与条码 */}
+      <div className={p.t2Foot}>
+        <div className={p.t2FootLeft}>
+          <span className={p.t2Nick}>CLIMBER / {nickname}</span>
+          <span className={p.t2FootSub}>SEND IT. 岩记 · ARCHIVE EDITION</span>
+        </div>
+        <Barcode seed={`${data.slug}-${nickname}`} color="#1B1917" height={60} bars={30} />
+      </div>
+    </div>
   );
 }
 
-function TicketTemplate({ data, nickname }: { data: PosterData; nickname: string }) {
-  const serial = (hash(`${data.slug}-t`) % 90000) + 10000;
+/* ---------------- 模板 3：午夜黑金 ---------------- */
+
+function MidnightGoldTemplate({ data, nickname }: { data: PosterData; nickname: string }) {
+  const [w0, ...rest] = data.headline.split(' ');
+  const w1 = rest.join(' ');
+  const hardest = data.hardestSend !== null ? gradeLabel(data.hardestSend) : '—';
+
   return (
     <div className={cx(p.canvas, p.t3)}>
-      <div className={p.t3Top}>
-        <span>SEND IT. 岩记</span>
-        <span>BOULDER TICKET</span>
+      <div className={p.t3Glow} aria-hidden="true" />
+      <div className={p.t3RingOuter} aria-hidden="true" />
+      <div className={p.t3RingInner} aria-hidden="true" />
+      <div className={p.t3Art} aria-hidden="true">
+        <BigBananaMark size={380} className={p.flatSvg} />
       </div>
 
-      <div className={p.t3TicketWrap}>
-        <div className={p.t3Ticket}>
-          <span className={cx(p.t3Punch, p.t3PunchL)} style={{ top: '12%' }} />
-          <span className={cx(p.t3Punch, p.t3PunchR)} style={{ top: '12%' }} />
-          <span className={cx(p.t3Punch, p.t3PunchL)} style={{ top: '52%' }} />
-          <span className={cx(p.t3Punch, p.t3PunchR)} style={{ top: '52%' }} />
-          <span className={cx(p.t3Punch, p.t3PunchL)} style={{ top: '88%' }} />
-          <span className={cx(p.t3Punch, p.t3PunchR)} style={{ top: '88%' }} />
+      {/* 顶栏黑金标识 */}
+      <div className={p.t3Top}>
+        <span className={p.t3Brand}>
+          <BigBananaMark size={40} className={p.flatSvg} />
+          <span>SEND IT. 岩记</span>
+        </span>
+        <span className={p.t3Stamp}>{data.stamp}</span>
+      </div>
 
-          <div className={p.t3Head}>
-            <span>ADMIT ONE CLIMBER</span>
-            <span>NO. {serial}</span>
-          </div>
-          <div className={p.t3Date}>{data.stamp}</div>
-          <div className={p.t3Venue}>{data.subline}</div>
+      {/* 耀眼黑金主视觉 */}
+      <div className={p.t3Hero}>
+        <span className={p.t3Kicker}>
+          <BigBananaSpark size={20} />
+          <span>MIDNIGHT EDITION · {data.subline}</span>
+        </span>
+        <div className={p.t3Head}>
+          <span>{w0}</span>
+          {w1 && <span className={p.t3HeadGold}>{w1}</span>}
+        </div>
 
-          <div className={p.t3Dash} />
-
-          <div className={p.t3GradeBox}>
-            {data.hardestSend !== null ? (
-              <span className={p.t3Grade}>{gradeLabel(data.hardestSend)}</span>
-            ) : (
-              <span className={p.t3GradeNone}>NO SEND</span>
-            )}
-            <em>HARDEST SEND</em>
-          </div>
-
-          <div className={p.t3Rows}>
-            <div>
-              <b>{data.climbs}</b>
-              <span>LINES</span>
-            </div>
-            <div>
-              <b>{data.sessions}</b>
-              <span>SESSIONS</span>
-            </div>
-            <div>
-              <b>{pct(data.sendRate)}</b>
-              <span>SEND RATE</span>
-            </div>
-          </div>
-
-          <div className={p.t3Bars}>
-            <MiniGradeBars dist={data.gradeDist} color="var(--flash)" />
-          </div>
-
-          <div className={p.t3Dash} />
-
-          <div className={p.t3Title}>{data.title.name}</div>
-          <div className={p.t3TitleEn}>{data.title.en}</div>
-
-          <div className={p.t3RouteWrap}>
-            <RouteArt />
-            <span className={p.t3RouteLabel}>THE LINE YOU TOOK · 本月越过的路</span>
-          </div>
-
-          <div className={p.t3BarcodeWrap}>
-            <Barcode seed={data.slug} height={78} bars={34} />
-          </div>
-          <div className={p.t3Name}>
-            <span>NAME</span>
-            <b>{nickname}</b>
+        <div className={p.t3Metric}>
+          <span className={p.t3BigNum}>{data.climbs}</span>
+          <div className={p.t3MetricRight}>
+            <span className={p.t3BigUnit}>LINES</span>
+            <span className={p.t3RateBadge}>完攀 {pct(data.sendRate)}</span>
           </div>
         </div>
+      </div>
+
+      {/* 深炭黑金浮起数据舱 */}
+      <div className={p.t3Panel}>
+        <div className={p.t3Stats}>
+          <div className={p.t3Stat}>
+            <b>{data.sessions}</b>
+            <span>进馆次数</span>
+          </div>
+          <div className={p.t3Stat}>
+            <b>{pct(data.sendRate)}</b>
+            <span>完攀率</span>
+          </div>
+          <div className={p.t3Stat}>
+            <b className={p.t3StatGold}>{hardest}</b>
+            <span>最高完攀</span>
+          </div>
+        </div>
+
+        <div className={p.t3Mini}>
+          <MiniGradeBars
+            dist={data.gradeDist}
+            color="rgba(255, 210, 0, 0.36)"
+            highlightColor="#FFD200"
+            labelColor="rgba(255, 255, 255, 0.62)"
+          />
+        </div>
+
+        <div className={p.t3HlRow}>
+          {data.highlights.map((h) => (
+            <div key={h.label} className={p.t3HlCell}>
+              <span>{h.label}</span>
+              <b>{h.value}</b>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 耀眼香蕉金称号勋章条 */}
+      <div className={p.t3Banner}>
+        <div className={p.t3BannerCopy}>
+          <span className={p.t3BannerEn}>{data.title.en}</span>
+          <span className={p.t3BannerName}>{data.title.name}</span>
+        </div>
+        <span className={p.t3BannerSpark} aria-hidden="true">
+          <BigBananaSpark size={48} />
+        </span>
       </div>
 
       <div className={p.t3Foot}>
-        <span>SEND IT. 岩记 · SCORE TICKET</span>
-        <span>{data.stamp}</span>
+        <span className={p.t3Nick}>BY {nickname}</span>
+        <span className={p.t3Sign}>SEND IT. 岩记 · MIDNIGHT GOLD</span>
       </div>
     </div>
   );
 }
 
-/* ---------------- 导出 ---------------- */
+/* ---------------- 导出组件 ---------------- */
 
 export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster(
   { data, template, nickname, className },
   ref,
 ) {
   return (
-    <div
-      ref={ref}
-      className={cx(p.canvasFrame, className)}
-      style={{ width: POSTER_W, height: POSTER_H }}
-      data-poster-template={template}
-      role="img"
-      aria-label="海报预览"
-    >
-      {template === 'sticker' && <StickerTemplate data={data} nickname={nickname} />}
-      {template === 'catalog' && <CatalogTemplate data={data} nickname={nickname} />}
-      {template === 'ticket' && <TicketTemplate data={data} nickname={nickname} />}
+    <div ref={ref} className={cx(p.root, className)} style={{ width: POSTER_W, height: POSTER_H }}>
+      {template === 'banana' && <BananaGoldTemplate data={data} nickname={nickname} />}
+      {template === 'chalk' && <ChalkGalleryTemplate data={data} nickname={nickname} />}
+      {template === 'midnight' && <MidnightGoldTemplate data={data} nickname={nickname} />}
     </div>
   );
 });
