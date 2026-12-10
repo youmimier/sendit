@@ -44,7 +44,7 @@ export default function YearPosterSheet({ open, onClose, stat, rank }: YearPoste
       const res = await shareOrDownload(
         dataUrl,
         `banana-climb-${stat.year}-wrapped.png`,
-        `我的 ${stat.year} 香蕉攀岩年报：出勤 ${stat.sessions} 次，完攀 ${stat.sends} 条，最高 ${stat.hardestSend !== null ? gradeLabel(stat.hardestSend) : '—'}！`,
+        `我的 ${stat.year} 岩记年报：出勤 ${stat.sessions} 次，完攀 ${stat.sends} 条，最高 ${stat.hardestSend !== null ? gradeLabel(stat.hardestSend) : '—'}！`,
       );
       if (res === 'shared') toast('年度海报已调起分享');
       else if (res === 'downloaded') toast('年度海报 PNG 已保存');
@@ -82,8 +82,8 @@ export default function YearPosterSheet({ open, onClose, stat, rank }: YearPoste
               <div className={s.posterBrand}>
                 <BigBananaMark size={64} />
                 <div>
-                  <div className={s.posterBrandCn}>香蕉攀岩</div>
-                  <div className={s.posterBrandEn}>BANANA CLIMB · {stat.year} WRAPPED</div>
+                  <div className={s.posterBrandCn}>岩记</div>
+                  <div className={s.posterBrandEn}>SEND IT. · {stat.year} WRAPPED</div>
                 </div>
               </div>
               <span className={s.posterYearBadge}>{stat.year}</span>

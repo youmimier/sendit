@@ -166,8 +166,8 @@ export default function SessionDetailPage() {
       <Card variant="banana" pad="lg" className={s.heroCard}>
         <div className={s.heroBrandRow}>
           <span className={s.brandPill}>
-            <span className={s.brandCn}>香蕉攀岩</span>
-            <span className={s.brandEn}>BANANA CLIMB</span>
+            <span className={s.brandCn}>岩记</span>
+            <span className={s.brandEn}>SEND IT.</span>
           </span>
           <span className={active ? s.liveTag : s.doneTag}>
             {active ? 'LIVE · 进行中' : '已完结'}

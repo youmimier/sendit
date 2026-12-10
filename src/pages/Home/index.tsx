@@ -168,7 +168,7 @@ export default function HomePage() {
     if (!hasData) {
       haptic('success');
       loadDemo();
-      toast('演示数据已载入 · 欢迎来到香蕉攀岩！', { tone: 'flash' });
+      toast('演示数据已载入 · 欢迎来到岩记！', { tone: 'flash' });
       return;
     }
     setDemoAsk(true);

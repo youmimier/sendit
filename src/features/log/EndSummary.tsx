@@ -84,7 +84,7 @@ export default function EndSummary({ open, session, stats, badges, now, onClose,
   return (
     <Sheet
       open={open}
-      title="香蕉攀岩 · 收工战报"
+      title="岩记 · 收工战报"
       subtitle={`${session.date}${session.gym ? ` · ${session.gym}` : ''} · ${formatDuration(sessionDuration(session, now))}`}
       surface="paper"
       className={s.sheet}
