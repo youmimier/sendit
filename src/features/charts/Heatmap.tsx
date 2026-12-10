@@ -69,7 +69,8 @@ export default function Heatmap({
   };
 
   const onClick = (e: MouseEvent) => {
-    if (!onPickDay) return;
+    // interactive=false 时格子已经 aria-hidden、也不可聚焦,鼠标点击同样不该生效
+    if (!onPickDay || !interactive) return;
     const date = pickAt(e.clientX, e.clientY);
     if (date) {
       haptic('light');
@@ -102,7 +103,7 @@ export default function Heatmap({
         <div ref={scrollRef} className={`${styles.scroller} no-scrollbar`}>
           <div
             ref={gridRef}
-            className={`${styles.grid} ${onPickDay ? styles.pickable : ''}`}
+            className={`${styles.grid} ${onPickDay && interactive ? styles.pickable : ''}`}
             onClick={onClick}
             style={{ gridTemplateColumns: `repeat(${weeks}, 44px)` }}
             role={onPickDay ? 'group' : 'img'}
