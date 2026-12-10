@@ -24,9 +24,9 @@
 
 ## 3. 待办
 
-- 派 `fix/feel-stale`(建议 6b,按方案 A:改 grade 时清空 feel + 提示,不动 types/store/备份格式,补测试);
+- ~~派 `fix/feel-stale`~~ **已由新主控完成**:`52d238c` 实现、`14649ab` 合入 `v2-dev`(改难度清空过期体感 + 提示重标);
 - 等用户备份到了再校准评分(方法见 `docs/handoff/data-quality.md`);
-- V5 实现:另一个窗口在 `feat/redesign-v5`(`46d3c41` 是浅色版,任务书 `docs/briefs/V5-redesign.md` 是方案 B),需要派单/验收;
+- V5 实现:另一个窗口在 `feat/redesign-v5`(`46d3c41` 是浅色版,任务书 `docs/briefs/V5-redesign.md` 是方案 B),V5-0 在研,需要派单/验收;
 - 云同步:先出方案 + 费用估算,用户批了才开发;
 - iPhone 真机 16 项:不阻塞,建议测。
 
