@@ -4,22 +4,39 @@
    ========================================================================== */
 
 /* ---- 大香蕉艺术动效 ---- */
-.si-banana-mark { flex: none; filter: drop-shadow(0 8px 16px rgba(180, 126, 0, 0.22)); }
+.si-banana-mark {
+  flex: none;
+  filter: drop-shadow(0 6px 12px rgba(154, 98, 0, 0.22));
+}
+.si-banana-mark-subtle { flex: none; }
 .si-banana-float { animation: banana-float 5.2s ease-in-out infinite; }
 .si-banana-hero-art {
   position: relative;
   display: grid;
   place-items: center;
+  width: 152px;
+  height: 152px;
   pointer-events: none;
 }
 .si-banana-glow {
   position: absolute;
-  width: 140px;
-  height: 140px;
+  inset: 8px;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.65) 0%, rgba(255, 232, 92, 0.15) 55%, transparent 72%);
+  background: radial-gradient(circle at 42% 38%, rgba(255, 255, 255, 0.82) 0%, rgba(255, 250, 214, 0.42) 48%, rgba(255, 224, 60, 0) 74%);
 }
-.si-banana-hero-svg { position: relative; z-index: 1; }
+.si-banana-shadow {
+  position: absolute;
+  bottom: 14px;
+  width: 84px;
+  height: 14px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse, rgba(146, 86, 0, 0.28) 0%, rgba(146, 86, 0, 0) 72%);
+}
+.si-banana-hero-svg {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 12px 20px rgba(140, 82, 0, 0.24));
+}
 
 /* ---- PageHeader（Apple Large Title 呼吸感） ---- */
 .si-ph {
