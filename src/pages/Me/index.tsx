@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useStore } from '@/store';
 import { evaluate } from '@/lib/achievements';
 import { totals } from '@/lib/stats';
+import { computeBananaRank, type BananaMascotKind } from '@/lib/bananaRank';
 import { describeBackupStatus, readBackupMeta } from '@/lib/backup';
 import {
   describePersistStatus,
@@ -10,7 +11,14 @@ import {
   requestPersistentStorage,
   type PersistStatus,
 } from '@/lib/persist';
-import { BigBananaMark, Card, haptic, useToast } from '@/ui';
+import {
+  BabyBanana,
+  Card,
+  ClimberBanana,
+  WarriorBanana,
+  haptic,
+  useToast,
+} from '@/ui';
 import s from './Me.module.css';
 
 const PERSIST_BADGE: Record<PersistStatus, string> = {
@@ -19,6 +27,12 @@ const PERSIST_BADGE: Record<PersistStatus, string> = {
   unsupported: '不支持',
   unknown: '去检查',
 };
+
+function RankMascot({ kind }: { kind: BananaMascotKind }) {
+  if (kind === 'warrior') return <WarriorBanana size={86} floating />;
+  if (kind === 'climber') return <ClimberBanana size={86} floating />;
+  return <BabyBanana size={86} floating />;
+}
 
 const Chevron = (
   <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">
@@ -41,6 +55,18 @@ const ICONS = {
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  community: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <circle cx="9" cy="8.5" r="3" stroke="currentColor" strokeWidth="2" />
+      <circle cx="16.2" cy="9.8" r="2.4" stroke="currentColor" strokeWidth="1.9" />
+      <path
+        d="M3.8 19.2c.6-3.2 2.8-5 5.6-5s5 1.8 5.6 5M15.2 15c2.2.2 3.9 1.6 4.6 4.2"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
       />
     </svg>
   ),
@@ -106,19 +132,9 @@ const ICONS = {
       />
     </svg>
   ),
-  spark: (
-    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
-      <path
-        d="M12 3l2.2 6.2L20.5 11.5l-6.3 2.3L12 20l-2.2-6.2-6.3-2.3 6.3-2.3L12 3Z"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-    </svg>
-  ),
 };
 
-/** 我的：顶部大香蕉档案英雄卡 + Apple 设置风格彩色 Squircle 图标列表 + V5.1 持久存储保护 + 即将上线。 */
+/** 我的：香蕉成长等级档案英雄卡 + 清晰分组功能入口 + 完整 V5.1 持久存储保护 */
 export default function MePage() {
   const sessions = useStore((st) => st.sessions);
   const videos = useStore((st) => st.videos);
@@ -137,11 +153,13 @@ export default function MePage() {
   }, []);
 
   const all = useMemo(() => totals(sessions), [sessions]);
+  const rank = useMemo(() => computeBananaRank(sessions), [sessions]);
   const badges = useMemo(() => evaluate(sessions), [sessions]);
   const unlocked = badges.filter((b) => b.unlocked).length;
   const backupMeta = useMemo(() => readBackupMeta(), [sessions]);
 
   const hardestLabel = all.hardestSend === null ? '—' : `V${all.hardestSend}`;
+  const progressPct = Math.round(rank.progress * 100);
   const backupLine =
     all.climbs > 0
       ? describeBackupStatus(backupMeta, all.climbs)
@@ -170,23 +188,47 @@ export default function MePage() {
   return (
     <div className={s.page}>
       <header className={s.header}>
-        <span className={s.kicker}>PROFILE</span>
+        <span className={s.kicker}>BANANA PROFILE</span>
         <h1 className={s.title}>我的</h1>
-        <p className={s.subtitle}>本机数据 · 未开启云同步</p>
+        <p className={s.subtitle}>本机数据 · 云同步开发中</p>
       </header>
 
-      {/* ---------- 顶部大香蕉档案英雄卡 ---------- */}
-      <Card variant="banana" pad="none" className={s.profileCard} aria-label="个人总览">
+      {/* ---------- 顶部大香蕉成长等级档案英雄卡 ---------- */}
+      <Card variant="banana" pad="none" className={s.profileCard} aria-label="香蕉成长等级档案">
         <div className={s.profileGlow} aria-hidden="true" />
 
-        <div className={s.profileTop}>
-          <div className={s.profileIdentity}>
-            <BigBananaMark size={30} />
-            <span className={s.profileTag}>攀岩者档案</span>
+        <div className={s.rankHero}>
+          <div className={s.mascotBadge} aria-hidden="true">
+            <RankMascot kind={rank.tier.mascot} />
           </div>
-          {all.climbs > 0 && (
-            <span className={s.profileClimbsBadge}>累计 {all.climbs} 条线</span>
-          )}
+          <div className={s.rankInfo}>
+            <span className={s.rankLevelPill}>
+              Lv.{rank.tier.level} · {rank.tier.enTitle}
+            </span>
+            <h2 className={s.rankTitle}>{rank.tier.title}</h2>
+            <p className={s.rankTagline}>{rank.tier.tagline}</p>
+          </div>
+        </div>
+
+        {/* 下一级进度条 */}
+        <div className={s.progressBlock}>
+          <div className={s.progressTop}>
+            <span className={s.progressLabel}>
+              {rank.nextTier ? `晋级「${rank.nextTier.title}」` : '已达最高香蕉称号'}
+            </span>
+            <span className={s.progressPct}>{progressPct}%</span>
+          </div>
+          <div
+            className={s.progressTrack}
+            role="progressbar"
+            aria-valuenow={progressPct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="香蕉成长等级进度"
+          >
+            <div className={s.progressFill} style={{ width: `${progressPct}%` }} />
+          </div>
+          <p className={s.progressHint}>{rank.nextHint}</p>
         </div>
 
         <div className={s.statsGrid}>
@@ -201,7 +243,9 @@ export default function MePage() {
             <span className={s.statLbl}>最高完攀</span>
           </div>
           <div className={s.statCol}>
-            <span className={s.statVal}>{unlocked}/{badges.length}</span>
+            <span className={s.statVal}>
+              {unlocked}/{badges.length}
+            </span>
             <span className={s.statLbl}>徽章</span>
           </div>
         </div>
@@ -215,9 +259,9 @@ export default function MePage() {
         </div>
       </Card>
 
-      {/* ---------- 记录与内容（Apple Inset Grouped + Squircle） ---------- */}
-      <section className={s.group} aria-label="我的记录">
-        <h2 className={s.groupTitle}>记录与成就</h2>
+      {/* ---------- 分组 1：攀岩与搭子 ---------- */}
+      <section className={s.group} aria-label="攀岩与搭子">
+        <h2 className={s.groupTitle}>攀岩与搭子</h2>
         <Card variant="raised" pad="none" className={s.groupCard}>
           <Link
             to="/badges"
@@ -228,11 +272,31 @@ export default function MePage() {
               {ICONS.badge}
             </span>
             <span className={s.rowBody}>
-              <span className={s.rowTitle}>徽章</span>
-              <span className={s.rowSub}>成就与里程碑</span>
+              <span className={s.rowTitle}>香蕉成就馆</span>
+              <span className={s.rowSub}>徽章墙与攀岩里程碑</span>
             </span>
             <span className={s.rowRight}>
-              <span className={s.rowVal}>{unlocked}/{badges.length}</span>
+              <span className={s.rowVal}>
+                {unlocked}/{badges.length}
+              </span>
+              <span className={s.rowChev}>{Chevron}</span>
+            </span>
+          </Link>
+
+          <Link
+            to="/community"
+            className={`${s.row} ${s.rowInteractive}`}
+            onClick={() => haptic('light')}
+          >
+            <span className={`${s.squircle} ${s.sqTeal}`} aria-hidden="true">
+              {ICONS.community}
+            </span>
+            <span className={s.rowBody}>
+              <span className={s.rowTitle}>攀岩搭子</span>
+              <span className={s.rowSub}>动态 · 岩馆榜 · 周末约攀</span>
+            </span>
+            <span className={s.rowRight}>
+              <span className={s.previewPill}>互动预览</span>
               <span className={s.rowChev}>{Chevron}</span>
             </span>
           </Link>
@@ -264,8 +328,8 @@ export default function MePage() {
               {ICONS.insights}
             </span>
             <span className={s.rowBody}>
-              <span className={s.rowTitle}>分析报告</span>
-              <span className={s.rowSub}>基于记录统计，非 AI 看动作</span>
+              <span className={s.rowTitle}>AI 成长分析</span>
+              <span className={s.rowSub}>基于本机记录的统计诊断与建议</span>
             </span>
             <span className={s.rowRight}>
               <span className={s.rowChev}>{Chevron}</span>
@@ -274,9 +338,9 @@ export default function MePage() {
         </Card>
       </section>
 
-      {/* ---------- 数据与设置（含 V5.1 持久存储保护） ---------- */}
-      <section className={s.group} aria-label="数据">
-        <h2 className={s.groupTitle}>数据与设置</h2>
+      {/* ---------- 分组 2：数据与保护（完整保留 V5.1 持久存储保护） ---------- */}
+      <section className={s.group} aria-label="数据与保护">
+        <h2 className={s.groupTitle}>数据与保护</h2>
         <Card variant="raised" pad="none" className={s.groupCard}>
           <button
             type="button"
@@ -310,7 +374,7 @@ export default function MePage() {
             </span>
             <span className={s.rowBody}>
               <span className={s.rowTitle}>备份与恢复</span>
-              <span className={s.rowSub}>导出 JSON 或合并导入备份</span>
+              <span className={s.rowSub}>导出 JSON · 安全合并导入</span>
             </span>
             <span className={s.rowRight}>
               <span className={s.rowChev}>{Chevron}</span>
@@ -327,27 +391,12 @@ export default function MePage() {
             </span>
             <span className={s.rowBody}>
               <span className={s.rowTitle}>设置</span>
-              <span className={s.rowSub}>数据管理、演示数据与关于</span>
+              <span className={s.rowSub}>演示数据、清空与关于</span>
             </span>
             <span className={s.rowRight}>
               <span className={s.rowChev}>{Chevron}</span>
             </span>
           </Link>
-        </Card>
-      </section>
-
-      {/* ---------- 即将上线（高对比度轻量卡片，不使用 opacity 降低对比度） ---------- */}
-      <section className={s.group} aria-label="即将上线">
-        <Card variant="raised" pad="none" className={s.soonCard}>
-          <div className={s.row}>
-            <span className={`${s.squircle} ${s.sqSoft}`} aria-hidden="true">
-              {ICONS.spark}
-            </span>
-            <span className={s.rowBody}>
-              <span className={s.soonTitle}>搭子 · 社区 · 岩馆 · 云同步</span>
-            </span>
-            <span className={s.soonPill}>即将上线</span>
-          </div>
         </Card>
       </section>
     </div>

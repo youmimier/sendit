@@ -39,8 +39,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 112px;
-  height: 112px;
+  width: 132px;
+  height: 132px;
   border-radius: var(--r-pill);
   background: var(--banana-grad-soft);
   box-shadow: 0 12px 28px rgba(245, 185, 0, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.9);

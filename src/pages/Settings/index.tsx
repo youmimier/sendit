@@ -17,7 +17,7 @@ import {
   type ImportSnapshot,
   type ImportSummary,
 } from '@/lib/backup';
-import { BigBananaMark, Button, Card, ConfirmDialog, haptic, useToast } from '@/ui';
+import { BananaClimbLogo, Button, Card, ConfirmDialog, haptic, useToast } from '@/ui';
 import BackupResultSheet from './BackupResultSheet';
 import s from './Settings.module.css';
 
@@ -508,11 +508,8 @@ export default function SettingsPage() {
 
         <Card variant="raised" pad="md" className={s.aboutCard}>
           <div className={s.aboutHead}>
-            <BigBananaMark size={38} />
-            <div className={s.aboutText}>
-              <span className={s.aboutBrand}>SEND IT. 岩记</span>
-              <p className={s.aboutLine}>抱石战绩本 · 月度战报 · 成绩海报</p>
-            </div>
+            <BananaClimbLogo size="md" kicker="CLIMBING JOURNAL" />
+            <p className={s.aboutLine}>把烦恼留在地面，把快乐带上墙 · 抱石战绩本</p>
           </div>
           <dl className={s.meta}>
             <div>
