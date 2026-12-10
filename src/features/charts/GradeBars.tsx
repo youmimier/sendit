@@ -310,9 +310,9 @@ export default function GradeBars({
             {/* 键盘焦点框:SVG 里的 outline 不可靠,用一根只在该列聚焦时出现的虚线框,
                 和全站 3px 荧光绿焦点样式对齐(原来只把岩点描边从 3 加到 3.5,太弱) */}
             <rect
-              x={cx - hitW / 2 + 2}
+              x={cx - slot / 2 + 2}
               y={3}
-              width={Math.max(0, hitW - 4)}
+              width={Math.max(0, slot - 4)}
               height={height - 6}
               rx={6}
               fill="none"

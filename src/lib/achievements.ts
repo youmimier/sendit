@@ -49,9 +49,12 @@ const maxFlashInSession = (sessions: Session[]) =>
 const maxSendInSession = (sessions: Session[]) =>
   maxPerSession(sessions, (s) => s.climbs.filter((c) => isSend(c.result)).length);
 
+/** 尝试次数兜底:脏数据(NaN / 0 / 小数)按 1 计,避免一条坏数据把整枚徽章清零 */
+const attemptsOf = (n: number) => Math.max(1, Math.floor(Number.isFinite(n) ? n : 1));
+
 /** 完攀线路里最长的一次尝试次数(钉子户) */
 const longestGrind = (sessions: Session[]) =>
-  completions(sessions).reduce((m, c) => Math.max(m, c.attempts), 0);
+  completions(sessions).reduce((m, c) => Math.max(m, attemptsOf(c.attempts)), 0);
 
 const nightOwlSessions = (sessions: Session[]) =>
   sessions.filter((s) => new Date(s.startedAt).getHours() >= 21).length;
@@ -93,7 +96,7 @@ function streakDate(sessions: Session[], n: number): string | null {
 
 const firstNailDate = (sessions: Session[]): string | null => {
   for (const s of asc(sessions)) {
-    if (s.climbs.some((c) => isSend(c.result) && c.attempts >= 10)) return s.date;
+    if (s.climbs.some((c) => isSend(c.result) && attemptsOf(c.attempts) >= 10)) return s.date;
   }
   return null;
 };
