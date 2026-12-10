@@ -40,7 +40,8 @@
 | 首页 44px 触摸目标 | `sendit-6e` | `fix/v4-touch` @ `327d8c3` | **已验收并合并**(`ae74abf`),已随 `main` `6483873` 上线。首页两个行内链接 160×44 / 60×44,徽章 `FLASH ×3` 无 ellipsis;`visual-verify.py` 全 PASS。 |
 | 包体拆层 | `sendit-6e` | `perf/v4-split` @ `027f4db` | **已验收并合并**(`acd4225`),已随 `main` `ec24999` 上线。主包 488.62 → **470.93 kB**,`/badges` 6.03 kB、`/insights` 12.19 kB 独立 chunk;直达/`/me` 跳转/子路径均正常,`visual-verify.py` 全 PASS。 |
 | 数据质量诊断 | `sendit-6b` | `chore/data-quality` @ `a7d3404` | **已验收并合并**(`b316029`,只加 `docs/handoff/data-quality.md`)。方案已出,用户已拍板(见 §3)。 |
-| feel 过期修复 | 待派(建议 `sendit-6b`) | `fix/feel-stale` | **待新主控派单**。按用户拍板 A:`ClimbEditor` 检测 `draft.grade !== climb.grade` → 清空 feel + 提示重标;不动 types/store/备份格式;补测试。 |
+| feel 过期修复 | 待派(建议 `sendit-6b`) | `fix/feel-stale` | **待派单(主控已核查代码)**。按拍板 A:在 `ClimbEditor` 的 `GradeChips` `onChange` 里检测难度变更时清空 `feel` 并提示重标(**不要**在 render/effect 中写死 `draft.grade !== climb.grade` 阻止同次编辑重新选体感);`store.updateClimb` 经 `normalizeClimb` 会清理 `undefined`;不动 types/备份格式;补测试。 |
+| V5 设计收敛重构(方案 B) | 待派(`V5-0` 建议 `sendit-6e`) | `feat/v5-foundation` 等 | **用户 2026-12-10 01:26 拍板方案 B**,任务书已入库 `docs/briefs/V5-redesign.md`。浅色重构 `46d3c41` 已归档至 `origin/archive/v5-light`(不合并)。待用户提供执行窗口 ID 后派 `V5-0`。 |
 | R4 岩馆名归一 | `sendit-6b`(实施)/ `sendit-21`(独立验收) | `fix/gym-normalize` @ `6424fca` | **已验收并合并**(`badd0e7`),已随 `main` `a12be56` 上线。主控独立复验:6 条验收点全过(岩时 3+岩时攀岩馆 2 → 一行 5 条;A/B 店不合并;「攀岩馆」不变空串;chips 去重;全角/大小写合并;未命名不参与),18 文件 379 用例,`visual-verify.py` 全 PASS。 |
 
 **V4 验收门禁(2026-12-08 主控定)**:报门禁前先合最新 `origin/v2-dev` 再构建;主包 **< 500 kB 且无 chunk warning**;不许调 `chunkSizeWarningLimit` 糊过去。别只看执行窗口自述的「无 warning」。
@@ -57,6 +58,7 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 - **云账号 / 多设备同步先不做**,先补手动备份。
 - **没有用户明确同意不要推 `origin/main`**(这次已获同意并已推)。
 - **数据质量(2026-12-10 01:2x 用户拍板)**:①改难度后 `feel` 过期选 **A:改 grade 时清空 feel + 提示重标**(不动 types/备份格式);②评分校准需要真实备份,**用户现在从手机导出 3–5 份**;③`gradeBase` **等有数据再改**,不现在改成等比数列。方案见 `docs/handoff/data-quality.md`。
+- **V5 设计收敛重构(2026-12-10 01:26 用户拍板方案 B)**:走暗色精修 + 信息架构收敛(`docs/briefs/V5-redesign.md`),保留 V4 暗色色板 `#111111 / #F1EFDF / #B5F51A` 与黄油体 400;浅色版 `46d3c41` 仅归档至 `origin/archive/v5-light` 不合并。
 - **上线策略(2026-12-08 02:15 用户在主控窗口拍板):看着没问题就发**,不再等 iPhone 真机 16 项。真机清单 `docs/IPHONE-TEST.md` 仍建议测(尤其视频拍摄/分享/持久化、PWA 安全区),但**不再阻塞发布**;发现问题按线上 bug 修。此前「先等真机」的决定作废。
 - **长按复制最终结论:保持删掉**(用户在新主控窗口确认)。
 
