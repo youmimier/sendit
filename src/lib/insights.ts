@@ -171,7 +171,7 @@ export function ruleGradePlateau(sessions: Session[], today: string = toDateStr(
     body: `最高完攀是 ${gradeLabel(hardest)},已经 ${flatWeeks} 周没有往上走。这 ${INSIGHT_CONFIG.plateauWeeks} 周你爬了 ${recentDays} 天、${recent.length} 条成功线路,不是不上心——可能是这批线路不够难了。`,
     evidence: [
       { label: '最高完攀', value: gradeLabel(hardest) },
-      { label: '上次达成', value: `${firstHardest}(${flatWeeks} 周前)` },
+      { label: '首次达成', value: `${firstHardest}(${flatWeeks} 周前)` },
       { label: `近 ${INSIGHT_CONFIG.plateauWeeks} 周`, value: `${recentDays} 天 / ${recent.length} 条完攀` },
       { label: `近 ${INSIGHT_CONFIG.plateauWeeks} 周最高`, value: gradeLabel(recentHardest) },
     ],
@@ -205,7 +205,7 @@ export function ruleMainGrade(sessions: Session[]): Insight | null {
   const nextAttempts = nextClimbs.reduce((s, c) => s + c.attempts, 0);
 
   const evidence: Evidence[] = [
-    { label: '主战场', value: `${gradeLabel(mainGrade)}(${mainCount} 条完攀,占 ${pct(mainCount / sends.length)})` },
+    { label: '主战场', value: `${gradeLabel(mainGrade)}(${mainCount} 条完攀,占全部完攀 ${pct(mainCount / sends.length)})` },
   ];
 
   if (nextClimbs.length > 0) {
@@ -220,12 +220,12 @@ export function ruleMainGrade(sessions: Session[]): Insight | null {
 
   // 「下一级」说得多重,取决于你在那一级已经走多远 —— 拿下过半就别再喊「摸到门口」了
   const body = nextClimbs.length === 0
-    ? `你的主战场是 ${gradeLabel(mainGrade)},${mainCount} 条完攀里占 ${pct(mainCount / sends.length)}。${gradeLabel(next)} 你还没碰过——看起来是时候上去试试了。`
+    ? `你的主战场是 ${gradeLabel(mainGrade)},${mainCount} 条,占全部完攀的 ${pct(mainCount / sends.length)}。${gradeLabel(next)} 你还没碰过——看起来是时候上去试试了。`
     : nextSends.length === 0
-      ? `你的主战场是 ${gradeLabel(mainGrade)},${mainCount} 条完攀里占 ${pct(mainCount / sends.length)}。${gradeLabel(next)} 你试了 ${nextAttempts} 次还没拿下——看起来下一级就是你的门槛线。`
+      ? `你的主战场是 ${gradeLabel(mainGrade)},${mainCount} 条,占全部完攀的 ${pct(mainCount / sends.length)}。${gradeLabel(next)} 你试了 ${nextAttempts} 次还没拿下——看起来下一级就是你的门槛线。`
       : nextRate >= 0.5
-        ? `你的主战场是 ${gradeLabel(mainGrade)},${mainCount} 条完攀里占 ${pct(mainCount / sends.length)}。${gradeLabel(next)} 你也拿下过 ${nextSends.length} 条(这一级完攀率 ${pct(nextRate)})——看起来 ${gradeLabel(mainGrade)} 已经不是什么难关了。`
-        : `你的主战场是 ${gradeLabel(mainGrade)},${mainCount} 条完攀里占 ${pct(mainCount / sends.length)}。${gradeLabel(next)} 你试了 ${nextClimbs.length} 条、拿下 ${nextSends.length} 条,花了 ${nextAttempts} 次尝试——看起来已经摸到门口了。`;
+        ? `你的主战场是 ${gradeLabel(mainGrade)},${mainCount} 条,占全部完攀的 ${pct(mainCount / sends.length)}。${gradeLabel(next)} 你也拿下过 ${nextSends.length} 条(这一级完攀率 ${pct(nextRate)})——看起来 ${gradeLabel(mainGrade)} 已经不是什么难关了。`
+        : `你的主战场是 ${gradeLabel(mainGrade)},${mainCount} 条,占全部完攀的 ${pct(mainCount / sends.length)}。${gradeLabel(next)} 你试了 ${nextClimbs.length} 条、拿下 ${nextSends.length} 条,花了 ${nextAttempts} 次尝试——看起来已经摸到门口了。`;
 
   return {
     id: 'main-grade',
