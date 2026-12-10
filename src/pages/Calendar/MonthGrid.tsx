@@ -52,7 +52,7 @@ export default function MonthGrid({ ym, marks, today, onPick }: MonthGridProps) 
                 <HoldIcon
                   shape="round"
                   size={36}
-                  color={hasTeardown ? 'var(--c-orange)' : 'var(--c-neon)'}
+                  color={hasTeardown ? 'var(--flash)' : 'var(--send)'}
                   className={s.hold}
                 />
               )}
@@ -60,7 +60,7 @@ export default function MonthGrid({ ym, marks, today, onPick }: MonthGridProps) 
               <span className={s.num}>{day}</span>
               {hasTeardown && (
                 <svg className={s.x} viewBox="0 0 10 10" aria-hidden="true" focusable="false">
-                  <path d="M1.6 1.6 8.4 8.4M8.4 1.6 1.6 8.4" stroke="var(--c-black)" strokeWidth="2.2" strokeLinecap="square" />
+                  <path d="M1.6 1.6 8.4 8.4M8.4 1.6 1.6 8.4" stroke="var(--line-ink)" strokeWidth="2.2" strokeLinecap="square" />
                 </svg>
               )}
               {/* 条数用 CSS 画(attr),不放进 DOM 文字:否则读屏的可见文字会变成「33」,

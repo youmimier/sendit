@@ -31,8 +31,9 @@ export interface ClimbComposerProps {
 }
 
 /**
- * 底部固定录入面板。主路径:难度(默认 lastGrade)→ 结果 → 记上去,最多 3 击。
- * 不变量由 logic.ts 保证:FLASH 恒 1 次,完攀恒 ≥2 次。
+ * 底部固定录入面板（V5 紧凑三行）：
+ * 行 1 难度横滑 → 行 2 结果三选一 → 行 3 次数步进器 + 记上去 + 更多。
+ * 主路径最多 3 击；不变量由 logic.ts 保证：FLASH 恒 1 次，完攀恒 ≥2 次。
  */
 export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComposerProps) {
   const routes = useStore((st) => st.routes);
@@ -41,14 +42,15 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
   const [routeOpen, setRouteOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [submitLock] = useState(() => createSyncLock());
   const noticeTimer = useRef<number | null>(null);
   const submitPulse = useRef<number | null>(null);
-  /** 同一帧内连点只记 1 条:同步锁,不用 debounce */
-  const submitLock = useRef(createSyncLock()).current;
 
-  useEffect(() => () => {
-    if (noticeTimer.current) window.clearTimeout(noticeTimer.current);
-    if (submitPulse.current) window.clearTimeout(submitPulse.current);
+  useEffect(() => {
+    return () => {
+      if (noticeTimer.current) window.clearTimeout(noticeTimer.current);
+      if (submitPulse.current) window.clearTimeout(submitPulse.current);
+    };
   }, []);
 
   const flashNotice = (msg: string) => {
@@ -58,8 +60,6 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
   };
 
   const submit = () => {
-    // 同步锁:同一个任务里连点 N 次只走第一次。成功后锁到下一个任务再释放,
-    // 否则同一帧里的后续 click 仍会拿到旧的 draft 闭包。
     if (!submitLock.enter()) return;
     const payload = toNewClimb(draft);
     if (!payload) {
@@ -67,7 +67,7 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
       flashNotice('先选个结果:完攀 / FLASH / 未完成');
       return;
     }
-    let created = null;
+    let created: Climb | null = null;
     try {
       created = onSubmit(payload);
     } finally {
@@ -75,11 +75,9 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
       else submitLock.releaseAfterTask();
     }
     if (!created) return;
-    // 清空为默认值,难度沿用刚记录的(lastGrade)
     setDraft(createDraft(payload.grade));
     setMoreOpen(false);
     setNotice(null);
-    // 按钮给一记短暂的「记上了」反馈,避免以为没点上
     setSubmitted(true);
     if (submitPulse.current) window.clearTimeout(submitPulse.current);
     submitPulse.current = window.setTimeout(() => setSubmitted(false), 320);
@@ -107,7 +105,7 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
   const bounds = attemptsBounds(draft.result);
   const locked = draft.result === 'flash';
   const ready = draft.result !== null;
-  const hint = notice ?? (locked ? 'FLASH 锁 1 次' : '选好难度和结果,点「记上去」');
+  const hint = notice ?? (locked ? 'FLASH 锁 1 次' : '难度 → 结果 → 记上去');
 
   return (
     <section className={s.panel} aria-label="记录一条线路">
@@ -118,19 +116,14 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
         </span>
       </div>
 
+      {/* 行 1：难度横滑 */}
       <GradeChips value={draft.grade} onChange={(g) => setDraft((d) => chooseGrade(d, g))} />
 
-      <SegmentedResult value={draft.result} onChange={(r) => setDraft((d) => chooseResult(d, r))} />
-
-      <Stepper
-        value={attempts}
-        onChange={(next) => setDraft((d) => ({ ...d, attempts: normalizeAttempts(d.result, next) }))}
-        min={bounds.min}
-        max={bounds.max}
-        label=""
-        unit="次"
-        disabled={locked}
-        className={s.stepper}
+      {/* 行 2：结果三选一（保留 [role=group][aria-label="结果"]） */}
+      <SegmentedResult
+        value={draft.result}
+        onChange={(r) => setDraft((d) => chooseResult(d, r))}
+        className={s.resultRow}
       />
 
       {moreOpen ? (
@@ -179,11 +172,22 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
         </div>
       ) : null}
 
+      {/* 行 3：次数步进器 + 记上去 + 更多 */}
       <div className={s.actionRow}>
+        <Stepper
+          value={attempts}
+          onChange={(next) => setDraft((d) => ({ ...d, attempts: normalizeAttempts(d.result, next) }))}
+          min={bounds.min}
+          max={bounds.max}
+          label=""
+          unit="次"
+          disabled={locked}
+          className={s.stepper}
+        />
         <Button
-          variant={ready ? 'neon' : 'black'}
+          variant={ready ? 'primary' : 'secondary'}
           size="lg"
-          shadow={ready ? 'orange' : 'none'}
+          shadow={ready ? 'black' : 'none'}
           className={cx(s.submitBtn, submitted && s.submitPulse)}
           aria-disabled={!ready}
           aria-label="记上去"
@@ -198,10 +202,17 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
           aria-label={moreOpen ? '收起更多选项' : '更多选项:线路名、岩点颜色、备注'}
           onClick={() => setMoreOpen((v) => !v)}
         >
-          <DotsIcon size={22} />
+          <DotsIcon size={20} />
         </button>
       </div>
-      <Sheet open={routeOpen} title="挂到哪条线" subtitle={gym ? `${gym} · 墙上现有的线` : '墙上现有的线'} onClose={() => setRouteOpen(false)}>
+
+      <Sheet
+        open={routeOpen}
+        surface="dark"
+        title="挂到哪条线"
+        subtitle={gym ? `${gym} · 墙上现有的线` : '墙上现有的线'}
+        onClose={() => setRouteOpen(false)}
+      >
         <RoutePicker gym={gym} value={draft.routeId ?? null} onPick={pickRoute} />
       </Sheet>
     </section>

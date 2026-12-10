@@ -1,62 +1,62 @@
-/* 编辑线路弹层(官方 Sheet 的纸白内容) */
+/* 编辑线路弹层（V5 Sheet surface="dark"） */
 
 .footBtn { flex: 1; }
 
-.group { margin-bottom: 14px; }
+.group { margin-bottom: 16px; }
 .groupLabel {
   display: block;
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: var(--fs-label);
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--c-mute-on-light);
-  margin-bottom: 6px;
+  color: var(--text-2);
+  margin-bottom: 8px;
   text-transform: uppercase;
 }
 
 .darkPanel {
   padding: var(--sp-3);
-  background: var(--c-ink);
-  color: var(--c-paper);
-  border: 3px solid var(--c-paper);
-  border-radius: var(--r-sm);
-  box-shadow: 4px 4px 0 var(--c-neon);
+  background: var(--surface-1);
+  color: var(--text-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
 }
 .darkDivider {
   height: 0;
-  border-top: 2px dashed rgba(242, 238, 227, 0.22);
+  border-top: 1px solid var(--line);
   margin: var(--sp-3) 0;
 }
 
 .fields {
-  border-top: 2px dashed rgba(11, 11, 11, 0.25);
-  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
-.field { display: flex; flex-direction: column; gap: 4px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
 .fieldLabel {
   font-family: var(--f-mono);
-  font-size: 9px;
+  font-size: var(--fs-label);
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: var(--c-mute-on-light);
+  color: var(--text-2);
   text-transform: uppercase;
 }
 .input {
-  height: 44px;
+  height: 46px;
   width: 100%;
-  padding: 0 10px;
-  background: var(--c-white);
-  color: var(--c-black);
-  border: 3px solid var(--c-black);
+  padding: 0 12px;
+  color-scheme: dark;
+  background: var(--surface-sunken);
+  color: var(--text-1);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-sm);
   font-family: var(--f-body);
-  font-size: 15px;
+  font-size: var(--fs-body);
 }
-.input::placeholder { color: var(--c-mute-on-light); }
-.input:focus { outline: 3px solid var(--c-blue); outline-offset: 1px; }
+.input::placeholder { color: var(--text-2); }
+.input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
 
 /* ---------- T5 体感三选一 ---------- */
 .feelRow {
@@ -70,30 +70,30 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   min-height: 56px;
   padding: 6px 4px;
-  border: 2px solid var(--c-black);
-  border-radius: var(--r-sm);
-  background: var(--c-white);
-  color: var(--c-black);
-  box-shadow: var(--shadow-hard-sm);
-  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  color: var(--text-1);
+  transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
 
 .feelOpt:active {
-  transform: translate(2px, 2px);
-  box-shadow: none;
+  transform: scale(0.97);
 }
 
 .feelOpt:focus-visible {
-  outline: 3px solid var(--c-blue);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 .feelOn {
-  background: var(--c-neon);
-  box-shadow: var(--shadow-hard);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--line-ink);
+  box-shadow: var(--shadow-press-sm);
 }
 
 .feelCn {
@@ -105,28 +105,30 @@
 
 .feelHint {
   font-family: var(--f-mono);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.02em;
-  opacity: 0.65;
+  color: var(--text-2);
+}
+
+.feelOn .feelHint {
+  color: var(--text-on-paper-2);
 }
 
 .feelNote {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   font-family: var(--f-body);
-  font-size: 11.5px;
+  font-size: var(--fs-meta);
   line-height: 1.5;
-  /* 用 T3 补的 muted 档位(paper 上 5.76:1),不要用 --c-grey(3.5:1) */
-  color: var(--c-mute-on-light);
+  color: var(--text-2);
 }
 
 .feelClearedNote {
   margin: 8px 0 0;
-  padding: 2px 0 2px 8px;
-  border-left: 3px solid var(--c-orange);
+  padding: 4px 0 4px 10px;
+  border-left: 3px solid var(--flash);
   font-family: var(--f-body);
-  font-size: 12px;
+  font-size: var(--fs-meta);
   font-weight: 700;
   line-height: 1.45;
-  /* 浅底(--c-paper)上 --c-orange-dark 对比度 5.26:1 (AA ≥4.5) */
-  color: var(--c-orange-dark);
+  color: var(--flash);
 }

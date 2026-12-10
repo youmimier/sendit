@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Climb } from '@/types';
 import GradeBadge from '@/ui/GradeBadge';
-import { ChevronRightIcon, formatClock, holdColorCls, ResultSticker } from './ui';
+import { ChevronRightIcon, formatClock, holdColorCls, holdColorStyle, ResultSticker } from './ui';
 import s from './ClimbRow.module.css';
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
@@ -129,7 +129,7 @@ export default function ClimbRow({ climb, onOpen, onDelete, videoCount = 0, vide
             <ResultSticker result={climb.result} size="sm" />
             <span className={s.attempts}>×{climb.attempts}</span>
             {climb.holdColor ? (
-              <span className={cx(s.holdDot, holdColorCls(climb.holdColor))} aria-hidden="true" />
+              <span className={cx(s.holdDot, holdColorCls(climb.holdColor))} style={holdColorStyle(climb.holdColor)} aria-hidden="true" />
             ) : null}
             <span className={s.time}>{formatClock(climb.createdAt)}</span>
           </div>

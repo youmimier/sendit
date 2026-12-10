@@ -4,12 +4,11 @@ import { useStore } from '@/store';
 import { GRADES, gradeColor, gradeLabel, gradeTextColor } from '@/lib/grades';
 import { RESULT_LABEL, daysBetween, effectiveTeardown, routeProgress, setProgress } from '@/features/routes/logic';
 import { issueWhere, leftoverText, parseRouteText } from '@/features/routes/parse';
-import { HOLD_COLORS, holdColorClass } from '@/features/routes/colors';
+import { HOLD_COLORS, holdColorClass, holdColorStyle } from '@/features/routes/colors';
 import Sheet from '@/ui/Sheet';
 import Button from '@/ui/Button';
 import ConfirmDialog from '@/ui/ConfirmDialog';
 import GradeBadge from '@/ui/GradeBadge';
-import Sticker from '@/ui/Sticker';
 
 import { useToast } from '@/ui/Toast';
 import { cx } from '@/ui/cx';
@@ -118,6 +117,7 @@ export default function SetSheet({ setId, today, onClose, onEdit, onFixDate, onD
     <>
       <Sheet
         open={setId !== null}
+        surface="dark"
         onClose={onClose}
         title={
           <span className={s.title}>
@@ -143,7 +143,7 @@ export default function SetSheet({ setId, today, onClose, onEdit, onFixDate, onD
           <span className={s.sumItem}><b>{stat.sent}</b>完攀</span>
           <span className={s.sumItem}><b>{stat.flashed}</b>FLASH</span>
           <span className={s.sumItem}><b>{stat.touched}</b>爬过</span>
-          {!live && <Sticker tone="black" size="sm" rotate={-7} slam className={s.tornTag}>已拆线</Sticker>}
+          {!live && <span className={s.tornTag}>已拆线</span>}
         </div>
 
         {set.note && <p className={s.note}>「{set.note}」</p>}
@@ -160,7 +160,7 @@ export default function SetSheet({ setId, today, onClose, onEdit, onFixDate, onD
         )}
 
         <Button
-          variant={live ? 'orange' : 'ghost'}
+          variant={live ? 'danger' : 'secondary'}
           full
           onClick={() => {
             updateRouteSet(set.id, { teardownDate: live ? today : undefined });
@@ -251,7 +251,7 @@ export default function SetSheet({ setId, today, onClose, onEdit, onFixDate, onD
                       {parsed.routes.slice(0, 24).map((p, k) => (
                         <span key={k} className={s.pchip}>
                           <b>{gradeLabel(p.grade)}</b>
-                          {p.holdColor && <i className={cx(s.chipDot, holdColorClass(p.holdColor))} />}
+                          {p.holdColor && <i className={cx(s.chipDot, holdColorClass(p.holdColor))} style={holdColorStyle(p.holdColor)} />}
                           {p.label || `#${routes.length + k + 1}`}
                         </span>
                       ))}
@@ -267,7 +267,7 @@ export default function SetSheet({ setId, today, onClose, onEdit, onFixDate, onD
                 </div>
               )}
 
-              <Button variant="neon" full disabled={parsed.routes.length === 0} onClick={writeParsed}>
+              <Button variant="primary" full disabled={parsed.routes.length === 0} onClick={writeParsed}>
                 写入 {parsed.routes.length} 条
               </Button>
             </div>
@@ -297,7 +297,7 @@ export default function SetSheet({ setId, today, onClose, onEdit, onFixDate, onD
                 aria-label={c.label}
                 onClick={() => setColor(color === c.key ? null : c.key)}
               >
-                <span className={cx(s.colorDot, holdColorClass(c.key))} />
+                <span className={cx(s.colorDot, holdColorClass(c.key))} style={holdColorStyle(c.key)} />
               </button>
             ))}
           </div>
@@ -310,7 +310,7 @@ export default function SetSheet({ setId, today, onClose, onEdit, onFixDate, onD
               aria-label="线路编号"
               onChange={(e) => setLabel(e.target.value)}
             />
-            <Button variant="neon" onClick={doAdd}>加一条</Button>
+            <Button variant="primary" onClick={doAdd}>加一条</Button>
           </div>
             </>
           )}
@@ -326,7 +326,7 @@ export default function SetSheet({ setId, today, onClose, onEdit, onFixDate, onD
             <li key={p.routeId} className={s.row}>
               <GradeBadge grade={p.grade} size="sm" flat />
               <span className={s.rowLabel}>{p.label}</span>
-              {p.holdColor && <span className={cx(s.dot, holdColorClass(p.holdColor))} aria-hidden="true" />}
+              {p.holdColor && <span className={cx(s.dot, holdColorClass(p.holdColor))} style={holdColorStyle(p.holdColor)} aria-hidden="true" />}
               <span className={cx(s.best, p.best === 'flash' && s.bestFlash, p.best === null && s.bestNone)}>
                 {p.best === null ? '没爬过' : RESULT_LABEL[p.best]}
               </span>

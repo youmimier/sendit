@@ -17,11 +17,12 @@ import {
 } from '@/features/routes/logic';
 import Button from '@/ui/Button';
 import ConfirmDialog from '@/ui/ConfirmDialog';
+import EmptyState from '@/ui/EmptyState';
+import PageHeader from '@/ui/PageHeader';
+import SectionHeader from '@/ui/SectionHeader';
+import SegmentedControl from '@/ui/SegmentedControl';
 import Sheet from '@/ui/Sheet';
-import Sticker from '@/ui/Sticker';
-import TornEdge from '@/ui/TornEdge';
 import { useToast } from '@/ui/Toast';
-import TabBar from '@/ui/TabBar';
 import { cx } from '@/ui/cx';
 import MonthGrid from './MonthGrid';
 import WallCard from './WallCard';
@@ -42,7 +43,6 @@ export default function CalendarPage() {
   const [day, setDay] = useState<string | null>(null);
   const [setId, setSetId] = useState<string | null>(null);
   const [form, setForm] = useState<{ editing: RouteSet | null; focus?: 'setDate' | 'teardownDate' | null } | null>(null);
-  /** 同一面墙多批都挂着 → 待确认的修正方案 */
   const [fixOverlap, setFixOverlap] = useState<WallGroup | null>(null);
 
   const marks = useMemo(() => monthMarks(ym, routeSets, sessions), [ym, routeSets, sessions]);
@@ -71,18 +71,20 @@ export default function CalendarPage() {
 
   return (
     <div className={s.page}>
-      <header className={s.hero}>
-        <span className={s.kicker}>ROUTE SETTING / 换线</span>
-        <h1 className={s.title}>
-          换线
-          <Sticker tone="neon" rotate={-7} size="sm" className={s.heroSticker}>墙不会等人</Sticker>
-        </h1>
-        <p className={s.sub}>
-          记下每面墙什么时候换线、这批线还在不在。爬过的线,拆了也留着。
-        </p>
-      </header>
+      <PageHeader
+        kicker="ROUTE SETTING / 换线"
+        title="换线日历"
+        subtitle="记下换线日期与在墙进度"
+      />
 
-      <TabBar label="记录与日历" active="/calendar" items={[{ to: '/history', label: '记录' }, { to: '/calendar', label: '日历' }]} />
+      <SegmentedControl
+        label="记录与日历"
+        active="/calendar"
+        items={[
+          { to: '/history', label: '记录' },
+          { to: '/calendar', label: '日历' },
+        ]}
+      />
 
       {/* ---------- 月视图 ---------- */}
       <section className={s.calendar} aria-labelledby="cal-title">
@@ -128,34 +130,25 @@ export default function CalendarPage() {
 
         {!monthLive && (
           <p className={s.monthEmpty}>
-            这个月风平浪静 —— 墙没换,你也没去。{ym === currentYM() ? '要不要记第一批?' : ''}
+            这个月风平浪静 —— 墙没换，你也没去。{ym === currentYM() ? '要不要记第一批?' : ''}
           </p>
         )}
       </section>
 
       {/* ---------- 墙上现在有什么 ---------- */}
-      <section className={s.wallSection} aria-labelledby="wall-title">
-        <div className={s.sectionHead}>
-          <div>
-            <span className={s.sectionKicker}>ON THE WALL</span>
-            <h2 id="wall-title" className={s.h2}>墙上现在有什么</h2>
-          </div>
-          <span className={s.sectionMeta}>{liveWalls.length} 面墙</span>
-        </div>
+      <section className={s.wallSection} aria-label="墙上现在有什么">
+        <SectionHeader title="墙上现在有什么" meta={`${liveWalls.length} 面墙`} />
 
         {liveWalls.length === 0 ? (
-          <div className={s.wallEmpty}>
-            <p className={s.emptyTitle}>墙上还是空的。</p>
-            <p className={s.emptyText}>
-              记下第一批换线,以后爬到一条线就能对上它是哪一批的 —— 也能看见这批还剩几条没上。
-            </p>
-            <Button variant="neon" size="lg" shadow="blue" onClick={() => setForm({ editing: null })}>
-              记第一批换线
-            </Button>
-          </div>
+          <EmptyState
+            title="墙上还是空的"
+            description="记下第一批换线，追踪每批还剩几条没完攀。"
+            actionLabel="记第一批换线"
+            onAction={() => setForm({ editing: null })}
+          />
         ) : (
           <div className={s.cards}>
-            {liveWalls.map((g, i) => {
+            {liveWalls.map((g) => {
               const batch = g.current!;
               const d = cardData(batch.set);
               return (
@@ -165,7 +158,6 @@ export default function CalendarPage() {
                   today={today}
                   stats={d.stats}
                   hardest={d.hardest}
-                  rotate={[-1.2, 0.8, -0.6, 1.1][i % 4]}
                   onOpen={openBatch}
                   onFixOverlap={() => setFixOverlap(g)}
                   onFixDate={(x) => setForm({ editing: x, focus: suspectField(x) })}
@@ -176,7 +168,7 @@ export default function CalendarPage() {
         )}
 
         {liveWalls.length > 0 && (
-          <Button variant="neon" size="lg" full shadow="blue" onClick={() => setForm({ editing: null })}>
+          <Button variant="primary" size="lg" full onClick={() => setForm({ editing: null })}>
             ＋ 又换线了
           </Button>
         )}
@@ -215,13 +207,9 @@ export default function CalendarPage() {
         )}
       </section>
 
-      {/* ---------- 归档 / 入口 ---------- */}
-      <TornEdge edge="top" color="var(--c-paper)" height={16} />
+      {/* ---------- 归档 ---------- */}
       <section className={s.archive} aria-label="换线历史">
-        <div className={s.archiveHead}>
-          <span className={s.sectionKicker}>ARCHIVE</span>
-          <span className={s.archiveCount}>{routeSets.length} 批 · {routes.length} 条线路</span>
-        </div>
+        <SectionHeader title="换线归档" meta={`${routeSets.length} 批 · ${routes.length} 条`} />
         {months.length === 0 ? (
           <p className={s.archiveEmpty}>还没有任何换线记录。</p>
         ) : (
@@ -247,6 +235,7 @@ export default function CalendarPage() {
       {/* ---------- 某天详情 ---------- */}
       <Sheet
         open={day !== null}
+        surface="dark"
         onClose={() => setDay(null)}
         title={day ? `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8, 10))} 日 · ${weekdayCn(day)}` : ''}
         subtitle={day ?? undefined}
@@ -305,8 +294,8 @@ export default function CalendarPage() {
               ))}
             </div>
           )}
-          {dayMark && dayMark.sets.length === 0 && dayMark.teardowns.length === 0 && daySessions.length === 0 && (
-            <p className={s.dayEmpty}>这天什么都没有。</p>
+          {(!dayMark || (dayMark.sets.length === 0 && dayMark.teardowns.length === 0)) && daySessions.length === 0 && (
+            <p className={s.dayEmpty}>这天没记什么。</p>
           )}
         </div>
       </Sheet>

@@ -56,15 +56,16 @@ export default function ClimbEditor({ climb, onClose, onSave, onDelete }: ClimbE
     <>
       <Sheet
         open
+        surface="dark"
         title="编辑这条线"
         subtitle={`记录于 ${formatClock(climb.createdAt)}`}
         onClose={onClose}
         footer={
           <>
-            <Button variant="orange" onClick={() => setDeleteOpen(true)} className={s.footBtn}>
+            <Button variant="danger" onClick={() => setDeleteOpen(true)} className={s.footBtn}>
               删除
             </Button>
-            <Button variant="neon" onClick={save} className={s.footBtn} aria-disabled={!draft.result}>
+            <Button variant="primary" onClick={save} className={s.footBtn} aria-disabled={!draft.result}>
               保存
             </Button>
           </>

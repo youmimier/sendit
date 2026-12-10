@@ -3,7 +3,6 @@ import type { WallGroup } from '@/features/routes/logic';
 import { daysBetween, effectiveTeardown } from '@/features/routes/logic';
 import Card from '@/ui/Card';
 import GradeBadge from '@/ui/GradeBadge';
-import Sticker from '@/ui/Sticker';
 import { cx } from '@/ui/cx';
 import s from './WallCard.module.css';
 
@@ -14,7 +13,6 @@ export interface WallCardProps {
   stats: { total: number; sent: number; flashed: number };
   /** 最高难度(没爬过就是 null) */
   hardest: number | null;
-  rotate?: number;
   onOpen: (set: RouteSet) => void;
   /** 这面墙有 ≥2 批都标在墙上:把旧的标为已拆 */
   onFixOverlap?: () => void;
@@ -45,7 +43,7 @@ function ClimbLine({ ratio, label }: { ratio: number; label: string }) {
       <polyline
         points={NODES.map((n) => `${n.x},${n.y}`).join(' ')}
         fill="none"
-        stroke="var(--c-black)"
+        stroke="var(--line-strong)"
         strokeWidth="2"
         strokeDasharray="4 5"
         strokeLinecap="round"
@@ -58,11 +56,10 @@ function ClimbLine({ ratio, label }: { ratio: number; label: string }) {
               cx={n.x}
               cy={n.y}
               r={on ? 7 : 5.5}
-              fill={on ? 'var(--c-neon)' : 'var(--c-paper)'}
-              stroke="var(--c-black)"
+              fill={on ? 'var(--send)' : 'var(--surface-2)'}
+              stroke={on ? 'var(--line-ink)' : 'var(--line-strong)'}
               strokeWidth="2"
             />
-            {on && <circle cx={n.x - 2} cy={n.y - 2} r="1.6" fill="var(--c-black)" opacity="0.35" />}
           </g>
         );
       })}
@@ -70,14 +67,13 @@ function ClimbLine({ ratio, label }: { ratio: number; label: string }) {
   );
 }
 
-/** 「墙上现在有什么」:一面墙一张带胶带的卡片。 */
-export default function WallCard({ group, today, stats, hardest, rotate = 0, onOpen, onFixOverlap, onFixDate }: WallCardProps) {
+/** 「墙上现在有什么」:V5 普通卡，去掉贴纸与倾斜。 */
+export default function WallCard({ group, today, stats, hardest, onOpen, onFixOverlap, onFixDate }: WallCardProps) {
   const batch = group.current ?? group.batches[0];
   if (!batch) return null;
   const set = batch.set;
   const live = batch.onWall;
   const overlapped = group.onWall.length > 1;
-  /** 这批还剩几条没上去(没完攀的都算:没爬过、还在磨的) */
   const remaining = Math.max(0, stats.total - stats.sent);
   const ratio = stats.total === 0 ? 0 : stats.sent / stats.total;
 
@@ -91,12 +87,12 @@ export default function WallCard({ group, today, stats, hardest, rotate = 0, onO
           : `预计拆线日已过 ${Math.abs(batch.daysLeft)} 天`;
 
   return (
-    <Card tone="paper" tape={live ? 'tl' : undefined} rotate={rotate} className={s.card}>
+    <Card variant="raised" className={s.card}>
       <button type="button" className={s.hit} onClick={() => onOpen(set)}>
         <div className={s.head}>
           <span className={s.gym}>{group.gym}</span>
           <span className={s.wall}>{group.wall ?? '没写哪面墙'}</span>
-          {!live && <Sticker tone="black" size="sm" rotate={4} className={s.tag}>已拆</Sticker>}
+          {!live && <span className={s.tag}>已拆</span>}
         </div>
 
         <div className={s.body}>
@@ -137,7 +133,6 @@ export default function WallCard({ group, today, stats, hardest, rotate = 0, onO
         </div>
       </button>
 
-      {/* 日期存疑:贴纸本身就是入口,点了直接去改 */}
       {batch.suspect && onFixDate && (
         <button
           type="button"
@@ -145,11 +140,10 @@ export default function WallCard({ group, today, stats, hardest, rotate = 0, onO
           onClick={() => onFixDate(set)}
           aria-label={`这批日期存疑,去修正 ${group.gym} ${group.wall ?? ''} 的日期`}
         >
-          <Sticker tone="orange" size="sm" rotate={-6}>日期存疑 · 改</Sticker>
+          ⚠ 日期存疑 · 去修正
         </button>
       )}
 
-      {/* 同一面墙好几批都挂着:数据自相矛盾,得给个出口 */}
       {overlapped && onFixOverlap && (
         <div className={s.overlap}>
           <p className={s.overlapText}>

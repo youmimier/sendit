@@ -3,7 +3,7 @@ import type { Grade, HoldColor } from '@/types';
 import { useStore } from '@/store';
 import { gradeColor, gradeLabel, gradeTextColor } from '@/lib/grades';
 import { RESULT_LABEL, availableRoutes, routeProgress, todayStr } from './logic';
-import { HOLD_COLORS, holdColorClass } from './colors';
+import { HOLD_COLORS, holdColorClass, holdColorStyle } from './colors';
 import GradeBadge from '@/ui/GradeBadge';
 import { cx } from '@/ui/cx';
 import s from './RoutePicker.module.css';
@@ -104,7 +104,7 @@ export default function RoutePicker({ gym, value, onPick, today }: RoutePickerPr
               aria-label={`${c.label}色`}
               onClick={() => setColor(color === c.key ? null : c.key)}
             >
-              <span className={cx(s.dot, holdColorClass(c.key))} />
+              <span className={cx(s.dot, holdColorClass(c.key))} style={holdColorStyle(c.key)} />
             </button>
           ))}
         </div>
@@ -125,7 +125,7 @@ export default function RoutePicker({ gym, value, onPick, today }: RoutePickerPr
               >
                 <GradeBadge grade={route.grade} size="sm" flat />
                 <span className={s.label}>{route.label}</span>
-                {route.holdColor && <span className={cx(s.dot, holdColorClass(route.holdColor))} aria-hidden="true" />}
+                {route.holdColor && <span className={cx(s.dot, holdColorClass(route.holdColor))} style={holdColorStyle(route.holdColor)} aria-hidden="true" />}
                 <span className={s.setName}>{set.wall ?? set.gym}</span>
                 <span className={cx(s.best, p?.best === 'flash' && s.bestFlash, !p?.best && s.bestNone)}>
                   {p?.best ? RESULT_LABEL[p.best] : '没爬过'}

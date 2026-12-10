@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { monthCn, monthEn, splitYM } from '@/lib/date';
-import Button from '@/ui/Button';
-import TabBar from '@/ui/TabBar';
+import EmptyState from '@/ui/EmptyState';
+import PageHeader from '@/ui/PageHeader';
+import SegmentedControl from '@/ui/SegmentedControl';
 import { useDemoPreview } from '@/features/log';
 import SessionTicket from './SessionTicket';
 import { HISTORY_FILTERS, filterSessions, groupByMonth, type HistoryFilter } from './filters';
@@ -21,51 +22,54 @@ export default function HistoryPage() {
 
   return (
     <div className={s.page}>
-      <header className={s.head}>
-        <span className={s.kicker}>THE ARCHIVE</span>
-        <h1 className={s.title}>历史</h1>
-        <p className={s.sub}>
-          {sessions.length} 次攀岩 · {climbTotal} 条线路
-        </p>
-        <TabBar label="记录与日历" active="/history" items={[{ to: '/history', label: '记录' }, { to: '/calendar', label: '日历' }]} />
-      </header>
+      <PageHeader
+        kicker="HISTORY / 历史"
+        title="历史"
+        subtitle={sessions.length > 0 ? `${sessions.length} 次攀岩 · ${climbTotal} 条线路` : '你的每次出勤都在这里'}
+      />
 
-      <div className={s.filters} role="group" aria-label="筛选攀岩记录">
-        {HISTORY_FILTERS.map((f) => (
-          <button
-            key={f.key}
-            type="button"
-            className={`${s.filter} ${filter === f.key ? s.filterOn : ''}`}
-            aria-pressed={filter === f.key}
-            onClick={() => setFilter(f.key)}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        label="记录与日历"
+        active="/history"
+        items={[
+          { to: '/history', label: '记录' },
+          { to: '/calendar', label: '日历' },
+        ]}
+        className={s.seg}
+      />
+
+      {sessions.length > 0 && (
+        <div className={s.filters} role="group" aria-label="筛选攀岩记录">
+          {HISTORY_FILTERS.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              className={`${s.filter} ${filter === f.key ? s.filterOn : ''}`}
+              aria-pressed={filter === f.key}
+              onClick={() => setFilter(f.key)}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {groups.length === 0 ? (
-        <div className={s.empty}>
+        <div className={s.emptyWrap}>
           {sessions.length === 0 ? (
-            <>
-              <p className={s.emptyTitle}>战绩本还是空的。</p>
-              <p className={s.emptySub}>进馆,爬一条,这里就有东西了。</p>
-              <div className={s.emptyAction}>
-                <Button variant="neon" size="lg" onClick={() => navigate('/log')}>
-                  去记一条
-                </Button>
-              </div>
-            </>
+            <EmptyState
+              title="战绩本还是空的"
+              description="进馆爬一条，这里就有东西了。"
+              actionLabel="去记一条"
+              onAction={() => navigate('/log')}
+            />
           ) : (
-            <>
-              <p className={s.emptyTitle}>这个筛选下没有记录。</p>
-              <p className={s.emptySub}>换个筛选,或者把这次的 FLASH 补上?</p>
-              <div className={s.emptyAction}>
-                <Button variant="ghost" size="lg" onClick={() => setFilter('all')}>
-                  看全部记录
-                </Button>
-              </div>
-            </>
+            <EmptyState
+              title="这个筛选下没有记录"
+              description="换个筛选条件，或者看看全部记录。"
+              actionLabel="看全部记录"
+              onAction={() => setFilter('all')}
+            />
           )}
         </div>
       ) : (

@@ -24,6 +24,7 @@ export {
   formatClock,
   holdColorCls,
   holdColorLabel,
+  holdColorStyle,
   type StatItem,
 } from './ui';
 

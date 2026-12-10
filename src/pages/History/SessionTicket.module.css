@@ -1,45 +1,52 @@
-/* V4 历史时间轴:日期列 + 岩馆/数字 + 难度 */
+/* V5 历史时间轴卡：Anton 大号日期 + 岩馆为主，条数 · 完攀 · 最高难度为辅 */
 
 .card {
   display: flex;
   align-items: center;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
   width: 100%;
-  min-height: 96px;
-  padding: 16px;
-  margin-bottom: 12px;
-  border: 1px solid rgba(17, 17, 17, 0.16);
-  border-radius: 8px;
-  background: var(--c-paper);
-  color: var(--c-black);
+  min-height: 84px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  color: var(--text-1);
   text-decoration: none;
-  transition: opacity 0.1s ease;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 94px;
+  transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 
-.card:active { opacity: 0.8; }
+.card:active {
+  background: var(--surface-2);
+  transform: scale(0.99);
+}
 
 .dateCol {
-  flex: 0 0 48px;
+  flex: 0 0 52px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
   padding-right: var(--sp-3);
-  border-right: 1px solid rgba(17, 17, 17, 0.16);
+  border-right: 1px solid var(--line);
 }
 
 .day {
   font-family: var(--f-display);
-  font-size: 30px;
-  line-height: 0.9;
-  color: var(--c-black);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 0.92;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
 }
 
 .week {
   font-family: var(--f-mono);
   font-size: 10px;
   letter-spacing: 0.06em;
-  color: var(--c-mute-on-light);
+  color: var(--text-2);
 }
 
 .body {
@@ -58,10 +65,11 @@
 }
 
 .gym {
-  font-family: var(--f-cn-display);
-  font-weight: 400;
-  font-size: 17px;
-  line-height: 1.2;
+  font-family: var(--f-body);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.25;
+  color: var(--text-1);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -70,19 +78,20 @@
 
 .live {
   flex: 0 0 auto;
-  padding: 1px 6px;
+  padding: 2px 7px;
   border-radius: var(--r-pill);
-  background: var(--c-orange);
-  color: var(--c-black);
+  background: var(--flash);
+  color: var(--on-danger);
   font-family: var(--f-mono);
-  font-size: 9px;
+  font-size: 10px;
+  font-weight: 700;
 }
 
 .meta {
   font-family: var(--f-mono);
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--c-mute-on-light);
+  font-size: var(--fs-meta);
+  line-height: 1.4;
+  color: var(--text-2);
 }
 
 .badgeSlot {
@@ -90,12 +99,13 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  min-width: 34px;
+  min-width: 38px;
 }
 
 .dash {
   font-family: var(--f-display);
-  font-size: 20px;
+  font-weight: 400;
+  font-size: 22px;
   line-height: 1;
-  color: var(--c-mute-on-light);
+  color: var(--text-2);
 }

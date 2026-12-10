@@ -123,13 +123,14 @@ export default function SetFormSheet({ open, editing, focusField, onClose, onSav
   return (
     <Sheet
       open={open}
+      surface="dark"
       onClose={onClose}
       title={editing ? '改这批' : '换线了?'}
       subtitle={editing ? `${editing.gym} · ${editing.setDate}` : '记一批:哪面墙、哪天上的'}
       footer={
         <div className={s.footer}>
           <Button variant="ghost" onClick={onClose}>取消</Button>
-          <Button variant="neon" onClick={save}>{editing ? '保存' : '登记上墙'}</Button>
+          <Button variant="primary" onClick={save}>{editing ? '保存' : '登记上墙'}</Button>
         </div>
       }
     >
@@ -147,7 +148,7 @@ export default function SetFormSheet({ open, editing, focusField, onClose, onSav
         {knownGyms.length > 0 && (
           <div className={s.chips} role="group" aria-label="常去的岩馆">
             {knownGyms.map((g) => (
-              <Chip key={g} size="sm" selected={gym === g} onClick={() => { setGym(g); setError(null); }}>
+              <Chip key={g} surface="dark" size="sm" selected={gym === g} onClick={() => { setGym(g); setError(null); }}>
                 {g}
               </Chip>
             ))}
@@ -166,7 +167,7 @@ export default function SetFormSheet({ open, editing, focusField, onClose, onSav
         </label>
         <div className={s.chips} role="group" aria-label="墙面">
           {knownWalls.map((w) => (
-            <Chip key={w} size="sm" selected={wall === w} onClick={() => setWall(wall === w ? '' : w)}>
+            <Chip key={w} surface="dark" size="sm" selected={wall === w} onClick={() => setWall(wall === w ? '' : w)}>
               {w}
             </Chip>
           ))}
