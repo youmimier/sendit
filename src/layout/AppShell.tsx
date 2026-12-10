@@ -43,7 +43,7 @@ export function useIsImmersive(): boolean {
   return useContext(ImmersiveCtx)?.immersive ?? false;
 }
 
-type RouteMotion = 'push' | 'pop' | 'tab-left' | 'tab-right' | 'modal' | 'fade';
+type RouteMotion = 'push' | 'pop' | 'tab' | 'modal' | 'fade';
 
 const TAB_ORDER: Record<string, number> = {
   '/': 0,
@@ -59,7 +59,7 @@ function computeMotion(prev: string | null, next: string, navType: string): Rout
   const prevTab = TAB_ORDER[prev];
   const nextTab = TAB_ORDER[next];
   if (prevTab !== undefined && nextTab !== undefined) {
-    return nextTab > prevTab ? 'tab-right' : 'tab-left';
+    return 'tab';
   }
   if (navType === 'POP') return 'pop';
   return 'push';
@@ -137,7 +137,7 @@ export default function AppShell() {
   const onTouchStart = (e: React.TouchEvent) => {
     if (!canEdgeBack || e.touches.length !== 1) return;
     const t = e.touches[0];
-    if (t.clientX <= 28) {
+    if (t.clientX <= 24) {
       edgeStartRef.current = { x: t.clientX, y: t.clientY };
     }
   };
@@ -148,20 +148,21 @@ export default function AppShell() {
     const t = e.touches[0];
     const dx = t.clientX - start.x;
     const dy = Math.abs(t.clientY - start.y);
-    if (dy > 44) {
+    if (dy > 40) {
       edgeStartRef.current = null;
-      setEdgePull(0);
+      if (edgePull !== 0) setEdgePull(0);
       return;
     }
-    if (dx > 8) {
+    if (dx > 14) {
       setEdgePull(Math.min(1, dx / 72));
     }
   };
 
   const onTouchEnd = () => {
+    if (!edgeStartRef.current && edgePull === 0) return;
     const triggered = edgePull >= 0.92;
     edgeStartRef.current = null;
-    setEdgePull(0);
+    if (edgePull !== 0) setEdgePull(0);
     if (triggered && canEdgeBack) {
       haptic('light');
       if (window.history.length > 1) navigate(-1);

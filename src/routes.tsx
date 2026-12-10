@@ -27,24 +27,26 @@ const VideosPage = lazy(() => import('@/pages/Videos'));
 const CommunityPage = lazy(() => import('@/pages/Community'));
 
 let prefetched = false;
-/** 首屏绘制完成后空闲预取高频二级页（场次详情/徽章/设置/洞察），兼顾小主包与秒开手感。 */
+/** 首屏交互稳定后错峰空闲预取高频二级页（场次详情/徽章/设置/洞察），避免与首屏点击抢主线程。 */
 export function prefetchSecondaryRoutes(): void {
   if (prefetched || typeof window === 'undefined') return;
   prefetched = true;
-  const run = () => {
-    void loadSessionDetail().catch(() => {});
-    void loadBadges().catch(() => {});
-    void loadSettings().catch(() => {});
-    void loadInsights().catch(() => {});
+  const loaders = [loadSessionDetail, loadBadges, loadSettings, loadInsights];
+  const schedule = (fn: () => void, delay: number) => {
+    window.setTimeout(() => {
+      const win = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      };
+      if (typeof win.requestIdleCallback === 'function') {
+        win.requestIdleCallback(fn, { timeout: 2500 });
+      } else {
+        fn();
+      }
+    }, delay);
   };
-  const win = window as Window & {
-    requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-  };
-  if (typeof win.requestIdleCallback === 'function') {
-    win.requestIdleCallback(run, { timeout: 2200 });
-  } else {
-    window.setTimeout(run, 1400);
-  }
+  loaders.forEach((load, idx) => {
+    schedule(() => { void load().catch(() => {}); }, 2200 + idx * 450);
+  });
 }
 
 const RouteFallback = <div className="si-route-loading" aria-busy="true">正在打开…</div>;

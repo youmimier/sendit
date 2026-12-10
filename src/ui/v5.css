@@ -9,7 +9,10 @@
   filter: drop-shadow(0 6px 12px rgba(154, 98, 0, 0.22));
 }
 .si-banana-mark-subtle { flex: none; }
-.si-banana-float { animation: banana-float 5.2s ease-in-out infinite; }
+.si-banana-float {
+  animation: banana-float 5.2s ease-in-out infinite;
+  filter: none;
+}
 .si-banana-hero-art {
   position: relative;
   display: grid;
@@ -189,6 +192,8 @@
 .si-card[data-click='true'] { cursor: pointer; }
 .si-card[data-click='true']:active {
   transform: scale(0.975);
+  transition-duration: 50ms;
+  transition-timing-function: var(--ease-press);
 }
 
 /* ---- ListRow（Apple Inset Grouped 列表行） ---- */
@@ -213,6 +218,8 @@
 .si-row[data-click='true']:active {
   transform: scale(0.975);
   background: var(--surface-2);
+  transition-duration: 50ms;
+  transition-timing-function: var(--ease-press);
 }
 .si-row[data-disabled='true'] {
   cursor: not-allowed;
@@ -374,7 +381,9 @@
 }
 
 .si-btn:active:not(:disabled) {
-  transform: scale(0.95);
+  transform: scale(0.955);
+  transition-duration: 50ms;
+  transition-timing-function: var(--ease-press);
 }
 .si-btn:disabled {
   opacity: 0.42;
@@ -418,7 +427,11 @@
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(255, 98, 31, 0.28);
 }
-.si-chip:active:not(:disabled) { transform: scale(0.94); }
+.si-chip:active:not(:disabled) {
+  transform: scale(0.945);
+  transition-duration: 50ms;
+  transition-timing-function: var(--ease-press);
+}
 .si-chip:disabled { opacity: 0.42; cursor: not-allowed; }
 
 /* ---- SegmentedControl（iOS 原生滑动白胶囊） ---- */
@@ -441,7 +454,7 @@
   border-radius: var(--r-pill);
   background: #ffffff;
   box-shadow: 0 2px 8px rgba(24, 24, 27, 0.10), 0 1px 2px rgba(24, 24, 27, 0.06);
-  transition: transform 320ms var(--ease-spring);
+  transition: transform 220ms var(--ease-apple);
   pointer-events: none;
   z-index: 0;
 }
@@ -488,11 +501,9 @@
 .si-sheet-bd {
   position: absolute;
   inset: 0;
-  background: rgba(24, 24, 27, 0.38);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  animation: si-fade 220ms var(--ease-apple) both;
-  transition: opacity 180ms var(--ease-apple);
+  background: rgba(24, 24, 27, 0.36);
+  animation: si-fade 160ms var(--ease-apple) backwards;
+  transition: opacity 160ms var(--ease-apple);
 }
 .si-sheet,
 .si-sheet-panel {
@@ -508,9 +519,8 @@
   border-top: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow: 0 -14px 48px rgba(24, 24, 27, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   overflow: hidden;
-  will-change: transform;
-  animation: si-sheet-up 340ms var(--ease-apple) both;
-  transition: transform 280ms var(--ease-apple);
+  animation: si-sheet-up 240ms var(--ease-apple) backwards;
+  transition: transform 220ms var(--ease-apple);
 }
 .si-sheet-panel[data-dragging='true'] {
   animation: none;
@@ -628,10 +638,8 @@
 .si-dlg-bd {
   position: absolute;
   inset: 0;
-  background: rgba(24, 24, 27, 0.40);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  animation: si-fade 190ms var(--ease-apple) both;
+  background: rgba(24, 24, 27, 0.38);
+  animation: si-fade 150ms var(--ease-apple) backwards;
 }
 .si-dlg {
   position: relative;
@@ -639,13 +647,11 @@
   max-width: 360px;
   padding: 24px 20px 20px;
   border-radius: 28px;
-  background: var(--glass-bg-strong);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  background: rgba(255, 255, 255, 0.96);
   color: var(--text-1);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.88);
   box-shadow: var(--shadow-float);
-  animation: ios-dlg-in 240ms var(--ease-apple) both;
+  animation: ios-dlg-in 190ms var(--ease-apple) backwards;
 }
 .si-dlg-root[data-closing='true'] .si-dlg-bd {
   animation: ios-fade-out 160ms var(--ease-apple) forwards;
@@ -712,8 +718,8 @@
   padding: 11px 18px;
   border-radius: var(--r-pill);
   background: rgba(24, 24, 27, 0.92);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #ffffff;
   font-size: 13.5px;
@@ -721,7 +727,7 @@
   line-height: 1.35;
   box-shadow: 0 14px 36px rgba(24, 24, 27, 0.24), 0 2px 8px rgba(24, 24, 27, 0.12);
   pointer-events: auto;
-  animation: ios-toast-in 300ms var(--ease-spring) both;
+  animation: ios-toast-in 220ms var(--ease-apple) backwards;
 }
 .si-toast[data-leaving='true'] {
   animation: ios-toast-out 200ms var(--ease-apple) forwards;
@@ -912,7 +918,11 @@
     box-shadow var(--dur-fast) var(--ease-apple),
     border-color var(--dur-fast) var(--ease-apple);
 }
-.si-res-opt:active:not(:disabled) { transform: scale(0.94); }
+.si-res-opt:active:not(:disabled) {
+  transform: scale(0.945);
+  transition-duration: 50ms;
+  transition-timing-function: var(--ease-press);
+}
 .si-res-ico { display: inline-flex; align-items: center; justify-content: center; }
 .si-res-cn { font-size: 14px; font-weight: 700; line-height: 1.15; }
 .si-res-en { font-size: 10px; font-weight: 600; letter-spacing: 0.04em; }
@@ -1032,7 +1042,12 @@
   box-shadow: 0 1px 4px rgba(24, 24, 27, 0.08);
   transition: transform var(--dur-press) var(--ease-spring), background var(--dur-fast);
 }
-.si-stp-btn:active:not(:disabled) { transform: scale(0.90); background: var(--surface-3); }
+.si-stp-btn:active:not(:disabled) {
+  transform: scale(0.91);
+  background: var(--surface-3);
+  transition-duration: 50ms;
+  transition-timing-function: var(--ease-press);
+}
 .si-stp-btn:disabled { opacity: 0.36; box-shadow: none; }
 .si-stp-val {
   min-width: 48px;
@@ -1073,7 +1088,6 @@
 /* ---- 品牌固定 Logo（卡通大香蕉 + 香蕉攀岩 + BANANA CLIMB） ---- */
 .si-mascot {
   flex: none;
-  filter: drop-shadow(0 8px 16px rgba(27, 25, 23, 0.12));
 }
 .si-brand-logo {
   display: inline-flex;
