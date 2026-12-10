@@ -7,6 +7,7 @@ import {
 import {
   computeBananaRank, BANANA_RANK_TIERS, type BananaMascotKind,
 } from '@/lib/bananaRank';
+import { buildGradePyramid } from '@/lib/nextGoal';
 import { gradeLabel } from '@/lib/grades';
 import { currentYM, monthCn, toDateStr, weekdayCn } from '@/lib/date';
 import GradeBars from '@/features/charts/GradeBars';
@@ -65,6 +66,7 @@ export default function StatsPage() {
 
   const t = useMemo(() => totals(sessions), [sessions]);
   const rank = useMemo(() => computeBananaRank(sessions), [sessions]);
+  const pyramid = useMemo(() => buildGradePyramid(sessions), [sessions]);
   const dist = useMemo(() => gradeDistribution(sessions), [sessions]);
   const buckets = useMemo(() => monthlyBuckets(sessions, Number(months)), [sessions, months]);
   const growth = useMemo(() => progressSeries(sessions), [sessions]);
@@ -376,6 +378,43 @@ export default function StatsPage() {
               </div>
             </Card>
           </section>
+
+          {/* V6 难度金字塔：一眼看清破下一级还差几条底座 */}
+          {pyramid.tiers.length > 0 && (
+            <section className={styles.section} aria-labelledby="pyramid-title">
+              <SectionHeader
+                title={<span id="pyramid-title">难度金字塔</span>}
+                meta={pyramid.targetGrade !== null ? `目标 ${gradeLabel(pyramid.targetGrade)}` : undefined}
+              />
+              <Card variant="raised" pad="md" className={styles.pyramidCard}>
+                <div className={styles.pyramidRows}>
+                  {pyramid.tiers.map((tier, idx) => {
+                    const isPeakTarget = idx === 0 && pyramid.peakGrade !== null && tier.grade > pyramid.peakGrade;
+                    const maxW = Math.min(100, 38 + idx * 20);
+                    return (
+                      <div key={tier.grade} className={styles.pyrRow}>
+                        <span className={`${styles.pyrGrade} ${isPeakTarget ? styles.pyrGradeTarget : ''}`}>
+                          {gradeLabel(tier.grade)}
+                        </span>
+                        <div className={styles.pyrTrackWrap}>
+                          <div className={styles.pyrTrack} style={{ width: `${maxW}%` }}>
+                            <div
+                              className={`${styles.pyrFill} ${tier.done ? styles.pyrFillDone : ''}`}
+                              style={{ width: `${Math.round(tier.ratio * 100)}%` }}
+                            />
+                          </div>
+                        </div>
+                        <span className={styles.pyrCount}>
+                          {tier.sends}/{tier.target}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className={styles.pyrSummary}>{pyramid.summary}</p>
+              </Card>
+            </section>
+          )}
 
           {/* 阳光香蕉热力日历 */}
           <section className={styles.section} aria-labelledby="heat-title">

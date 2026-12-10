@@ -30,6 +30,10 @@ export interface Climb {
   routeId?: string;
   /** T5 体感难度:这条线的实际难度 vs 岩馆标的那一级(不改 grade)。没有 = 没标 */
   feel?: ClimbFeel;
+  /** V6 项目线:手动标星「☆ 在磨」(不点就是普通记录;送掉时自动取消标星) */
+  starred?: boolean;
+  /** V6 项目线:跨场次关联同一条项目线的稳定键(首次标星默认用 climb.id) */
+  projectKey?: string;
   /** ms 时间戳,用于排序 */
   createdAt: number;
   /** V5.1:ms 更新时间戳(老数据缺省按 createdAt 兜底) */
