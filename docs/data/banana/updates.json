@@ -1,0 +1,374 @@
+{
+ "success": true,
+ "data": {
+  "upcoming_openings": [
+   {
+    "city": "深圳 · 前海壹方汇",
+    "expectedDate": "2026-08-27 已开业",
+    "status": "opened"
+   },
+   {
+    "city": "上海 · 淮海龙凤PRSCO",
+    "expectedDate": "2026-09-28 已开业",
+    "status": "opened"
+   },
+   {
+    "city": "珠海 · 香洲旺角荟",
+    "expectedDate": "2026-09-26 已开业",
+    "status": "opened"
+   },
+   {
+    "city": "成都 · 悠方",
+    "expectedDate": "2026-10-01 已开业",
+    "status": "opened"
+   }
+  ],
+  "newly_opened": [
+   {
+    "id": "sz-qianhai",
+    "city": "shenzhen",
+    "name": "香蕉攀岩 前海壹方汇店",
+    "address": "广东省深圳市南山区听海大道5059号前海壹方汇L1",
+    "coordinates": {
+     "lat": 22.529213,
+     "lng": 113.896243
+    },
+    "googleMapsUrl": "https://maps.google.com/?q=22.529213,113.896243",
+    "isBananaPlus": false,
+    "isNew": true,
+    "isClosed": false,
+    "features": [],
+    "facilities": [
+     "bouldering"
+    ],
+    "area": "400㎡",
+    "openingHours": "10:00-22:00",
+    "hasLooseChalk": false
+   },
+   {
+    "id": "sh-longfeng",
+    "city": "shanghai",
+    "name": "香蕉攀岩 淮海龙凤PRSCO店",
+    "address": "上海市黄浦区瑞金二路街道淮海中路728号龙凤PRSCO 4楼01-03室",
+    "coordinates": {
+     "lat": 31.219594,
+     "lng": 121.464364
+    },
+    "googleMapsUrl": "https://maps.google.com/?q=31.219594,121.464364",
+    "isBananaPlus": false,
+    "isNew": true,
+    "isClosed": false,
+    "features": [],
+    "facilities": [
+     "bouldering"
+    ],
+    "area": "875㎡",
+    "openingHours": "07:00-23:00",
+    "hasLooseChalk": false,
+    "vrTourUrl": "https://app.insta360.com/3dspace/detail/GS3DCa3195a01a88e49bc9abadd2a6394ecdf?showTitle=0&useImmersive=1&isDark=1&source=3d_timeline"
+   },
+   {
+    "id": "cd-youfang",
+    "city": "chengdu",
+    "name": "香蕉攀岩 悠方店",
+    "address": "四川省成都市武侯区交子大道悠方购物中心L3",
+    "coordinates": {
+     "lat": 30.583082,
+     "lng": 104.057865
+    },
+    "googleMapsUrl": "https://maps.google.com/?q=30.583082,104.057865",
+    "isBananaPlus": false,
+    "isNew": true,
+    "isClosed": false,
+    "features": [],
+    "facilities": [],
+    "area": "1500㎡",
+    "openingHours": "10:00-22:00",
+    "hasLooseChalk": false
+   },
+   {
+    "id": "zh-wangjiaohui",
+    "city": "zhuhai",
+    "name": "香蕉攀岩 香洲旺角荟店",
+    "address": "广东省珠海市香洲区敬业路88号旺角荟A202",
+    "coordinates": {
+     "lat": 22.270791,
+     "lng": 113.525553
+    },
+    "googleMapsUrl": "https://maps.google.com/?q=22.270791,113.525553",
+    "isBananaPlus": false,
+    "isNew": true,
+    "isClosed": false,
+    "features": [],
+    "facilities": [
+     "bouldering"
+    ],
+    "area": "1000㎡",
+    "openingHours": "10:00-23:00",
+    "hasLooseChalk": false
+   },
+   {
+    "id": "sz-oct-park",
+    "city": "shenzhen",
+    "name": "香蕉攀岩 华侨城欢乐时光店",
+    "address": "深圳市南山区华侨城欢乐时光L1-19/20/21/22",
+    "coordinates": {
+     "lat": 22.543579,
+     "lng": 113.987347
+    },
+    "googleMapsUrl": "https://maps.google.com/?q=22.543579,113.987347",
+    "isBananaPlus": false,
+    "isNew": true,
+    "isClosed": false,
+    "features": [
+     "english"
+    ],
+    "facilities": [
+     "bouldering"
+    ],
+    "area": "1100㎡",
+    "openingHours": "10:00-23:00",
+    "hasLooseChalk": false
+   },
+   {
+    "id": "sz-zhuoyuehui",
+    "city": "shenzhen",
+    "name": "香蕉攀岩 卓悦汇店",
+    "address": "广东省深圳市福田区上梅林卓悦汇2F（海底捞正对面）",
+    "coordinates": {
+     "lat": 22.569695,
+     "lng": 114.060679
+    },
+    "googleMapsUrl": "https://maps.google.com/?q=22.569695,114.060679",
+    "isBananaPlus": false,
+    "isNew": true,
+    "isClosed": false,
+    "features": [
+     "alipayHK",
+     "cantonese",
+     "english"
+    ],
+    "facilities": [
+     "bouldering"
+    ],
+    "area": "400㎡",
+    "openingHours": "10:00 - 23:00",
+    "hasLooseChalk": false
+   },
+   {
+    "id": "sh-jinhongqiao",
+    "city": "shanghai",
+    "name": "香蕉攀岩 金虹桥店",
+    "address": "上海市长宁区茅台路179号金虹桥国际中心商场L2 楼香蕉攀岩",
+    "coordinates": {
+     "lat": 31.209195,
+     "lng": 121.402036
+    },
+    "googleMapsUrl": "https://maps.google.com/?q=31.209195,121.402036",
+    "isBananaPlus": false,
+    "isNew": true,
+    "isClosed": false,
+    "features": [
+     "english"
+    ],
+    "facilities": [
+     "bouldering"
+    ],
+    "area": "660㎡",
+    "openingHours": "7:00-23:00",
+    "hasLooseChalk": false
+   },
+   {
+    "id": "bj-xiaoyuehe",
+    "city": "beijing",
+    "name": "香蕉攀岩 小月河店",
+    "address": "中关村东升科技园三期东畔科创中心(北沙滩桥西南)",
+    "coordinates": {
+     "lat": 40.00333735,
+     "lng": 116.36517531
+    },
+    "googleMapsUrl": "https://maps.google.com/?q=40.00333735,116.36517531",
+    "isBananaPlus": false,
+    "isNew": true,
+    "isClosed": false,
+    "features": [
+     "english"
+    ],
+    "facilities": [
+     "bouldering",
+     "lead",
+     "autobelay"
+    ],
+    "area": "1080㎡",
+    "openingHours": "10:00-22:00",
+    "hasLooseChalk": false
+   },
+   {
+    "id": "wh-guanggu-k11",
+    "city": "wuhan",
+    "name": "香蕉攀岩 光谷K11店",
+    "address": "武汉市东湖新技术开发区关山大道355号武汉光谷K11购物艺术中心香蕉攀岩",
+    "coordinates": {
+     "lat": 30.493326,
+     "lng": 114.413031
+    },
+    "googleMapsUrl": "https://maps.google.com/?q=30.493326,114.413031",
+    "isBananaPlus": false,
+    "isNew": true,
+    "isClosed": false,
+    "features": [
+     "english"
+    ],
+    "facilities": [
+     "bouldering",
+     "lead",
+     "autobelay"
+    ],
+    "area": "1919㎡",
+    "openingHours": "10:00-22:00",
+    "hasLooseChalk": false
+   },
+   {
+    "id": "hz-raffles",
+    "city": "hangzhou",
+    "name": "香蕉攀岩 来福士店",
+    "address": "浙江省杭州市上城区新业路228号来福士广场 4F-01/38/39",
+    "coordinates": {
+     "lat": 30.248728,
+     "lng": 120.213118
+    },
+    "googleMapsUrl": "https://maps.google.com/?q=30.248728,120.213118",
+    "isBananaPlus": false,
+    "isNew": true,
+    "isClosed": false,
+    "features": [
+     "english"
+    ],
+    "facilities": [
+     "bouldering"
+    ],
+    "openingHours": "10:00-22:00",
+    "hasLooseChalk": false
+   },
+   {
+    "id": "hz-xixi",
+    "city": "hangzhou",
+    "name": "香蕉攀岩 西溪天街店",
+    "address": "杭州市西湖区余杭塘路杭州龙湖西溪天街4层46、47号",
+    "coordinates": {
+     "lat": 30.293127,
+     "lng": 120.068378
+    },
+    "googleMapsUrl": "https://maps.google.com/?q=30.293127,120.068378",
+    "isBananaPlus": false,
+    "isNew": true,
+    "isClosed": false,
+    "features": [
+     "english"
+    ],
+    "facilities": [
+     "bouldering"
+    ],
+    "area": "800㎡",
+    "openingHours": "10:00-22:00",
+    "hasLooseChalk": false
+   },
+   {
+    "id": "hz-aoti",
+    "city": "hangzhou",
+    "name": "香蕉攀岩 奥体印象城店",
+    "address": "浙江省杭州市萧山区盈丰街道汇德隆印象城L6-01a",
+    "coordinates": {
+     "lat": 30.223684,
+     "lng": 120.251895
+    },
+    "googleMapsUrl": "https://maps.google.com/?q=30.223684,120.251895",
+    "isBananaPlus": false,
+    "isNew": true,
+    "isClosed": false,
+    "features": [
+     "english"
+    ],
+    "facilities": [
+     "bouldering"
+    ],
+    "area": "1100㎡",
+    "openingHours": "10:00-22:00",
+    "hasLooseChalk": false
+   },
+   {
+    "id": "hz-center",
+    "city": "hangzhou",
+    "name": "BANANA+ 杭州中心店",
+    "address": "浙江省杭州市拱墅区天水街道展览东路150号杭州中心L321B",
+    "coordinates": {
+     "lat": 30.272612,
+     "lng": 120.165628
+    },
+    "googleMapsUrl": "https://maps.google.com/?q=30.272612,120.165628",
+    "isBananaPlus": true,
+    "isNew": true,
+    "isClosed": false,
+    "features": [],
+    "facilities": [
+     "bouldering"
+    ],
+    "area": "850㎡",
+    "openingHours": "10:00-22:00",
+    "hasLooseChalk": false
+   },
+   {
+    "id": "hz-binjiang",
+    "city": "hangzhou",
+    "name": "香蕉攀岩 滨江天街",
+    "address": "浙江省杭州市滨江区江汉路1515号滨江龙湖天街7楼",
+    "coordinates": {
+     "lat": 30.201574,
+     "lng": 120.204511
+    },
+    "googleMapsUrl": "https://maps.google.com/?q=30.201574,120.204511",
+    "isBananaPlus": false,
+    "isNew": true,
+    "isClosed": false,
+    "features": [],
+    "facilities": [
+     "bouldering"
+    ],
+    "area": "1200㎡",
+    "openingHours": "10:00-22:00",
+    "hasLooseChalk": false
+   },
+   {
+    "id": "gz-junchao",
+    "city": "guangzhou",
+    "name": "香蕉攀岩 君超店",
+    "address": "广东省广州市天河区黄埔大道中652号(地铁科韵路站B出口旁)",
+    "coordinates": {
+     "lat": 23.117983,
+     "lng": 113.376669
+    },
+    "googleMapsUrl": "https://maps.google.com/?q=23.117983,113.376669",
+    "isBananaPlus": false,
+    "isNew": true,
+    "isClosed": false,
+    "features": [
+     "english"
+    ],
+    "facilities": [
+     "bouldering",
+     "lead",
+     "autobelay"
+    ],
+    "area": "1400㎡",
+    "openingHours": "10:00-22:00",
+    "hasLooseChalk": false
+   }
+  ],
+  "total_locations": 33,
+  "total_cities": 9
+ },
+ "meta": {
+  "api_version": "v1",
+  "timestamp": "2026-11-24T11:02:27.176Z"
+ }
+}

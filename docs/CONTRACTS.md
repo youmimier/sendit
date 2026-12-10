@@ -114,26 +114,57 @@ evaluate(sessions): {def:BadgeDef; progress:number; unlocked:boolean}[]
 `unlocked = progress >= target`。W3 实现解锁时间(可由数据推算 `unlockedOn?: string`)。
 
 ## 7. 设计 Token(`src/styles/tokens.css`)
+
+> **V5 冻结约束**：原有 `--c-*` 原始色板仅作为底座与未迁移旧页兼容保留；**V5 起页面和组件的 CSS 只许引用语义层**，由 `node docs/tools/token-lint.mjs <目录>` 校验（零 hex/`rgba()`、零直接引用 `--c-*`、ZCOOL 只能 `font-weight: 400`）。
+
 ```css
-:root{
-  --c-black:#0B0B0B; --c-ink:#161616; --c-paper:#F2EEE3; --c-white:#FFFFFF;
-  --c-neon:#C6FF00;  --c-orange:#FF5A1F; --c-blue:#2B4BFF;
-  --c-neon-dark:#8DB800; --c-grey:#8A867B;
-  --bd:3px solid var(--c-black);
-  --shadow-hard:4px 4px 0 var(--c-black);
-  --shadow-hard-sm:2px 2px 0 var(--c-black);
-  --r-sm:6px; --r-md:12px; --r-pill:999px;     /* 圆角克制,多用直角+偶尔大圆 */
-  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
-  --f-display:'Anton','ZCOOL QingKe HuangYou',sans-serif;
-  --f-cn-display:'ZCOOL QingKe HuangYou','Anton',sans-serif;
-  --f-hand:'Permanent Marker',cursive;
-  --f-mono:'Space Mono',monospace;
-  --f-body:'Noto Sans SC',system-ui,sans-serif;
-  --nav-h:72px; --safe-b:env(safe-area-inset-bottom);
+:root {
+  /* 表面层级（只允许这三种卡片/弹层层级） */
+  --surface-0: var(--c-black);        /* #111111 页面底 */
+  --surface-1: var(--c-graphite);     /* #1D1D1B 普通卡片、列表行（1px --line，圆角 12，无阴影） */
+  --surface-2: #262624;               /* Sheet、弹层、按下态（顶部圆角 20） */
+  --surface-sunken: #0b0b0b;          /* 输入槽、分段控件底 */
+  --surface-paper: var(--c-paper);    /* #F1EFDF 每屏最多 1 张焦点卡（3px 黑边 + --shadow-press） */
+
+  /* 文字色 */
+  --text-1: var(--c-paper);                /* 深底主文字 */
+  --text-2: var(--c-mute-on-dark);         /* #9A968B 深底次级文字（≥4.88:1） */
+  --text-on-paper-1: var(--c-black);       /* 纸白底主文字 */
+  --text-on-paper-2: var(--c-mute-on-light); /* #5E5C57 纸白底次级文字（5.76:1） */
+
+  /* 强调与语义色 */
+  --accent: var(--c-neon);            /* #B5F51A 主按钮、底栏激活（每屏面积 ≤10%） */
+  --on-accent: var(--c-black);
+  --send: var(--c-neon);              /* 完攀语义 */
+  --flash: var(--c-orange);           /* #FF5A1F FLASH、进行中 */
+  --flash-on-paper: var(--c-orange-dark); /* #B03A00 浅底上的橙字（≥5.24:1） */
+  --project: var(--c-grey);           /* #8A867B 未完成语义 */
+  --data: var(--c-blue-bright);                    /* 图表数据、冷对比；深底 ≥3:1，纸白大数字 4.35:1 */
+  --on-data: var(--c-white);
+  --danger: var(--c-orange);          /* 危险操作（深底） */
+  --on-danger: var(--c-black);
+
+  /* 描边、阴影、圆角、动效 */
+  --line: #2e2e2b;
+  --line-strong: #4a4843;
+  --line-ink: var(--c-black);
+  --shadow-press: 4px 4px 0 #000000;  /* 只给主按钮和焦点卡 */
+  --r-card: 12px; --r-sheet: 20px; --r-pill: 999px;
+  --dur-fast: 150ms; --dur: 240ms; --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* 字号、间距、字体、布局（沿用 V4 阶梯，不再新增档位） */
+  --fs-page: 34px; --fs-section: 20px; --fs-num: 40px; --fs-body: 15px; --fs-meta: 12px; --fs-label: 11px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --f-display: 'Anton', 'ZCOOL QingKe HuangYou', sans-serif;
+  --f-cn-display: 'ZCOOL QingKe HuangYou', 'Anton', sans-serif; /* 只能 font-weight: 400 */
+  --f-hand: 'Permanent Marker', cursive;                        /* 只用在高光时刻 */
+  --f-mono: 'Space Mono', monospace;
+  --f-body: 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+  --nav-h: 72px; --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px); --page-pad: 16px;
 }
 ```
-难度配色函数:`gradeColor(g)` 在 `lib/grades.ts`:0–2 neon / 3–4 blue / 5–6 orange / 7+ black(文字用 neon)。
-页面默认底色:**黑底 + 纸白撕纸区块** 交替;不得使用渐变与大面积灰色。
+难度配色函数：`gradeColor(g)` 在 `lib/grades.ts`（0–2 neon / 3–4 blue / 5–6 orange / 7+ black + neon 字）。
+视觉收敛规则：暗色底 `--surface-0` 为主，每屏最多 1 张 `--surface-paper` 焦点卡；日常页克制（不用 Sticker/Tape/TornEdge/Scribble/手写体），高光时刻（完攀反馈、徽章解锁、收工小结、月报、海报）全部放开。
 
 ## 8. 代码约定
 - 函数组件 + hooks;文件 PascalCase;每组件一个同名 `.module.css`

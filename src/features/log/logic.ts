@@ -1,4 +1,4 @@
-import type { Climb, ClimbResult, Grade, HoldColor, Session } from '@/types';
+import type { Climb, ClimbFeel, ClimbResult, Grade, HoldColor, Session } from '@/types';
 import { MAX_GRADE } from '@/types';
 import type { NewClimb } from '@/store';
 import { evaluate, type BadgeState } from '@/lib/achievements';
@@ -104,6 +104,63 @@ export function draftFromClimb(c: Climb): ClimbDraft {
     holdColor: c.holdColor ?? null,
     note: c.note ?? '',
     routeId: c.routeId,
+  };
+}
+
+export interface ClimbEditorState {
+  draft: ClimbDraft;
+  /** null = 没标或因改难度已清空 */
+  feel: ClimbFeel | null;
+  /** true = 本次编辑中因改难度清空了原有体感,用于提示用户按需重标 */
+  feelClearedByGrade: boolean;
+}
+
+/** 初始化线路编辑态 */
+export function createClimbEditorState(climb: Climb): ClimbEditorState {
+  return {
+    draft: draftFromClimb(climb),
+    feel: climb.feel ?? null,
+    feelClearedByGrade: false,
+  };
+}
+
+/**
+ * 编辑线路时修改难度对体感的状态转移:
+ * - 点到当前相同难度:不改动 feel,也不改变提示态;
+ * - 难度确实变动且此前有 feel:清空 feel 并提示已清空;
+ * - 难度变动但此前 feel 为 null:不新弹「已清空」提示(若本次编辑先前已因改难度清空过,保持提示直到重选体感)。
+ */
+export function changeEditorGrade(state: ClimbEditorState, grade: Grade): ClimbEditorState {
+  const nextGrade = clampGrade(grade);
+  if (nextGrade === state.draft.grade) return state;
+  const hadFeel = state.feel !== null;
+  return {
+    draft: chooseGrade(state.draft, nextGrade),
+    feel: null,
+    feelClearedByGrade: hadFeel || state.feelClearedByGrade,
+  };
+}
+
+/** 编辑线路时点选/取消体感;一旦用户点选体感,改难度清空提示自动消失 */
+export function toggleEditorFeel(state: ClimbEditorState, feel: ClimbFeel): ClimbEditorState {
+  return {
+    ...state,
+    feel: state.feel === feel ? null : feel,
+    feelClearedByGrade: false,
+  };
+}
+
+/** 编辑态 → store.updateClimb 的 patch;取消标注或改难度清空时 feel 传 undefined,由 normalizeClimb 删键 */
+export function toClimbEditPatch(state: ClimbEditorState): Partial<Climb> | null {
+  if (!state.draft.result) return null;
+  return {
+    grade: clampGrade(state.draft.grade),
+    result: state.draft.result,
+    attempts: normalizeAttempts(state.draft.result, state.draft.attempts),
+    name: state.draft.name.trim() || undefined,
+    note: state.draft.note.trim() || undefined,
+    holdColor: state.draft.holdColor ?? undefined,
+    feel: state.feel ?? undefined,
   };
 }
 

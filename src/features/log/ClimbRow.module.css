@@ -1,12 +1,17 @@
-/* 线路行 + 左滑删除 */
+/* Big Banana × Apple Craft · 浮起白卡线路行 + 弹簧进入 + 左滑删除 */
 
 .wrap {
   position: relative;
   overflow: hidden;
-  border-radius: var(--r-sm);
-  margin-bottom: 8px;
-  background: var(--c-orange);
+  border-radius: 18px;
+  margin-bottom: 10px;
+  background: var(--danger);
 }
+
+.popIn {
+  animation: banana-pop 340ms var(--ease-spring) both;
+}
+
 .deleteBtn {
   position: absolute;
   top: 0;
@@ -15,111 +20,178 @@
   width: 88px;
   display: grid;
   place-items: center;
-  background: var(--c-orange);
-  color: var(--c-black);
-  border: 3px solid var(--c-black);
-  border-radius: var(--r-sm);
-  font-family: var(--f-cn-display);
-  font-size: 18px;
-  letter-spacing: 0.08em;
+  background: var(--danger);
+  color: var(--on-danger);
+  border: 0;
+  border-radius: 18px;
+  font-family: var(--f-body);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
 }
-.deleteBtn:active { transform: translate(1px, 1px); }
+.deleteBtn:active { opacity: 0.85; }
 
 .row {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  min-height: 64px;
-  padding: 8px 10px;
-  background: var(--c-ink);
-  border: 3px solid var(--c-paper);
-  border-radius: var(--r-sm);
+  min-height: 68px;
+  padding: 12px 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
   text-align: left;
   touch-action: pan-y;
-  transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.1s ease;
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    background-color var(--dur-fast) var(--ease-apple),
+    border-color var(--dur-fast) var(--ease-apple),
+    box-shadow var(--dur-fast) var(--ease-apple);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
 }
-.row:active { box-shadow: inset 0 0 0 2px rgba(198, 255, 0, 0.35); }
+
+.row:not(.dragging):not(.swiped):active {
+  transform: scale(0.975);
+  background: var(--surface-0);
+}
+
 .dragging { transition: none; }
-.swiped { border-color: var(--c-orange); }
+.swiped { border-color: rgba(255, 59, 48, 0.35); }
 
-.row_flash { box-shadow: inset 6px 0 0 var(--c-orange); }
-.row_send { box-shadow: inset 6px 0 0 var(--c-neon); }
-.row_project { border-style: dashed; box-shadow: inset 6px 0 0 var(--c-grey); }
+.row_project {
+  border-style: dashed;
+  border-color: var(--line-strong);
+}
 
-.info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.line1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.gradePill {
+  flex: 0 0 auto;
+  min-width: 48px;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 800;
+  border-radius: var(--r-pill);
+}
+
+.info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.line1 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 .line2 {
   display: flex;
   align-items: baseline;
   gap: 6px;
   min-width: 0;
   font-size: 13px;
-  color: var(--c-paper);
+  color: var(--text-1);
 }
+
 .name {
-  font-weight: 700;
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 45%;
+  max-width: 48%;
+  flex: 0 0 auto;
+  color: var(--text-1);
+}
+
+.sub {
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
   flex: 0 0 auto;
 }
-.sub { font-family: var(--f-mono); font-size: 11px; color: var(--c-grey); flex: 0 0 auto; }
+
+.feelPill {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: var(--banana-soft);
+  color: var(--banana-ink-2);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
 .note {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--c-grey);
+  color: var(--text-2);
   font-size: 12px;
   min-width: 0;
 }
+
 .attempts {
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: 12px;
   font-weight: 700;
-  color: var(--c-neon);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
   flex: 0 0 auto;
 }
+
 .holdDot {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  border: 2px solid var(--c-paper);
+  border: 1.5px solid rgba(24, 24, 27, 0.16);
   flex: 0 0 auto;
 }
+
 .time {
   margin-left: auto;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--c-grey);
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
   flex: 0 0 auto;
 }
-.chevron { color: var(--c-grey); flex: 0 0 auto; }
 
-/* 视频缩略图入口:行的兄弟节点,44px 命中 */
-.hasVideo { padding-right: 56px; }
+.chevron {
+  color: var(--text-3);
+  flex: 0 0 auto;
+}
+
+/* 视频缩略图入口：行的兄弟节点，44px 命中 */
+.hasVideo { padding-right: 60px; }
 
 .videoBtn {
   position: absolute;
   top: 50%;
-  right: 8px;
+  right: 10px;
   z-index: 2;
   width: 44px;
   height: 44px;
   padding: 0;
   overflow: hidden;
-  border: 2px solid var(--c-paper);
-  border-radius: 4px;
-  background: var(--c-black);
-  transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--dur-fast) var(--ease-spring);
 }
 
-.videoBtn:active { opacity: 0.8; }
+.videoBtn:active { opacity: 0.82; }
 
 .videoThumb {
   display: block;
@@ -133,22 +205,24 @@
   place-items: center;
   width: 100%;
   height: 100%;
-  color: var(--c-paper);
-  font-family: var(--f-cn-display);
-  font-size: 14px;
+  color: var(--text-1);
+  font-family: var(--f-body);
+  font-weight: 700;
+  font-size: 13px;
 }
 
 .videoCount {
   position: absolute;
-  right: 0;
-  bottom: 0;
+  right: 2px;
+  bottom: 2px;
   min-width: 16px;
-  padding: 0 3px;
-  background: var(--c-orange);
-  color: var(--c-black);
-  font-family: var(--f-mono);
+  padding: 0 4px;
+  border-radius: var(--r-pill);
+  background: var(--flash);
+  color: #ffffff;
+  font-family: var(--f-body);
   font-style: normal;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   line-height: 15px;
   text-align: center;

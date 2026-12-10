@@ -1,24 +1,15 @@
-import { Link } from 'react-router-dom';
-import s from './SubNav.module.css';
+import SegmentedControl, { type SegmentedLinkItem } from './SegmentedControl';
 
-export interface SubNavItem {
-  to: string;
+export type SubNavItem = SegmentedLinkItem;
+
+export interface SubNavProps {
+  items: SubNavItem[];
   label: string;
-  /** 右侧小字,如「3/14」 */
-  hint?: string;
+  active?: string;
+  className?: string;
 }
 
-/** 页面顶部的二级入口条:用于把不上底部导航的页面挂到所属页下面。 */
-export default function SubNav({ items, label }: { items: SubNavItem[]; label: string }) {
-  return (
-    <nav className={s.bar} aria-label={label}>
-      {items.map((it) => (
-        <Link key={it.to} to={it.to} className={s.item}>
-          <span className={s.text}>{it.label}</span>
-          {it.hint && <span className={s.hint}>{it.hint}</span>}
-          <span className={s.arrow} aria-hidden="true">→</span>
-        </Link>
-      ))}
-    </nav>
-  );
+/** 兼容入口：内部转发至 V5 SegmentedControl。新页面请直接使用 SegmentedControl。 */
+export default function SubNav({ items, label, active, className }: SubNavProps) {
+  return <SegmentedControl items={items} active={active} label={label} className={className} />;
 }

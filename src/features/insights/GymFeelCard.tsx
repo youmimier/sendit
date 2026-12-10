@@ -3,23 +3,29 @@ import styles from './GymFeelCard.module.css';
 
 export interface GymFeelCardProps {
   stat: GymFeelStat;
+  rank?: number;
 }
 
 const pct = (part: number, whole: number) => (whole === 0 ? '0%' : `${Math.round((part / whole) * 100)}%`);
 
 /**
- * 一家岩馆的体感分布。
- * 只陈述事实:**「你标了 12 条,其中 7 条觉得偏软」**,不说「所以这家馆软、你的分虚高」——
- * 因果判断要等评分公式用真实数据校准过再说。
+ * Apple Health 风格岩馆体感白卡：
+ * 柔和排名角标 + 独立行归一岩馆名（严格保留 R4 归一展示）+ 清晰分段对比条。
  */
-export default function GymFeelCard({ stat }: GymFeelCardProps) {
+export default function GymFeelCard({ stat, rank }: GymFeelCardProps) {
   const { gym, soft, fair, hard, labeled, unlabeled, conclusive, need } = stat;
 
   return (
     <article className={styles.card}>
-      <span className={styles.tape} aria-hidden="true" />
       <div className={styles.head}>
-        <h3 className={styles.gym}>{gym}</h3>
+        <div className={styles.gymWrap}>
+          {rank !== undefined && (
+            <span className={styles.rank} aria-hidden="true">
+              {rank}
+            </span>
+          )}
+          <h3 className={styles.gym}>{gym}</h3>
+        </div>
         <span className={styles.count}>已标 {labeled} 条</span>
       </div>
 
@@ -46,13 +52,15 @@ export default function GymFeelCard({ stat }: GymFeelCardProps) {
           </dl>
         </>
       ) : (
-        <p className={styles.thin}>
-          再记 <b>{need}</b> 条就能看出这家馆的倾向。现在 {labeled} 条,样本太少,说什么都是猜。
-        </p>
+        <div className={styles.thinBox}>
+          <p className={styles.thin}>
+            再标 <b>{need}</b> 条就能看出这家馆的定级倾向（当前 {labeled} 条，样本尚少）。
+          </p>
+        </div>
       )}
 
       {unlabeled > 0 && (
-        <p className={styles.unlabeled}>这家馆另有 {unlabeled} 条没标体感</p>
+        <p className={styles.unlabeled}>另有 {unlabeled} 条未标体感</p>
       )}
     </article>
   );

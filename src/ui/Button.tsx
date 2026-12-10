@@ -1,48 +1,52 @@
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cx } from './cx';
-import s from './Button.module.css';
+import { haptic } from './haptic';
 
-export type ButtonVariant = 'neon' | 'orange' | 'blue' | 'black' | 'ghost';
-export type ButtonSize = 'lg' | 'md';
-export type ShadowTone = 'black' | 'neon' | 'orange' | 'blue' | 'paper' | 'none';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'flash' | 'paper' | 'dark';
+export type ButtonSize = 'sm' | 'md' | 'lg';
+export type ShadowTone = 'none' | 'ink' | 'dark' | 'soft';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** 宽度撑满父容器 */
   full?: boolean;
-  /** 硬阴影颜色。默认 black;放在黑底上时用 brand 色才能看见 */
-  shadow?: ShadowTone;
+  icon?: ReactNode;
   leading?: ReactNode;
   trailing?: ReactNode;
+  shadow?: ShadowTone | string;
 }
 
-const shadowVar: Record<ShadowTone, string> = {
-  black: 'var(--c-black)',
-  neon: 'var(--c-neon)',
-  orange: 'var(--c-orange)',
-  blue: 'var(--c-blue)',
-  paper: 'var(--c-paper)',
-  none: 'transparent',
-};
-
-const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'neon', size = 'md', full, shadow = 'black', leading, trailing, className, children, type = 'button', style, ...rest },
-  ref,
-) {
+export default function Button({
+  variant = 'primary',
+  size = 'md',
+  full,
+  icon,
+  leading,
+  trailing,
+  shadow: _shadow,
+  className,
+  children,
+  type = 'button',
+  onClick,
+  ...rest
+}: ButtonProps) {
+  const lead = leading ?? icon;
   return (
     <button
-      ref={ref}
       type={type}
-      className={cx(s.btn, s[size], s[variant], full && s.full, shadow === 'none' && s.noShadow, className)}
-      style={{ ['--btn-sh' as string]: shadowVar[shadow], ...style }}
+      className={cx('si-btn', className)}
+      data-v={variant}
+      data-size={size}
+      data-full={full ? 'true' : undefined}
+      onClick={(e) => {
+        haptic(variant === 'primary' || variant === 'flash' ? 'medium' : 'light');
+        onClick?.(e);
+      }}
       {...rest}
     >
-      {leading && <span className={s.icon} aria-hidden="true">{leading}</span>}
-      <span className={s.label}>{children}</span>
-      {trailing && <span className={s.icon} aria-hidden="true">{trailing}</span>}
+      {lead && <span className="si-btn-ico" aria-hidden="true">{lead}</span>}
+      <span>{children}</span>
+      {trailing && <span className="si-btn-ico" aria-hidden="true">{trailing}</span>}
     </button>
   );
-});
-
-export default Button;
+}

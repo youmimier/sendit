@@ -1,57 +1,56 @@
-// W4 私有的图表 / 动效小件:难度条、迷你分布、月度热力日历、数字滚动。
-// 通用原语(岩点 / 贴纸 / 涂鸦 / 撕纸边)已改用 W1 的 src/ui,这里不再重复实现。
-// 注意:海报导出链路里禁止使用 mix-blend-mode 与 filter(iOS 渲染不一致),这里全部是纯色块 + SVG。
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Grade } from '@/types';
+import { gradeLabel, gradeTier } from '@/lib/grades';
 import { daysInMonth, parseDate } from '@/lib/date';
-import { gradeColor, gradeLabel, gradeTextColor } from '@/lib/grades';
+import { BigBananaSpark } from '@/ui';
 import s from './parts.module.css';
 
 const cx = (...v: (string | false | undefined | null)[]) => v.filter(Boolean).join(' ');
 
 /* ---------------- 数字滚动 ---------------- */
 
-export function useCountUp(target: number, active = true, duration = 800): number {
-  const [value, setValue] = useState(active ? 0 : target);
-  const raf = useRef<number | null>(null);
+export function useCountUp(target: number, active: boolean, duration = 620): number {
+  const [value, setValue] = useState(target);
 
   useEffect(() => {
-    if (!active) return;
-    const reduce =
-      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || duration <= 0) {
+    if (!active) {
       setValue(target);
       return;
     }
+    const reduced =
+      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || target <= 0) {
+      setValue(target);
+      return;
+    }
+    let raf = 0;
     const start = performance.now();
-    const from = 0;
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      setValue(Math.round(from + (target - from) * eased));
-      if (t < 1) raf.current = requestAnimationFrame(tick);
+      setValue(Math.round(target * eased));
+      if (t < 1) raf = requestAnimationFrame(tick);
     };
-    raf.current = requestAnimationFrame(tick);
-    return () => {
-      if (raf.current) cancelAnimationFrame(raf.current);
-    };
+    setValue(0);
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, [target, active, duration]);
 
   return value;
 }
 
-/* ---------------- 月度热力日历 ---------------- */
+/* ---------------- 月度热力日历（Apple Fitness 风格） ---------------- */
 
 const WEEK_HEADS = ['一', '二', '三', '四', '五', '六', '日'];
 
 export function MonthHeat({
   ym,
   counts,
-  accent = 'neon',
+  accent = 'banana',
 }: {
   ym: string;
   counts: Record<string, number>;
-  accent?: 'neon' | 'orange' | 'blue' | 'black';
+  accent?: 'banana' | 'neon' | 'orange' | 'blue' | 'black';
 }) {
   const total = daysInMonth(ym);
   const firstDow = (parseDate(`${ym}-01`).getDay() + 6) % 7; // 周一 = 0
@@ -60,6 +59,8 @@ export function MonthHeat({
     ...Array.from({ length: total }, (_, i) => i + 1),
   ];
   while (cells.length % 7 !== 0) cells.push(null);
+
+  const tone = accent === 'neon' ? 'banana' : accent;
 
   return (
     <div className={s.heat} role="img" aria-label={`${ym} 出勤日历`}>
@@ -79,7 +80,7 @@ export function MonthHeat({
           return (
             <span
               key={key}
-              className={cx(s.heatCell, s[`heat_${accent}_${lv}`])}
+              className={cx(s.heatCell, s[`heat_${tone}_${lv}`])}
               title={`${d} 日 · ${n} 条`}
             >
               <span className={s.heatDay}>{d}</span>
@@ -90,6 +91,15 @@ export function MonthHeat({
     </div>
   );
 }
+
+/* ---------------- 难度色阶（Apple × Big Banana 调校） ---------------- */
+
+const BAR_GRAD: Record<'neon' | 'blue' | 'orange' | 'black', { bg: string; fg: string }> = {
+  neon: { bg: 'linear-gradient(180deg, #FFE44D 0%, #FFD000 100%)', fg: '#1B1917' },
+  blue: { bg: 'linear-gradient(180deg, #389BFF 0%, #007AFF 100%)', fg: '#FFFFFF' },
+  orange: { bg: 'linear-gradient(180deg, #FF7D3B 0%, #FF5A1F 100%)', fg: '#FFFFFF' },
+  black: { bg: 'linear-gradient(180deg, #32323A 0%, #18181B 100%)', fg: '#FFE047' },
+};
 
 /* ---------------- 难度条 ---------------- */
 
@@ -116,44 +126,67 @@ export function GradeBars({
         <span>{labels.right}</span>
       </div>
       {rows.length === 0 && <p className={s.barsEmpty}>这个月一条都没记。</p>}
-      {rows.map((d) => (
-        <div key={d.grade} className={cx(s.barRow, highlight === d.grade && s.barRowHot)}>
-          <span className={s.barGrade} style={{ background: gradeColor(d.grade), color: gradeTextColor(d.grade) }}>
-            {gradeLabel(d.grade)}
-          </span>
-          <span className={s.barTrack}>
-            <span
-              className={s.barFill}
-              style={{ width: `${Math.max(6, (d.total / max) * 100)}%`, background: gradeColor(d.grade) }}
-            />
-          </span>
-          <span className={s.barNum}>{d.total}</span>
-        </div>
-      ))}
+      {rows.map((d) => {
+        const pal = BAR_GRAD[gradeTier(d.grade)];
+        return (
+          <div key={d.grade} className={cx(s.barRow, highlight === d.grade && s.barRowHot)}>
+            <span className={s.barGrade} style={{ background: pal.bg, color: pal.fg }}>
+              {gradeLabel(d.grade)}
+            </span>
+            <span className={s.barTrack}>
+              <span
+                className={s.barFill}
+                style={{ width: `${Math.max(8, (d.total / max) * 100)}%`, background: pal.bg }}
+              />
+            </span>
+            <span className={s.barNum}>{d.total}</span>
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-/** 海报里的迷你分布:竖条,无文字滚动 */
-export function MiniGradeBars({ dist, color = 'var(--c-black)' }: { dist: DistItem[]; color?: string }) {
+/** 海报里的迷你分布：干净圆角竖柱，无 filter / color-mix，100% 适配 PNG 导出 */
+export function MiniGradeBars({
+  dist,
+  color = '#1B1917',
+  highlightColor,
+  labelColor,
+}: {
+  dist: DistItem[];
+  color?: string;
+  highlightColor?: string;
+  labelColor?: string;
+}) {
   const rows = dist.filter((d) => d.total > 0);
-  const max = Math.max(1, ...rows.map((d) => d.total));
+  const max = Math.max(1, ...rows.map((r) => r.total));
   return (
     <div className={s.miniBars} aria-hidden="true">
-      {rows.map((d) => (
-        <span key={d.grade} className={s.miniCol}>
-          <span
-            className={s.miniFill}
-            style={{ height: `${Math.max(10, (d.total / max) * 100)}%`, background: color }}
-          />
-          <span className={s.miniLabel}>{gradeLabel(d.grade)}</span>
-        </span>
-      ))}
+      {rows.map((d) => {
+        const isTop = d.total === max;
+        return (
+          <span key={d.grade} className={s.miniCol}>
+            <span className={s.miniBarArea}>
+              <span
+                className={s.miniFill}
+                style={{
+                  height: `${Math.max(14, (d.total / max) * 100)}%`,
+                  background: isTop && highlightColor ? highlightColor : color,
+                }}
+              />
+            </span>
+            <span className={s.miniLabel} style={labelColor ? { color: labelColor } : undefined}>
+              {gradeLabel(d.grade)}
+            </span>
+          </span>
+        );
+      })}
     </div>
   );
 }
 
-/** 攀爬柱:竖向难度柱,最高的一根插旗(战报第 4 张的主角) */
+/** 攀爬柱：圆润苹果风竖向难度柱，最高柱顶戴金色星芒（战报第 4 张主角） */
 export function GradeColumns({ dist, highlight = null }: { dist: DistItem[]; highlight?: Grade | null }) {
   const rows = dist.filter((d) => d.total > 0);
   if (rows.length === 0) return <p className={s.barsEmpty}>这个月一条都没记。</p>;
@@ -162,28 +195,22 @@ export function GradeColumns({ dist, highlight = null }: { dist: DistItem[]; hig
     <div className={s.cols} role="img" aria-label="本月难度分布">
       {rows.map((d) => {
         const isTop = d.total === max;
+        const pal = BAR_GRAD[gradeTier(d.grade)];
         return (
           <div key={d.grade} className={cx(s.colSlot, highlight === d.grade && s.colHot)}>
             <div
               className={s.colBar}
               style={{
-                height: `${Math.max(10, (d.total / max) * 82)}%`,
-                background: gradeColor(d.grade),
-                color: gradeTextColor(d.grade),
+                height: `${Math.max(16, (d.total / max) * 80)}%`,
+                background: pal.bg,
+                color: pal.fg,
               }}
             >
               <span className={s.colCount}>{d.total}</span>
               {isTop && (
-                <svg className={s.flag} viewBox="0 0 40 44" aria-hidden="true">
-                  <path d="M7 42V5" stroke="var(--c-black)" strokeWidth="4" strokeLinecap="round" />
-                  <path
-                    d="M9 6h22l-6 8 6 8H9z"
-                    fill="var(--c-orange)"
-                    stroke="var(--c-black)"
-                    strokeWidth="3.5"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <span className={s.crown} aria-hidden="true">
+                  <BigBananaSpark size={18} />
+                </span>
               )}
             </div>
             <span className={s.colGrade}>{gradeLabel(d.grade)}</span>

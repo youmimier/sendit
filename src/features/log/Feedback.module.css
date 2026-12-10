@@ -1,4 +1,7 @@
-/* 录入即时反馈:贴纸砸落 / 闪电爆裂 / 俏皮抖动 */
+/* ==========================================================================
+   记线即时反馈 · Apple Dynamic Island × Big Banana 60fps 纯 GPU 合成动效
+   仅动画化 transform / opacity，所有元素严格收在视口内，pointer-events: none
+   ========================================================================== */
 
 .fx {
   position: fixed;
@@ -6,86 +9,431 @@
   z-index: 120;
   display: grid;
   place-items: center;
-  pointer-events: none;
   padding: 24px;
-  /* 父级链上 body 的 overflow-x:hidden 会传播到视口,超宽元素必被裁;
-     所以贴纸本身靠字体与缩放上限保证任何一帧都不越过视口左右边。 */
-  overflow: visible;
-}
-.fx_flash { animation: screenFlash 0.5s ease-out; }
-
-.slam {
-  font-family: var(--f-display);
-  font-size: clamp(44px, 14.5vw, 76px);
-  line-height: 0.95;
-  letter-spacing: 0.02em;
-  color: var(--c-black);
-  background: var(--c-neon);
-  border: 4px solid var(--c-black);
-  border-radius: var(--r-sm);
-  padding: 14px 22px;
-  box-shadow: 8px 8px 0 var(--c-black);
-  transform: rotate(-8deg);
-  animation: slam 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
-  text-align: center;
+  pointer-events: none;
+  overflow: hidden;
 }
 
+/* ---- 全屏微光脉冲（纯 opacity 合成，不触发重绘） ---- */
+.pulseFlash,
+.pulseSend {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.pulseFlash {
+  background: radial-gradient(
+    circle at 50% 46%,
+    rgba(255, 224, 71, 0.36) 0%,
+    rgba(255, 210, 0, 0.16) 40%,
+    rgba(255, 160, 0, 0) 76%
+  );
+  animation: pulseGlow 720ms var(--ease-apple) both;
+}
+
+.pulseSend {
+  background: radial-gradient(
+    circle at 50% 46%,
+    rgba(25, 195, 108, 0.24) 0%,
+    rgba(255, 210, 0, 0.10) 42%,
+    rgba(20, 168, 93, 0) 74%
+  );
+  animation: pulseGlow 660ms var(--ease-apple) both;
+}
+
+/* ---- 粒子容器（严格约束在中心 ±116px × ±68px，375×812 永不越界） ---- */
+.sparks {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.spark {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffd200;
+  will-change: transform, opacity;
+}
+
+.sp0 { color: #ffe55c; animation: sp0 760ms var(--ease-apple) 40ms both; }
+.sp1 { color: #ff8c2b; animation: sp1 740ms var(--ease-apple) 60ms both; }
+.sp2 { color: #ffd200; animation: sp2 780ms var(--ease-apple) 50ms both; }
+.sp3 { color: #ffae00; animation: sp3 740ms var(--ease-apple) 70ms both; }
+.sp4 { color: #ffe866; animation: sp4 760ms var(--ease-apple) 45ms both; }
+.sp5 { color: #ff7a29; animation: sp5 720ms var(--ease-apple) 80ms both; }
+
+.dot {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  will-change: transform, opacity;
+}
+
+.dotGold { background: #ffd829; }
+.dotGreen { background: #19c36c; }
+
+.sd0 { animation: sd0 720ms var(--ease-apple) 40ms both; }
+.sd1 { animation: sd1 700ms var(--ease-apple) 65ms both; }
+.sd2 { animation: sd2 740ms var(--ease-apple) 50ms both; }
+.sd3 { animation: sd3 700ms var(--ease-apple) 75ms both; }
+.sd4 { animation: sd4 720ms var(--ease-apple) 45ms both; }
+.sd5 { animation: sd5 680ms var(--ease-apple) 85ms both; }
+
+/* ---- FLASH（一把过）：大香蕉金灵动胶囊 ---- */
 .burst {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 48px);
+  padding: 12px 22px 12px 14px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(135deg, #fff176 0%, #ffd200 52%, #ffa800 100%);
+  color: var(--banana-ink);
+  box-shadow:
+    0 18px 40px rgba(245, 165, 0, 0.36),
+    0 4px 12px rgba(24, 24, 27, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  will-change: transform, opacity;
+  animation: capsulePop 880ms var(--ease-apple) both;
+}
+
+.flashEmblem {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 3px 10px rgba(138, 92, 0, 0.18);
+}
+
+.bananaMini {
+  filter: none !important;
+}
+
+.boltBadge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-pill);
+  background: #ff621f;
+  color: #ffffff;
+  box-shadow: 0 2px 5px rgba(255, 98, 31, 0.45);
+}
+
+.copy {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  animation: burst 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
-  transform: rotate(-4deg);
+  gap: 1px;
+  min-width: 0;
 }
-.bolt {
-  color: var(--c-orange);
-  filter: drop-shadow(3px 3px 0 var(--c-black));
-}
-.flashText {
+
+.flashTitle {
   font-family: var(--f-display);
-  font-size: clamp(56px, 17vw, 84px);
-  line-height: 0.9;
-  color: var(--c-orange);
-  -webkit-text-stroke: 3px var(--c-black);
-  text-shadow: 5px 5px 0 var(--c-paper);
-  letter-spacing: 0.02em;
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: #1b1917;
+  white-space: nowrap;
 }
 
+.flashSub {
+  font-family: var(--f-body);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  color: #5a4400;
+  white-space: nowrap;
+}
+
+/* ---- SEND（完攀）：森林绿 × 香蕉金灵动胶囊 + 纯 transform 动态描边勾号 ---- */
+.slam {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 48px);
+  padding: 12px 22px 12px 14px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(135deg, #1ac46d 0%, #14a85d 56%, #1f9b53 84%, #6db637 100%);
+  color: #ffffff;
+  box-shadow:
+    0 16px 36px rgba(20, 168, 93, 0.34),
+    0 4px 12px rgba(24, 24, 27, 0.12),
+    inset 0 1px 0 rgba(255, 246, 178, 0.55);
+  will-change: transform, opacity;
+  animation: capsulePop 880ms var(--ease-apple) both;
+}
+
+.checkBadge {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: var(--r-pill);
+  background: linear-gradient(145deg, #ffe857 0%, #ffd200 100%);
+  box-shadow: 0 3px 10px rgba(12, 92, 49, 0.24);
+}
+
+/* 两条正交线段按时间先后 scaleX 展开，构成 100% GPU 合成的动态描边勾号 */
+.checkDraw {
+  position: relative;
+  width: 18px;
+  height: 14px;
+  transform: rotate(-45deg) translate3d(1px, -2px, 0);
+}
+
+.checkShort {
+  position: absolute;
+  left: 2px;
+  top: 3px;
+  width: 3px;
+  height: 7px;
+  border-radius: 2px;
+  background: #1b1917;
+  transform-origin: 50% 0%;
+  will-change: transform;
+  animation: checkShort 220ms var(--ease-apple) 90ms both;
+}
+
+.checkLong {
+  position: absolute;
+  left: 2px;
+  top: 7px;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: #1b1917;
+  transform-origin: 0% 50%;
+  will-change: transform;
+  animation: checkLong 240ms var(--ease-apple) 200ms both;
+}
+
+.sendTitle {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.sendSub {
+  font-family: var(--f-body);
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  color: rgba(255, 250, 214, 0.92);
+  white-space: nowrap;
+}
+
+/* ---- PROJECT（未完）：温柔毛玻璃鼓励胶囊 ---- */
 .miss {
-  font-family: var(--f-hand);
-  font-size: clamp(22px, 6.5vw, 30px);
-  color: var(--c-paper);
-  background: var(--c-ink);
-  border: 3px solid var(--c-orange);
-  border-radius: var(--r-sm);
-  padding: 12px 18px;
-  box-shadow: 5px 5px 0 var(--c-orange);
-  transform: rotate(2deg);
-  animation: wobble 0.5s ease-in-out;
-  text-align: center;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 48px);
+  padding: 11px 20px 11px 14px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  color: var(--text-1);
+  box-shadow:
+    0 14px 34px rgba(24, 24, 27, 0.12),
+    0 2px 8px rgba(24, 24, 27, 0.06);
+  will-change: transform, opacity;
+  animation: projectPop 880ms var(--ease-apple) both;
 }
 
-@keyframes slam {
-  0% { transform: translateY(-26px) scale(1.22) rotate(-15deg); opacity: 0; }
-  42% { opacity: 1; }
-  62% { transform: translateY(0) scale(0.94) rotate(-6deg); opacity: 1; }
-  80% { transform: translateY(-5px) scale(1.03) rotate(-9deg); }
-  100% { transform: translateY(0) scale(1) rotate(-8deg); opacity: 1; }
+.projBadge {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: var(--r-pill);
+  background: var(--banana-soft);
 }
-@keyframes burst {
-  0% { transform: scale(0.2) rotate(-20deg); opacity: 0; }
-  50% { transform: scale(1.14) rotate(-2deg); opacity: 1; }
-  100% { transform: scale(1) rotate(-4deg); opacity: 1; }
+
+.missText {
+  font-family: var(--f-body);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+  white-space: nowrap;
 }
-@keyframes wobble {
-  0%, 100% { transform: translateX(0) rotate(2deg); }
-  20% { transform: translateX(-8px) rotate(-2deg); }
-  40% { transform: translateX(8px) rotate(3deg); }
-  60% { transform: translateX(-5px) rotate(1deg); }
-  80% { transform: translateX(5px) rotate(-1deg); }
+
+/* ---- Keyframes（100% GPU transform + opacity） ---- */
+@keyframes pulseGlow {
+  0% { opacity: 0; }
+  22% { opacity: 1; }
+  100% { opacity: 0; }
 }
-@keyframes screenFlash {
-  0% { background: rgba(255, 90, 31, 0.55); }
-  100% { background: rgba(255, 90, 31, 0); }
+
+@keyframes capsulePop {
+  0% {
+    transform: translate3d(0, 14px, 0) scale(0.76);
+    opacity: 0;
+  }
+  20% {
+    transform: translate3d(0, -3px, 0) scale(1.05);
+    opacity: 1;
+  }
+  34% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  78% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, -8px, 0) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes projectPop {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.88);
+    opacity: 0;
+  }
+  22% {
+    transform: translate3d(0, 0, 0) scale(1.02);
+    opacity: 1;
+  }
+  36% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  78% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, -6px, 0) scale(0.96);
+    opacity: 0;
+  }
+}
+
+@keyframes checkShort {
+  0% { transform: scaleY(0); }
+  100% { transform: scaleY(1); }
+}
+
+@keyframes checkLong {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
+/* 6 颗 FLASH 星芒粒子轨迹（半径 ≤ 114px × 68px，375×812 视口绝对不越界） */
+@keyframes sp0 {
+  0% { transform: translate3d(0, 0, 0) scale(0.2) rotate(0deg); opacity: 0; }
+  22% { opacity: 1; }
+  100% { transform: translate3d(-108px, -48px, 0) scale(1.05) rotate(68deg); opacity: 0; }
+}
+@keyframes sp1 {
+  0% { transform: translate3d(0, 0, 0) scale(0.2) rotate(0deg); opacity: 0; }
+  22% { opacity: 1; }
+  100% { transform: translate3d(112px, -44px, 0) scale(0.95) rotate(-72deg); opacity: 0; }
+}
+@keyframes sp2 {
+  0% { transform: translate3d(0, 0, 0) scale(0.2) rotate(0deg); opacity: 0; }
+  22% { opacity: 1; }
+  100% { transform: translate3d(-104px, 46px, 0) scale(1) rotate(-55deg); opacity: 0; }
+}
+@keyframes sp3 {
+  0% { transform: translate3d(0, 0, 0) scale(0.2) rotate(0deg); opacity: 0; }
+  22% { opacity: 1; }
+  100% { transform: translate3d(106px, 48px, 0) scale(1.05) rotate(60deg); opacity: 0; }
+}
+@keyframes sp4 {
+  0% { transform: translate3d(0, 0, 0) scale(0.2) rotate(0deg); opacity: 0; }
+  22% { opacity: 1; }
+  100% { transform: translate3d(-24px, -64px, 0) scale(0.92) rotate(45deg); opacity: 0; }
+}
+@keyframes sp5 {
+  0% { transform: translate3d(0, 0, 0) scale(0.2) rotate(0deg); opacity: 0; }
+  22% { opacity: 1; }
+  100% { transform: translate3d(30px, 64px, 0) scale(0.9) rotate(-45deg); opacity: 0; }
+}
+
+/* 6 颗 SEND 金绿光点轨迹 */
+@keyframes sd0 {
+  0% { transform: translate3d(0, 0, 0) scale(0.3); opacity: 0; }
+  24% { opacity: 1; }
+  100% { transform: translate3d(-102px, -42px, 0) scale(1.1); opacity: 0; }
+}
+@keyframes sd1 {
+  0% { transform: translate3d(0, 0, 0) scale(0.3); opacity: 0; }
+  24% { opacity: 1; }
+  100% { transform: translate3d(104px, -38px, 0) scale(0.9); opacity: 0; }
+}
+@keyframes sd2 {
+  0% { transform: translate3d(0, 0, 0) scale(0.3); opacity: 0; }
+  24% { opacity: 1; }
+  100% { transform: translate3d(-96px, 44px, 0) scale(0.95); opacity: 0; }
+}
+@keyframes sd3 {
+  0% { transform: translate3d(0, 0, 0) scale(0.3); opacity: 0; }
+  24% { opacity: 1; }
+  100% { transform: translate3d(98px, 42px, 0) scale(1.05); opacity: 0; }
+}
+@keyframes sd4 {
+  0% { transform: translate3d(0, 0, 0) scale(0.3); opacity: 0; }
+  24% { opacity: 1; }
+  100% { transform: translate3d(-18px, -58px, 0) scale(0.85); opacity: 0; }
+}
+@keyframes sd5 {
+  0% { transform: translate3d(0, 0, 0) scale(0.3); opacity: 0; }
+  24% { opacity: 1; }
+  100% { transform: translate3d(22px, 58px, 0) scale(0.85); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulseFlash,
+  .pulseSend,
+  .spark,
+  .dot {
+    display: none;
+  }
+  .burst,
+  .slam,
+  .miss,
+  .checkShort,
+  .checkLong {
+    animation: none;
+  }
 }

@@ -1,20 +1,24 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useStore } from '@/store';
 import { buildReport, gymFeelStats } from '@/lib/insights';
+import { computeBananaRank } from '@/lib/bananaRank';
 import { SCORE_CONFIG } from '@/lib/score';
 import RatingBoard from '@/features/insights/RatingBoard';
 import CoachNote from '@/features/insights/CoachNote';
 import GymFeelCard from '@/features/insights/GymFeelCard';
+import PageHeader from '@/ui/PageHeader';
+import SectionHeader from '@/ui/SectionHeader';
+import Card from '@/ui/Card';
+import Disclosure from '@/ui/Disclosure';
+import EmptyState from '@/ui/EmptyState';
 import ConfirmDialog from '@/ui/ConfirmDialog';
 import { useToast } from '@/ui/Toast';
 import styles from './Insights.module.css';
 
 /**
- * 分析报告页。归「评分与分析」窗口。
- * 三条红线:只看记录数据(看不出动作)、叫「表现评分」、数据不够就说不够。
+ * AI 成长分析页。
+ * 三条红线：只看记录数据（看不出动作）、叫「表现评分」、数据不够就说不够。
  */
-/** 硬件:岩馆列表最多陈列几家,避免页面过长 */
 const FEEL_DISPLAY_LIMIT = 5;
 
 export default function InsightsPage() {
@@ -24,7 +28,8 @@ export default function InsightsPage() {
   const [demoAsk, setDemoAsk] = useState(false);
 
   const report = useMemo(() => buildReport(sessions), [sessions]);
-  // 标过体感的岩馆(全量,用来报「共几家」),陈列时最多 5 家
+  const rank = useMemo(() => computeBananaRank(sessions), [sessions]);
+  // 标过体感的岩馆（全量，用来报「共几家」），陈列时最多 5 家；完整保留 R4 岩馆名归一聚合
   const allFeelStats = useMemo(
     () => gymFeelStats(sessions).filter((g) => g.labeled > 0),
     [sessions],
@@ -36,25 +41,21 @@ export default function InsightsPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.hero}>
-        <span className={styles.heroKicker}>SEND IT. / COACH NOTES</span>
-        <h1 className={styles.title}>分析</h1>
-        <p className={styles.sub}>只看你记下的数字。看不懂你的动作,但看得懂你的趋势。</p>
-      </header>
+      <PageHeader
+        kicker="BANANA CLIMB · AI INSIGHTS"
+        title="AI 成长分析"
+        subtitle="基于你的真实完攀记录，克制提炼成长节奏与岩馆体感。"
+      />
 
       {!hasData ? (
-        <div className={styles.empty}>
-          <span className={styles.emptyTitle}>还没东西可分析</span>
-          <p className={styles.emptyText}>
-            先去爬一条线,记下来。有了几天的记录,这里才有话可说——没有数据的时候硬夸你,那叫忽悠。
-          </p>
-          <div className={styles.emptyActions}>
-            <Link to="/log" className={styles.btnPrimary}>去记录</Link>
-            <button type="button" className={styles.btnGhost} onClick={() => setDemoAsk(true)}>
-              载入演示数据
-            </button>
-          </div>
-        </div>
+        <EmptyState
+          title="还没东西可分析"
+          description="先去爬一条记下来。没数据的时候硬夸你，那叫忽悠。"
+          actionLabel="去记录"
+          actionTo="/log"
+          secondaryLabel="载入演示数据"
+          onSecondary={() => setDemoAsk(true)}
+        />
       ) : (
         <>
           <RatingBoard
@@ -63,31 +64,29 @@ export default function InsightsPage() {
             days={report.days}
             series={report.series}
             watchCount={watchCount}
+            rank={rank}
           />
 
           <section className={styles.section} aria-labelledby="notes-title">
-            <div className={styles.sectionHead}>
-              <div>
-                <span className={styles.kicker}>COACH NOTES</span>
-                <h2 id="notes-title" className={styles.h2}>教练便签</h2>
-              </div>
-              {report.insights.length > 0 && (
-                <span className={styles.sectionMeta}>{report.insights.length} 张</span>
-              )}
-            </div>
+            <SectionHeader
+              title={<span id="notes-title">AI 洞察便签</span>}
+              meta={report.insights.length > 0 ? `${report.insights.length} 条` : undefined}
+            />
 
             {report.insights.length === 0 ? (
-              <div className={styles.thin}>
+              <Card variant="raised" pad="md" className={styles.thin}>
                 <span className={styles.thinTitle}>还不够判断</span>
                 <p className={styles.thinText}>
                   {report.tooThin
-                    ? `再来 ${needDays} 次攀岩,趋势就有形了。现在下结论,说的多半是我自己的想象。`
-                    : '这段时间的数据里,没发现值得单独说一句的事。这本身也是好消息。'}
+                    ? `再来 ${needDays} 次攀岩，趋势就有形了。现在下结论，说的多半是猜测。`
+                    : '这段时间的数据里，没发现值得单独提醒的波动。这本身就是好消息。'}
                 </p>
                 {report.tooThin && (
-                  <p className={styles.thinNote}>评分需要近 {SCORE_CONFIG.rollingWeeks} 周内至少 {SCORE_CONFIG.ratingMinDays} 个攀岩日</p>
+                  <p className={styles.thinNote}>
+                    评分需要近 {SCORE_CONFIG.rollingWeeks} 周内至少 {SCORE_CONFIG.ratingMinDays} 个攀岩日
+                  </p>
                 )}
-              </div>
+              </Card>
             ) : (
               <div className={styles.notes}>
                 {report.insights.map((insight, i) => (
@@ -97,59 +96,62 @@ export default function InsightsPage() {
             )}
           </section>
 
-          {hasData && (
-            <section className={styles.section} aria-labelledby="feel-title">
-              <div className={styles.sectionHead}>
-                <div>
-                  <span className={styles.kicker}>GYM FEEL</span>
-                  <h2 id="feel-title" className={styles.h2}>岩馆体感</h2>
-                </div>
-                {allFeelStats.length > 0 && (
-                  <span className={styles.sectionMeta}>{allFeelStats.length} 家</span>
-                )}
+          <section className={styles.section} aria-labelledby="feel-title">
+            <SectionHeader
+              title={<span id="feel-title">岩馆体感排行</span>}
+              meta={allFeelStats.length > 0 ? `${allFeelStats.length} 家` : undefined}
+            />
+
+            {feelStats.length === 0 ? (
+              <Card variant="raised" pad="md" className={styles.thin}>
+                <p className={styles.thinText}>
+                  你还没标过体感。编辑任意一条线路，就能给它标「偏软 / 相当 / 偏硬」—— 攒够 10 条，这里会清晰呈现每家馆的定级体感分布。
+                </p>
+              </Card>
+            ) : (
+              <div className={styles.feelList}>
+                {feelStats.map((stat, idx) => (
+                  <GymFeelCard key={stat.gym} stat={stat} rank={idx + 1} />
+                ))}
               </div>
+            )}
 
-              {feelStats.length === 0 ? (
-                <p className={styles.thin}>
-                  你还没标过体感。编辑任意一条线路,就能给它标「偏软 / 相当 / 偏硬」—— 攒够 10 条,这里会告诉你哪家馆的定级和你自己的感受对不上。
-                </p>
-              ) : (
-                <div className={styles.feelList}>
-                  {feelStats.map((stat) => (
-                    <GymFeelCard key={stat.gym} stat={stat} />
-                  ))}
-                </div>
-              )}
-
-              {allFeelStats.length > feelStats.length && (
-                <p className={styles.footNote}>
-                  这里只列标注最多的 {FEEL_DISPLAY_LIMIT} 家,你一共标过 {allFeelStats.length} 家岩馆。
-                </p>
-              )}
-
+            {allFeelStats.length > FEEL_DISPLAY_LIMIT && (
               <p className={styles.footNote}>
-                体感只记录,不改难度,也不进表现评分。不同岩馆的 V 级本来就不可比,先把数据攒着。
+                共 {allFeelStats.length} 家有体感记录，按标注条数陈列前 {FEEL_DISPLAY_LIMIT} 家
               </p>
-            </section>
-          )}
+            )}
+            <p className={styles.footNote}>
+              仅基于你个人历史记录，只代表你的体感 · 每馆满 10 条才给方向判断
+            </p>
+          </section>
         </>
       )}
 
-      <footer className={styles.footer}>
-        <p className={styles.disclaimer}>这份分析只来自你记录的数字,看不到你的动作。</p>
-        <p className={styles.algo}>暂定算法 · 公式和阈值还会跟着真实数据调整</p>
-      </footer>
+      <Disclosure title="表现评分是怎么算的?" summary="只看记录，不靠玄学">
+        <div className={styles.explainList}>
+          <p className={styles.explainItem}>
+            <strong>算法透明：</strong>按近 {SCORE_CONFIG.rollingWeeks} 周内每次攀岩完攀最高的前三条记日分，取最好的 {SCORE_CONFIG.ratingTopDays} 天均值；Flash 加分，纯尝试只计微弱出勤。
+          </p>
+          <p className={styles.explainItem}>
+            <strong>不做动作猜测：</strong>AI 成长分析只看你的历史完攀、出勤频次、体感标记和成长等级变化，绝不编造动作指导。
+          </p>
+          <p className={styles.explainItem}>
+            <strong>持续打磨：</strong>表现评分与洞察阈值会随着真实攀岩数据持续打磨优化。
+          </p>
+        </div>
+      </Disclosure>
 
       <ConfirmDialog
         open={demoAsk}
         title="载入演示数据?"
-        message="会用一份示例战绩替换掉当前记录。想留着的话,先去设置里导出。"
+        message="会用一份示例战绩替换掉当前记录。想留着的话，先去设置里导出。"
         confirmText="载入演示"
         onCancel={() => setDemoAsk(false)}
         onConfirm={() => {
           setDemoAsk(false);
           loadDemo();
-          toast('演示数据已载入 · 看看分析长什么样', { tone: 'orange' });
+          toast('演示数据已载入 · 看看 AI 成长分析', { tone: 'orange' });
         }}
       />
     </div>

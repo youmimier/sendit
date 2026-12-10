@@ -9,6 +9,8 @@
 4. 查 **R3-D**(见 §2)有没有推出 `fix/badge-overlay`,有就验收。
 
 ## 1. 当前线上状态
+- **2026-12-10 发布 V6 香蕉攀岩 × Apple Craft + V5.1 数据可信**：主控 `568394c8`（继承 `8f09cf68`）合入 `feat/v6-banana-apple`、V5.1 数据可信（默认合并导入/备份 v3/墓碑/持久存储）、`fix/feel-stale`、`fix/w3-polish`、`fix/w3-lib`（难度脏数据兜底 + 长历史图表稀释 + 不变量测试）与 `docs/banana-climbing`（36 家官方公开门店快照）。独立复验：22 文件 **486 用例全绿**，主包 **452.36 kB**（gzip 144.63，0 warning），375×812 全站 **14 条路由 0 溢出 / 0 `<44px` / 0 控制台报错**，记录流/撤销/收工三出口/合并导入防丢/岩馆归一/子路径构建全 PASS。
+- **2026-12-08 03:2x 发布**:`origin/main` = `a12be56`(R4 岩馆名归一),线上 bundle `assets/index-Dcjp7aU7.js`,主包 471.93 kB。线上实测:`/log` chips 按归一去重、`/insights` 分组正常、0 横向溢出;`visual-verify.py` 全 PASS。
 - **2026-12-08 03:0x 发布**:`origin/main` = `ec24999`(包体拆层:`/badges` `/insights` 懒加载),线上 bundle `assets/index-Dd6XYFmc.js`,主包 **470.93 kB**(gzip 152.85),无 chunk warning。线上实测:`/badges` `/insights` 直达正常、`/me` 跳转正常、`/data` 中文兜底、0 横向溢出;`visual-verify.py` 全 PASS。子路径 404 是 Pages 的 `404.html` 回退设计,不是 bug。
 - **2026-12-08 02:45 发布**:`origin/main` = `6483873`(首页 44px 触摸目标 + 徽章英文名 `FLASH ×3` + V4 判据重定),线上 bundle `assets/index-PIMQObyw.js`。线上实测:首页无 <44px 交互元素、徽章无 ellipsis、`/data` 中文兜底、V4 正常。**`visual-verify.py` 在 `v2-dev` 上全 PASS**(荧光 10 条 + 字号 + 徽章档位色 + 触摸)。
   - **部署小插曲**:首次 run `47973045379` 在 `deploy-pages` 报 `No artifacts named "github-pages"`(upload 步骤成功但 artifact 服务没找到,疑似 GitHub 侧瞬时问题),`gh run rerun` 后 success。以后遇到同样报错先重跑,别急着改 workflow。
@@ -38,8 +40,11 @@
 | 荧光判据重定(V4 色板) | `sendit-6b` | `chore/visual-verify-v4` @ `e7ae5fd` | **已验收并合并**(`552bcaf`)。10 条荧光绿全过(内容区口径);首页字号 60px ≥56 通过;徽章档位色按图标量到 2 种通过。**只剩「home 2 个 <44px」等 6e 修完再跑一次应全 PASS**。 |
 | 首页 44px 触摸目标 | `sendit-6e` | `fix/v4-touch` @ `327d8c3` | **已验收并合并**(`ae74abf`),已随 `main` `6483873` 上线。首页两个行内链接 160×44 / 60×44,徽章 `FLASH ×3` 无 ellipsis;`visual-verify.py` 全 PASS。 |
 | 包体拆层 | `sendit-6e` | `perf/v4-split` @ `027f4db` | **已验收并合并**(`acd4225`),已随 `main` `ec24999` 上线。主包 488.62 → **470.93 kB**,`/badges` 6.03 kB、`/insights` 12.19 kB 独立 chunk;直达/`/me` 跳转/子路径均正常,`visual-verify.py` 全 PASS。 |
-| 数据质量诊断 | `sendit-6b` | `chore/data-quality` | **延后**:等 R4 合完再开,避免两个分支同时改 `insights.ts` / `Log/index.tsx`。范围:评分 `score.ts` 校准、改难度后 `feel` 过期;岩馆名那节只写「已由 R4 覆盖」。 |
-| R4 岩馆名归一 | `sendit-6b`(实施)/ `sendit-21`(独立验收) | `fix/gym-normalize` | **进行中**。任务书 `docs/briefs/R4-gym-normalize.md`:保守归一(去后缀/全角转半角/小写,不许模糊匹配),聚合按归一分组、显示最常用写法,不动历史数据。6b 已开工,21 验收。 |
+| 数据质量诊断 | `sendit-6b` | `chore/data-quality` @ `a7d3404` | **已验收并合并**(`b316029`,只加 `docs/handoff/data-quality.md`)。方案已出,用户已拍板(见 §3)。 |
+| feel 过期修复 | 主控子代理(`d1360a95`) | `fix/feel-stale` @ `52d238c` | **已独立复验并合入 `v2-dev`**。19 文件 392 用例全绿(+13 含变异测试红→绿),主包 472.58 kB 无 warning;Playwright 375×812 实测改难度清空+提示、同次重选保存、未改难度保留全通过,0 溢出 / 0 报错。 |
+| V5-0 基础层(方案 B) | 主控子代理(`7ec84bae`) | `feat/v5-foundation` @ `5ad9a8c` | **已独立复验并合入 `v2-dev`**。19 文件 392 用例全绿;主包 475.94 kB(+4.01 kB,0 warning);`token-lint` 0 违规且变异测试红→绿;`useImmersive` 往返与 9 路由 0 溢出;`visual-verify.py` 14/14 全 PASS。可并行开 Phase 1(`V5-A/B/C/D/V`)。 |
+| V5 Phase 1 + V5.1 数据可信 | 待派 | `feat/v5-home-me` / `log-history` / `data` / `moments` / `chore/v5-verify` / V5.1 | `V5-0` 已落地,待派 Phase 1 并行推进;V5.1 需主控先冻结 `updatedAt`/`deletedAt`/备份 v3 契约(仅动 `src/lib` + `src/store`,可与 Phase 1 并行)。 |
+| R4 岩馆名归一 | `sendit-6b`(实施)/ `sendit-21`(独立验收) | `fix/gym-normalize` @ `6424fca` | **已验收并合并**(`badd0e7`),已随 `main` `a12be56` 上线。主控独立复验:6 条验收点全过(岩时 3+岩时攀岩馆 2 → 一行 5 条;A/B 店不合并;「攀岩馆」不变空串;chips 去重;全角/大小写合并;未命名不参与),18 文件 379 用例,`visual-verify.py` 全 PASS。 |
 
 **V4 验收门禁(2026-12-08 主控定)**:报门禁前先合最新 `origin/v2-dev` 再构建;主包 **< 500 kB 且无 chunk warning**;不许调 `chunkSizeWarningLimit` 糊过去。别只看执行窗口自述的「无 warning」。
 
@@ -54,6 +59,9 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 - **删掉长按「记上去」复制上一条**(已删,R3-B)。⚠ `sendit-52` 曾转述用户说"保留长按复制",与用户在我窗口的明确回答冲突,我坚持了用户在主控窗口的直接回答;`fix/log-copy` 分支已作废,**不要合**。如用户日后在主控窗口改口再说。
 - **云账号 / 多设备同步先不做**,先补手动备份。
 - **没有用户明确同意不要推 `origin/main`**(这次已获同意并已推)。
+- **数据质量(2026-12-10 01:2x 用户拍板)**:①改难度后 `feel` 过期选 **A:改 grade 时清空 feel + 提示重标**(不动 types/备份格式);②评分校准需要真实备份,**用户现在从手机导出 3–5 份**;③`gradeBase` **等有数据再改**,不现在改成等比数列。方案见 `docs/handoff/data-quality.md`。
+- **V5 设计收敛重构(2026-12-10 01:26 用户拍板方案 B)**:走暗色精修 + 信息架构收敛(`docs/briefs/V5-redesign.md`),保留 V4 暗色色板 `#111111 / #F1EFDF / #B5F51A` 与黄油体 400;浅色版 `46d3c41` 仅归档至 `origin/archive/v5-light` 不合并。
+- **产品路线图 V5(2026-12-10 用户拍板,见 `docs/PRODUCT-V5.md` §7)**:① **2026 年报**要做,目标 12-28 前上线(作为 `V5-D` 续派);② **香蕉攀岩**大概率 V 级(待照片确认),岩馆难度体系暂不做,VB 缺口进 V6;③ **项目线**选手动标星(线路行加「☆ 在磨」,记录流与结束小结不加提问);④ **只读分享链接(无后端)**进 V7 第一步;⑤ **`workers.dev` 同步**走 Cloudflare 控制台接 Git 集成(不再依赖本机手动 `wrangler deploy`)。
 - **上线策略(2026-12-08 02:15 用户在主控窗口拍板):看着没问题就发**,不再等 iPhone 真机 16 项。真机清单 `docs/IPHONE-TEST.md` 仍建议测(尤其视频拍摄/分享/持久化、PWA 安全区),但**不再阻塞发布**;发现问题按线上 bug 修。此前「先等真机」的决定作废。
 - **长按复制最终结论:保持删掉**(用户在新主控窗口确认)。
 
@@ -65,7 +73,7 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 
 1. **iPhone 真机 16 项**(`docs/IPHONE-TEST.md`):不再阻塞发布,但视频拍摄/分享/持久化、PWA 安全区、存储配额只有真机能验。用户有空就测,发现问题按线上 bug 修。
 2. **读 `review/data-sync` 报告**(`git show origin/review/data-sync:docs/handoff/review-data-sync.md`,204 行):云同步启动前必读;没验证过,按 R1-B 的方式对着代码核。
-3. **数据质量**:评分(`score.ts`)未校准;`gymFeelStats` 需 ≥10 条有体感标记;岩馆名未归一(同馆不同写法会拆开);改难度后 `feel` 可能过期。
+3. **数据质量**:岩馆名归一已完成(R4);评分(`score.ts`)未校准、`gymFeelStats` 需 ≥10 条有体感标记、改难度后 `feel` 可能过期——诊断待派(原计划 6b,等 R4 合完再开)。
 4. **V4 收尾**:设置页橙色印章与撕纸边未收敛(不在五页范围);`/insights` 的「AI 成长分析」没做(现在只基于记录,不能假装看动作);搭子/社区/岩馆/云同步仍是 `/me` 占位。
 5. **包体余量**:主包 470.93 kB,离 500 kB 警告线约 29 kB(`/badges` `/insights` 已拆)。再往首屏加东西前先看余量。
 6. **字体子集化、`Sheet` 其它对比度、T6 UI 整合**(已推迟)。
@@ -74,11 +82,11 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 
 ## 5. 窗口名册(名字即地址,`SendMessage({to: name})`)
 
-> **主控 = `sendit-de`(2026-12-08 01:13 用户拍板,以本节为准)。** 主控归属变更时,当场改这一行;下一个接手的人只看这里,不用靠跨会话消息互相确认。`sendit-21` 已交回主控,只做执行与复验。
+> **主控 = 会话 `568394c8-09b5-4c14-9934-fd9ad5d435bf`（2026-12-10 14:23 用户指定继承 `8f09cf68-c6a0-4eac-a06c-7c8604634b63` 全部职责与使命，以本节为准）。** 主控归属变更时,当场改这一行;下一个接手的人只看这里,不用靠跨会话消息互相确认。`sendit-de` / `sendit-21` 为执行与复验窗口（只推自己分支,合并/发布/派活归主控）。
 >
 > **主干保护**:`.git/hooks/pre-push` 只允许从 `/home/h-youmimier/code/sendit` 推 `main` / `v2-dev`(或临时 `SENDIT_ALLOW_MAIN_PUSH=1`)。**别删钩子**,它是唯一挡住两个会话同时推主干的东西;要改放行名单先告诉主控,改完同步 `docs/tools/git-hooks/pre-push` 副本。
 
-- `sendit-de`:R2 导入安全、R3-B 记录流、R3-D、R3-C、R3-E。靠谱,文档规范。**当前主控。**
+- `sendit-de`:R2 导入安全、R3-B 记录流、R3-D、R3-C、R3-E、V4 验收、R4 验收。靠谱,文档规范。**已交回主控,执行窗口。**
   - ⚠ **2026-12-07 用户曾在 `sendit-de` 窗口说「你是新主控啊」**,它因此按主控做过合并与发布;同一时期用户又在 `sendit-21` 窗口直接下指令(上线、修报错页)。**两个窗口一度都认为自己是主控。** **2026-12-07 00:58 用户拍板:主控 = `sendit-21`**;但 **2026-12-08 01:13 用户又在 `sendit-de` 窗口说「你还是主控,去验收」**,主控回到 `sendit-de`。两个窗口别再同时合并——合并前先看 `origin/v2-dev` 最新提交,别把对方刚合的再合一遍。
 - `sendit-6e`:R3-A 视觉两轮。**有一次没处理我的消息(第二轮),要确认它回了"收到,开始"。**
 - `sendit-6b`:复验员,脚本 `docs/tools/visual-verify.py`(用法 `docs/tools/visual-verify.md`)。**它不改 src/**,只验收。可用于复验 R3-D 之外的视觉改动。

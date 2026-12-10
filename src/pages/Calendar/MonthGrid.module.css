@@ -1,7 +1,9 @@
+/* Big Banana × Apple Calendar · 明亮苹果日历月网格 */
+
 .wrap {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  gap: 8px;
 }
 
 .weekdays {
@@ -11,17 +13,18 @@
 }
 
 .wd {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  color: var(--c-mute-on-dark);
+  font-family: var(--f-body);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-3);
   text-align: center;
+  padding-bottom: 4px;
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
+  gap: 4px 2px;
 }
 
 .blank {
@@ -31,111 +34,119 @@
 .cell {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 3px;
   min-height: 44px;
   aspect-ratio: 1 / 1;
   padding: 0;
-  border: 2px solid transparent;
-  border-radius: var(--r-sm);
+  border: 0;
+  border-radius: 50%;
   background: transparent;
   font: inherit;
-  color: inherit;
+  color: var(--text-2);
   -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--dur-press) var(--ease-spring),
+    background var(--dur-fast) var(--ease-apple),
+    box-shadow var(--dur-fast) var(--ease-apple);
 }
 
 .live {
   cursor: pointer;
-  transition: transform 90ms ease;
+  color: var(--text-1);
 }
 
 .live:active {
-  transform: translate(1px, 2px) scale(0.97);
+  transform: scale(0.9);
 }
 
-.live:focus-visible {
-  outline: 2px solid var(--c-neon);
-  outline-offset: 1px;
-}
-
-/* 今天:一圈虚线,不抢岩点的风头 */
+/* 今天：柔和香蕉金描边圆环 */
 .today {
-  border-color: var(--c-neon);
-  border-style: dashed;
+  box-shadow: inset 0 0 0 2px var(--banana-deep);
+  color: var(--text-1);
+}
+
+/* 我去爬过：柔和暖香蕉底圆 */
+.climbed {
+  background: var(--banana-soft);
+  color: var(--banana-ink);
+}
+
+/* 选中态：饱满大香蕉金圆圈 */
+.selected {
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  box-shadow: 0 5px 14px rgba(245, 185, 0, 0.36);
+}
+
+.future .num {
+  opacity: 0.56;
 }
 
 .num {
   position: relative;
-  z-index: 3;
-  font-family: var(--f-mono);
-  font-size: 12px;
+  z-index: 2;
+  font-family: var(--f-display);
+  font-size: 15px;
   line-height: 1;
   font-weight: 700;
-  color: var(--c-mute-on-dark);
+  font-variant-numeric: tabular-nums;
+  color: inherit;
 }
 
-.cell.live .num {
-  color: var(--c-black);
+.selected .num,
+.climbed .num,
+.today .num {
+  font-weight: 800;
 }
 
-/*
- * 未来:用一圈点线表示,不把字调淡。
- * 之前这里叠了 opacity: .5,字被压到 1.83:1,15–31 号基本读不出来。
- * 现在三种状态靠"线型"区分:没框=已过、荧光虚线=今天、灰点线=未来。
- */
-.future::after {
-  content: '';
-  position: absolute;
-  left: 32%;
-  right: 32%;
-  bottom: 5px;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--c-mute-on-dark);
-  opacity: 0.6;
-  pointer-events: none;
+/* 换线/拆线底部小圆点标记 */
+.dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 6px;
 }
 
-/* 我去爬过:纸白方块 */
-.paper {
-  position: absolute;
-  inset: 3px;
-  z-index: 0;
-  border-radius: 4px;
-  background: var(--c-paper);
+.dotSet {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--banana-deep);
+  box-shadow: 0 0 0 1px rgba(240, 185, 0, 0.28);
 }
 
-.hold {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  margin: auto;
+.selected .dotSet {
+  background: var(--banana-ink);
+  box-shadow: none;
 }
 
-/* 拆线:岩点右上角打叉。不打横杠划掉整格 —— 那会把日期数字盖没 */
-.x {
-  position: absolute;
-  z-index: 4;
-  right: 3px;
-  top: 3px;
-  width: 12px;
-  height: 12px;
+.dotTear {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--flash);
 }
 
+/* 攀爬条数微徽章（CSS content，不干扰读屏文字） */
 .count {
   position: absolute;
-  z-index: 5;
-  right: 2px;
-  bottom: 2px;
-  min-width: 13px;
+  z-index: 4;
+  right: 1px;
+  top: 1px;
+  min-width: 15px;
+  height: 15px;
   padding: 0 3px;
-  border-radius: 3px;
-  background: var(--c-black);
-  color: var(--c-neon);
-  font-family: var(--f-mono);
+  border-radius: var(--r-pill);
+  background: var(--surface-dark);
+  color: var(--banana-bright);
+  font-family: var(--f-display);
   font-size: 9px;
-  line-height: 13px;
+  font-weight: 800;
+  line-height: 15px;
   text-align: center;
 }
-/* 条数由 attr() 画出来,不进 DOM 文字(见 MonthGrid.tsx 的注释) */
 .count::after { content: attr(data-count); }

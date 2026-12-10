@@ -1,93 +1,404 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '@/store';
 import { evaluate } from '@/lib/achievements';
+import { totals } from '@/lib/stats';
+import { computeBananaRank, type BananaMascotKind } from '@/lib/bananaRank';
+import { describeBackupStatus, readBackupMeta } from '@/lib/backup';
+import {
+  describePersistStatus,
+  getStoragePersistStatus,
+  requestPersistentStorage,
+  type PersistStatus,
+} from '@/lib/persist';
+import {
+  BabyBanana,
+  Card,
+  ClimberBanana,
+  WarriorBanana,
+  haptic,
+  useToast,
+} from '@/ui';
 import s from './Me.module.css';
 
-const COMING = [
-  { label: '攀岩搭子', desc: '找同馆的人一起爬' },
-  { label: '社区排行', desc: '和附近的人比一比' },
-  { label: '岩馆管理', desc: '收藏常去的馆和墙' },
-  { label: '账号与云同步', desc: '多设备自动同步' },
-];
+const PERSIST_BADGE: Record<PersistStatus, string> = {
+  granted: '已开启',
+  denied: '去申请',
+  unsupported: '不支持',
+  unknown: '去检查',
+};
 
+function RankMascot({ kind }: { kind: BananaMascotKind }) {
+  if (kind === 'warrior') return <WarriorBanana size={86} floating />;
+  if (kind === 'climber') return <ClimberBanana size={86} floating />;
+  return <BabyBanana size={86} floating />;
+}
+
+const Chevron = (
+  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">
+    <path
+      d="M6 3.5L10.5 8L6 12.5"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const ICONS = {
+  badge: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <path
+        d="M8 21h8m-4-4v4m-5-9a5 5 0 0 1-5-5V5h5m10 7a5 5 0 0 0 5-5V5h-5M7 4h10v7a5 5 0 0 1-10 0V4Z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  community: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <circle cx="9" cy="8.5" r="3" stroke="currentColor" strokeWidth="2" />
+      <circle cx="16.2" cy="9.8" r="2.4" stroke="currentColor" strokeWidth="1.9" />
+      <path
+        d="M3.8 19.2c.6-3.2 2.8-5 5.6-5s5 1.8 5.6 5M15.2 15c2.2.2 3.9 1.6 4.6 4.2"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  ),
+  video: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <rect x="3" y="6" width="13" height="12" rx="3" stroke="currentColor" strokeWidth="2" />
+      <path
+        d="m16 10 5-2.5v9L16 14"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  insights: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <path
+        d="M5 19V13M12 19V5M19 19V9"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  ),
+  shield: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <path
+        d="M12 3 5 6v5.5c0 4.5 3 8.3 7 9.5 4-1.2 7-5 7-9.5V6l-7-3Z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="m9.2 12.2 2 2 3.8-4.2"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  backup: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <path
+        d="M12 4v10m0 0 3.8-3.8M12 14l-3.8-3.8M5 16.5v2A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-2"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  settings: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
+      <path
+        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+};
+
+/** 我的：香蕉成长等级档案英雄卡 + 清晰分组功能入口 + 完整 V5.1 持久存储保护 */
 export default function MePage() {
   const sessions = useStore((st) => st.sessions);
   const videos = useStore((st) => st.videos);
+  const toast = useToast();
+
+  const [persistStatus, setPersistStatus] = useState<PersistStatus | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void getStoragePersistStatus().then((st) => {
+      if (alive) setPersistStatus(st);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const all = useMemo(() => totals(sessions), [sessions]);
+  const rank = useMemo(() => computeBananaRank(sessions), [sessions]);
   const badges = useMemo(() => evaluate(sessions), [sessions]);
   const unlocked = badges.filter((b) => b.unlocked).length;
-  const climbs = useMemo(() => sessions.reduce((n, x) => n + x.climbs.length, 0), [sessions]);
+  const backupMeta = useMemo(() => readBackupMeta(), [sessions]);
+
+  const hardestLabel = all.hardestSend === null ? '—' : `V${all.hardestSend}`;
+  const progressPct = Math.round(rank.progress * 100);
+  const backupLine =
+    all.climbs > 0
+      ? describeBackupStatus(backupMeta, all.climbs)
+      : '仅本机保存 · 还没有记录';
+
+  const persistDesc = persistStatus ? describePersistStatus(persistStatus) : null;
+  const persistSubtitle = persistDesc
+    ? persistDesc.suggestAddToHome
+      ? `${persistDesc.label} · 建议添加到主屏幕并定期备份`
+      : persistDesc.label
+    : '正在检查浏览器持久存储状态…';
+
+  const onPersistClick = async () => {
+    haptic('light');
+    if (persistStatus === 'granted' || persistStatus === 'unsupported') {
+      const desc = describePersistStatus(persistStatus);
+      toast(desc.hint, { tone: 'neutral', duration: 4600 });
+      return;
+    }
+    const next = await requestPersistentStorage();
+    setPersistStatus(next);
+    const desc = describePersistStatus(next);
+    toast(desc.hint, { tone: next === 'granted' ? 'flash' : 'neutral', duration: 4600 });
+  };
 
   return (
     <div className={s.page}>
-      <header className={s.hero}>
-        <span className={s.kicker}>SEND IT. / PROFILE</span>
+      <header className={s.header}>
+        <span className={s.kicker}>BANANA PROFILE</span>
         <h1 className={s.title}>我的</h1>
-        <p className={s.sub}>本机数据 · 未开启云同步</p>
+        <p className={s.subtitle}>本机数据 · 云同步开发中</p>
       </header>
 
-      <section className={s.status} aria-label="同步状态">
-        <div className={s.statusTop}>
-          <span className={s.statusDot} aria-hidden="true" />
-          <span className={s.statusLabel}>仅本机</span>
-          <span className={s.statusMeta}>未开启云同步</span>
-        </div>
-        <p className={s.statusText}>
-          {sessions.length} 次攀岩 · {climbs} 条线路 · {videos.length} 段视频
-        </p>
-        <Link to="/settings#backup" className={s.statusLink}>导出备份 →</Link>
-      </section>
+      {/* ---------- 顶部大香蕉成长等级档案英雄卡 ---------- */}
+      <Card variant="banana" pad="none" className={s.profileCard} aria-label="香蕉成长等级档案">
+        <div className={s.profileGlow} aria-hidden="true" />
 
-      <section className={s.group} aria-labelledby="mine-title">
-        <h2 id="mine-title" className={s.h2}>我的记录</h2>
-        <div className={s.list}>
-          <Link to="/badges" className={s.row}>
-            <span className={s.rowMain}>
-              <span className={s.rowTitle}>徽章</span>
-              <span className={s.rowDesc}>已解锁 {unlocked} / {badges.length}</span>
+        <div className={s.rankHero}>
+          <div className={s.mascotBadge} aria-hidden="true">
+            <RankMascot kind={rank.tier.mascot} />
+          </div>
+          <div className={s.rankInfo}>
+            <span className={s.rankLevelPill}>
+              Lv.{rank.tier.level} · {rank.tier.enTitle}
             </span>
-            <span className={s.rowArrow} aria-hidden="true">→</span>
-          </Link>
-          <Link to="/videos" className={s.row}>
-            <span className={s.rowMain}>
-              <span className={s.rowTitle}>视频相册</span>
-              <span className={s.rowDesc}>{videos.length} 段 · 只在这台手机上</span>
-            </span>
-            <span className={s.rowArrow} aria-hidden="true">→</span>
-          </Link>
-          <Link to="/insights" className={s.row}>
-            <span className={s.rowMain}>
-              <span className={s.rowTitle}>分析报告</span>
-              <span className={s.rowDesc}>基于记录数据,不是 AI 看动作</span>
-            </span>
-            <span className={s.rowArrow} aria-hidden="true">→</span>
-          </Link>
-          <Link to="/settings#backup" className={s.row}>
-            <span className={s.rowMain}>
-              <span className={s.rowTitle}>数据备份</span>
-              <span className={s.rowDesc}>导出 JSON · 换手机带走</span>
-            </span>
-            <span className={s.rowArrow} aria-hidden="true">→</span>
-          </Link>
+            <h2 className={s.rankTitle}>{rank.tier.title}</h2>
+            <p className={s.rankTagline}>{rank.tier.tagline}</p>
+          </div>
         </div>
-      </section>
 
-      <section className={s.group} aria-labelledby="soon-title">
-        <h2 id="soon-title" className={s.h2}>接下来</h2>
-        <div className={s.list}>
-          {COMING.map((x) => (
-            <div key={x.label} className={`${s.row} ${s.rowOff}`} aria-disabled="true">
-              <span className={s.rowMain}>
-                <span className={s.rowTitle}>{x.label}</span>
-                <span className={s.rowDesc}>{x.desc}</span>
+        {/* 下一级进度条 */}
+        <div className={s.progressBlock}>
+          <div className={s.progressTop}>
+            <span className={s.progressLabel}>
+              {rank.nextTier ? `晋级「${rank.nextTier.title}」` : '已达最高香蕉称号'}
+            </span>
+            <span className={s.progressPct}>{progressPct}%</span>
+          </div>
+          <div
+            className={s.progressTrack}
+            role="progressbar"
+            aria-valuenow={progressPct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="香蕉成长等级进度"
+          >
+            <div className={s.progressFill} style={{ width: `${progressPct}%` }} />
+          </div>
+          <p className={s.progressHint}>{rank.nextHint}</p>
+        </div>
+
+        <div className={s.statsGrid}>
+          <div className={s.statCol}>
+            <span className={s.statVal}>{all.sessions}</span>
+            <span className={s.statLbl}>总次数</span>
+          </div>
+          <div className={s.statCol}>
+            <span className={`${s.statVal} ${all.hardestSend !== null ? s.statValFlash : ''}`}>
+              {hardestLabel}
+            </span>
+            <span className={s.statLbl}>最高完攀</span>
+          </div>
+          <div className={s.statCol}>
+            <span className={s.statVal}>
+              {unlocked}/{badges.length}
+            </span>
+            <span className={s.statLbl}>徽章</span>
+          </div>
+        </div>
+
+        <div className={s.backupCapsule}>
+          <span
+            className={backupMeta.lastExportAt ? s.dotOk : s.dotWarn}
+            aria-hidden="true"
+          />
+          <span className={s.backupText}>{backupLine}</span>
+        </div>
+      </Card>
+
+      {/* ---------- 分组 1：攀岩与搭子 ---------- */}
+      <section className={s.group} aria-label="攀岩与搭子">
+        <h2 className={s.groupTitle}>攀岩与搭子</h2>
+        <Card variant="raised" pad="none" className={s.groupCard}>
+          <Link
+            to="/badges"
+            className={`${s.row} ${s.rowInteractive}`}
+            onClick={() => haptic('light')}
+          >
+            <span className={`${s.squircle} ${s.sqBanana}`} aria-hidden="true">
+              {ICONS.badge}
+            </span>
+            <span className={s.rowBody}>
+              <span className={s.rowTitle}>香蕉成就馆</span>
+              <span className={s.rowSub}>徽章墙与攀岩里程碑</span>
+            </span>
+            <span className={s.rowRight}>
+              <span className={s.rowVal}>
+                {unlocked}/{badges.length}
               </span>
-              <span className={s.soon}>即将上线</span>
-            </div>
-          ))}
-        </div>
+              <span className={s.rowChev}>{Chevron}</span>
+            </span>
+          </Link>
+
+          <Link
+            to="/community"
+            className={`${s.row} ${s.rowInteractive}`}
+            onClick={() => haptic('light')}
+          >
+            <span className={`${s.squircle} ${s.sqTeal}`} aria-hidden="true">
+              {ICONS.community}
+            </span>
+            <span className={s.rowBody}>
+              <span className={s.rowTitle}>攀岩搭子</span>
+              <span className={s.rowSub}>动态 · 岩馆榜 · 周末约攀</span>
+            </span>
+            <span className={s.rowRight}>
+              <span className={s.previewPill}>互动预览</span>
+              <span className={s.rowChev}>{Chevron}</span>
+            </span>
+          </Link>
+
+          <Link
+            to="/videos"
+            className={`${s.row} ${s.rowInteractive}`}
+            onClick={() => haptic('light')}
+          >
+            <span className={`${s.squircle} ${s.sqCoral}`} aria-hidden="true">
+              {ICONS.video}
+            </span>
+            <span className={s.rowBody}>
+              <span className={s.rowTitle}>视频相册</span>
+              <span className={s.rowSub}>仅存本机 · 不含在备份里</span>
+            </span>
+            <span className={s.rowRight}>
+              <span className={s.rowVal}>{videos.length} 段</span>
+              <span className={s.rowChev}>{Chevron}</span>
+            </span>
+          </Link>
+
+          <Link
+            to="/insights"
+            className={`${s.row} ${s.rowInteractive}`}
+            onClick={() => haptic('light')}
+          >
+            <span className={`${s.squircle} ${s.sqBlue}`} aria-hidden="true">
+              {ICONS.insights}
+            </span>
+            <span className={s.rowBody}>
+              <span className={s.rowTitle}>AI 成长分析</span>
+              <span className={s.rowSub}>基于本机记录的统计诊断与建议</span>
+            </span>
+            <span className={s.rowRight}>
+              <span className={s.rowChev}>{Chevron}</span>
+            </span>
+          </Link>
+        </Card>
       </section>
 
-      <p className={s.foot}>SEND IT. · 数据存在本机</p>
+      {/* ---------- 分组 2：数据与保护（完整保留 V5.1 持久存储保护） ---------- */}
+      <section className={s.group} aria-label="数据与保护">
+        <h2 className={s.groupTitle}>数据与保护</h2>
+        <Card variant="raised" pad="none" className={s.groupCard}>
+          <button
+            type="button"
+            className={`${s.row} ${s.rowInteractive}`}
+            onClick={() => void onPersistClick()}
+          >
+            <span className={`${s.squircle} ${s.sqGreen}`} aria-hidden="true">
+              {ICONS.shield}
+            </span>
+            <span className={s.rowBody}>
+              <span className={s.rowTitle}>本地存储保护</span>
+              <span className={s.rowSub}>{persistSubtitle}</span>
+            </span>
+            <span className={s.rowRight}>
+              <span
+                className={`${s.rowVal} ${persistStatus === 'granted' ? s.rowValOk : ''}`}
+              >
+                {persistStatus ? PERSIST_BADGE[persistStatus] : '…'}
+              </span>
+              <span className={s.rowChev}>{Chevron}</span>
+            </span>
+          </button>
+
+          <Link
+            to="/settings#backup"
+            className={`${s.row} ${s.rowInteractive}`}
+            onClick={() => haptic('light')}
+          >
+            <span className={`${s.squircle} ${s.sqIndigo}`} aria-hidden="true">
+              {ICONS.backup}
+            </span>
+            <span className={s.rowBody}>
+              <span className={s.rowTitle}>备份与恢复</span>
+              <span className={s.rowSub}>导出 JSON · 安全合并导入</span>
+            </span>
+            <span className={s.rowRight}>
+              <span className={s.rowChev}>{Chevron}</span>
+            </span>
+          </Link>
+
+          <Link
+            to="/settings"
+            className={`${s.row} ${s.rowInteractive}`}
+            onClick={() => haptic('light')}
+          >
+            <span className={`${s.squircle} ${s.sqSlate}`} aria-hidden="true">
+              {ICONS.settings}
+            </span>
+            <span className={s.rowBody}>
+              <span className={s.rowTitle}>设置</span>
+              <span className={s.rowSub}>演示数据、清空与关于</span>
+            </span>
+            <span className={s.rowRight}>
+              <span className={s.rowChev}>{Chevron}</span>
+            </span>
+          </Link>
+        </Card>
+      </section>
     </div>
   );
 }

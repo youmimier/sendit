@@ -1,468 +1,827 @@
-/* V3:首屏只有三件事 —— 开始攀岩、本月数字、最近一次。
-   装饰上限:0 贴纸 / 0 跑马灯 / 0 撕纸边;荧光绿只给主 CTA。 */
+/* 香蕉攀岩 (BANANA CLIMB) · 首页四段式视觉系统 */
 .page {
-  padding: calc(var(--safe-t) + var(--sp-4)) var(--page-pad) var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: calc(var(--safe-t) + 12px) var(--page-pad) var(--sp-6);
   overflow-x: clip;
 }
 
-/* ---------- 头部 ---------- */
-.head {
+/* ========== 第一段 · 品牌顶栏 ========== */
+.header {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  gap: 14px;
 }
 
-.topbar {
+.topBar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-3);
+  gap: 8px;
+  min-width: 0;
 }
 
-.kicker {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--c-mute-on-dark);
-}
-
-.gear {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
+.rankPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   flex: none;
-  margin: -8px -8px -8px 0;
-  border-radius: 50%;
-  color: var(--c-mute-on-dark);
-  transition: color 90ms linear, background-color 90ms linear;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  color: var(--text-1);
+  white-space: nowrap;
+  transition: transform var(--dur-press) var(--ease-spring), box-shadow var(--dur-fast) var(--ease);
 }
-.gear:active { color: var(--c-paper); background: var(--c-graphite); }
 
-.brand {
-  margin: 4px 0 0;
+.rankPill:active {
+  transform: scale(0.95);
+}
+
+.rankDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  flex: none;
+}
+
+.rankTitle {
   font-family: var(--f-display);
-  font-weight: 400;
-  font-size: 60px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-1);
   line-height: 1;
-  letter-spacing: 0.01em;
-  color: var(--c-paper);
 }
 
-.journal {
-  margin: 2px 0 0;
+.rankLv {
   font-family: var(--f-mono);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.2em;
-  color: var(--c-neon);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.greetingBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 2px;
+}
+
+.greeting {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: clamp(27px, 7.6vw, 33px);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.028em;
+  color: var(--text-1);
 }
 
 .tagline {
-  margin: 10px 0 0;
-  font-family: var(--f-cn-display);
-  font-size: 22px;
-  line-height: 1.2;
-  color: var(--c-paper);
-}
-
-.taglineSub {
-  margin: 2px 0 0;
+  margin: 0;
   font-size: 14px;
-  line-height: 1.6;
-  color: var(--c-mute-on-dark);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text-2);
 }
 
-.brandDot { color: var(--c-orange); }
-
-/* ---------- 开始攀岩 ---------- */
-.ctaBlock {
+/* ========== 第二段 · 品牌主视觉插画 + 有趣主操作卡 ========== */
+.missionCard {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
-  margin-top: var(--sp-5);
+  gap: 16px;
+  padding: 18px 18px 18px;
+  border-radius: var(--r-hero);
+  overflow: hidden;
+  box-shadow: var(--shadow-banana);
 }
 
-.ctaBlock > button {
-  min-height: 64px;
-  font-size: 20px;
+/* 柔和彩色岩点微背景 */
+.holdsBackdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
 }
 
-.activeRow {
+.holdBlob {
+  position: absolute;
+  border-radius: 42% 58% 62% 38% / 45% 40% 60% 55%;
+  opacity: 0.32;
+}
+
+.holdGreen {
+  width: 78px;
+  height: 62px;
+  top: -12px;
+  right: 88px;
+  background: #3cd070;
+  transform: rotate(-18deg);
+}
+
+.holdCoral {
+  width: 64px;
+  height: 54px;
+  top: 72px;
+  right: -12px;
+  background: #ff6b3d;
+  transform: rotate(22deg);
+}
+
+.holdSky {
+  width: 56px;
+  height: 46px;
+  bottom: 58px;
+  left: 38%;
+  background: #38a8ff;
+  transform: rotate(-12deg);
+  opacity: 0.22;
+}
+
+.holdCream {
+  width: 140px;
+  height: 140px;
+  top: -28px;
+  right: -14px;
+  border-radius: var(--r-pill);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 70%);
+  opacity: 0.85;
+}
+
+.missionStage {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
-  padding: 2px 0;
-  font-family: var(--f-mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--c-paper);
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 126px;
 }
-.activeRow:active { opacity: 0.7; }
 
-.activeDot {
+.missionCopy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.missionPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--banana-ink);
+  line-height: 1.1;
+}
+
+.missionPillLive {
+  background: #18181b;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.liveDot {
   width: 8px;
   height: 8px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--c-orange);
+  border-radius: var(--r-pill);
+  background: #ff5126;
+  box-shadow: 0 0 0 0 rgba(255, 81, 38, 0.72);
+  animation: live-pulse 1.8s ease-out infinite;
 }
 
-.activeGo {
-  margin-left: auto;
-  color: var(--c-mute-on-dark);
+@keyframes live-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 81, 38, 0.72); }
+  70%  { box-shadow: 0 0 0 8px rgba(255, 81, 38, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 81, 38, 0); }
 }
 
-.ctaNote {
+.missionTitle {
   margin: 0;
-  padding-left: 2px;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  color: var(--c-mute-on-dark);
+  font-family: var(--f-display);
+  font-size: clamp(23px, 6.4vw, 27px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--text-on-paper-1);
 }
 
-/* ---------- 本月战绩 ---------- */
-.month {
-  margin-top: var(--sp-6);
-  padding: var(--sp-4);
-  border: 2px solid var(--c-black);
-  border-radius: var(--r-sm);
-  background: var(--c-paper);
-  color: var(--c-black);
-  box-shadow: var(--shadow-hard);
+.missionSub {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-on-paper-2);
+}
+
+.mascotStage {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: -8px;
+  margin-top: -4px;
+  margin-bottom: -6px;
+}
+
+.climberMascot {
+  display: block;
+}
+
+/* 底部趣味主操作按钮 */
+.missionCta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface-dark);
+  color: #ffffff;
+  font-family: var(--f-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  box-shadow: 0 10px 24px rgba(24, 24, 27, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-spring), box-shadow var(--dur-fast) var(--ease);
+}
+
+.missionCta:active {
+  transform: scale(0.965);
+  box-shadow: 0 4px 12px rgba(24, 24, 27, 0.22);
+}
+
+.ctaBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--banana);
+  color: var(--banana-ink);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  transform: rotate(-3deg);
+  box-shadow: 0 2px 6px rgba(255, 210, 0, 0.35);
+}
+
+.ctaText {
+  line-height: 1;
+}
+
+/* ========== 通用区块标题栏 ========== */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .secHead {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--sp-2);
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.secLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .secTitle {
   margin: 0;
-  font-family: var(--f-cn-display);
-  font-size: 20px;
-  font-weight: 400;
+  font-family: var(--f-display);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+}
+
+.monthPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 700;
   line-height: 1.1;
-  letter-spacing: 0.02em;
-  color: var(--c-black);
+  white-space: nowrap;
 }
 
 .secLink {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  min-width: 44px;
+  gap: 2px;
   min-height: 44px;
-  /* 视觉高度不变,用负 margin 把 44px 点击区收回行内 */
-  margin-block: -14px;
-  font-family: var(--f-mono);
-  font-size: 11px;
+  padding: 0 4px 0 8px;
+  font-size: 13.5px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--c-mute-on-light);
+  color: var(--text-2);
   white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease), transform var(--dur-press) var(--ease-spring);
 }
 
-.recent .secTitle { color: var(--c-paper); }
-.recent .secLink { color: var(--c-mute-on-dark); }
-
-.secHint {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--c-mute-on-dark);
-  white-space: nowrap;
+.secLink:active {
+  color: var(--text-1);
+  transform: scale(0.96);
 }
 
-.nums {
+/* ========== 第三段 · 2×2 活力数据拼贴 (Bento Collage) ========== */
+.bentoGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  align-items: end;
-  gap: var(--sp-3);
-  margin-top: var(--sp-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
-.num {
+.bentoTile {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 122px;
+  padding: 16px 16px 15px;
+  border-radius: 22px;
+  border: 1px solid rgba(24, 24, 27, 0.05);
+  box-shadow: var(--shadow-card);
+  color: var(--text-1);
+  transition: transform var(--dur-press) var(--ease-spring), box-shadow var(--dur-fast) var(--ease);
 }
 
-.numVal {
-  font-family: var(--f-display);
-  font-size: 42px;
-  line-height: 0.86;
-  color: var(--c-black);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.bentoTile:active {
+  transform: scale(0.965);
 }
 
-.numAccent { color: var(--c-orange-dark); }
-
-.gradeSlot {
-  display: flex;
-  align-items: center;
-  min-height: 40px;
+.tileBanana {
+  background: linear-gradient(155deg, #fff9db 0%, #fff1b8 100%);
+  border-color: rgba(217, 154, 0, 0.16);
 }
 
-.dash {
-  font-family: var(--f-display);
-  font-size: 42px;
-  line-height: 0.86;
-  color: var(--c-black);
+.tileMint {
+  background: linear-gradient(155deg, #eefbf3 0%, #dcf5e6 100%);
+  border-color: rgba(20, 168, 93, 0.16);
 }
 
-.numLabel {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--c-mute-on-light);
-  white-space: nowrap;
+.tileOrange {
+  background: linear-gradient(155deg, #fff5ec 0%, #ffe6d4 100%);
+  border-color: rgba(255, 98, 31, 0.16);
 }
 
-.footNote {
-  margin: var(--sp-4) 0 0;
-  padding-top: var(--sp-3);
-  border-top: 1px solid rgba(17, 17, 17, 0.16);
-  font-family: var(--f-mono);
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--c-mute-on-light);
+.tileSky {
+  background: linear-gradient(155deg, #f0f7ff 0%, #dfeeff 100%);
+  border-color: rgba(0, 122, 255, 0.16);
 }
 
-.emptyMonth {
-  padding: var(--sp-3) 0 var(--sp-1);
-}
-
-.emptyTitle {
-  margin: 0;
-  font-family: var(--f-cn-display);
-  font-size: 20px;
-  line-height: 1.2;
-  color: var(--c-black);
-}
-
-.emptyText {
-  margin: 4px 0 0;
+.tileLabel {
   font-size: 13px;
-  line-height: 1.6;
-  color: var(--c-mute-on-light);
-}
-
-.textBtn {
-  min-height: 44px;
-  margin-top: var(--sp-2);
-  padding: 0;
-  border: 0;
-  background: none;
-  font-family: var(--f-mono);
-  font-size: 12px;
   font-weight: 700;
-  color: var(--c-black);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  color: var(--text-2);
+  line-height: 1.2;
 }
-.textBtn:active { opacity: 0.7; }
 
-/* ---------- 次级入口 ---------- */
-.linkRow {
+.tileBanana .tileLabel { color: #695200; }
+.tileMint .tileLabel   { color: #0f6b3d; }
+.tileOrange .tileLabel { color: #9c380b; }
+.tileSky .tileLabel    { color: #0b53a8; }
+
+.tileValRow {
   display: flex;
   align-items: baseline;
-  gap: var(--sp-3);
-  margin-top: var(--sp-4);
-  padding: var(--sp-4) 2px;
-  transition: opacity 90ms linear;
-}
-.linkRow:active { opacity: 0.7; }
-
-.linkText {
-  font-family: var(--f-cn-display);
-  font-size: 17px;
-  color: var(--c-paper);
+  gap: 4px;
 }
 
-.linkSub {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--c-mute-on-dark);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.linkArrow {
-  margin-left: auto;
+.tileNum {
   font-family: var(--f-display);
-  font-size: 18px;
-  color: var(--c-paper);
+  font-size: clamp(32px, 8.8vw, 38px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--text-1);
 }
 
-/* ---------- 备份提醒 ---------- */
-.backup {
+.tileUnit {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.tileSub {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  line-height: 1.25;
+}
+
+.tileBanana .tileSub { color: #7a6000; }
+.tileMint .tileSub   { color: #137846; }
+.tileOrange .tileSub { color: #a83c0c; }
+.tileSky .tileSub    { color: #135eb5; }
+
+/* 空状态：小香蕉新手引导卡 */
+.onboardingCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+  border-radius: var(--r-hero);
+  background: linear-gradient(160deg, #ffffff 0%, #fffce8 100%);
+  border: 1px solid rgba(240, 185, 0, 0.22);
+}
+
+.onboardingTop {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
-  margin-top: var(--sp-4);
-  padding: 6px 6px 6px var(--sp-3);
-  border-radius: var(--r-sm);
-  background: var(--c-graphite);
+  gap: 14px;
 }
 
-.backupText {
+.babyWrap {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  border-radius: 24px;
+  background: var(--banana-soft);
+}
+
+.onboardingCopy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.onboardingTag {
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--banana-soft);
+  color: var(--banana-ink-2);
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.onboardingTitle {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.onboardingText {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.onboardingActions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ========== 备份提醒卡 ========== */
+.backupCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: linear-gradient(155deg, #ffffff 0%, #fffdf2 100%);
+  border: 1px solid rgba(240, 185, 0, 0.24);
+}
+
+.backupHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.backupIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--banana-soft);
+  color: var(--banana-ink-2);
+}
+
+.backupBody {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-family: var(--f-mono);
-  font-size: 10.5px;
-  line-height: 1.4;
-  color: var(--c-mute-on-dark);
-}
-.backupLine { margin: 0; font-weight: 700; }
-.backupStatus { margin: 0; }
-.backupHelp {
-  align-self: flex-start;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--c-neon);
-  font-family: var(--f-mono);
-  font-size: 11px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
-.backupBtn {
-  min-height: 44px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 4px;
-  background: var(--c-neon);
-  color: var(--c-black);
-  font-family: var(--f-mono);
-  font-size: 11px;
+.backupTitle {
+  margin: 0;
+  font-size: 15px;
   font-weight: 700;
-}
-.backupBtn:active { transform: translateY(1px); }
-
-.backupLater {
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--c-mute-on-dark);
+  color: var(--text-1);
 }
 
-/* ---------- 最近一次 ---------- */
-.recent { margin-top: var(--sp-6); }
-
-.recentCard {
-  border: 2px solid var(--c-black);
-  box-shadow: var(--shadow-hard);
-  display: block;
-  margin-top: var(--sp-3);
-  padding: var(--sp-4);
-  border-radius: var(--r-sm);
-  background: var(--c-paper);
-  color: var(--c-black);
-  transition: transform 80ms linear;
+.backupStatus {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text-2);
 }
-.recentCard:active { transform: translateY(2px); }
 
-.recentMain {
+.backupActions {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sp-3);
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.recentGym {
-  font-family: var(--f-cn-display);
-  font-size: 19px;
-  line-height: 1.2;
+.textAction {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.textAction:active {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+
+/* ========== 第四段 · 最近一次冒险 + 香蕉搭子社区横幅 ========== */
+.adventureCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 92px;
+  padding: 16px;
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  color: var(--text-1);
+  transition: transform var(--dur-press) var(--ease-spring), box-shadow var(--dur-fast) var(--ease);
+}
+
+.adventureCard:active {
+  transform: scale(0.98);
+}
+
+.adventureMain {
+  flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.adventureTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.adventureGym {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-1);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.recentMeta {
-  font-family: var(--f-mono);
-  font-size: 10px;
+.videoChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--data-soft);
+  color: #0b53a8;
+  font-size: 11.5px;
   font-weight: 700;
-  color: var(--c-mute-on-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.adventureDate {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.adventureStats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+.dot {
+  color: var(--text-3);
+}
+
+.adventureSend {
+  color: #0f7a44;
+  font-weight: 700;
+}
+
+.adventureFlash {
+  color: #c2410c;
+  font-weight: 700;
+}
+
+.adventureAside {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.gradePill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 66px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  color: var(--text-1);
+  gap: 2px;
+}
+
+.gradePillPb {
+  background: linear-gradient(145deg, #ffe247 0%, #ffc400 100%);
+  color: var(--banana-ink);
+  box-shadow: 0 4px 12px rgba(245, 185, 0, 0.28);
+}
+
+.gradePillNum {
+  font-family: var(--f-display);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.gradePillTag {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.1;
   white-space: nowrap;
 }
 
-.recentStats {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sp-4);
-  margin-top: var(--sp-2);
-  padding-top: var(--sp-2);
-  border-top: 1px solid var(--c-bone);
-  font-family: var(--f-mono);
-  font-size: 11px;
-  color: var(--c-mute-on-light);
+.adventureChev {
+  color: var(--text-3);
+  display: grid;
+  place-items: center;
 }
 
-.recentStats b {
-  margin-right: 3px;
-  font-family: var(--f-display);
-  font-weight: 400;
-  font-size: 19px;
-  color: var(--c-black);
-}
-
-.recentGo {
-  margin-left: auto;
-  font-family: var(--f-display);
-  font-size: 20px;
-  color: var(--c-black);
-}
-
-/* ---------- 页脚 ---------- */
-.foot {
+.adventureEmpty {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-3);
-  margin-top: var(--sp-6);
-  padding-top: var(--sp-4);
-  border-top: 1px solid var(--c-ink);
+  gap: 12px;
+  min-height: 68px;
+  padding: 14px 16px;
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+  border: 1px dashed var(--line-strong);
+  color: var(--text-1);
+  transition: transform var(--dur-press) var(--ease-spring);
 }
 
-.footMono {
-  font-family: var(--f-mono);
-  font-size: 9px;
+.adventureEmpty:active {
+  transform: scale(0.985);
+}
+
+.adventureEmptyBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.adventureEmptyTitle {
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--c-mute-on-dark);
+  color: var(--text-1);
 }
 
-.footLink {
+.adventureEmptySub {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+/* 香蕉搭子社区横向小横幅卡 */
+.buddyBanner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 78px;
+  padding: 10px 14px 10px 12px;
+  border-radius: var(--r-card);
+  background: linear-gradient(140deg, #fffdf0 0%, #f0f7ff 100%);
+  border: 1px solid rgba(0, 122, 255, 0.14);
+  box-shadow: var(--shadow-card);
+  color: var(--text-1);
+  transition: transform var(--dur-press) var(--ease-spring);
+}
+
+.buddyBanner:active {
+  transform: scale(0.98);
+}
+
+.buddyArt {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 58px;
+}
+
+.buddyCopy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.buddyTitle {
+  font-family: var(--f-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-1);
+  line-height: 1.2;
+}
+
+.buddySub {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  line-height: 1.3;
+}
+
+.buddyGo {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  min-width: 44px;
-  min-height: 44px;
-  margin: -12px -4px;
-  padding: 0 4px;
-  font-family: var(--f-mono);
-  font-size: 10px;
+  gap: 2px;
+  flex: none;
+  padding: 6px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
   font-weight: 700;
-  color: var(--c-paper);
+  color: var(--text-1);
 }

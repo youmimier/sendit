@@ -1,56 +1,62 @@
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 import { cx } from './cx';
-import Tape from './Tape';
-import s from './Card.module.css';
 
-export type CardTone = 'paper' | 'black' | 'neon' | 'orange' | 'blue';
+export type CardVariant = 'base' | 'raised' | 'paper' | 'banana' | 'glass' | 'accent' | 'dark';
+export type CardTone = 'dark' | 'paper' | 'neon' | 'orange' | 'blue' | 'ink';
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
-  children: ReactNode;
+  variant?: CardVariant;
+  /** 兼容旧调用，映射到新 variant */
   tone?: CardTone;
-  /** 加一条胶带;传位置或 true(默认左上) */
-  tape?: boolean | 'tl' | 'tr' | 'bl' | 'br';
-  /** 轻微旋转,贴纸感 */
-  rotate?: number;
-  pad?: 'none' | 'sm' | 'md';
-  /** 有 onClick 时整卡可点(键盘可聚焦) */
-  onClick?: () => void;
+  pad?: 'none' | 'sm' | 'md' | 'lg';
+  clickable?: boolean;
+  children?: ReactNode;
 }
 
-const tapePos = {
-  tl: { top: -12, left: 18, angle: -7 },
-  tr: { top: -12, right: 14, angle: 8 },
-  bl: { bottom: -12, left: 18, angle: 6 },
-  br: { bottom: -12, right: 14, angle: -8 },
-} as const;
+function resolveVariant(variant?: CardVariant, tone?: CardTone): CardVariant {
+  if (variant) return variant;
+  if (tone === 'paper') return 'paper';
+  if (tone === 'neon' || tone === 'orange') return 'banana';
+  if (tone === 'dark' || tone === 'ink') return 'dark';
+  return 'raised';
+}
 
-/** 硬描边纸片卡。纸白或黑,不用圆角渐变,不做 SaaS 卡片。 */
 export default function Card({
-  children, tone = 'paper', tape, rotate = 0, pad = 'md', className, style, onClick, ...rest
+  variant,
+  tone,
+  pad = 'md',
+  clickable,
+  className,
+  onClick,
+  onKeyDown,
+  children,
+  ...rest
 }: CardProps) {
-  const tapeAt = tape === true ? 'tl' : tape;
-  const clickable = typeof onClick === 'function';
-  const vars = { '--card-rot': `${rotate}deg`, ...style } as CSSProperties;
+  const v = resolveVariant(variant, tone);
+  const isClickable = Boolean(clickable || onClick);
   return (
     <div
-      className={cx(s.card, s[tone], s[`pad-${pad}`], clickable && s.clickable, className)}
-      style={vars}
+      className={cx('si-card', className)}
+      data-v={v}
+      data-pad={pad}
+      data-click={isClickable ? 'true' : undefined}
       onClick={onClick}
-      role={clickable ? 'button' : undefined}
-      tabIndex={clickable ? 0 : undefined}
+      role={isClickable ? (rest.role ?? 'button') : rest.role}
+      tabIndex={isClickable ? (rest.tabIndex ?? 0) : rest.tabIndex}
       onKeyDown={
-        clickable
+        isClickable
           ? (e) => {
+              onKeyDown?.(e);
+              if (e.defaultPrevented) return;
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                onClick?.();
+                onClick?.(e as unknown as ReactMouseEvent<HTMLDivElement>);
               }
             }
-          : undefined
+          : onKeyDown
       }
       {...rest}
     >
-      {tapeAt && <Tape angle={tapePos[tapeAt].angle} width={86} style={tapePos[tapeAt]} />}
       {children}
     </div>
   );

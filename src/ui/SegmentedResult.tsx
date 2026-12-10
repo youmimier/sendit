@@ -1,6 +1,6 @@
 import type { ClimbResult } from '@/types';
 import { cx } from './cx';
-import s from './SegmentedResult.module.css';
+import { haptic } from './haptic';
 
 export interface SegmentedResultProps {
   value: ClimbResult | null;
@@ -15,8 +15,8 @@ const OPTIONS: { value: ClimbResult; cn: string; en: string; icon: JSX.Element }
     cn: '完攀',
     en: 'SEND',
     icon: (
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <path d="M4 13.5 9.5 19 20 6" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="square" />
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M5 13.2 9.8 18 19 7" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
   },
@@ -25,8 +25,8 @@ const OPTIONS: { value: ClimbResult; cn: string; en: string; icon: JSX.Element }
     cn: 'FLASH',
     en: '一把过',
     icon: (
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <path d="M13 2 5 14h5l-1 8 8-12h-5l1-8Z" fill="currentColor" />
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M13.2 2.5 5.5 13.5h5.2l-1 8 8.8-11.8h-5.3l1-7.2Z" fill="currentColor" />
       </svg>
     ),
   },
@@ -35,31 +35,34 @@ const OPTIONS: { value: ClimbResult; cn: string; en: string; icon: JSX.Element }
     cn: '未完成',
     en: 'PROJECT',
     icon: (
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="4 4" />
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeDasharray="3.5 3.5" strokeLinecap="round" />
       </svg>
     ),
   },
 ];
 
-/** 三选一大按钮:完攀 / FLASH / 未完成。记录流(W2)主输入控件。 */
 export default function SegmentedResult({ value, onChange, disabled, className }: SegmentedResultProps) {
   return (
-    <div className={cx(s.group, className)} role="group" aria-label="结果">
+    <div className={cx('si-res', className)} role="group" aria-label="结果">
       {OPTIONS.map((o) => {
         const on = value === o.value;
         return (
           <button
             key={o.value}
             type="button"
-            className={cx(s.opt, s[o.value], on && s.on)}
+            className="si-res-opt"
+            data-k={o.value}
             aria-pressed={on}
             disabled={disabled}
-            onClick={() => onChange(o.value)}
+            onClick={() => {
+              haptic('light');
+              onChange(o.value);
+            }}
           >
-            <span className={s.icon}>{o.icon}</span>
-            <span className={s.cn}>{o.cn}</span>
-            <span className={s.en}>{o.en}</span>
+            <span className="si-res-ico">{o.icon}</span>
+            <span className="si-res-cn">{o.cn}</span>
+            <span className="si-res-en">{o.en}</span>
           </button>
         );
       })}

@@ -1,442 +1,715 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-6);
-  padding: calc(var(--safe-t) + 22px) var(--page-pad) var(--sp-6);
+  gap: var(--sp-5);
+  padding: calc(var(--safe-t) + 18px) var(--page-pad) var(--sp-6);
   overflow-x: hidden;
 }
 
-/* ---------- 页头 ---------- */
+/* ---------- 成就战士英雄横幅卡 ---------- */
 .hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.heroGlow {
+  position: absolute;
+  top: -36px;
+  left: -26px;
+  width: 170px;
+  height: 170px;
+  border-radius: var(--r-pill);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.52) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+.heroRow {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.warriorStage {
+  flex: none;
+  width: 106px;
+  height: 106px;
+  display: grid;
+  place-items: center;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.54);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 10px 22px rgba(176, 126, 0, 0.2), inset 0 1px 0 #ffffff;
+}
+
+.heroBody {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
 }
 
-.kicker {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: var(--c-mute-on-dark);
-}
-
-.title {
-  margin: 0;
-  font-family: var(--f-cn-display);
-  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
-  font-weight: 400;
-  font-size: var(--fs-page);
-  line-height: 0.95;
-  letter-spacing: 0.02em;
-  color: var(--c-paper);
-}
-
-.sub {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.65;
-  color: var(--c-mute-on-dark);
-}
-
-/* ---------- 进度卡 ---------- */
-.summary {
-  padding: 16px;
-  border-radius: var(--r-sm);
-  background: var(--c-graphite);
-}
-
-.summaryTop {
+.heroTopRow {
   display: flex;
-  align-items: baseline;
-  gap: var(--sp-2);
-  margin-bottom: var(--sp-3);
-}
-
-.summaryNum {
-  font-family: var(--f-display);
-  font-size: 40px;
-  line-height: 0.9;
-  color: var(--c-paper);
-}
-
-.summaryNum small {
-  font-family: var(--f-mono);
-  font-size: 13px;
-  color: var(--c-mute-on-dark);
-}
-
-.summaryLabel {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  color: var(--c-mute-on-dark);
-}
-
-.summaryBar {
-  height: 8px;
-  overflow: hidden;
-  border-radius: var(--r-pill);
-  background: var(--c-black);
-}
-
-.summaryBar i {
-  display: block;
-  height: 100%;
-  background: var(--c-bone);
-  transition: width 0.6s ease;
-}
-
-.summaryHint {
-  margin: var(--sp-3) 0 0;
-  font-size: 12px;
-  line-height: 1.65;
-  color: var(--c-mute-on-dark);
-}
-
-.link {
-  margin-left: 4px;
-  font-family: var(--f-mono);
-  font-weight: 700;
-  color: var(--c-paper);
-  text-decoration: underline;
-}
-
-/* ---------- 分区 ---------- */
-.sectionHead {
-  display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--sp-3);
+  gap: 8px;
 }
 
-.h2 {
-  margin: 0;
-  font-family: var(--f-cn-display);
-  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
-  font-weight: 400;
-  font-size: 20px;
-  line-height: 1.1;
-  letter-spacing: 0.04em;
-  color: var(--c-paper);
+.heroCountWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
-.count {
+.heroKicker {
   font-family: var(--f-mono);
   font-size: 10px;
-  letter-spacing: 0.06em;
-  color: var(--c-mute-on-dark);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--banana-ink-2);
+  opacity: 0.78;
+}
+
+.heroCount {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--f-display);
+  font-size: clamp(22px, 6vw, 26px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--banana-ink);
+  white-space: nowrap;
+}
+
+.heroCount small {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-on-paper-2);
+}
+
+.ringWrap {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+}
+
+.ringSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ringArc {
+  transition: stroke-dashoffset 680ms var(--ease-apple);
+}
+
+.ringPct {
+  position: absolute;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--banana-ink);
+}
+
+.heroSub {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--text-on-paper-2);
+}
+
+.heroLink {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--banana-ink);
+  color: var(--banana);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform var(--dur-press) var(--ease-spring);
+}
+
+.heroLink:active {
+  transform: scale(0.95);
+}
+
+/* ---------- 独立收藏贴纸墙（Die-Cut Sticker Aesthetic） ---------- */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px 14px;
+  padding: 6px 4px;
 }
 
-/* 底色只有两种:已解锁 = 纸白,锁定 = 深灰;tier 只用右上角一个小色块 */
-.card {
+.sticker {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 174px;
+  padding: 12px 11px 13px;
+  border-radius: 26px;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 260ms var(--ease-spring),
+    box-shadow 220ms var(--ease-apple);
+}
+
+/* 已解锁潮玩模切贴纸：4px 纯白加厚贴纸边 + 柔和立体投影 + 错落微倾角 */
+.stickerUnlocked {
+  border: 4px solid #FFFFFF;
+  color: #1B1917;
+  box-shadow:
+    0 12px 24px rgba(27, 25, 23, 0.12),
+    0 3px 7px rgba(27, 25, 23, 0.06);
+}
+
+.stickerBg_common {
+  background: linear-gradient(160deg, #FFFCE6 0%, #FFF3B0 58%, #FFE474 100%);
+}
+
+.stickerBg_rare {
+  background: linear-gradient(160deg, #F0FFF6 0%, #D9F9E6 58%, #B9F2D0 100%);
+}
+
+.stickerBg_epic {
+  background: linear-gradient(160deg, #FFF5EC 0%, #FFE1C9 58%, #FFC89E 100%);
+}
+
+.tiltA { transform: rotate(-2deg); }
+.tiltB { transform: rotate(1.8deg); }
+.tiltC { transform: rotate(1.3deg); }
+.tiltD { transform: rotate(-1.5deg); }
+
+.stickerUnlocked:hover,
+.stickerUnlocked:focus-visible {
+  transform: rotate(0deg) scale(1.035);
+  box-shadow:
+    0 16px 30px rgba(27, 25, 23, 0.16),
+    0 4px 10px rgba(27, 25, 23, 0.08);
+  z-index: 2;
+}
+
+.stickerUnlocked:active {
+  transform: rotate(0deg) scale(0.955);
+}
+
+/* 未解锁贴纸：半透明磨砂虚线轮廓 */
+.stickerLocked {
+  background: rgba(255, 255, 255, 0.56);
+  border: 2px dashed rgba(27, 25, 23, 0.18);
+  color: var(--text-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.stickerLocked:active {
+  transform: scale(0.96);
+}
+
+.stickerMetaRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.stickerNo {
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: rgba(27, 25, 23, 0.48);
+}
+
+.rarityTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.rarity_common {
+  background: rgba(255, 255, 255, 0.84);
+  color: #8A5A00;
+}
+
+.rarity_rare {
+  background: rgba(255, 255, 255, 0.84);
+  color: #0B6E3B;
+}
+
+.rarity_epic {
+  background: rgba(255, 255, 255, 0.86);
+  color: #C73E00;
+}
+
+.stickerLocked .rarityTag {
+  background: rgba(27, 25, 23, 0.06);
+  color: var(--text-3);
+}
+
+/* ---------- 3D 珐琅渐变徽章圆盘 ---------- */
+.medal,
+.sheetMedal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  overflow: hidden;
+  flex: none;
+}
+
+.medal {
+  width: 72px;
+  height: 72px;
+}
+
+.sheetMedal {
+  width: 112px;
+  height: 112px;
+}
+
+.medalSpecular {
+  position: absolute;
+  top: 4%;
+  left: 12%;
+  right: 12%;
+  height: 44%;
+  border-radius: 50% 50% 42% 42% / 65% 65% 35% 35%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.08) 100%);
+  pointer-events: none;
+}
+
+.medalIcon,
+.sheetMedalIcon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+
+.medal_common {
+  background: radial-gradient(circle at 34% 26%, #FFF6A8 0%, #FFD200 48%, #E29B00 100%);
+  color: #2B1F00;
+  border: 2.5px solid #FFFFFF;
+  box-shadow:
+    0 8px 16px rgba(224, 154, 0, 0.34),
+    inset 0 2px 3px rgba(255, 255, 255, 0.78),
+    inset 0 -4px 7px rgba(138, 86, 0, 0.30);
+}
+
+.medal_rare {
+  background: radial-gradient(circle at 34% 26%, #6AEBA4 0%, #14A85D 50%, #096838 100%);
+  color: #FFFFFF;
+  border: 2.5px solid #FFFFFF;
+  box-shadow:
+    0 8px 16px rgba(20, 168, 93, 0.34),
+    inset 0 2px 3px rgba(255, 255, 255, 0.62),
+    inset 0 -4px 8px rgba(4, 62, 32, 0.34);
+}
+
+.medal_epic {
+  background: radial-gradient(circle at 34% 26%, #FFBE78 0%, #FF621F 50%, #BF3100 100%);
+  color: #FFFFFF;
+  border: 2.5px solid #FFFFFF;
+  box-shadow:
+    0 8px 16px rgba(255, 98, 31, 0.34),
+    inset 0 2px 3px rgba(255, 255, 255, 0.65),
+    inset 0 -4px 8px rgba(118, 26, 0, 0.34);
+}
+
+.medalLocked {
+  background: radial-gradient(circle at 36% 28%, #F4F2EC 0%, #E7E4DC 60%, #DAD6CC 100%);
+  color: #9A978E;
+  border: 2px solid #EFECE4;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.85),
+    inset 0 -3px 5px rgba(24, 24, 27, 0.07);
+}
+
+.medalLocked .medalSpecular {
+  opacity: 0.42;
+}
+
+.stickerName {
+  font-family: var(--f-display);
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  color: #1B1917;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.stickerLocked .stickerName {
+  color: var(--text-2);
+}
+
+.stickerDate {
+  margin-top: auto;
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: rgba(27, 25, 23, 0.56);
+}
+
+.stickerProgressWrap {
+  margin-top: auto;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  min-height: 130px;
-  padding: 12px 8px 10px;
-  border-radius: 4px;
-  text-align: center;
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  padding: 0 4px;
 }
 
-.unlocked {
-  background: var(--c-paper);
-  color: var(--c-black);
-  border: 1px solid rgba(17, 17, 17, 0.16);
-}
-
-.locked {
-  background: var(--c-graphite);
-  color: var(--c-mute-on-dark);
-  border: 2px solid transparent;
-}
-
-/* V4:已解锁以暖米白为主,稀有/史诗只留一个小色块 */
-.tierBg_common { background: var(--c-paper); color: var(--c-black); }
-.tierBg_rare { background: var(--c-paper); color: var(--c-black); }
-.tierBg_epic { background: var(--c-paper); color: var(--c-black); }
-
-.unlocked .tierDot { display: none; }
-
-.tierBg_rare .cardIcon,
-.tierBg_epic .cardIcon {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: var(--c-white);
-}
-.tierBg_rare .cardIcon { background: var(--c-blue); }
-.tierBg_epic .cardIcon { background: var(--c-orange); color: var(--c-black); }
-
-.card:active {
-  transform: translate(2px, 2px);
-  box-shadow: none;
-}
-
-.tierDot {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-}
-
-.tier_common { background: var(--c-neon); }
-.tier_rare { background: var(--c-blue); }
-.tier_epic { background: var(--c-orange); }
-
-.locked .tierDot {
-  opacity: 0.4;
-}
-
-.cardIcon {
-  display: grid;
-  place-items: center;
-  min-height: 34px;
-  margin-bottom: 2px;
-}
-
-.locked .cardIcon {
-  opacity: 0.55;
-  filter: grayscale(1);
-}
-
-.cardName {
-  font-family: var(--f-cn-display);
-  font-weight: 400;
-  font-size: 13px;
-  line-height: 1.15;
-}
-
-.cardEn {
-  max-width: 100%;
-  overflow: hidden;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.unlocked .cardEn,
-.unlocked .cardDate,
-.unlocked .cardProgress {
-  color: var(--c-mute-on-light);
-}
-
-.cardDate {
-  margin-top: auto;
-  font-family: var(--f-mono);
-  font-size: 10px;
-}
-
-.cardBar {
+.stickerBar {
   display: block;
   width: 100%;
-  height: 4px;
-  margin-top: auto;
+  height: 5px;
   overflow: hidden;
-  border-radius: var(--r-pill);
-  background: var(--c-black);
+  border-radius: 999px;
+  background: rgba(27, 25, 23, 0.08);
 }
 
-.cardBar i {
+.stickerBar i {
   display: block;
   height: 100%;
-  background: var(--c-bone);
+  background: var(--banana-grad);
+  border-radius: 999px;
 }
 
-.cardProgress {
+.stickerProgress {
   font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.02em;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+
+.placeholderCard {
+  text-align: center;
 }
 
 .placeholder {
   margin: 0;
-  padding: var(--sp-4);
-  border: 1px dashed var(--c-graphite);
-  border-radius: var(--r-sm);
-  color: var(--c-mute-on-dark);
-  font-size: 13px;
+  font-size: 14px;
+  color: var(--text-2);
 }
 
 .footnote {
   margin: 0;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--c-mute-on-dark);
+  font-size: 12px;
+  color: var(--text-3);
   text-align: center;
 }
 
-/* ---------- 详情 Sheet ---------- */
-.sheetOverlay {
-  position: fixed;
-  inset: 0;
-  /* 与 W1 的层级表对齐:BottomNav 500 / ui.Sheet 900 / Confirm 950 / Toast 1000 */
-  z-index: 900;
-  display: flex;
-  align-items: flex-end;
-  background: rgba(11, 11, 11, 0.72);
-  animation: fade 0.18s ease both;
-}
-
-.sheet {
+/* ---------- 贴纸详情 Sheet & 可导出高清贴纸卡（零 color-mix） ---------- */
+.appleSheet {
   position: relative;
   width: 100%;
-  max-height: 82vh;
-  overflow-y: auto;
+  max-width: 520px;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 30px 30px 0 0;
+  background: var(--surface-1);
+  color: var(--text-1);
+  box-shadow: 0 -10px 44px rgba(24, 24, 27, 0.16);
+  overflow: hidden;
+  animation: sheetUp 320ms var(--ease-apple);
+}
+
+.appleSheet :global(.si-sheet-close) {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  transition: transform var(--dur-press) var(--ease-spring), background var(--dur-fast);
+}
+
+.appleSheet :global(.si-sheet-close:active) {
+  transform: scale(0.92);
+  background: var(--surface-3);
+}
+
+.appleSheet :global(.si-sheet-sub) {
+  margin: 3px 0 0;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.detail {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: var(--sp-5) var(--sp-4) calc(var(--sp-5) + var(--safe-b));
-  background: var(--c-paper);
-  color: var(--c-black);
-  border-radius: 16px 16px 0 0;
-  animation: rise 0.25s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  gap: 16px;
+  padding: 2px 0 6px;
+  width: 100%;
 }
 
-.grip {
-  width: 44px;
-  height: 5px;
-  background: rgba(11, 11, 11, 0.25);
-  border-radius: var(--r-pill);
-  margin-bottom: var(--sp-2);
+/* 导出包裹画布：自带温暖纸白四周留白，让导出的模切贴纸白边与阴影清晰可见 */
+.exportFrame {
+  width: 100%;
+  padding: 14px;
+  border-radius: 26px;
+  background: #FAF7F0;
 }
 
-.sheetClose {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  background: transparent;
-  border: none;
-  font-family: var(--f-display);
-  font-size: 26px;
-  line-height: 1;
-  color: var(--c-black);
-}
-
-.sheetIcon {
-  display: grid;
-  place-items: center;
-  width: 84px;
-  height: 84px;
-  border-radius: var(--r-pill);
-  margin: var(--sp-2) 0;
-  background: var(--c-graphite);
-  color: var(--c-paper);
-}
-
-.sheetName {
-  margin: 0;
-  font-family: var(--f-cn-display);
-  font-weight: 400;
-  font-size: 30px;
-  line-height: 1.1;
-}
-
-.sheetEn {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: var(--c-mute-on-light);
-}
-
-.tierTag {
-  display: inline-flex;
+.shareSticker {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  margin-top: 2px;
-  padding: 2px 10px;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  border: 2px solid var(--c-black);
-  border-radius: var(--r-pill);
+  gap: 14px;
+  padding: 18px 18px 16px;
+  border-radius: 28px;
+  border: 6px solid #FFFFFF;
+  box-shadow:
+    0 14px 30px rgba(27, 25, 23, 0.14),
+    0 3px 8px rgba(27, 25, 23, 0.06);
+  text-align: center;
+  color: #1B1917;
 }
 
-.tierTag .tierDot {
-  position: static;
+.shareSticker_common {
+  background: linear-gradient(160deg, #FFFCE6 0%, #FFF1A8 56%, #FFE066 100%);
+}
+
+.shareSticker_rare {
+  background: linear-gradient(160deg, #EFFEF6 0%, #D4F7E2 56%, #B0EFC9 100%);
+}
+
+.shareSticker_epic {
+  background: linear-gradient(160deg, #FFF5EC 0%, #FFDFC4 56%, #FFC294 100%);
+}
+
+.shareStickerHeader {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.shareRarity {
+  flex: none;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: #FFFFFF;
+}
+
+.shareRarity_common { color: #8A5A00; }
+.shareRarity_rare { color: #0B6E3B; }
+.shareRarity_epic { color: #C73E00; }
+
+.shareMedalStage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 136px;
+  height: 136px;
+}
+
+.shareHalo {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+}
+
+.halo_common {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.72) 0%, transparent 70%);
+}
+
+.halo_rare {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.68) 0%, transparent 70%);
+}
+
+.halo_epic {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.72) 0%, transparent 70%);
+}
+
+.shareCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.shareEn {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: rgba(27, 25, 23, 0.56);
+}
+
+.shareName {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #1B1917;
+}
+
+.shareDesc {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #3E3A32;
+  max-width: 26ch;
+}
+
+.shareFoot {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(27, 25, 23, 0.16);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #5A5448;
+}
+
+.shareNo {
+  letter-spacing: 0.06em;
+}
+
+.shareDate {
+  font-family: var(--f-body);
+  font-weight: 700;
+}
+
+/* 未解锁详情态 */
+.lockedPreview {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 16px;
+  border-radius: 24px;
+  background: #FAF8F3;
+  border: 2px dashed rgba(27, 25, 23, 0.16);
+  text-align: center;
+}
+
+.lockedTitle {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--text-1);
 }
 
 .sheetDesc {
-  margin: var(--sp-3) 0 var(--sp-2);
-  font-size: 14px;
-  line-height: 1.65;
-  text-align: center;
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text-2);
+  max-width: 28ch;
 }
 
-.sheetProgress {
+.sheetProgressCard {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--surface-0);
+}
+
+.sheetProgressTop {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.sheetProgressTop strong {
+  font-family: var(--f-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-1);
 }
 
 .sheetBar {
   width: 100%;
   height: 8px;
   overflow: hidden;
-  border-radius: var(--r-pill);
-  background: rgba(11, 11, 11, 0.1);
+  border-radius: 999px;
+  background: var(--surface-2);
 }
 
 .sheetBar i {
   display: block;
   height: 100%;
-  background: var(--c-graphite);
+  background: var(--banana-grad);
+  border-radius: 999px;
 }
 
-.sheetProgressText {
-  font-family: var(--f-mono);
-  font-size: 11px;
-  color: var(--c-mute-on-light);
+.previewWrap {
+  padding-top: 2px;
 }
 
-.previewBtn {
-  margin-top: var(--sp-3);
-  min-height: 44px;
-  padding: 0 var(--sp-4);
-  background: transparent;
-  color: var(--c-black);
-  border: 2px solid var(--c-black);
-  border-radius: var(--r-sm);
-  font-family: var(--f-mono);
-  font-size: 12px;
-}
-
-.previewBtn:active {
-  transform: translate(2px, 2px);
-}
-
-@keyframes fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes rise {
-  from { transform: translateY(24px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+@keyframes sheetUp {
+  from { transform: translate3d(0, 100%, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sheetOverlay,
-  .sheet {
+  .ringArc,
+  .sticker,
+  .heroLink,
+  .appleSheet {
+    transition: none;
     animation: none;
   }
 }

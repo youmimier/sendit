@@ -1,22 +1,32 @@
 import type { Grade } from '@/types';
+import type { BananaMascotKind } from '@/lib/bananaRank';
 
 // 海报数据模型:月度战报与单次 Session 共用一套模板,只是喂进来的数据不同。
 
-export type PosterTemplateId = 'sticker' | 'catalog' | 'ticket';
+export type PosterTemplateId = 'banana' | 'chalk' | 'midnight';
 
 export interface PosterTemplateMeta {
   id: PosterTemplateId;
   name: string;
   en: string;
-  /** 缩略图上的代表色 */
+  /** 导出时的画布兜底底色（无透明度，保证 PNG 边缘纯净） */
   swatch: string;
 }
 
 export const POSTER_TEMPLATES: PosterTemplateMeta[] = [
-  { id: 'sticker', name: '街头贴纸', en: 'STREET STICKER', swatch: '#0B0B0B' },
-  { id: 'catalog', name: '复古目录', en: 'RETRO CATALOG', swatch: '#F2EEE3' },
-  { id: 'ticket', name: '战绩票根', en: 'SCORE TICKET', swatch: '#FF5A1F' },
+  { id: 'banana', name: '大香蕉经典金', en: 'BIG BANANA GOLD', swatch: '#FFD200' },
+  { id: 'chalk', name: '阳光岩粉白', en: 'CHALK GALLERY', swatch: '#F6F4EC' },
+  { id: 'midnight', name: '午夜黑金', en: 'MIDNIGHT GOLD', swatch: '#131317' },
 ];
+
+export interface PosterRankInfo {
+  level: number;
+  title: string;
+  enTitle: string;
+  mascot: BananaMascotKind;
+  accent: string;
+  softBg: string;
+}
 
 export interface PosterData {
   kind: 'month' | 'session';
@@ -28,11 +38,17 @@ export interface PosterData {
   subline: string;
   sessions: number;
   climbs: number;
+  flashes: number;
   /** 0–1 */
   sendRate: number;
   hardestSend: Grade | null;
   gradeDist: { grade: Grade; total: number }[];
   title: { name: string; en: string };
+  /** 用户当前香蕉成长等级称号 */
+  bananaRank: PosterRankInfo;
+  /** 环比变化摘要（月报展示较上月变化，首月/单次展示对应提示） */
+  momText: string;
+  momPositive: boolean | null;
   /** 附加条目(模板可选择性展示) */
   highlights: { label: string; value: string }[];
   /** 导出文件名(不含扩展名) */

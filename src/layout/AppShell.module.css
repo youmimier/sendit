@@ -1,29 +1,36 @@
 .shell {
   position: relative;
   min-height: 100dvh;
-  background: var(--c-black);
-  color: var(--c-paper);
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--surface-0);
+}
+
+/* 顶部阳光微醺环境光（极克制，营造香蕉攀岩明亮阳光馆氛围） */
+.ambient {
+  position: fixed;
+  top: -120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 480px;
+  height: 280px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 214, 0, 0.16) 0%, rgba(255, 226, 82, 0.05) 48%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .main {
   position: relative;
   z-index: 1;
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-  padding-top: var(--safe-t);
-  /* 给凸起的「＋」按钮留位置 */
+  min-height: 100dvh;
   padding-bottom: calc(var(--nav-h) + var(--safe-b) + 22px);
 }
 
-/* 全屏轻噪点,让纯色块有印刷质感 */
-.grain {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  pointer-events: none;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-  mix-blend-mode: screen;
+.routeFrame {
+  animation: banana-enter 240ms var(--ease-apple) both;
+}
+
+.immersive {
+  padding-bottom: var(--safe-b);
 }

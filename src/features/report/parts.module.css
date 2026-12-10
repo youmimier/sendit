@@ -1,184 +1,269 @@
-/* W4 私有原语样式(纯色 + SVG,无 filter / mix-blend-mode,可安全进海报导出) */
+/* ==========================================================================
+   战报与海报共享数据原语（纯色 / 渐变 / SVG，零混色函数，PNG 实导 100% 安全）
+   ========================================================================== */
 
-/* ---- 热力日历 ---- */
-.heat { width: 100%; }
+/* ---- Apple Fitness 风格热力日历 ---- */
+.heat {
+  width: 100%;
+}
+
 .heatHead {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 6px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
+
 .heatHeadCell {
   text-align: center;
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: 11px;
-  opacity: 0.7;
+  font-weight: 600;
+  color: var(--text-3);
 }
+
 .heatGrid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 6px;
 }
-.heatEmpty { aspect-ratio: 1; }
+
+.heatEmpty {
+  aspect-ratio: 1;
+}
+
 .heatCell {
   aspect-ratio: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--c-black);
-  border-radius: 9px;
-  font-family: var(--f-mono);
-  font-size: 11px;
+  border-radius: 11px;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   line-height: 1;
 }
-.heatDay { opacity: 0.85; }
-.heat_neon_0 { background: rgba(11, 11, 11, 0.04); border-color: rgba(11, 11, 11, 0.22); }
-.heat_neon_1 { background: rgba(198, 255, 0, 0.42); }
-.heat_neon_2 { background: var(--c-neon); }
-.heat_neon_3 { background: var(--c-neon); box-shadow: inset 0 0 0 3px var(--c-black); }
-.heat_orange_0 { background: rgba(11, 11, 11, 0.04); border-color: rgba(11, 11, 11, 0.22); }
-.heat_orange_1 { background: rgba(255, 90, 31, 0.4); }
-.heat_orange_2 { background: var(--c-orange); }
-.heat_orange_3 { background: var(--c-orange); box-shadow: inset 0 0 0 3px var(--c-black); }
-.heat_blue_0 { background: rgba(11, 11, 11, 0.04); border-color: rgba(11, 11, 11, 0.22); }
-.heat_blue_1 { background: rgba(43, 75, 255, 0.35); }
-.heat_blue_2 { background: var(--c-blue); color: var(--c-white); }
-.heat_blue_3 { background: var(--c-blue); color: var(--c-white); box-shadow: inset 0 0 0 3px var(--c-black); }
-.heat_black_0 { background: rgba(242, 238, 227, 0.06); border-color: rgba(242, 238, 227, 0.28); color: var(--c-paper); }
-.heat_black_1 { background: rgba(198, 255, 0, 0.3); }
-.heat_black_2 { background: var(--c-neon); color: var(--c-black); }
-.heat_black_3 { background: var(--c-neon); color: var(--c-black); box-shadow: inset 0 0 0 3px var(--c-black); }
 
-/* ---- 难度条 ---- */
-.bars { width: 100%; }
+.heatDay {
+  opacity: 0.92;
+}
+
+/* 大香蕉金阶梯（白卡出勤热力图） */
+.heat_banana_0 {
+  background: #f3f1ea;
+  color: #9e9c94;
+}
+.heat_banana_1 {
+  background: #fff1a8;
+  color: #5c4b00;
+}
+.heat_banana_2 {
+  background: #ffd200;
+  color: #1b1917;
+  box-shadow: 0 3px 10px rgba(240, 185, 0, 0.28);
+}
+.heat_banana_3 {
+  background: linear-gradient(145deg, #18c26b 0%, #14a85d 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(20, 168, 93, 0.30);
+}
+
+.heat_orange_0 { background: #f3f1ea; color: #9e9c94; }
+.heat_orange_1 { background: #ffe4d6; color: #8c340b; }
+.heat_orange_2 { background: #ff7a3d; color: #ffffff; }
+.heat_orange_3 { background: #ff5a1f; color: #ffffff; }
+
+.heat_blue_0 { background: #f3f1ea; color: #9e9c94; }
+.heat_blue_1 { background: #dceeff; color: #004e9e; }
+.heat_blue_2 { background: #3395ff; color: #ffffff; }
+.heat_blue_3 { background: #007aff; color: #ffffff; }
+
+.heat_black_0 { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.42); }
+.heat_black_1 { background: rgba(255, 210, 0, 0.28); color: #ffe866; }
+.heat_black_2 { background: #ffd200; color: #1b1917; }
+.heat_black_3 { background: #ffe347; color: #1b1917; }
+
+/* ---- 水平难度条 ---- */
+.bars {
+  width: 100%;
+}
+
 .barsHead {
   display: flex;
   justify-content: space-between;
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.6;
+  font-weight: 600;
+  color: var(--text-3);
   margin-bottom: 10px;
 }
-.barsEmpty { font-family: var(--f-body); font-size: 14px; opacity: 0.7; margin: 8px 0 0; }
+
+.barsEmpty {
+  font-family: var(--f-body);
+  font-size: 14px;
+  color: var(--text-2);
+  margin: 8px 0 0;
+}
+
 .barRow {
   display: grid;
-  grid-template-columns: 48px 1fr 32px;
+  grid-template-columns: 46px 1fr 30px;
   align-items: center;
   gap: 10px;
   margin-bottom: 9px;
 }
+
 .barGrade {
-  font-family: var(--f-mono);
-  font-weight: 700;
-  font-size: 13px;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 12px;
   text-align: center;
-  border: 2px solid var(--c-black);
-  border-radius: var(--r-sm);
-  padding: 2px 0;
+  border-radius: 999px;
+  padding: 4px 0;
 }
+
 .barTrack {
   position: relative;
-  height: 18px;
-  border: 2px solid var(--c-black);
-  border-radius: 4px;
-  background: rgba(11, 11, 11, 0.06);
+  height: 14px;
+  border-radius: 999px;
+  background: #eeece5;
   overflow: hidden;
 }
-.barFill { display: block; height: 100%; }
+
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
 .barNum {
-  font-family: var(--f-mono);
+  font-family: var(--f-display);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   font-size: 14px;
   text-align: right;
+  color: var(--text-1);
 }
-.barRowHot .barTrack { box-shadow: 0 0 0 3px var(--c-orange); }
 
-/* ---- 迷你分布(海报) ---- */
+.barRowHot .barTrack {
+  box-shadow: 0 0 0 2px rgba(255, 210, 0, 0.65);
+}
+
+/* ---- 迷你分布（海报专用：纯圆角竖柱） ---- */
 .miniBars {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 14px;
+  height: 100%;
+  width: 100%;
+}
+
+.miniCol {
+  flex: 1 1 0;
+  max-width: 96px;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.miniBarArea {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+}
+
+.miniFill {
+  display: block;
+  width: 100%;
+  border-radius: 16px 16px 8px 8px;
+}
+
+.miniLabel {
+  display: block;
+  flex: none;
+  font-family: var(--f-mono);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.2;
+  text-align: center;
+  margin-top: 12px;
+  opacity: 0.72;
+}
+
+/* ---- 攀爬柱（战报第 4 张：圆润苹果柱 + 金色星芒顶标） ---- */
+.cols {
   display: flex;
   align-items: flex-end;
   justify-content: center;
   gap: 10px;
   height: 100%;
   width: 100%;
-}
-.miniCol {
-  flex: 0 1 84px;
-  min-width: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: stretch;
-}
-.miniFill { display: block; width: 100%; }
-.miniLabel {
-  display: block;
-  font-family: var(--f-mono);
-  font-size: 0.62em;
-  text-align: center;
-  margin-top: 8px;
-  opacity: 0.75;
+  min-height: 220px;
+  padding-top: 28px;
+  padding-bottom: 28px;
 }
 
-/* ---- 攀爬柱(第 4 张) ---- */
-.cols {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 8px;
-  height: 100%;
-  width: 100%;
-  min-height: 220px;
-  padding-bottom: 26px;
-}
 .colSlot {
   position: relative;
   flex: 1;
   min-width: 0;
-  max-width: 84px;
+  max-width: 64px;
   height: 100%;
   display: flex;
   align-items: flex-end;
 }
+
 .colBar {
   position: relative;
   width: 100%;
-  border: 3px solid var(--c-black);
-  border-radius: 5px 5px 0 0;
+  border-radius: 14px 14px 8px 8px;
+  box-shadow: 0 6px 16px rgba(24, 24, 27, 0.08);
 }
+
 .colHot .colBar {
-  box-shadow: 0 0 0 3px var(--c-orange);
+  box-shadow:
+    0 10px 24px rgba(240, 185, 0, 0.28),
+    0 0 0 2px rgba(255, 210, 0, 0.55);
 }
+
 .colCount {
   position: absolute;
-  top: 7px;
+  top: 8px;
   left: 0;
   right: 0;
   text-align: center;
-  font-family: var(--f-mono);
-  font-weight: 700;
-  font-size: 12px;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
   line-height: 1;
 }
+
 .colGrade {
   position: absolute;
   left: -4px;
   right: -4px;
-  bottom: -22px;
+  bottom: -24px;
   text-align: center;
-  font-family: var(--f-mono);
-  font-size: 11px;
-  opacity: 0.75;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--text-2);
 }
-.flag {
+
+.crown {
   position: absolute;
-  top: -38px;
+  top: -26px;
   left: 50%;
-  width: 34px;
-  height: 37px;
   transform: translateX(-50%);
-  overflow: visible;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #f5b400;
+  filter: drop-shadow(0 2px 6px rgba(245, 180, 0, 0.45));
 }

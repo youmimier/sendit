@@ -1,113 +1,159 @@
+/* SEND IT. 岩记 · NotFound / RouteError（阳光暖白画布 + 歪头大香蕉迷路卡片） */
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
-  min-height: 100%;
-  padding: calc(var(--safe-t) + 28px) var(--page-pad) var(--sp-6);
-  overflow-x: hidden;
+  justify-content: center;
+  gap: 18px;
+  min-height: calc(100dvh - var(--nav-h) - var(--safe-b) - 36px);
+  padding: calc(var(--safe-t) + 20px) var(--page-pad) var(--sp-6);
+  overflow-x: clip;
 }
 
-/* errorElement 渲染在 AppShell 之外,自己撑满一屏 */
+/* errorElement 渲染在 AppShell 之外，自己撑满一屏 */
 .standalone {
   min-height: 100dvh;
   padding-bottom: calc(var(--sp-6) + var(--safe-b));
 }
 
 .kicker {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: var(--c-mute-on-dark);
-}
-
-/* ---------- 大数字 + 贴纸 ---------- */
-.hero {
-  position: relative;
-  align-self: flex-start;
-  display: flex;
-  margin-top: var(--sp-2);
-}
-
-.big {
+  align-self: center;
   font-family: var(--f-display);
-  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
-  font-weight: 400;
-  font-size: clamp(104px, 34vw, 150px);
-  line-height: 0.8;
-  letter-spacing: 0.01em;
-  color: var(--c-paper);
-  text-shadow: 6px 6px 0 var(--c-neon);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-2);
 }
 
-.bigError {
-  color: var(--c-neon);
-  text-shadow: 6px 6px 0 var(--c-orange);
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding: 28px 22px 24px;
+  border-radius: var(--r-hero);
 }
 
-.sticker {
+.emblem {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  border-radius: var(--r-pill);
+  background: var(--banana-grad-soft);
+  box-shadow: 0 12px 28px rgba(245, 185, 0, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.emblemError {
+  background: var(--danger-soft);
+  box-shadow: 0 12px 28px rgba(255, 59, 48, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.tiltedBanana {
+  transform: rotate(18deg);
+  animation: banana-tilt 4.6s ease-in-out infinite;
+}
+
+@keyframes banana-tilt {
+  0%, 100% { transform: rotate(18deg) translateY(0); }
+  50%      { transform: rotate(24deg) translateY(-4px); }
+}
+
+.codePill {
   position: absolute;
-  top: -8px;
-  right: -10px;
+  bottom: -6px;
+  right: -4px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-dark);
+  color: var(--banana-bright);
+  font-family: var(--f-display);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  box-shadow: 0 4px 12px rgba(24, 24, 27, 0.22);
 }
 
-/* 错误页的大字只有一个「!」,给贴纸留出旁边的位置,别压在笔画上 */
-.heroError {
-  min-width: 200px;
+.codePillError {
+  background: var(--danger);
+  color: #ffffff;
 }
 
-.heroError .sticker {
-  top: -8px;
-  right: 0;
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
 }
 
-/* ---------- 文案 ---------- */
 .title {
   margin: 0;
-  font-family: var(--f-cn-display);
-  font-weight: 400;
-  font-size: 42px;
-  line-height: 1.05;
-  letter-spacing: 0.02em;
-  color: var(--c-paper);
+  font-family: var(--f-display);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--text-1);
 }
 
 .sub {
   margin: 0;
-  max-width: 30ch;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--c-mute-on-dark);
+  max-width: 28ch;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--text-2);
 }
 
-.path {
+.pathBox {
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 8px;
-  margin: 0;
-  font-family: var(--f-mono);
-  font-size: 12px;
-  color: var(--c-mute-on-dark);
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+}
+
+.pathLabel {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
 }
 
 .code {
   max-width: 100%;
-  padding: 2px 7px;
-  border: 2px solid var(--c-paper);
-  color: var(--c-paper);
+  padding: 3px 9px;
+  border-radius: var(--r-xs);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  font-family: var(--f-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-1);
   overflow-wrap: anywhere;
 }
 
-/* ---------- 出口 ---------- */
 .actions {
-  display: grid;
-  gap: var(--sp-3);
-  margin-top: var(--sp-2);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
 }
 
 .hint {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--c-mute-on-dark);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-2);
 }

@@ -30,7 +30,7 @@ function tearPath(edge: 'top' | 'bottom'): string {
 }
 
 /** 撕纸分隔:SVG 锯齿 / 不规则边,把两个撞色块切开。 */
-export default function TornEdge({ edge = 'top', color = 'var(--c-paper)', height = 14, className }: TornEdgeProps) {
+export default function TornEdge({ edge = 'top', color = 'var(--surface-paper)', height = 14, className }: TornEdgeProps) {
   return (
     <div
       aria-hidden="true"

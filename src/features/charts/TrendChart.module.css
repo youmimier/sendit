@@ -8,46 +8,34 @@
 .bar {
   transform-box: fill-box;
   transform-origin: bottom center;
-  animation: grow 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) both;
-  animation-delay: calc(var(--i, 0) * 40ms);
+  animation: grow 480ms var(--ease-apple) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
 }
 
 .line {
   stroke-dasharray: 1;
-  animation: draw 0.9s ease 0.3s both;
+  animation: draw 820ms var(--ease-apple) 240ms both;
 }
 
 .dot {
   opacity: 0;
-  animation: pop 0.3s ease forwards;
-  animation-delay: calc(0.55s + var(--i, 0) * 40ms);
+  animation: pop 280ms var(--ease-spring) forwards;
+  animation-delay: calc(480ms + var(--i, 0) * 45ms);
 }
 
 @keyframes grow {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
 }
 
 @keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
 }
 
 @keyframes pop {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

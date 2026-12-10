@@ -1,43 +1,80 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import {
   totals, gradeDistribution, monthlyBuckets, progressSeries, heatmap, streaks,
 } from '@/lib/stats';
+import {
+  computeBananaRank, BANANA_RANK_TIERS, type BananaMascotKind,
+} from '@/lib/bananaRank';
 import { gradeLabel } from '@/lib/grades';
-import { currentYM, monthCn, weekdayCn } from '@/lib/date';
+import { currentYM, monthCn, toDateStr, weekdayCn } from '@/lib/date';
 import GradeBars from '@/features/charts/GradeBars';
 import TrendChart from '@/features/charts/TrendChart';
 import GrowthLine from '@/features/charts/GrowthLine';
 import Heatmap from '@/features/charts/Heatmap';
 import BadgeIcon from '@/features/badges/BadgeIcon';
-import GradeBadge from '@/ui/GradeBadge';
-import ConfirmDialog from '@/ui/ConfirmDialog';
-import Sheet from '@/ui/Sheet';
-import { useToast } from '@/ui/Toast';
+import {
+  BabyBanana,
+  ClimberBanana,
+  WarriorBanana,
+  BigBananaMark,
+  PageHeader,
+  SectionHeader,
+  Card,
+  EmptyState,
+  Disclosure,
+  SegmentedControl,
+  ListRow,
+  ConfirmDialog,
+  Sheet,
+  haptic,
+  useToast,
+} from '@/ui';
 import styles from './Stats.module.css';
 
 const pct = (r: number) => `${Math.round(r * 100)}%`;
 
+const RANGE_OPTIONS = [
+  { value: '6', label: '近 6 月' },
+  { value: '12', label: '近 12 月' },
+];
+
+function RankMascot({ kind, size = 110 }: { kind: BananaMascotKind; size?: number }) {
+  if (kind === 'baby') return <BabyBanana size={size} floating />;
+  if (kind === 'warrior') return <WarriorBanana size={size} floating />;
+  return <ClimberBanana size={size} floating />;
+}
+
+/** ms 时间戳 → 本地 'HH:MM',同一天多场时用来区分 */
+const timeOf = (ms: number) => {
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
 export default function StatsPage() {
   const sessions = useStore((s) => s.sessions);
-  const [months, setMonths] = useState<number>(6);
+  const [months, setMonths] = useState<'6' | '12'>('6');
   const [selGrade, setSelGrade] = useState<number | null>(null);
   const [demoAsk, setDemoAsk] = useState(false);
-  const [growthOpen, setGrowthOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
-  /** 点中的日期;当天多场时弹出列表让用户选 */
   const [pickedDay, setPickedDay] = useState<string | null>(null);
+  const [showTierDetail, setShowTierDetail] = useState(false);
   const navigate = useNavigate();
   const loadDemo = useStore((st) => st.loadDemo);
   const toast = useToast();
 
   const t = useMemo(() => totals(sessions), [sessions]);
+  const rank = useMemo(() => computeBananaRank(sessions), [sessions]);
   const dist = useMemo(() => gradeDistribution(sessions), [sessions]);
-  const buckets = useMemo(() => monthlyBuckets(sessions, months), [sessions, months]);
+  const buckets = useMemo(() => monthlyBuckets(sessions, Number(months)), [sessions, months]);
   const growth = useMemo(() => progressSeries(sessions), [sessions]);
-  // 对齐到周一,保证正好 12 整周(每列 = 一周)
-  const heat = useMemo(() => heatmap(sessions, 78 + ((new Date().getDay() + 6) % 7)), [sessions]);
+  // 对齐到周一，保证正好 12 整周（每列 = 一周）
+  // 对齐到周一,保证正好 12 整周(每列 = 一周);todayStr 进依赖,跨零点会自动重算
+  const todayStr = toDateStr();
+  const heat = useMemo(
+    () => heatmap(sessions, 78 + ((new Date().getDay() + 6) % 7)),
+    [sessions, todayStr],
+  );
   const st = useMemo(() => streaks(sessions), [sessions]);
   const [thisMonth, lastMonth] = useMemo(() => {
     const two = monthlyBuckets(sessions, 2);
@@ -47,265 +84,397 @@ export default function StatsPage() {
   const hasData = sessions.length > 0;
   const ym = currentYM();
   const delta = thisMonth.sessions - lastMonth.sessions;
+  const flashRate = t.climbs > 0 ? t.flashes / t.climbs : 0;
+  const progressPct = Math.round(rank.progress * 100);
+
   const daySessions = useMemo(
     () => (pickedDay ? sessions.filter((x) => x.date === pickedDay) : []),
     [sessions, pickedDay],
   );
-  /** 点日历:当天只有一场 → 直接进详情;多场 → 弹选择列表 */
+
+  /** 点热力日历任意有记录的一天 → 弹出精致苹果白抽屉列当天场次 */
   const onPickDay = (date: string) => {
     const list = sessions.filter((x) => x.date === date);
-    if (list.length === 1) navigate(`/session/${list[0].id}`);
-    else if (list.length > 1) setPickedDay(date);
+    if (list.length > 0) setPickedDay(date);
   };
-  const selected = selGrade === null ? null : dist.find((d) => d.grade === selGrade) ?? null;
 
   return (
     <div className={styles.page}>
-      <header className={styles.hero}>
-        <span className={styles.heroKicker}>SEND IT. / STATS</span>
-        <h1 className={styles.title}>数据</h1>
-        <p className={styles.sub}>岩壁不说谎。你练了多少,它都记着。</p>
-      </header>
+      <PageHeader
+        kicker="BANANA CLIMB · STATS"
+        title="数据"
+        subtitle="每一次完攀都在升级，岩壁记住你的成长。"
+      />
 
       {!hasData && (
-        <div className={styles.empty}>
-          <span className={styles.emptyTitle}>账本还是空的</span>
-          <p className={styles.emptyText}>先去爬一条线;或者载入演示数据,看看这块页面长什么样。</p>
-          <div className={styles.emptyActions}>
-            <Link to="/log" className={styles.btnPrimary}>去记录</Link>
-            <button
-              type="button"
-              className={styles.btnGhost}
-              onClick={() => setDemoAsk(true)}
-            >
-              载入演示数据
-            </button>
-          </div>
-        </div>
+        <EmptyState
+          title="账本还是空的"
+          description="先去爬一条线，或者载入演示数据解锁你的香蕉成长等级。"
+          actionLabel="去记录"
+          actionTo="/log"
+          secondaryLabel="载入演示数据"
+          onSecondary={() => setDemoAsk(true)}
+        />
       )}
 
       {hasData && (
         <>
-          {/* 首屏:三个核心数字 + 本月对比 */}
-          <section className={styles.overview} aria-label="总览">
-            <div className={styles.overviewHead}>
-              <span className={styles.overviewLabel}>ALL TIME / 累计</span>
-              <span className={styles.overviewMeta}>
-                {t.climbs} 条线路 · {t.flashes} 次 FLASH
-              </span>
+          {/* 顶部「香蕉成长等级」主英雄卡 */}
+          <section className={styles.overview} aria-label="香蕉成长等级与核心数据">
+            <Card variant="banana" pad="lg" className={styles.heroCard}>
+              <div className={styles.heroGlow} aria-hidden="true" />
+
+              <div className={styles.rankTop}>
+                <div className={styles.mascotStage} aria-hidden="true">
+                  <RankMascot kind={rank.tier.mascot} size={110} />
+                </div>
+
+                <div className={styles.rankCopy}>
+                  <div className={styles.rankKickerRow}>
+                    <span className={styles.levelBadge}>LV.{rank.tier.level}</span>
+                    <span className={styles.rankEn}>{rank.tier.enTitle}</span>
+                  </div>
+                  <h2 className={styles.rankTitle}>
+                    Lv.{rank.tier.level} {rank.tier.title}
+                  </h2>
+                  <p className={styles.rankTagline}>{rank.tier.tagline}</p>
+                  {delta !== 0 && (
+                    <span className={`${styles.deltaBadge} ${delta > 0 ? styles.deltaUp : styles.deltaDown}`}>
+                      本月 {thisMonth.sessions} 场 · {delta > 0 ? `+${delta}` : delta}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* 香蕉金进阶进度条 + 真实差额提示 + 5 阶成长路径胶囊条 */}
+              <div className={styles.progressPanel}>
+                <div className={styles.progressHead}>
+                  <span className={styles.progressLabel}>
+                    {rank.nextTier ? `下一阶 · ${rank.nextTier.title}` : '已登顶终极称号'}
+                  </span>
+                  <span className={styles.progressPct}>
+                    {rank.nextTier ? `${progressPct}%` : 'MAX'}
+                  </span>
+                </div>
+
+                <div
+                  className={styles.progressTrack}
+                  role="progressbar"
+                  aria-valuenow={progressPct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label="香蕉成长等级进阶进度"
+                >
+                  <i className={styles.progressFill} style={{ width: `${progressPct}%` }} />
+                </div>
+
+                <p className={styles.nextHint}>{rank.nextHint}</p>
+
+                {/* 5 阶成长路径胶囊条 */}
+                <div className={styles.tierStrip} aria-label="香蕉成长 5 阶路径">
+                  {BANANA_RANK_TIERS.map((item, idx) => {
+                    const isCurrent = item.id === rank.tier.id;
+                    const isReached = item.level < rank.tier.level;
+                    return (
+                      <Fragment key={item.id}>
+                        <span
+                          className={`${styles.tierPill} ${
+                            isCurrent
+                              ? styles.tierPillCurrent
+                              : isReached
+                                ? styles.tierPillDone
+                                : styles.tierPillLocked
+                          }`}
+                          aria-current={isCurrent ? 'step' : undefined}
+                        >
+                          {isReached && <span className={styles.tierCheck} aria-hidden="true">✓</span>}
+                          <span>{item.title}</span>
+                        </span>
+                        {idx < BANANA_RANK_TIERS.length - 1 && (
+                          <span className={styles.tierArrow} aria-hidden="true">→</span>
+                        )}
+                      </Fragment>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  className={styles.tierToggle}
+                  aria-expanded={showTierDetail}
+                  onClick={() => {
+                    haptic('light');
+                    setShowTierDetail((v) => !v);
+                  }}
+                >
+                  <span>{showTierDetail ? '收起 5 阶升级门槛' : '查看 5 阶升级门槛'}</span>
+                  <svg
+                    viewBox="0 0 16 16"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    className={showTierDetail ? styles.chevOpen : styles.chev}
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M4 6l4 4 4-4"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+
+                {showTierDetail && (
+                  <ol className={styles.tierList}>
+                    {BANANA_RANK_TIERS.map((item) => {
+                      const isCurrent = item.id === rank.tier.id;
+                      const isReached = item.level <= rank.tier.level;
+                      const req =
+                        item.level === 1
+                          ? '开启首次记录即可点亮'
+                          : `最高 V${item.minGrade} · 完攀 ${item.minSends} 条 · 累计 ${item.minSessions} 场`;
+                      return (
+                        <li
+                          key={item.id}
+                          className={`${styles.tierRow} ${isCurrent ? styles.tierRowCurrent : ''}`}
+                        >
+                          <span className={styles.tierRowLv}>Lv.{item.level}</span>
+                          <span className={styles.tierRowMain}>
+                            <strong>{item.title}</strong>
+                            <small>{req}</small>
+                          </span>
+                          <span className={styles.tierRowState}>
+                            {isCurrent ? '当前' : isReached ? '已达成' : '待解锁'}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+              </div>
+
+              {/* 底部一行 4 个 tabular-nums 核心数据 */}
+              <div className={styles.heroMetrics} aria-label="核心战绩指标">
+                <div className={styles.metricCell}>
+                  <span className={styles.metricVal}>
+                    {t.sessions}
+                    <small>次</small>
+                  </span>
+                  <span className={styles.metricLabel}>总次数</span>
+                </div>
+                <div className={styles.metricCell}>
+                  <span className={styles.metricVal}>
+                    {t.hardestSend === null ? '—' : gradeLabel(t.hardestSend)}
+                  </span>
+                  <span className={styles.metricLabel}>最高完攀</span>
+                </div>
+                <div className={styles.metricCell}>
+                  <span className={styles.metricVal}>{pct(t.sendRate)}</span>
+                  <span className={styles.metricLabel}>完攀率</span>
+                </div>
+                <div className={styles.metricCell}>
+                  <span className={styles.metricVal}>{pct(flashRate)}</span>
+                  <span className={styles.metricLabel}>FLASH 率</span>
+                </div>
+              </div>
+            </Card>
+
+            {/* 「AI 成长分析」与「香蕉攀岩月报」双入口卡 */}
+            <div className={styles.entryGrid} aria-label="深度分析与月报入口">
+              <Link
+                to="/insights"
+                className={`${styles.entryCard} ${styles.entryInsights}`}
+                onClick={() => haptic('light')}
+              >
+                <div className={styles.entryHead}>
+                  <span className={`${styles.entryIcon} ${styles.entryIconAi}`} aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                      <path
+                        d="M12 3l2.2 5.4L20 10.6l-5.8 2.2L12 18.2l-2.2-5.4L4 10.6l5.8-2.2L12 3z"
+                        fill="currentColor"
+                      />
+                      <circle cx="18.5" cy="5.5" r="1.5" fill="currentColor" opacity="0.6" />
+                    </svg>
+                  </span>
+                  <span className={styles.entryArrow} aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="14" height="14" fill="none">
+                      <path
+                        d="M7.5 4.5L13 10l-5.5 5.5"
+                        stroke="currentColor"
+                        strokeWidth="2.3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </div>
+                <span className={styles.entryKicker}>AI INSIGHTS</span>
+                <span className={styles.entryTitle}>AI 成长分析</span>
+                <span className={styles.entrySub}>表现评分 · 岩馆体感</span>
+              </Link>
+
+              <Link
+                to={`/report/${ym}`}
+                className={`${styles.entryCard} ${styles.entryReport}`}
+                onClick={() => haptic('light')}
+              >
+                <div className={styles.entryHead}>
+                  <span className={`${styles.entryIcon} ${styles.entryIconReport}`} aria-hidden="true">
+                    <BigBananaMark size={24} />
+                  </span>
+                  <span className={styles.entryArrowDark} aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="14" height="14" fill="none">
+                      <path
+                        d="M7.5 4.5L13 10l-5.5 5.5"
+                        stroke="currentColor"
+                        strokeWidth="2.3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </div>
+                <span className={styles.entryKicker}>MONTHLY REPORT</span>
+                <span className={styles.entryTitle}>香蕉攀岩月报</span>
+                <span className={styles.entrySub}>{monthCn(ym)}高光海报 · 分享</span>
+              </Link>
             </div>
-            <div className={styles.nums}>
-              <div className={styles.num}>
-                <span className={styles.numVal}>{t.sessions}</span>
-                <span className={styles.numLabel}>攀岩次数</span>
-              </div>
-              <div className={styles.num}>
-                <span className={`${styles.numVal} ${styles.numAccent}`}>{pct(t.sendRate)}</span>
-                <span className={styles.numLabel}>完攀率</span>
-              </div>
-              <div className={styles.num}>
-                <span className={styles.gradeSlot}>
-                  {t.hardestSend === null
-                    ? <span className={styles.dash}>—</span>
-                    : <GradeBadge grade={t.hardestSend} size="lg" />}
-                </span>
-                <span className={styles.numLabel}>最高完攀</span>
-              </div>
-            </div>
-            <p className={styles.overviewFoot}>
-              本月 {thisMonth.sessions} 次 · 上月 {lastMonth.sessions} 次
-              {delta > 0 && <b className={styles.deltaUp}> +{delta}</b>}
-              {delta < 0 && <b className={styles.deltaDown}> {delta}</b>}
-            </p>
           </section>
 
-          <Link to={`/report/${ym}`} className={styles.reportRow}>
-            <span className={styles.reportMain}>
-              <span className={styles.reportText}>本月战报</span>
-              <span className={styles.reportSub}>{monthCn(ym)} · 7 张卡,可分享</span>
-            </span>
-            <span className={styles.rowArrow} aria-hidden="true">→</span>
-          </Link>
+          {/* 难度分布：苹果健康风格圆顶竖柱 */}
+          <section className={styles.section} aria-labelledby="grade-title">
+            <SectionHeader title={<span id="grade-title">难度分布</span>} meta={`${t.climbs} 条`} />
+            <Card variant="raised" pad="md" className={styles.chartCard}>
+              <GradeBars
+                data={dist}
+                height={204}
+                sendColor="var(--send)"
+                flashColor="var(--flash)"
+                selectedGrade={selGrade}
+                onSelect={(g) => setSelGrade(g)}
+                onClear={() => setSelGrade(null)}
+              />
+              <div className={styles.legend}>
+                <span className={styles.legendItem}><i className={styles.swatchSend} />完攀</span>
+                <span className={styles.legendItem}><i className={styles.swatchFlash} />FLASH</span>
+                <span className={styles.legendItem}><i className={styles.swatchProject} />未完</span>
+              </div>
+            </Card>
+          </section>
+
+          {/* 阳光香蕉热力日历 */}
+          <section className={styles.section} aria-labelledby="heat-title">
+            <SectionHeader
+              title={<span id="heat-title">出勤热力日历</span>}
+              meta={`近 12 周 · 连击 ${st.currentWeeks} 周`}
+            />
+            <Card variant="raised" pad="md" className={styles.chartCard}>
+              <Heatmap cells={heat} onPickDay={onPickDay} interactive />
+              <div className={styles.streak} aria-label="周连击">
+                <span className={styles.streakIcon} aria-hidden="true">
+                  <BadgeIcon icon="streak" size={24} />
+                </span>
+                <div className={styles.streakMain}>
+                  <span className={styles.streakNum}>{st.currentWeeks}</span>
+                  <span className={styles.streakUnit}>周连击</span>
+                </div>
+                <div className={styles.streakMeta}>
+                  <span>最佳 {st.bestWeeks} 周</span>
+                  <span>{st.currentWeeks > 0 ? '保持手感，继续上墙' : '轻点亮色方格看当天记录'}</span>
+                </div>
+              </div>
+            </Card>
+          </section>
+
+          {/* 月度趋势 */}
+          <section className={styles.section} aria-labelledby="trend-title">
+            <SectionHeader
+              title={<span id="trend-title">月度趋势</span>}
+              meta={months === '6' ? '近半年' : '近一年'}
+            />
+            <Card variant="raised" pad="md" className={styles.chartCard}>
+              <SegmentedControl
+                options={RANGE_OPTIONS}
+                value={months}
+                onChange={(v) => setMonths(v as '6' | '12')}
+                label="月度趋势时间范围"
+                className={styles.rangeSeg}
+              />
+              <TrendChart
+                data={buckets}
+                height={190}
+                lineColor="var(--send)"
+              />
+              <div className={styles.legend}>
+                <span className={styles.legendItem}><i className={styles.swatchBanana} />线路数</span>
+                <span className={styles.legendItem}><i className={styles.swatchRate} />完攀率</span>
+              </div>
+            </Card>
+          </section>
+
+          {/* 折叠深层数据：长期成长曲线 */}
+          <div className={styles.disclosures}>
+            <Disclosure
+              title="长期成长曲线"
+              summary={t.hardestSend !== null ? `最高 ${gradeLabel(t.hardestSend)}` : '暂无完攀'}
+            >
+              <div className={styles.discStack}>
+                <GrowthLine data={growth} height={186} />
+                <p className={styles.discHint}>每月最高完攀难度 · 空月断线，真实记录进阶轨迹</p>
+              </div>
+            </Disclosure>
+          </div>
         </>
       )}
 
-      {hasData && (
-        <>
-      {/* 难度分布 */}
-      <section className={styles.section} aria-labelledby="grade-title">
-        <div className={styles.sectionHead}>
-          <div>
-            <span className={styles.kicker}>GRADE DISTRIBUTION</span>
-            <h2 id="grade-title" className={styles.h2}>难度分布</h2>
-          </div>
-        </div>
-        <GradeBars
-          data={dist}
-          height={200}
-          sendColor="var(--c-bone)"
-          selectedGrade={selGrade}
-          onSelect={(g) => setSelGrade(g)}
-          onClear={() => setSelGrade(null)}
-        />
-        <p className={`${styles.detail} ${styles.detailRow}`} aria-live="polite">
-          {selected ? (
-            <>
-              <b className={styles.detailGrade}>{gradeLabel(selected.grade)}</b>
-              <span className={styles.detailItem}><i>总计</i><em>{selected.total}</em></span>
-              <span className={styles.detailItem}><i>完攀</i><em>{selected.sends}</em></span>
-              <span className={styles.detailItem}><i>FLASH</i><em>{selected.flashes}</em></span>
-              <span className={styles.detailItem}><i>未完</i><em>{selected.total - selected.sends}</em></span>
-            </>
-          ) : (
-            <span className={styles.detailHint}>点或横向滑过柱子,看这一级的细节</span>
-          )}
-        </p>
-        <div className={styles.legend}>
-          <span className={styles.legendItem}><i className={styles.swatchSend} />完攀</span>
-          <span className={styles.legendItem}><i className={styles.swatchOrange} />FLASH</span>
-          <span className={styles.legendItem}><i className={styles.swatchGhost} />未完成</span>
-        </div>
-      </section>
-
-      {/* 月度趋势 */}
-      <section className={styles.section} aria-labelledby="trend-title">
-        <div className={styles.sectionHead}>
-          <div>
-            <span className={styles.kicker}>MONTHLY TREND</span>
-            <h2 id="trend-title" className={styles.h2}>月度趋势</h2>
-          </div>
-          <div className={styles.chips} role="group" aria-label="时间范围">
-            {[6, 12].map((m) => (
-              <button
-                key={m}
-                type="button"
-                className={`${styles.chip} ${months === m ? styles.chipActive : ''}`}
-                aria-pressed={months === m}
-                onClick={() => setMonths(m)}
-              >
-                {m} 月
-              </button>
-            ))}
-          </div>
-        </div>
-        <TrendChart data={buckets} height={190} barColor="var(--c-bone)" />
-        <div className={styles.legend}>
-          <span className={styles.legendItem}><i className={styles.swatchSend} />线路数</span>
-          <span className={styles.legendItem}><i className={styles.swatchPaperRound} />完攀率</span>
-        </div>
-      </section>
-
-      <button
-        type="button"
-        className={styles.growthToggle}
-        onClick={() => setMoreOpen((v) => !v)}
-        aria-expanded={moreOpen}
-      >
-        <span>{moreOpen ? '收起更多分析' : '更多分析 · 成长 / 出勤 / 连击'}</span>
-        <span className={styles.toggleMark} aria-hidden="true">{moreOpen ? '−' : '+'}</span>
-      </button>
-
-      {moreOpen && (
-        <>
-      {/* 成长曲线:默认折叠 */}
-      <section className={styles.section} aria-labelledby="growth-title">
-        <div className={styles.sectionHead}>
-          <div>
-            <span className={styles.kicker}>PROGRESSION</span>
-            <h2 id="growth-title" className={styles.h2}>成长曲线</h2>
-          </div>
-        </div>
-        <button
-          type="button"
-          className={styles.growthToggle}
-          onClick={() => setGrowthOpen((v) => !v)}
-          aria-expanded={growthOpen}
-          aria-controls="growth-panel"
-        >
-          <span>{growthOpen ? '收起成长曲线' : '展开看成长曲线'}</span>
-          <span className={styles.toggleMark} aria-hidden="true">{growthOpen ? '−' : '+'}</span>
-        </button>
-        {growthOpen && (
-          <div id="growth-panel" className={styles.growthPanel}>
-            <GrowthLine data={growth} height={190} />
-            <p className={styles.detail}>每月最高完攀难度 · 空月断线,别骗自己</p>
-          </div>
-        )}
-      </section>
-
-      {/* 热力日历 */}
-      <section className={styles.section} aria-labelledby="heat-title">
-        <div className={styles.sectionHead}>
-          <div>
-            <span className={styles.kicker}>CONSISTENCY</span>
-            <h2 id="heat-title" className={styles.h2}>出勤热力</h2>
-          </div>
-          <span className={styles.sectionMeta}>近 12 周</span>
-        </div>
-        <Heatmap cells={heat} onPickDay={onPickDay} />
-        <p className={styles.detail}>点亮着的岩点,看那天爬了什么</p>
-      </section>
-
-      {/* 连击 */}
-      <section className={styles.streak} aria-label="连击">
-        <span className={styles.streakIcon}>
-          <BadgeIcon icon="streak" size={36} />
-        </span>
-        <div className={styles.streakMain}>
-          <span className={styles.streakNum}>{st.currentWeeks}</span>
-          <span className={styles.streakUnit}>周连击</span>
-        </div>
-        <div className={styles.streakMeta}>
-          <span>最佳 {st.bestWeeks} 周</span>
-          <span>{st.currentWeeks > 0 ? '别断,手感会跑' : '这周还没去?岩壁在等你'}</span>
-        </div>
-      </section>
-        </>
-      )}
-        </>
-      )}
-
-      <p className={styles.footnote}>数据都存在这台设备上 · 没有上传过任何地方</p>
+      <p className={styles.footnote}>数据仅存在本机设备 · 未上传至任何服务器</p>
 
       <ConfirmDialog
         open={demoAsk}
         title="载入演示数据?"
-        message="会用一份 16 周的示例战绩替换掉当前记录。想留着的话,先去设置里导出。"
+        message="会用一份 16 周的示例战绩替换掉当前记录。想留着的话，先去设置里导出。"
         confirmText="载入演示"
         onCancel={() => setDemoAsk(false)}
         onConfirm={() => {
           setDemoAsk(false);
           loadDemo();
-          toast('演示数据已载入 · 随便逛', { tone: 'orange' });
+          toast('演示数据已载入 · 解锁香蕉成长等级', { tone: 'orange' });
         }}
       />
 
       <Sheet
-        open={pickedDay !== null && daySessions.length > 1}
+        open={pickedDay !== null && daySessions.length > 0}
         onClose={() => setPickedDay(null)}
+        surface="paper"
+        className={styles.appleSheet}
         title={pickedDay ? `${pickedDay} · ${weekdayCn(pickedDay)}` : ''}
-        subtitle={`这天去了 ${daySessions.length} 次,看哪一次?`}
+        subtitle={`当天共 ${daySessions.length} 场攀岩 · 点击查看详情`}
       >
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
+        <div className={styles.dayList}>
           {daySessions.map((x) => {
             const sends = x.climbs.filter((c) => c.result !== 'project').length;
+            const flashes = x.climbs.filter((c) => c.result === 'flash').length;
+            const best = x.climbs
+              .filter((c) => c.result !== 'project')
+              .reduce((m, c) => Math.max(m, c.grade), -1);
             return (
-              <li key={x.id}>
-                <button
-                  type="button"
-                  onClick={() => { setPickedDay(null); navigate(`/session/${x.id}`); }}
-                  style={{
-                    width: '100%', minHeight: 56, padding: '10px 14px', textAlign: 'left',
-                    border: '2px solid var(--c-black)', background: 'var(--c-bone)', color: 'var(--c-black)',
-                    borderRadius: 4, fontFamily: 'var(--f-body)', fontWeight: 700,
-                  }}
-                >
-                  {x.gym ?? '未命名岩馆'} · {x.climbs.length} 条 · 完攀 {sends}
-                </button>
-              </li>
+              <ListRow
+                key={x.id}
+                title={`${timeOf(x.startedAt)} · ${x.gym ?? '未命名岩馆'}`}
+                subtitle={`${x.climbs.length} 条线路 · 完攀 ${sends}${flashes > 0 ? ` · FLASH ${flashes}` : ''}`}
+                trailing={best >= 0 ? <span className={styles.dayBest}>{gradeLabel(best)}</span> : undefined}
+                chevron
+                onClick={() => {
+                  haptic('light');
+                  setPickedDay(null);
+                  navigate(`/session/${x.id}`);
+                }}
+              />
             );
           })}
-        </ul>
+        </div>
       </Sheet>
     </div>
   );

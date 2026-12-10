@@ -1,129 +1,178 @@
-/* 历史页 */
+/* 香蕉攀岩 BANANA CLIMB · 攀岩日记 */
 
 .page {
   max-width: 520px;
   margin: 0 auto;
-  padding: calc(var(--safe-t) + 22px) var(--page-pad) var(--sp-6);
+  padding: calc(var(--safe-t) + 18px) var(--page-pad) calc(var(--nav-h) + 28px);
 }
 
-.head {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: var(--sp-4);
+.headerMascot {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: var(--banana-grad);
+  box-shadow: 0 5px 14px rgba(245, 185, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  overflow: hidden;
 }
 
-.kicker {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: var(--c-mute-on-dark);
+.seg {
+  margin-top: 14px;
+}
+.seg :global(.si-seg-item) {
+  min-height: 44px;
 }
 
-.title {
-  margin: 0;
-  font-family: var(--f-cn-display);
-  font-weight: 400;
-  font-size: var(--fs-page);
-  line-height: 1.05;
-  letter-spacing: 0.02em;
-  color: var(--c-paper);
-}
-
-.sub {
-  margin: 0;
-  font-family: var(--f-mono);
-  font-size: 11px;
-  color: var(--c-mute-on-dark);
-  letter-spacing: 0.04em;
-}
-
-/* ---------- 筛选:一行,44px 命中,无阴影 ---------- */
+/* 柔和胶囊筛选条（毛玻璃吸顶） */
 .filters {
   position: sticky;
-  top: var(--safe-t);
+  top: 0;
   z-index: 30;
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding: 8px 0;
-  background: var(--c-black);
+  padding: 12px 0 10px;
+  background: rgba(245, 244, 240, 0.88);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 .filters::-webkit-scrollbar { display: none; }
 
 .filter {
   flex: 0 0 auto;
   min-height: 44px;
-  padding: 0 14px;
-  border: 2px solid var(--c-graphite);
+  padding: 0 16px;
+  border: 1px solid var(--line);
   border-radius: var(--r-pill);
-  background: transparent;
-  color: var(--c-mute-on-dark);
-  font-family: var(--f-mono);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  transition: background-color 0.1s ease, color 0.1s ease;
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-family: var(--f-body);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(24, 24, 27, 0.04);
+  transition:
+    transform var(--dur-press) var(--ease-spring),
+    background var(--dur-fast) var(--ease-apple),
+    color var(--dur-fast) var(--ease-apple),
+    border-color var(--dur-fast) var(--ease-apple),
+    box-shadow var(--dur-fast) var(--ease-apple);
 }
 
-.filter:active { opacity: 0.75; }
+.filter:active { transform: scale(0.94); }
 
 .filterOn {
-  background: var(--c-paper);
-  color: var(--c-black);
-  border-color: var(--c-paper);
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  border-color: transparent;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(245, 185, 0, 0.28);
 }
 
-/* ---------- 月分组 ---------- */
-.group { margin-top: var(--sp-6); }
+/* 按岩馆筛选轻量胶囊条 */
+.gymBar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px 0 8px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.gymBar::-webkit-scrollbar { display: none; }
+
+.gymChip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  max-width: 172px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    transform var(--dur-press) var(--ease-spring),
+    background var(--dur-fast) var(--ease-apple),
+    color var(--dur-fast) var(--ease-apple),
+    border-color var(--dur-fast) var(--ease-apple);
+}
+
+.gymChip:active { transform: scale(0.95); }
+
+.gymChipOn {
+  background: var(--banana-soft);
+  color: var(--banana-ink);
+  border-color: rgba(240, 185, 0, 0.55);
+  font-weight: 700;
+}
+
+.gymChipName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.gymChipCount {
+  flex: 0 0 auto;
+  font-family: var(--f-display);
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  background: rgba(24, 24, 27, 0.06);
+  color: var(--text-2);
+}
+
+.gymChipOn .gymChipCount {
+  background: rgba(27, 25, 23, 0.12);
+  color: var(--banana-ink);
+}
+
+/* 月分组 + 时间轴 */
+.group { margin-top: 20px; }
 
 .monthTitle {
   display: flex;
   align-items: baseline;
+  justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  margin: 0 0 var(--sp-3);
+  margin: 0 0 10px;
+  padding: 0 4px;
 }
 
 .monthEn {
   font-family: var(--f-display);
-  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
-  font-weight: 400;
-  font-size: var(--fs-section);
-  line-height: 1.1;
-  letter-spacing: 0.04em;
-  color: var(--c-paper);
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--text-1);
 }
 
 .monthCn {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  color: var(--c-mute-on-dark);
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
 }
 
-/* ---------- 空状态 ---------- */
-.empty {
-  margin-top: var(--sp-5);
-  padding: 32px 18px;
-  border: 1px dashed var(--c-graphite);
-  border-radius: var(--r-sm);
-  text-align: center;
+.timeline {
+  display: flex;
+  flex-direction: column;
 }
 
-.emptyTitle {
-  margin: 0 0 8px;
-  font-family: var(--f-cn-display);
-  font-size: 20px;
-  color: var(--c-paper);
+.emptyWrap {
+  margin-top: 22px;
 }
-
-.emptySub {
-  margin: 0 0 20px;
-  font-family: var(--f-mono);
-  font-size: 11px;
-  line-height: 1.65;
-  color: var(--c-mute-on-dark);
-}
-
-.emptyAction { display: flex; justify-content: center; }

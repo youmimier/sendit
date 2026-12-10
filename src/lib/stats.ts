@@ -56,6 +56,12 @@ const isSend = (r: string) => r === 'send' || r === 'flash';
 
 const attemptsOf = (n: number) => Math.max(1, Math.floor(Number.isFinite(n) ? n : 1));
 
+/** 难度兜底:导入的脏数据可能是 null / NaN / 小数,统一成 0..MAX_GRADE 的整数 */
+const gradeOf = (g: number) => {
+  const n = Number.isFinite(g) ? Math.floor(g) : 0;
+  return Math.max(0, Math.min(MAX_GRADE, n));
+};
+
 const allClimbs = (sessions: Session[]) => sessions.flatMap((s) => s.climbs);
 
 /** 数据里出现的最晚月份;无数据为 null */
@@ -79,14 +85,15 @@ export function totals(sessions: Session[]): Totals {
 
   for (const c of climbs) {
     attempts += attemptsOf(c.attempts);
+    const grade = gradeOf(c.grade);
     if (c.result === 'flash') {
       flashes += 1;
       sends += 1;
-      if (hardestFlash === null || c.grade > hardestFlash) hardestFlash = c.grade;
-      if (hardestSend === null || c.grade > hardestSend) hardestSend = c.grade;
+      if (hardestFlash === null || grade > hardestFlash) hardestFlash = grade;
+      if (hardestSend === null || grade > hardestSend) hardestSend = grade;
     } else if (c.result === 'send') {
       sends += 1;
-      if (hardestSend === null || c.grade > hardestSend) hardestSend = c.grade;
+      if (hardestSend === null || grade > hardestSend) hardestSend = grade;
     }
   }
 
@@ -110,15 +117,17 @@ export function gradeDistribution(sessions: Session[]): GradeBucket[] {
   if (climbs.length === 0) return [];
 
   let maxGrade = 0;
-  for (const c of climbs) if (c.grade > maxGrade) maxGrade = c.grade;
-  maxGrade = Math.max(0, Math.min(MAX_GRADE, Math.floor(maxGrade)));
+  for (const c of climbs) {
+    const grade = gradeOf(c.grade);
+    if (grade > maxGrade) maxGrade = grade;
+  }
 
   const buckets: GradeBucket[] = Array.from({ length: maxGrade + 1 }, (_, grade) => ({
     grade, total: 0, sends: 0, flashes: 0,
   }));
 
   for (const c of climbs) {
-    const grade = Math.max(0, Math.min(maxGrade, Math.floor(c.grade)));
+    const grade = Math.min(maxGrade, gradeOf(c.grade));
     const b = buckets[grade];
     b.total += 1;
     if (c.result === 'flash') { b.flashes += 1; b.sends += 1; }
@@ -181,14 +190,19 @@ export function monthStats(sessions: Session[], ym: string): MonthStats {
     }
   }
 
-  // 钉子户:完攀线路里尝试次数最多的一条(并列取更晚的)
+  // 钉子户:完攀线路里尝试次数最多的一条。
+  // 并列时显式取更晚的日期 —— 不能靠输入顺序(store 是按 startedAt 降序的,顺序反了结果就反了)
   let grindiest: MonthStats['grindiest'] = null;
   for (const s of inMonth) {
     for (const c of s.climbs) {
       if (!isSend(c.result)) continue;
       const attempts = attemptsOf(c.attempts);
-      if (grindiest === null || attempts >= grindiest.attempts) {
-        grindiest = { grade: c.grade, attempts, date: s.date, ...(c.name ? { name: c.name } : {}) };
+      const better =
+        grindiest === null ||
+        attempts > grindiest.attempts ||
+        (attempts === grindiest.attempts && s.date > grindiest.date);
+      if (better) {
+        grindiest = { grade: gradeOf(c.grade), attempts, date: s.date, ...(c.name ? { name: c.name } : {}) };
       }
     }
   }
