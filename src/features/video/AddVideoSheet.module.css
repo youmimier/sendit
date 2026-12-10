@@ -1,12 +1,49 @@
+.appleSheet {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 30px 30px 0 0;
+  background: var(--surface-1);
+  color: var(--text-1);
+  box-shadow: 0 -10px 44px rgba(24, 24, 27, 0.16);
+  overflow: hidden;
+}
+
+.appleSheet :global(.si-sheet-close) {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.appleSheet :global(.si-sheet-sub) {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.appleSheet :global(.si-sheet-foot) {
+  padding: 12px 18px calc(16px + var(--safe-b));
+  border-top: 1px solid var(--line);
+  background: var(--surface-1);
+}
+
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  gap: 14px;
 }
 
 .pickRow {
   display: flex;
-  gap: var(--sp-3);
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -18,20 +55,21 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--sp-2);
-  padding: var(--sp-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-card);
-  background: var(--surface-1);
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-0);
 }
 
 .fileBoxWarn {
-  border-color: var(--danger);
+  border-color: rgba(255, 59, 48, 0.35);
+  background: var(--danger-soft);
 }
 
 .fileName {
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
+  font-size: 13.5px;
+  font-weight: 600;
   color: var(--text-1);
   flex: 1;
   min-width: 0;
@@ -42,7 +80,7 @@
 
 .fileSize {
   font-family: var(--f-mono);
-  font-size: var(--fs-meta);
+  font-size: 12px;
   color: var(--text-2);
 }
 
@@ -50,12 +88,12 @@
   flex-basis: 100%;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  gap: 6px;
 }
 
 .warn p {
-  margin: var(--sp-1) 0 0;
-  font-size: var(--fs-meta);
+  margin: 4px 0 0;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--text-1);
 }
@@ -63,17 +101,17 @@
 .check {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: 8px;
   min-height: 44px;
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
+  font-size: 13.5px;
+  font-weight: 600;
   color: var(--text-1);
 }
 
 .check input {
   width: 20px;
   height: 20px;
-  accent-color: var(--accent);
+  accent-color: var(--banana-deep);
 }
 
 .field {
@@ -83,32 +121,33 @@
 }
 
 .field > span {
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
-  letter-spacing: 0.04em;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--text-2);
 }
 
 .field select {
-  min-height: 44px;
-  padding: 0 var(--sp-3);
-  background: var(--surface-sunken);
+  min-height: 46px;
+  padding: 0 14px;
+  background: var(--surface-2);
   color: var(--text-1);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-family: var(--f-body);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .error {
   margin: 0;
-  font-size: var(--fs-meta);
+  font-size: 13px;
+  font-weight: 600;
   color: var(--danger);
 }
 
 .actions {
   display: flex;
-  gap: var(--sp-3);
+  gap: 10px;
 }
 
 .actions > * {
@@ -118,12 +157,13 @@
 .noSession {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  gap: 14px;
   align-items: flex-start;
 }
 
 .noSession p {
   margin: 0;
-  font-size: var(--fs-body);
-  color: var(--text-1);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-2);
 }

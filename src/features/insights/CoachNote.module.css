@@ -1,127 +1,99 @@
 .note {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
-  padding: var(--sp-4);
-  padding-left: calc(var(--sp-4) + 4px);
+  gap: 10px;
+  padding: 18px;
   background: var(--surface-1);
   color: var(--text-1);
   border: 1px solid var(--line);
   border-radius: var(--r-card);
-  overflow: hidden;
-}
-
-/* 左侧语义色条 */
-.note::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: var(--line-strong);
-}
-
-.watch::before {
-  background: var(--flash);
-}
-
-.good::before {
-  background: var(--send);
-}
-
-.info::before {
-  background: var(--line-strong);
+  box-shadow: var(--shadow-card);
 }
 
 .head {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .kind {
   flex: none;
-  padding: 2px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
   border-radius: var(--r-pill);
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  background: var(--surface-2);
-  color: var(--text-1);
-  border: 1px solid var(--line-strong);
+  background: var(--data-soft);
+  color: #005BBF;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: currentColor;
 }
 
 .watch .kind {
-  background: var(--flash);
-  color: var(--on-danger);
-  border-color: var(--flash);
+  background: var(--flash-soft);
+  color: var(--flash-on-paper);
 }
 
 .good .kind {
-  background: var(--send);
-  color: var(--on-accent);
-  border-color: var(--send);
+  background: var(--send-soft);
+  color: #0B6E3B;
 }
 
 .title {
   margin: 0;
-  font-family: var(--f-cn-display);
-  font-weight: 400;
-  font-size: var(--fs-section);
-  line-height: 1.2;
-  letter-spacing: 0.01em;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
   color: var(--text-1);
 }
 
 .body {
   margin: 0;
-  font-family: var(--f-body);
-  font-size: var(--fs-body);
+  font-size: 15px;
   line-height: 1.6;
-  color: var(--text-1);
+  color: var(--text-2);
 }
 
 .toggle {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-2);
+  gap: 8px;
   align-self: flex-start;
   min-height: 44px;
-  min-width: 108px;
-  margin-top: var(--sp-1);
-  padding: 0 var(--sp-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
   background: var(--surface-2);
   color: var(--text-1);
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
-  transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color var(--dur-fast) var(--ease-apple), transform var(--dur-press) var(--ease-spring);
 }
 
 .toggle:active {
-  background: var(--surface-sunken);
-  transform: scale(0.98);
-}
-
-.toggle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  background: var(--surface-3);
+  transform: scale(0.96);
 }
 
 .toggleText {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .chev {
   display: inline-block;
-  color: var(--text-2);
-  transition: transform var(--dur) var(--ease);
+  color: var(--text-3);
+  transition: transform 240ms var(--ease-spring);
 }
 
 .chevOpen {
@@ -131,7 +103,7 @@
 .panel {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows var(--dur) var(--ease);
+  transition: grid-template-rows var(--dur-mid) var(--ease-apple);
 }
 
 .panel[data-open='true'] {
@@ -143,14 +115,15 @@
 }
 
 .panelBody {
-  margin-top: var(--sp-2);
-  padding-top: var(--sp-3);
-  border-top: 1px solid var(--line);
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-0);
 }
 
 .evidence {
   display: grid;
-  gap: var(--sp-2);
+  gap: 8px;
   margin: 0;
 }
 
@@ -158,13 +131,12 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--sp-3);
+  gap: 12px;
 }
 
 .evidenceLabel {
   margin: 0;
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
+  font-size: 13px;
   color: var(--text-2);
   flex: none;
 }
@@ -172,7 +144,7 @@
 .evidenceValue {
   margin: 0;
   font-family: var(--f-mono);
-  font-size: var(--fs-meta);
+  font-size: 13px;
   font-weight: 700;
   color: var(--text-1);
   text-align: right;
@@ -180,11 +152,12 @@
 }
 
 .minData {
-  margin: var(--sp-3) 0 0;
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
   line-height: 1.5;
-  color: var(--text-2);
+  color: var(--text-3);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,54 +1,53 @@
 .page {
-  padding: calc(var(--safe-t) + 20px) var(--page-pad) var(--sp-6);
   display: flex;
   flex-direction: column;
   gap: var(--sp-5);
+  padding: calc(var(--safe-t) + 18px) var(--page-pad) var(--sp-6);
   overflow-x: hidden;
 }
 
 .metaBar {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px;
+}
+
+.metaPill {
+  display: inline-flex;
   align-items: center;
-  gap: var(--sp-2) var(--sp-3);
-  margin-top: calc(var(--sp-3) * -1);
-}
-
-.count {
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
-  font-weight: 700;
-  color: var(--text-1);
-}
-
-.usage {
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 4px rgba(24, 24, 27, 0.04);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--text-2);
 }
 
-/* ---- 空间提醒 & 状态提示 ---- */
+/* ---- 空间提示与闪现反馈 ---- */
 .spaceWarn {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
-  border-left: 4px solid var(--flash);
+  gap: 10px;
+  background: var(--flash-soft);
+  border-color: rgba(255, 98, 31, 0.22);
 }
 
 .warnTag {
   flex: none;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: var(--r-pill);
   background: var(--flash);
-  color: var(--on-danger);
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
+  color: #ffffff;
+  font-size: 11px;
   font-weight: 700;
 }
 
 .warnText {
-  font-size: var(--fs-meta);
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.45;
   color: var(--text-1);
 }
 
@@ -56,56 +55,44 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--sp-2);
-  border-left: 4px solid var(--accent);
+  gap: 8px;
+  background: var(--banana-soft);
+  border-color: rgba(240, 185, 0, 0.35);
 }
 
 .flashText {
   margin: 0;
-  font-size: var(--fs-meta);
-  line-height: 1.55;
-  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--banana-ink);
 }
 
-/* ---- 元数据从 IndexedDB 读回之前 ---- */
+/* ---- 加载态 ---- */
 .loading {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--sp-2);
-  padding: var(--sp-6) var(--sp-4);
+  gap: 8px;
+  padding: 40px 20px;
   text-align: center;
 }
 
-.loadingDot {
-  width: 16px;
-  height: 16px;
-  border-radius: var(--r-sm);
-  background: var(--accent);
-  animation: pulse 900ms var(--ease) infinite alternate;
-}
-
-@keyframes pulse {
-  from { opacity: 0.4; transform: scale(0.85); }
-  to { opacity: 1; transform: scale(1); }
-}
-
 .loadingText {
-  margin: 0;
-  font-family: var(--f-cn-display);
-  font-weight: 400;
-  font-size: var(--fs-section);
+  margin: 4px 0 0;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 17px;
   color: var(--text-1);
 }
 
 .loadingHint {
   margin: 0;
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
+  font-size: 13px;
   color: var(--text-2);
 }
 
-/* ---- 按月 → 按天/岩馆 ---- */
+/* ---- 苹果相册按月/按天归档 ---- */
 .list {
   display: flex;
   flex-direction: column;
@@ -115,7 +102,7 @@
 .month {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
+  gap: 16px;
 }
 
 .monthTitle {
@@ -123,89 +110,98 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--sp-2);
+  gap: 8px;
+  padding: 0 4px 8px;
   border-bottom: 1px solid var(--line);
-  padding-bottom: var(--sp-2);
-}
-
-.monthEn {
-  font-family: var(--f-display);
-  font-size: clamp(22px, 6.5vw, 28px);
-  line-height: 1;
-  color: var(--text-1);
-  letter-spacing: 0.02em;
 }
 
 .monthCn {
+  font-family: var(--f-display);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+}
+
+.monthMeta {
   font-family: var(--f-mono);
-  font-size: var(--fs-meta);
-  color: var(--text-2);
-  letter-spacing: 0.04em;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
 }
 
 .day {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  gap: 10px;
 }
 
 .dayHead {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
+  gap: 10px;
+  padding: 0 2px;
 }
 
-.dayNum {
+.dayBadge {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--banana-soft);
+  color: var(--banana-ink);
   font-family: var(--f-display);
-  font-size: 36px;
-  line-height: 0.9;
-  color: var(--text-1);
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 .dayMeta {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  line-height: 1.2;
+  gap: 1px;
+  line-height: 1.25;
 }
 
 .dayMeta b {
-  font-family: var(--f-cn-display);
-  font-weight: 400;
-  font-size: 16px;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--text-1);
 }
 
 .dayMeta span {
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
+  font-size: 12px;
+  font-weight: 500;
   color: var(--text-2);
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-3);
+  gap: 12px;
 }
 
-/* ---- V5 视频卡片（去掉胶带、旋转与粗黑投影，统一进 --surface-1） ---- */
+/* ---- 苹果相册风格圆润视频卡片（border-radius: 18px） ---- */
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
-  padding: var(--sp-2);
+  gap: 8px;
+  padding: 6px;
   background: var(--surface-1);
   color: var(--text-1);
   border: 1px solid var(--line);
-  border-radius: var(--r-card);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
   text-align: left;
   min-height: 44px;
-  transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-apple);
 }
 
 .card:active {
-  background: var(--surface-2);
-  transform: scale(0.98);
+  transform: scale(0.965);
+  box-shadow: var(--shadow-press);
 }
 
 .thumb {
@@ -213,8 +209,8 @@
   display: block;
   width: 100%;
   aspect-ratio: 3 / 4;
-  background: var(--surface-sunken);
-  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  border-radius: 13px;
   overflow: hidden;
 }
 
@@ -230,47 +226,58 @@
   place-items: center;
   width: 100%;
   height: 100%;
+  background: linear-gradient(155deg, #F8F6EF 0%, #ECE9DF 100%);
+}
+
+/* 清晰 V 级毛玻璃角标 */
+.grade {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  font-family: var(--f-display);
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  padding: 5px 9px;
+  border-radius: var(--r-pill);
+  background: rgba(24, 24, 27, 0.58);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #FFE138;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
 }
 
 .duration {
   position: absolute;
-  right: 6px;
-  bottom: 6px;
+  right: 8px;
+  bottom: 8px;
   font-family: var(--f-mono);
   font-style: normal;
-  font-size: var(--fs-label);
-  padding: 2px 6px;
-  border-radius: var(--r-sm);
-  background: var(--backdrop);
-  color: var(--text-1);
-}
-
-.grade {
-  position: absolute;
-  left: 6px;
-  top: 6px;
-  font-family: var(--f-display);
-  font-style: normal;
-  font-size: 14px;
-  line-height: 1;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   padding: 3px 7px;
-  border-radius: var(--r-sm);
-  background: var(--accent);
-  color: var(--on-accent);
+  border-radius: var(--r-pill);
+  background: rgba(24, 24, 27, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
 }
 
 .meta {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 0 2px 2px;
+  padding: 0 4px 4px;
   min-width: 0;
 }
 
 .cardTag {
-  font-family: var(--f-body);
-  font-size: var(--fs-meta);
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 700;
   color: var(--text-1);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -279,8 +286,8 @@
 
 .size {
   font-family: var(--f-mono);
-  font-size: var(--fs-label);
-  color: var(--text-2);
+  font-size: 11px;
+  color: var(--text-3);
 }
 
 .sentinel {
@@ -288,9 +295,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loadingDot {
-    animation: none;
-  }
   .card {
     transition: none;
   }
