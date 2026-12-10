@@ -194,7 +194,7 @@ export default function MePage() {
       </header>
 
       {/* ---------- 顶部大香蕉成长等级档案英雄卡 ---------- */}
-      <Card variant="banana" pad="none" className={s.profileCard} aria-label="香蕉成长等级档案">
+      <Card variant="banana" pad="none" className={s.profileCard} aria-label="岩猴成长等级档案">
         <div className={s.profileGlow} aria-hidden="true" />
 
         <div className={s.rankHero}>
@@ -214,7 +214,7 @@ export default function MePage() {
         <div className={s.progressBlock}>
           <div className={s.progressTop}>
             <span className={s.progressLabel}>
-              {rank.nextTier ? `晋级「${rank.nextTier.title}」` : '已达最高香蕉称号'}
+              {rank.nextTier ? `晋级「${rank.nextTier.title}」` : '已达最高岩猴称号'}
             </span>
             <span className={s.progressPct}>{progressPct}%</span>
           </div>
@@ -224,7 +224,7 @@ export default function MePage() {
             aria-valuenow={progressPct}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="香蕉成长等级进度"
+            aria-label="岩猴成长等级进度"
           >
             <div className={s.progressFill} style={{ width: `${progressPct}%` }} />
           </div>
@@ -290,7 +290,7 @@ export default function MePage() {
               {ICONS.badge}
             </span>
             <span className={s.rowBody}>
-              <span className={s.rowTitle}>香蕉成就馆</span>
+              <span className={s.rowTitle}>岩猴成就馆</span>
               <span className={s.rowSub}>徽章墙与攀岩里程碑</span>
             </span>
             <span className={s.rowRight}>

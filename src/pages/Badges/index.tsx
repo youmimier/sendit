@@ -215,7 +215,7 @@ export default function BadgesPage() {
           if (nav.canShare({ files: [file] })) {
             await nav.share({
               files: [file],
-              title: `香蕉成就贴纸 · ${selected.def.name}`,
+              title: `岩猴成就贴纸 · ${selected.def.name}`,
               text: `我在 SEND IT. 岩记解锁了「${selected.def.name}」成就贴纸！`,
             });
             shared = true;
@@ -247,13 +247,13 @@ export default function BadgesPage() {
   return (
     <div className={styles.page}>
       <PageHeader
-        kicker="BANANA CLIMB · STICKERS"
-        title="香蕉成就馆"
+        kicker="SEND IT. · STICKERS"
+        title="岩猴成就馆"
         subtitle="把每一次岩壁高光，收进你的专属潮玩贴纸册。"
       />
 
       {/* 成就战士英雄横幅卡：WarriorBanana + 收集贴纸数 + 进度环 */}
-      <Card variant="banana" pad="lg" className={styles.hero} aria-label="香蕉成就贴纸收集进度">
+      <Card variant="banana" pad="lg" className={styles.hero} aria-label="岩猴成就贴纸收集进度">
         <div className={styles.heroGlow} aria-hidden="true" />
         <div className={styles.heroRow}>
           <div className={styles.warriorStage} aria-hidden="true">
@@ -274,10 +274,10 @@ export default function BadgesPage() {
 
             <p className={styles.heroSub}>
               {unlockedCount === 0
-                ? '完攀第一条线路，撕下你的第一张香蕉成就贴纸！'
+                ? '完攀第一条线路，撕下你的第一张岩猴成就贴纸！'
                 : locked.length > 0
                   ? `已收入 ${unlockedCount} 张潮玩贴纸，还有 ${locked.length} 张等你解锁。`
-                  : '全套香蕉贴纸大满贯，你是岩馆行走的传说！'}
+                  : '全套岩猴贴纸大满贯，你是岩馆行走的传说！'}
             </p>
 
             {unlockedCount === 0 && (
@@ -347,7 +347,7 @@ export default function BadgesPage() {
         }}
         surface="paper"
         className={styles.appleSheet}
-        title="香蕉成就贴纸"
+        title="岩猴成就贴纸"
         subtitle={selected ? `NO.${badgeNumber(selected.def.id)} / ${String(totalCount).padStart(2, '0')} · ${selected.def.en}` : undefined}
       >
         {selected && (

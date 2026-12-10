@@ -55,7 +55,7 @@ export default function HistoryPage() {
   const subtitle =
     sessions.length > 0
       ? `${sessions.length} 次出勤 · ${climbTotal} 条线路${videos.length > 0 ? ` · ${videos.length} 段视频` : ''}`
-      : '每次上墙的汗水与突破，都记进香蕉日记';
+      : '每次上墙的汗水与突破，都记进岩记日记';
 
   return (
     <div className={s.page}>
@@ -139,7 +139,7 @@ export default function HistoryPage() {
             <EmptyState
               icon={<BabyBanana size={108} floating />}
               title="攀岩日记还是空的"
-              description="进馆爬一条，你的第一篇香蕉日记就开张了。"
+              description="进馆爬一条，你的第一篇攀岩日记就开张了。"
               actionLabel="去上墙打卡"
               onAction={() => navigate('/log')}
             />

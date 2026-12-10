@@ -71,9 +71,9 @@ interface MeetupItem {
 const DEMO_FEED: FeedPost[] = [
   {
     id: 'buddy-xiaojiao',
-    author: '小蕉',
+    author: '小猴',
     mascot: 'climber',
-    rankTitle: '攀墙香蕉',
+    rankTitle: '攀墙岩猴',
     gym: '岩时攀岩馆',
     timeLabel: '2 小时前',
     bestGrade: 4,
@@ -92,7 +92,7 @@ const DEMO_FEED: FeedPost[] = [
     id: 'buddy-ayan',
     author: '阿岩',
     mascot: 'warrior',
-    rankTitle: '香蕉战神',
+    rankTitle: '岩壁猴王',
     gym: '蜂巢抱石',
     timeLabel: '昨天 21:10',
     bestGrade: 6,
@@ -111,7 +111,7 @@ const DEMO_FEED: FeedPost[] = [
     id: 'buddy-mango',
     author: '闪电芒',
     mascot: 'baby',
-    rankTitle: '香蕉选手',
+    rankTitle: '灵巧猴手',
     gym: 'BLOC 41',
     timeLabel: '2 天前',
     bestGrade: 2,
@@ -128,7 +128,7 @@ const DEMO_BUDDIES_RANK: RankEntry[] = [
     id: 'rank-ayan',
     name: '阿岩',
     mascot: 'warrior',
-    rankTitle: '香蕉战神',
+    rankTitle: '岩壁猴王',
     homeGym: '蜂巢抱石',
     sends: 54,
     hardest: 6,
@@ -138,7 +138,7 @@ const DEMO_BUDDIES_RANK: RankEntry[] = [
     id: 'rank-xiaojiao',
     name: '小蕉',
     mascot: 'climber',
-    rankTitle: '攀墙香蕉',
+    rankTitle: '攀墙岩猴',
     homeGym: '岩时攀岩馆',
     sends: 32,
     hardest: 4,
@@ -148,7 +148,7 @@ const DEMO_BUDDIES_RANK: RankEntry[] = [
     id: 'rank-dajiao',
     name: '大蕉哥',
     mascot: 'climber',
-    rankTitle: '攀墙香蕉',
+    rankTitle: '攀墙岩猴',
     homeGym: '野猫岩舍',
     sends: 26,
     hardest: 5,
@@ -158,7 +158,7 @@ const DEMO_BUDDIES_RANK: RankEntry[] = [
     id: 'rank-mango',
     name: '闪电芒',
     mascot: 'baby',
-    rankTitle: '香蕉选手',
+    rankTitle: '灵巧猴手',
     homeGym: 'BLOC 41',
     sends: 12,
     hardest: 2,
@@ -195,7 +195,7 @@ const MEETUPS: MeetupItem[] = [
   },
   {
     id: 'meetup-sun-bloc',
-    title: '周日小香蕉萌新友好场',
+    title: '周日小岩猴萌新友好场',
     dateLabel: '本周日 10:30',
     gym: 'BLOC 41',
     gradeRange: 'V0–V3',
@@ -445,7 +445,7 @@ export default function CommunityPage() {
       {/* ---------- 顶部活泼香蕉搭子横幅卡 ---------- */}
       <Card variant="raised" pad="none" className={s.heroBanner}>
         <div className={s.heroCopy}>
-          <span className={s.heroKicker}>BANANA BUDDIES</span>
+          <span className={s.heroKicker}>CLIMBING BUDDIES</span>
           <h2 className={s.heroTitle}>找个搭子，一起上墙！</h2>
           <p className={s.heroSub}>
             本机战绩已同步至排行榜，给搭子点个赞或一键报名周末约攀局。
