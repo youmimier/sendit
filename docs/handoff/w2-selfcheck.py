@@ -168,6 +168,16 @@ def run(w, h):
         pg.get_by_role('button', name=re.compile('开始攀岩')).click(); pg.wait_for_timeout(350)
         check(f'{tag} 开始攀岩后进入进行中', pg.evaluate(STORE)['active'] is not None)
 
+        # 面板必须真的能被点到(放在任何点击之前判:按钮被盖住时先崩就没结论了)
+        hit = pg.evaluate("""() => {
+          const btn = document.querySelector('button[aria-label^="记上去"]');
+          if (!btn) return {ok: false, bottom: null, why: '找不到记上去按钮'};
+          const r = btn.getBoundingClientRect();
+          const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return {ok: !!el && (el === btn || btn.contains(el)), bottom: r.bottom};
+        }""")
+        check(f'{tag} 「记上去」在可点位置(不被底部导航遮挡)', hit['ok'] and hit['bottom'] <= h, json.dumps(hit))
+
         # 反馈动效全程不越视口(三种结果);顺便观测徽章解锁层的时间线
         overlays = []
         for g, res in [(6, '完攀'), (6, 'FLASH'), (3, '未完成')]:
@@ -210,7 +220,14 @@ def run(w, h):
         pg.reload(wait_until='load'); pg.wait_for_timeout(700)
         after = pg.evaluate(STORE)
         check(f'{tag} 刷新后进行中 Session 保留', after['active'] is not None and after['activeId'] == before['activeId'])
-        check(f'{tag} 刷新后线路不丢', len(after['active']['climbs']) == len(before['active']['climbs']))
+        # 用 .get 兜底:持久化若坏到 sessions 全丢,上一行已经红了,别让这里变成 AttributeError
+        check(f'{tag} 刷新后线路不丢',
+              len((after.get('active') or {}).get('climbs', [])) == len(before['active']['climbs']),
+              f"{len((after.get('active') or {}).get('climbs', []))} vs {len(before['active']['climbs'])}")
+        if after.get('active') is None:
+            # 会话都没了,后面每一步都无从谈起;在这里收尾,让结论停在断言上而不是一堆超时
+            print(f'{tag} 中止:刷新后进行中 Session 丢失,后续断言无意义')
+            raise StopRun()
 
         # ---- 连续 10 条 ≤30 击
         # 点击数由页面上真实的 pointerdown 事件统计,不是脚本自己 +=1(那样恒等于 30,等于没测)
@@ -261,14 +278,6 @@ def run(w, h):
         pg.reload(wait_until='load'); pg.wait_for_timeout(700)
         o = pg.evaluate(OVERFLOW)
         check(f'{tag} 进行中页面无横向溢出', o['docOver'] == 0 and not o['wide'], json.dumps(o, ensure_ascii=False))
-        hit = pg.evaluate("""() => {
-          const btn = document.querySelector('button[aria-label^="记上去"]');
-          const r = btn.getBoundingClientRect();
-          const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-          return {ok: !!el && (el === btn || btn.contains(el)), bottom: r.bottom};
-        }""")
-        check(f'{tag} 「记上去」在可点位置(不被底部导航遮挡)', hit['ok'] and hit['bottom'] <= h, json.dumps(hit))
-
         # ---- 收工小结:逐项比对落库数据(不只看文案里有没有数字)
         sess = pg.evaluate("""() => {
           const st = window.__store.getState();
