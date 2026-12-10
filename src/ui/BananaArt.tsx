@@ -11,29 +11,40 @@ export interface BananaArtProps {
 }
 
 /**
- * 精雕 3D 三棱面「大香蕉」超级符号：
- * 饱满自然弧度 + 真实香蕉三棱立体受光面（顶高光面 / 饱满主面 / 暖琥珀底面）
- * + 果蒂青绿过渡到深棕木梗 + 一体化收尖果尾，告别生硬弯月感。
+ * 精雕 3D 雕塑级「大香蕉」超级符号：
+ * 优雅修长的自然弯弧（3.3:1 黄金比例）+ 真实三棱立体受光面（阳光奶油顶面 / 饱和大香蕉主面 / 暖琥珀背光面 + 底部柔反光）
+ * + 修长自然果颈与微青过渡 + 精致小巧果尾，呈现苹果/皮克斯级烤漆雕塑质感。
  */
 export function BigBananaMark({ size = 40, className, floating, subtle }: BananaArtProps) {
   const uid = useId().replace(/:/g, '');
   const gMain = `bn-main-${uid}`;
   const gTop = `bn-top-${uid}`;
   const gShade = `bn-shade-${uid}`;
-  const gCollar = `bn-collar-${uid}`;
+  const gBounce = `bn-bounce-${uid}`;
+  const gNeck = `bn-neck-${uid}`;
   const gStem = `bn-stem-${uid}`;
   const gGloss = `bn-gloss-${uid}`;
-  const fSoft = `bn-soft-${uid}`;
+  const fBlur = `bn-blur-${uid}`;
 
-  // 完整饱满的大香蕉轮廓路径（右上果肩 → 饱满大腹 → 左下优雅收尖）
+  // 修长优雅、饱满流畅的真实香蕉主轮廓（右上修长果颈 → 舒展丰润果腹 → 左下轻巧收尖）
   const bodyPath =
-    'M 88 26 ' +
-    'C 103 44, 104 72, 86 92 ' +
-    'C 68 111, 38 113, 15.5 96.5 ' +
-    'C 12.2 94.1, 12.6 89.2, 16.4 87.8 ' +
-    'C 38 80.5, 58 70.5, 69 52.5 ' +
-    'C 76 41, 79 31.5, 81 24.5 ' +
-    'C 82.8 22.8, 86.2 23.8, 88 26 Z';
+    'M 91.5 23.5 ' +
+    'C 96.5 32.5, 102.5 52, 95 72.5 ' +
+    'C 87.2 93.8, 66.5 107.8, 41.2 106.8 ' +
+    'C 27.6 106.2, 16.4 100.8, 10.6 93.8 ' +
+    'C 9.2 92.1, 10.1 89.2, 12.4 88.8 ' +
+    'C 26.8 86.2, 43.8 81.2, 57.6 70.6 ' +
+    'C 71.8 59.6, 80.5 43.2, 83.2 26.2 ' +
+    'C 83.8 22.8, 86.2 20.6, 88.8 21.2 ' +
+    'C 90.1 21.5, 90.9 22.4, 91.5 23.5 Z';
+
+  // 修长微弯木质果蒂（无缝衔接到果颈）
+  const stemPath =
+    'M 84.4 23.2 ' +
+    'C 85.4 17.8, 87.2 12.4, 89.8 8.8 ' +
+    'C 90.8 7.5, 93.4 8.2, 93.2 10.2 ' +
+    'C 92.8 14.4, 91.4 19.2, 90.2 23.8 ' +
+    'C 88.6 25.2, 85.6 24.8, 84.4 23.2 Z';
 
   if (subtle) {
     return (
@@ -45,10 +56,7 @@ export function BigBananaMark({ size = 40, className, floating, subtle }: Banana
         aria-hidden="true"
         className={cx('si-banana-mark-subtle', floating && 'si-banana-float', className)}
       >
-        <path
-          d="M 81.5 25 C 83.2 19, 85.4 13.5, 88 10.5 C 90.2 8.5, 94.5 10.2, 93.8 13.4 C 92.6 18.2, 90.2 22.5, 88.2 26.5 Z"
-          fill="rgba(255, 255, 255, 0.24)"
-        />
+        <path d={stemPath} fill="rgba(255, 255, 255, 0.24)" />
         <path d={bodyPath} fill="rgba(255, 255, 255, 0.24)" />
       </svg>
     );
@@ -64,130 +72,135 @@ export function BigBananaMark({ size = 40, className, floating, subtle }: Banana
       className={cx('si-banana-mark', floating && 'si-banana-float', className)}
     >
       <defs>
-        {/* 主棱面：饱满香蕉攀岩熟金黄 */}
-        <linearGradient id={gMain} x1="22" y1="26" x2="96" y2="104" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFF066" />
-          <stop offset="44%" stopColor="#FFD414" />
-          <stop offset="82%" stopColor="#FFB800" />
-          <stop offset="100%" stopColor="#EFA000" />
+        {/* 主棱面：饱满阳光大香蕉黄 */}
+        <linearGradient id={gMain} x1="20" y1="30" x2="96" y2="98" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFF275" />
+          <stop offset="40%" stopColor="#FFD819" />
+          <stop offset="78%" stopColor="#FFBC00" />
+          <stop offset="100%" stopColor="#EE9B00" />
         </linearGradient>
 
-        {/* 上受光面：柔和阳光奶油金 */}
-        <linearGradient id={gTop} x1="78" y1="26" x2="22" y2="92" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFF8A6" />
-          <stop offset="52%" stopColor="#FFE548" />
-          <stop offset="100%" stopColor="#FFD012" />
+        {/* 上受光棱面：细腻奶油亮金 */}
+        <linearGradient id={gTop} x1="84" y1="24" x2="18" y2="92" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFBC2" />
+          <stop offset="48%" stopColor="#FFEB5E" />
+          <stop offset="100%" stopColor="#FFD524" />
         </linearGradient>
 
-        {/* 下背光面：暖琥珀雕塑立体阴影 + 底部微反光 */}
-        <linearGradient id={gShade} x1="94" y1="38" x2="26" y2="106" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#F5A600" stopOpacity="0.65" />
-          <stop offset="55%" stopColor="#DF8300" stopOpacity="0.72" />
-          <stop offset="100%" stopColor="#C96F00" stopOpacity="0.52" />
+        {/* 下背光立体棱面：暖琥珀深度 */}
+        <linearGradient id={gShade} x1="94" y1="42" x2="26" y2="106" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F29E00" stopOpacity="0.62" />
+          <stop offset="52%" stopColor="#D67900" stopOpacity="0.72" />
+          <stop offset="100%" stopColor="#B86200" stopOpacity="0.46" />
         </linearGradient>
 
-        {/* 果颈自然青绿微过渡（像 Apple 🍌 一样鲜活自然） */}
-        <linearGradient id={gCollar} x1="86" y1="22" x2="77" y2="42" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#94BA2B" stopOpacity="0.88" />
-          <stop offset="55%" stopColor="#C9DC38" stopOpacity="0.45" />
-          <stop offset="100%" stopColor="#FFE033" stopOpacity="0" />
+        {/* 底部柔和环境反光（经典 3D 棚拍立体感） */}
+        <linearGradient id={gBounce} x1="86" y1="78" x2="34" y2="105" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFE566" stopOpacity="0" />
+          <stop offset="45%" stopColor="#FFF3A8" stopOpacity="0.58" />
+          <stop offset="100%" stopColor="#FFE566" stopOpacity="0" />
         </linearGradient>
 
-        {/* 木质果蒂 */}
-        <linearGradient id={gStem} x1="91" y1="9" x2="82" y2="27" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#6D4B28" />
-          <stop offset="55%" stopColor="#8A6633" />
-          <stop offset="100%" stopColor="#9AB834" />
+        {/* 果颈自然浅青绿过渡 */}
+        <linearGradient id={gNeck} x1="88" y1="20" x2="80" y2="38" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#8DB82A" stopOpacity="0.88" />
+          <stop offset="55%" stopColor="#C4D838" stopOpacity="0.38" />
+          <stop offset="100%" stopColor="#FFE347" stopOpacity="0" />
         </linearGradient>
 
-        {/* 丝滑棚拍镜面高光 */}
-        <linearGradient id={gGloss} x1="82" y1="34" x2="32" y2="92" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.88" />
-          <stop offset="48%" stopColor="#FFFFFF" stopOpacity="0.62" />
+        {/* 修长木质果蒂 */}
+        <linearGradient id={gStem} x1="92" y1="8" x2="85" y2="24" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#5C3E1E" />
+          <stop offset="52%" stopColor="#7C5C2E" />
+          <stop offset="100%" stopColor="#94B530" />
+        </linearGradient>
+
+        {/* 丝滑柔光棱脊高光 */}
+        <linearGradient id={gGloss} x1="84" y1="32" x2="26" y2="92" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.86" />
+          <stop offset="48%" stopColor="#FFFFFF" stopOpacity="0.56" />
           <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
         </linearGradient>
 
-        <filter id={fSoft} x="-15%" y="-15%" width="130%" height="130%">
-          <feGaussianBlur stdDeviation="1.35" />
+        <filter id={fBlur} x="-15%" y="-15%" width="130%" height="130%">
+          <feGaussianBlur stdDeviation="1.4" />
         </filter>
       </defs>
 
-      {/* 1. 无缝生长的果蒂 */}
-      <path
-        d="M 80.8 25.4 C 82.8 18.8, 85.4 13.4, 88.4 10.6 C 90.4 8.8, 94.8 10.4, 94.2 13.8 C 93.2 18.6, 90.8 23.2, 88.2 27.2 C 86.2 28.4, 82.2 27.6, 80.8 25.4 Z"
-        fill={`url(#${gStem})`}
-      />
-      {/* 果蒂斜切面高光盖 */}
+      {/* 1. 修长自然果蒂 */}
+      <path d={stemPath} fill={`url(#${gStem})`} />
       <ellipse
-        cx="91.2"
-        cy="11.8"
-        rx="3.3"
-        ry="1.7"
-        transform="rotate(22 91.2 11.8)"
-        fill="#4A3219"
+        cx="91.5"
+        cy="9.4"
+        rx="2.2"
+        ry="1.15"
+        transform="rotate(24 91.5 9.4)"
+        fill="#3E2812"
       />
 
-      {/* 2. 香蕉主体外轮廓（底层饱和金黄） */}
+      {/* 2. 主体丰润金黄底座 */}
       <path d={bodyPath} fill={`url(#${gMain})`} />
 
-      {/* 3. 下侧背光棱面（塑造饱满圆润 3D 体积） */}
+      {/* 3. 下侧暖琥珀背光棱面 */}
       <path
-        d="M 88 26 C 103 44, 104 72, 86 92 C 68 111, 38 113, 15.5 96.5 C 39 105.5, 65 101, 80.5 83.5 C 94.5 67.5, 95.5 45, 86.8 28 Z"
+        d="M 91.5 23.5 C 96.5 32.5, 102.5 52, 95 72.5 C 87.2 93.8, 66.5 107.8, 41.2 106.8 C 28 106.2, 17 101, 11 94.2 C 33 102.4, 62.5 99.6, 80.2 83.2 C 94.4 70, 96.6 46.8, 90.2 25.5 Z"
         fill={`url(#${gShade})`}
       />
 
-      {/* 4. 上侧受光棱面（柔和奶油黄立体分面） */}
+      {/* 4. 上侧奶油亮金受光棱面 */}
       <path
-        d="M 81 24.5 C 79 31.5, 76 41, 69 52.5 C 58 70.5, 38 80.5, 16.4 87.8 C 14.5 88.5, 14 91.2, 15.8 92.6 C 41 88.8, 64 76.5, 76.5 57.5 C 83.2 47, 85.4 35.8, 84.8 26.2 C 83.8 24.4, 82 23.8, 81 24.5 Z"
+        d="M 83.2 26.2 C 80.5 43.2, 71.8 59.6, 57.6 70.6 C 43.8 81.2, 26.8 86.2, 12.4 88.8 C 10.6 89.2, 10.2 91.2, 11.4 92.4 C 31.5 90.8, 52.8 83.6, 68.4 70.2 C 82.4 58.2, 88.2 41.6, 88.2 24.4 C 86.8 21.8, 83.8 22.8, 83.2 26.2 Z"
         fill={`url(#${gTop})`}
       />
 
-      {/* 5. 果颈青绿自然衔接 */}
+      {/* 5. 果颈微青鲜活衔接 */}
       <path
-        d="M 81 24.5 C 80 28.5, 78.6 33.2, 76.2 38.4 C 80.8 39.2, 86.4 37.2, 89.6 33.6 C 89.2 30.6, 88.8 27.6, 88 26 C 86.2 23.8, 82.8 22.8, 81 24.5 Z"
-        fill={`url(#${gCollar})`}
+        d="M 83.2 26.2 C 82.4 30.2, 81.2 34.4, 79.4 38.4 C 83.8 39.2, 89 37.8, 92.6 34.4 C 92.4 30.4, 92 26.4, 91.5 23.5 C 89.6 21.2, 84.4 21.4, 83.2 26.2 Z"
+        fill={`url(#${gNeck})`}
       />
 
-      {/* 6. 柔和棚拍棱脊高光带 */}
+      {/* 6. 棚拍棱脊柔和主高光 */}
       <path
-        d="M 80.2 35.5 C 76.5 48.5, 67.5 64, 52.5 75.5 C 42.5 83.2, 31.8 87.4, 24 89.5"
+        d="M 84.8 34 C 80.6 50.5, 70.6 66.8, 54.4 78.6 C 42.4 87.2, 29.5 90.8, 20.5 91.8"
         stroke={`url(#${gGloss})`}
-        strokeWidth="4.6"
+        strokeWidth="4.2"
         strokeLinecap="round"
-        filter={`url(#${fSoft})`}
+        filter={`url(#${fBlur})`}
       />
 
-      {/* 7. 细锐二次高光点缀（苹果级玻璃/烤漆质感） */}
+      {/* 7. 细锐镜面反射高光 */}
       <path
-        d="M 76.8 43 C 71.5 54.5, 63 65.5, 51 74"
-        stroke="rgba(255, 255, 255, 0.72)"
-        strokeWidth="1.9"
+        d="M 80.2 44.5 C 74.6 57, 65.2 68.6, 52.4 77.2"
+        stroke="rgba(255, 255, 255, 0.74)"
+        strokeWidth="1.65"
         strokeLinecap="round"
       />
 
-      {/* 8. 底部自然收尖微棕花萼端 */}
+      {/* 8. 底部暖光环境反射弧 */}
       <path
-        d="M 16.2 88.2 C 12.6 89.6, 12.2 94.1, 15.5 96.5 C 17.6 98, 19.4 97.6, 19.6 95.8 C 19.7 93.4, 18.6 90.5, 17.6 88.6 C 17.2 88.1, 16.7 88, 16.2 88.2 Z"
-        fill="#5A3D20"
+        d="M 89.8 75.5 C 80.6 93.4, 60.5 103.8, 37.8 103.2"
+        stroke={`url(#${gBounce})`}
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        filter={`url(#${fBlur})`}
       />
 
-      {/* 9. 极细外轮廓白金微边，让香蕉在纯黄英雄卡上依然立体通透 */}
+      {/* 9. 精致小巧微棕果尾 */}
       <path
-        d={bodyPath}
-        stroke="rgba(255, 255, 255, 0.42)"
-        strokeWidth="1.1"
+        d="M 11.4 89.4 C 9.4 90.1, 9.2 92.6, 10.8 94.1 C 12 95.1, 13.4 94.8, 13.5 93.4 C 13.6 91.8, 12.8 90.2, 12.2 89.6 C 11.9 89.3, 11.6 89.3, 11.4 89.4 Z"
+        fill="#53371B"
       />
     </svg>
   );
 }
 
-/** 英雄卡雕塑大香蕉组合：带温润瓷白柔光托盘与悬浮投影，在黄色卡面上也立体出挑 */
+/** 英雄卡雕塑大香蕉组合：去掉生硬圆圈光球，改用极柔和漫射日光 + 悬浮柔影 */
 export function BigBananaHeroArt({ className }: { className?: string }) {
   return (
     <div className={cx('si-banana-hero-art', className)} aria-hidden="true">
       <div className="si-banana-glow" />
       <div className="si-banana-shadow" />
-      <BigBananaMark size={142} floating className="si-banana-hero-svg" />
+      <BigBananaMark size={156} floating className="si-banana-hero-svg" />
     </div>
   );
 }

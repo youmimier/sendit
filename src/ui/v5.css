@@ -14,28 +14,29 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 152px;
-  height: 152px;
+  width: 164px;
+  height: 164px;
   pointer-events: none;
 }
 .si-banana-glow {
   position: absolute;
-  inset: 8px;
-  border-radius: 999px;
-  background: radial-gradient(circle at 42% 38%, rgba(255, 255, 255, 0.82) 0%, rgba(255, 250, 214, 0.42) 48%, rgba(255, 224, 60, 0) 74%);
+  inset: -24px;
+  background: radial-gradient(circle at 52% 48%, rgba(255, 255, 255, 0.56) 0%, rgba(255, 250, 215, 0.20) 34%, rgba(255, 224, 60, 0) 64%);
 }
 .si-banana-shadow {
   position: absolute;
   bottom: 14px;
-  width: 84px;
-  height: 14px;
+  left: 50%;
+  transform: translateX(-46%);
+  width: 96px;
+  height: 16px;
   border-radius: 999px;
-  background: radial-gradient(ellipse, rgba(146, 86, 0, 0.28) 0%, rgba(146, 86, 0, 0) 72%);
+  background: radial-gradient(ellipse, rgba(138, 76, 0, 0.26) 0%, rgba(138, 76, 0, 0) 70%);
 }
 .si-banana-hero-svg {
   position: relative;
   z-index: 1;
-  filter: drop-shadow(0 12px 20px rgba(140, 82, 0, 0.24));
+  filter: drop-shadow(0 14px 24px rgba(136, 76, 0, 0.26));
 }
 
 /* ---- PageHeader（Apple Large Title 呼吸感） ---- */
