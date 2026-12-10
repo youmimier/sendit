@@ -1,28 +1,48 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
-import { currentYM, monthCn, splitYM, toDateStr, weekdayCn } from '@/lib/date';
+import { currentYM, splitYM, toDateStr, weekdayCn } from '@/lib/date';
 import { monthStats } from '@/lib/stats';
-import { describeBackupStatus, downloadBackup, readBackupMeta, shouldRemindBackup, writeBackupMeta } from '@/lib/backup';
-import Button from '@/ui/Button';
-import GradeBadge from '@/ui/GradeBadge';
-import ConfirmDialog from '@/ui/ConfirmDialog';
-import { useToast } from '@/ui/Toast';
+import {
+  describeBackupStatus,
+  downloadBackup,
+  readBackupMeta,
+  shouldRemindBackup,
+  writeBackupMeta,
+} from '@/lib/backup';
+import {
+  Button,
+  Card,
+  ConfirmDialog,
+  EmptyState,
+  PageHeader,
+  SectionHeader,
+  StatTile,
+  useToast,
+} from '@/ui';
 import BackupResultSheet from '@/pages/Settings/BackupResultSheet';
 import s from './Home.module.css';
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 
-/** 首页:一屏之内只看三件事 —— 开始攀岩、本月数字、最近一次。 */
+function greetingNow(): string {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 12) return '早安，去攀岩';
+  if (h >= 12 && h < 18) return '下午好，去攀岩';
+  return '晚上好，去攀岩';
+}
+
+/** V5 首页：一屏分明三件事 —— 今天、本月（唯一焦点卡）、上次。 */
 export default function HomePage() {
   const sessions = useStore((st) => st.sessions);
   const activeId = useStore((st) => st.activeSessionId);
   const startSession = useStore((st) => st.startSession);
   const loadDemo = useStore((st) => st.loadDemo);
+  const exportJSON = useStore((st) => st.exportJSON);
   const navigate = useNavigate();
   const toast = useToast();
+
   const [demoAsk, setDemoAsk] = useState(false);
-  const exportJSON = useStore((st) => st.exportJSON);
   const [backupMeta, setBackupMeta] = useState(() => readBackupMeta());
   const [exportResult, setExportResult] = useState<{ ok: boolean; json: string } | null>(null);
 
@@ -46,158 +66,188 @@ export default function HomePage() {
       setExportResult({ ok: false, json });
     }
   };
+
   const onSnooze = () => setBackupMeta(writeBackupMeta({ dismissedAt: Date.now() }));
 
   const onStart = () => {
-    startSession();
+    if (!active) startSession();
     navigate('/log');
   };
 
   const onDemoConfirm = () => {
     setDemoAsk(false);
     loadDemo();
-    toast('演示数据已载入 · 随便逛', { tone: 'orange' });
+    toast('演示数据已载入 · 随便逛', { tone: 'flash' });
   };
 
   const rate = stat.climbs > 0 ? pct(stat.sendRate) : '—';
-  const hardest = stat.hardestSend;
+  const hardestLabel = stat.hardestSend === null ? '—' : `V${stat.hardestSend}`;
+
+  const latestSends = latest ? latest.climbs.filter((c) => c.result !== 'project').length : 0;
+  const latestFlashes = latest ? latest.climbs.filter((c) => c.result === 'flash').length : 0;
 
   return (
     <div className={s.page}>
-      <header className={s.head}>
-        <div className={s.topbar}>
-          <span className={s.kicker}>SEND IT. · 岩记</span>
-          <Link to="/settings" className={s.gear} aria-label="设置">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" strokeWidth="2.2" />
-              <path
-                d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1M18.7 18.7l-2.1-2.1M7.4 7.4 5.3 5.3"
-                stroke="currentColor" strokeWidth="2.2" strokeLinecap="square"
-              />
-            </svg>
-          </Link>
-        </div>
-        <h1 className={s.brand}>
-          SEND IT<span className={s.brandDot}>.</span>
-        </h1>
-        <p className={s.journal}>CLIMBING JOURNAL</p>
-        <p className={s.tagline}>今天,去攀岩。</p>
-        <p className={s.taglineSub}>记录每一次尝试和突破。</p>
-      </header>
+      <PageHeader
+        kicker="SEND IT."
+        title={greetingNow()}
+        subtitle="记录每一次尝试和突破"
+      />
 
-      {/* ---------- 开始攀岩 ---------- */}
-      <section className={s.ctaBlock} aria-label="开始攀岩">
-        {active && (
-          <Link to="/log" className={s.activeRow}>
-            <span className={s.activeDot} aria-hidden="true" />
-            <span>进行中 · 已记 {active.climbs.length} 条</span>
-            <span className={s.activeGo} aria-hidden="true">继续 →</span>
-          </Link>
-        )}
+      {/* ---------- ① 今天 ---------- */}
+      <section className={s.block} aria-label="今天">
+        <SectionHeader
+          title="今天"
+          meta={active ? '进行中' : undefined}
+        />
         <Button
-          variant="neon"
+          variant="primary"
           size="lg"
           full
-          shadow="paper"
           onClick={onStart}
-          trailing={<span aria-hidden="true">↗</span>}
+          leading={active ? <span className={s.liveDot} aria-hidden="true" /> : undefined}
+          trailing={<span aria-hidden="true">{active ? '→' : '↗'}</span>}
         >
-          {active ? '继续攀岩' : '开始攀岩'}
+          {active ? `继续记录 · 已记 ${active.climbs.length} 条` : '开始攀岩'}
         </Button>
       </section>
 
-      {/* ---------- 本月战绩 ---------- */}
-      <section className={s.month} aria-labelledby="month-title">
-        <div className={s.secHead}>
-          <h2 id="month-title" className={s.secTitle}>本月战绩</h2>
-          <Link to={`/report/${ym}`} className={s.secLink}>
-            {monthLabel} · {monthCn(ym)} · 月报 →
-          </Link>
-        </div>
-
+      {/* ---------- ② 本月（唯一焦点卡） ---------- */}
+      <section className={s.block} aria-label="本月">
         {stat.climbs > 0 ? (
-          <>
-            <div className={s.nums}>
-              <div className={s.num}>
-                <span className={s.numVal}>{stat.sessions}</span>
-                <span className={s.numLabel}>攀岩次数</span>
-              </div>
-              <div className={s.num}>
-                <span className={`${s.numVal} ${s.numAccent}`}>{rate}</span>
-                <span className={s.numLabel}>完攀率</span>
-              </div>
-              <div className={s.num}>
-                <span className={s.gradeSlot}>
-                  {hardest === null ? <span className={s.dash}>—</span> : <GradeBadge grade={hardest} size="md" />}
-                </span>
-                <span className={s.numLabel}>最高完攀</span>
-              </div>
+          <Card variant="paper" pad="md">
+            <SectionHeader
+              title="本月"
+              meta={monthLabel}
+              onPaper
+              action={
+                <Link to={`/report/${ym}`} className={s.reportLink}>
+                  月报 →
+                </Link>
+              }
+            />
+            <div className={s.monthGrid}>
+              <StatTile
+                value={stat.sessions}
+                label="次数"
+                surface="plain"
+                onPaper
+                size="lg"
+              />
+              <StatTile
+                value={stat.sends}
+                label="完攀"
+                tone="flash"
+                surface="plain"
+                onPaper
+                size="lg"
+              />
+              <StatTile
+                value={hardestLabel}
+                label="最高难度"
+                surface="plain"
+                onPaper
+                size="lg"
+              />
             </div>
-            <p className={s.footNote}>
-              {stat.sends} 条完攀 · {stat.flashes} 次 FLASH · {stat.attempts} 次尝试
+            <p className={s.monthFoot}>
+              完攀率 {rate} · {stat.flashes} FLASH · {stat.attempts} 次尝试
             </p>
-          </>
+          </Card>
         ) : (
-          <div className={s.emptyMonth}>
-            <p className={s.emptyTitle}>{hasData ? '这个月还没开张' : '战绩本还是空的'}</p>
-            <p className={s.emptyText}>
-              {hasData ? '上一次的记录在下面,去爬一条新的。' : '先去爬一条线,数字会自己填上来。'}
-            </p>
-            {!hasData && (
-              <button type="button" className={s.textBtn} onClick={() => setDemoAsk(true)}>
-                先看看演示数据 →
-              </button>
-            )}
-          </div>
+          <>
+            <SectionHeader
+              title="本月"
+              meta={monthLabel}
+              action={
+                hasData ? (
+                  <Link to={`/report/${ym}`} className={s.darkLink}>
+                    月报 →
+                  </Link>
+                ) : undefined
+              }
+            />
+            <EmptyState
+              title={hasData ? '这个月还没开张' : '战绩本还是空的'}
+              description={
+                hasData
+                  ? '上次的记录在下面，今天去爬一条新的。'
+                  : '先去爬第一条线，本月数字会自己填上来。'
+              }
+              secondaryLabel={!hasData ? '先看看演示数据' : undefined}
+              onSecondary={!hasData ? () => setDemoAsk(true) : undefined}
+            />
+          </>
         )}
       </section>
 
-      {/* ---------- 备份提醒 ---------- */}
+      {/* ---------- 备份提醒（仅真实数据 ≥20 条且到期时显示） ---------- */}
       {remindBackup && (
-        <aside className={s.backup} aria-label="备份提醒">
-          <div className={s.backupText}>
-            <p className={s.backupLine}>{totalClimbs} 条线路只存在这台手机里</p>
-            <p className={s.backupStatus}>{describeBackupStatus(backupMeta, totalClimbs)}</p>
-            <button type="button" className={s.backupHelp} onClick={() => navigate('/settings#backup')}>
-              备份说明
-            </button>
-          </div>
-          <button type="button" className={s.backupBtn} onClick={onBackup}>备份</button>
-          <button type="button" className={s.backupLater} onClick={onSnooze}>稍后</button>
+        <aside aria-label="备份提醒">
+          <Card variant="raised" pad="md" className={s.backupCard}>
+            <div className={s.backupBody}>
+              <p className={s.backupTitle}>{totalClimbs} 条线路只存在这台手机里</p>
+              <p className={s.backupStatus}>{describeBackupStatus(backupMeta, totalClimbs)}</p>
+            </div>
+            <div className={s.backupActions}>
+              <Button variant="secondary" size="md" onClick={onBackup}>
+                立即备份
+              </Button>
+              <button type="button" className={s.textAction} onClick={onSnooze}>
+                稍后提醒
+              </button>
+              <button
+                type="button"
+                className={s.textAction}
+                onClick={() => navigate('/settings#backup')}
+              >
+                备份说明
+              </button>
+            </div>
+          </Card>
         </aside>
       )}
 
-      {/* ---------- 最近一次 ---------- */}
-      {latest && (
-        <section className={s.recent} aria-labelledby="recent-title">
-          <div className={s.secHead}>
-            <h2 id="recent-title" className={s.secTitle}>最近一次</h2>
-            <Link to="/history" className={s.secLink}>查看全部 →</Link>
-          </div>
-          <Link to={`/session/${latest.id}`} className={s.recentCard}>
-            <div className={s.recentMain}>
-              <span className={s.recentGym}>{latest.gym ?? '不知名岩馆'}</span>
-              <span className={s.recentMeta}>{latest.date} · {weekdayCn(latest.date)}</span>
-            </div>
-            <div className={s.recentStats}>
-              <span><b>{latest.climbs.length}</b> 条</span>
-              <span><b>{latest.climbs.filter((c) => c.result !== 'project').length}</b> 完攀</span>
-              <span><b>{latest.climbs.filter((c) => c.result === 'flash').length}</b> FLASH</span>
-              <span className={s.recentGo} aria-hidden="true">→</span>
-            </div>
-          </Link>
-        </section>
-      )}
-
-      <footer className={s.foot}>
-        <span className={s.footMono}>SEND IT. · 数据存在本机</span>
-        <Link to="/settings" className={s.footLink}>设置 →</Link>
-      </footer>
+      {/* ---------- ③ 上次（普通卡） ---------- */}
+      <section className={s.block} aria-label="上次">
+        <SectionHeader
+          title="上次"
+          action={
+            latest ? (
+              <Link to="/history" className={s.darkLink}>
+                全部 →
+              </Link>
+            ) : undefined
+          }
+        />
+        {latest ? (
+          <Card variant="raised" pad="none">
+            <Link to={`/session/${latest.id}`} className={s.recentLink}>
+              <div className={s.recentTop}>
+                <span className={s.recentDate}>
+                  {latest.date} · {weekdayCn(latest.date)}
+                </span>
+                <span className={s.recentChev} aria-hidden="true">›</span>
+              </div>
+              <p className={s.recentGym}>{latest.gym ?? '不知名岩馆'}</p>
+              <p className={s.recentMeta}>
+                <span>{latest.climbs.length} 条</span>
+                <span>{latestSends} 完攀</span>
+                {latestFlashes > 0 && <span className={s.recentFlash}>{latestFlashes} FLASH</span>}
+              </p>
+            </Link>
+          </Card>
+        ) : (
+          <Card variant="raised" pad="md">
+            <p className={s.recentEmpty}>还没有攀岩记录，记完第一场会出现在这里。</p>
+          </Card>
+        )}
+      </section>
 
       <ConfirmDialog
         open={demoAsk}
-        title="载入演示数据?"
-        message="会用一份 16 周的示例战绩替换掉当前记录。想留着的话,先去设置里导出。"
+        title="载入演示数据？"
+        message="会用一份 16 周的示例战绩替换掉当前记录。想留着的话，先去设置里导出。"
         confirmText="载入演示"
         onCancel={() => setDemoAsk(false)}
         onConfirm={onDemoConfirm}
