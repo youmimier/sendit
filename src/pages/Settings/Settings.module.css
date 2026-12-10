@@ -1,13 +1,10 @@
+/* V5 设置：数据 + 关于两块，无旧装饰，100% 语义 token。 */
 .page {
-  --ink-danger: #b3350a; /* 纸白上的警示深橙,比 --c-orange 更可读 */
-  padding-top: calc(var(--safe-t) + var(--sp-3));
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding: calc(var(--safe-t) + var(--sp-4)) var(--page-pad) var(--sp-6);
   overflow-x: clip;
-}
-
-/* ---------- 头部 ---------- */
-.header {
-  position: relative;
-  padding: 0 var(--page-pad) var(--sp-5);
 }
 
 .back {
@@ -15,155 +12,52 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-bottom: var(--sp-4);
-  border: 2px solid var(--c-mute-on-dark);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--c-paper);
-}
-.back:active { transform: translate(2px, 2px); background: var(--c-neon); color: var(--c-black); }
-
-.kicker {
-  display: block;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: var(--c-mute-on-dark);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
+  color: var(--text-1);
+  transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 
-.title {
-  margin: var(--sp-2) 0 0;
-  font-family: var(--f-display);
-  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
-  font-weight: 400;
-  font-size: var(--fs-page);
-  line-height: 0.9;
-  color: var(--c-paper);
+.back:active {
+  background: var(--surface-2);
+  transform: scale(0.95);
 }
 
-.stamp {
-  display: inline-block;
-  margin-top: var(--sp-4);
-  padding: 4px 10px 3px;
-  border: 2px solid var(--c-paper);
-  background: var(--c-orange);
-  color: var(--c-black);
-  font-family: var(--f-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  transform: rotate(-3deg);
-}
-
-.lead {
-  margin: var(--sp-4) 0 0;
-  max-width: 34ch;
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--c-paper);
-}
-
-/* ---------- 数据面板 ---------- */
-.panel {
-  position: relative;
-  background: var(--c-paper);
-  color: var(--c-black);
-  padding: var(--sp-3) var(--page-pad) var(--sp-5);
-}
-
-.panelHead {
+.section {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  padding-bottom: var(--sp-3);
-  border-bottom: 3px solid var(--c-black);
+  flex-direction: column;
 }
 
-.panelTitle {
-  margin: 0;
-  font-family: var(--f-cn-display);
-  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
-  font-weight: 400;
-  font-size: 30px;
-  line-height: 1;
-}
-
-.count {
-  font-family: var(--f-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--c-mute-on-light);
-}
-
-.rows { display: flex; flex-direction: column; }
-
-.row {
+.rows {
   display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  width: 100%;
-  min-height: 72px;
-  padding: var(--sp-3) 0;
-  border: none;
-  border-bottom: 2px dashed rgba(11, 11, 11, 0.28);
-  background: transparent;
-  color: var(--c-black);
-  text-align: left;
-  transition: transform 70ms linear, background-color 90ms linear;
+  flex-direction: column;
+  gap: var(--sp-2);
 }
-.row:last-of-type { border-bottom: none; }
-.row:active:not(:disabled) { transform: translateX(3px); }
-.row:disabled { opacity: 0.42; cursor: not-allowed; }
+
+.rowWrap :global(.si-row-sub) {
+  white-space: normal;
+}
 
 .rowIcon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  flex: none;
-  border: 3px solid var(--c-black);
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-sm);
-  color: var(--c-black);
-  box-shadow: 2px 2px 0 var(--c-black);
-}
-.icNeon { background: var(--c-graphite); color: var(--c-paper); }
-.icBlue { background: var(--c-graphite); color: var(--c-paper); }
-.icOrange { background: var(--c-graphite); color: var(--c-paper); }
-.icInk { background: var(--c-graphite); color: var(--c-orange); }
-
-.rowText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  background: var(--surface-2);
+  color: var(--text-1);
 }
 
-.rowTitle {
-  font-family: var(--f-cn-display);
-  font-size: 19px;
-  line-height: 1.1;
+.rowIconDanger {
+  color: var(--danger);
+  border-color: var(--danger);
 }
 
-.rowDesc {
-  font-family: var(--f-mono);
-  font-size: 10.5px;
-  line-height: 1.35;
-  letter-spacing: 0.02em;
-  color: var(--c-mute-on-light);
+.dangerRow :global(.si-row-title) {
+  color: var(--danger);
 }
-
-.chev {
-  margin-left: auto;
-  font-family: var(--f-display);
-  font-size: 20px;
-  color: var(--c-mute-on-light);
-}
-
-.dangerRow .rowTitle { color: var(--ink-danger); }
-.dangerRow .chev { color: var(--ink-danger); }
 
 .file {
   position: absolute;
@@ -173,140 +67,171 @@
   pointer-events: none;
 }
 
-/* ---------- 关于 ---------- */
-.about {
-  padding: var(--sp-5) var(--page-pad) 0;
+/* ---------- 备份说明 ---------- */
+.backupAnchor {
+  margin-top: var(--sp-3);
+  scroll-margin-top: var(--sp-4);
 }
 
-.aboutCard {
-  position: relative;
-  padding: var(--sp-4);
-  border: 3px solid var(--c-paper);
-  border-radius: var(--r-sm);
-  background: var(--c-ink);
-  color: var(--c-paper);
-  box-shadow: 4px 4px 0 var(--c-neon);
+.backupNote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
 }
 
-.aboutSticker { position: absolute; top: -14px; right: 14px; }
-
-.aboutTitle {
+.backupNoteTitle {
   margin: 0;
   font-family: var(--f-cn-display);
-  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
   font-weight: 400;
-  font-size: 34px;
-  line-height: 1;
+  font-size: 18px;
+  line-height: 1.2;
+  color: var(--text-1);
+}
+
+.backupNoteText {
+  margin: 0;
+  font-size: var(--fs-meta);
+  line-height: 1.6;
+  color: var(--text-1);
+}
+
+.backupNoteWarn {
+  margin: 0;
+  padding-left: var(--sp-2);
+  border-left: 3px solid var(--flash);
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--text-1);
+}
+
+.backupNoteMuted {
+  margin: 0;
+  font-size: var(--fs-meta);
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+/* ---------- 关于 ---------- */
+.aboutCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.aboutHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.aboutBrand {
+  font-family: var(--f-cn-display);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--text-1);
 }
 
 .aboutLine {
-  margin: 4px 0 0;
+  margin: 0;
   font-family: var(--f-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
-  color: var(--c-mute-on-dark);
+  font-size: var(--fs-meta);
+  color: var(--text-2);
 }
 
 .meta {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sp-3);
-  margin: var(--sp-4) 0 0;
-  padding-top: var(--sp-3);
-  border-top: 2px dashed rgba(242, 238, 227, 0.25);
-}
-.meta div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.meta dt {
-  font-family: var(--f-mono);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--c-mute-on-dark);
-}
-.meta dd {
   margin: 0;
-  font-family: var(--f-cn-display);
-  font-size: 17px;
-  color: var(--c-paper);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
 }
 
-.handNote {
-  margin: var(--sp-5) 0 0;
-  font-family: var(--f-cn-display);
-  font-size: 20px;
-  letter-spacing: 0.04em;
-  color: var(--c-neon);
-  transform: rotate(-2deg);
-  text-align: center;
+.meta dt {
+  font-family: var(--f-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.1em;
+  color: var(--text-2);
+}
+
+.meta dd {
+  margin: 2px 0 0;
+  font-family: var(--f-mono);
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  color: var(--text-1);
 }
 
 .aboutActions {
-  display: flex;
-  justify-content: center;
-  margin-top: var(--sp-4);
+  margin-top: var(--sp-3);
 }
 
-/* ---- 导入后的撤销条(仅内存,刷新即失效) ---- */
+/* ---------- 导入撤销条 ---------- */
 .undoBar {
   position: fixed;
   left: var(--page-pad);
   right: var(--page-pad);
-  bottom: calc(var(--nav-h) + var(--safe-b) + 12px);
-  z-index: 800;
+  bottom: calc(var(--nav-h) + var(--safe-b) + 14px);
+  z-index: 40;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  background: var(--c-neon);
-  color: var(--c-black);
-  border: 3px solid var(--c-black);
-  box-shadow: var(--shadow-hard-sm);
+  gap: var(--sp-3);
+  max-width: 488px;
+  margin: 0 auto;
+  padding: var(--sp-2) var(--sp-3);
+  border: 2px solid var(--line-ink);
+  border-radius: var(--r-card);
+  background: var(--surface-paper);
+  color: var(--text-on-paper-1);
+  box-shadow: var(--shadow-press);
 }
+
 .undoText {
   flex: 1;
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--fs-meta);
+  font-weight: 700;
   line-height: 1.4;
 }
+
 .undoBtn {
   flex: none;
+  min-width: 44px;
   min-height: 44px;
-  padding: 0 14px;
-  border: 2px solid var(--c-black);
-  background: var(--c-black);
-  color: var(--c-paper);
-  font-family: var(--f-cn-display);
-  font-size: 15px;
+  padding: 0 var(--sp-3);
+  border: 2px solid var(--line-ink);
+  border-radius: var(--r-sm);
+  background: var(--surface-0);
+  color: var(--text-1);
+  font-family: var(--f-body);
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  transition: transform var(--dur-fast) var(--ease);
 }
+
 .undoBtn:active {
   transform: translate(2px, 2px);
 }
 
-/* ---- 备份说明(常驻,首页「备份说明」跳这里) ---- */
-.backupNote {
-  margin-top: var(--sp-4);
-  padding: var(--sp-4);
-  background: var(--c-paper);
-  color: var(--c-black);
-  border: 3px solid var(--c-black);
-  box-shadow: var(--shadow-hard-sm);
+/* ---------- 导入确认弹窗里的差异清单 ---------- */
+.importDiff {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  scroll-margin-top: var(--sp-4);
+  gap: 6px;
 }
-.backupNoteTitle { margin: 0; font-family: var(--f-cn-display); font-size: 22px; line-height: 1.15; }
-.backupNoteText { margin: 0; font-size: 13px; line-height: 1.6; }
-.backupNoteWarn { margin: 0; font-size: 13px; line-height: 1.6; font-weight: 700; }
 
-/* ---- 导入确认弹窗里的差异清单:一行一句,换线清空那句带橙色标记 ---- */
-.importDiff { display: flex; flex-direction: column; gap: 6px; }
-.importLine { margin: 0; font-size: 14px; line-height: 1.5; }
+.importLine {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .importDanger {
   margin: 0;
-  padding-left: 8px;
-  border-left: 4px solid var(--c-orange);
+  padding-left: var(--sp-2);
+  border-left: 3px solid var(--flash-on-paper);
   font-size: 14px;
   line-height: 1.5;
   font-weight: 700;

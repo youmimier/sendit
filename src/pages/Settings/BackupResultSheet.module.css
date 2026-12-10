@@ -1,20 +1,76 @@
-.body { display: flex; flex-direction: column; gap: 12px; }
-.where {
-  padding: 12px;
-  border: 3px solid var(--c-black);
-  background: var(--c-paper);
-  box-shadow: var(--shadow-hard-sm);
+/* V5 BackupResultSheet（surface="dark"），100% 语义 token。 */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
 }
-.whereTitle { margin: 0 0 6px; font-family: var(--f-cn-display); font-size: 17px; line-height: 1.25; }
-.steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.5; }
-.truth { margin: 0; font-size: 13px; line-height: 1.55; font-weight: 700; }
-.note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--c-mute-on-light); }
+
+.where {
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface-1);
+}
+
+.whereTitle {
+  margin: 0 0 var(--sp-2);
+  font-family: var(--f-cn-display);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.25;
+  color: var(--text-1);
+}
+
+.steps {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-1);
+}
+
+.truth {
+  margin: 0;
+  padding-left: var(--sp-2);
+  border-left: 3px solid var(--flash);
+  font-size: 13px;
+  line-height: 1.55;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
 .fail {
   margin: 0;
-  padding: 10px 12px;
-  border: 2px dashed var(--c-orange);
+  padding: var(--sp-3);
+  border: 1px solid var(--danger);
+  border-radius: var(--r-card);
+  background: var(--surface-1);
   font-size: 13px;
   line-height: 1.5;
+  color: var(--text-1);
 }
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
-.copiedNote { margin: 0; font-family: var(--f-mono); font-size: 11px; line-height: 1.5; color: var(--c-mute-on-light); }
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+  width: 100%;
+}
+
+.copiedNote {
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  color: var(--send);
+}
