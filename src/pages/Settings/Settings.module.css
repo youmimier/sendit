@@ -236,3 +236,36 @@
   line-height: 1.5;
   font-weight: 700;
 }
+
+.modeSwitch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-1);
+}
+
+.modeBtn {
+  min-height: 44px;
+  padding: 0 var(--sp-2);
+  border: 2px solid var(--line-ink);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-on-paper-1);
+  font-family: var(--f-body);
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.modeBtn[aria-pressed='true'] {
+  background: var(--surface-0);
+  color: var(--text-1);
+}
+
+.importHint {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-meta);
+  line-height: 1.45;
+  color: var(--text-on-paper-2);
+}

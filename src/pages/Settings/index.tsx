@@ -13,6 +13,7 @@ import {
   readBackupMeta,
   takeImportSnapshot,
   type BackupMeta,
+  type ImportMode,
   type ImportSnapshot,
   type ImportSummary,
 } from '@/lib/backup';
@@ -30,7 +31,7 @@ import s from './Settings.module.css';
 
 const VERSION = '0.1.0';
 
-type ConfirmKind = 'demo' | 'clear' | 'import' | null;
+type ConfirmKind = 'demo' | 'clear' | 'import' | 'import-replace-confirm' | null;
 
 const ICONS = {
   back: (
@@ -60,7 +61,21 @@ const ICONS = {
   ),
 };
 
-/** V5 设置：去掉旧装饰，只留清晰的「数据」与「关于」两块。 */
+function formatImportResult(sum: ImportSummary | undefined, mode: ImportMode): string {
+  if (!sum) return mode === 'merge' ? '数据已合并导入' : '数据已覆盖导入';
+  const parts = [
+    mode === 'merge'
+      ? `已合并 ${sum.backupSessions} 次攀岩、${sum.backupClimbs} 条线路`
+      : `已覆盖导入 ${sum.backupSessions} 次攀岩、${sum.backupClimbs} 条线路`,
+  ];
+  if (sum.droppedSessions > 0) parts.push(`丢弃 ${sum.droppedSessions} 次旧记录`);
+  if (sum.droppedRouteSets > 0) parts.push(`清空 ${sum.droppedRouteSets} 个换线`);
+  if (sum.droppedVideos > 0) parts.push(`丢弃 ${sum.droppedVideos} 条视频元数据`);
+  if (sum.backupVideosIgnored > 0) parts.push(`备份中 ${sum.backupVideosIgnored} 条视频未随文件恢复`);
+  return parts.join(' · ');
+}
+
+/** V5 设置：去掉旧装饰，只留清晰的「数据」与「关于」两块；支持 V5.1 默认合并导入与显式覆盖导入。 */
 export default function SettingsPage() {
   const sessions = useStore((st) => st.sessions);
   const exportJSON = useStore((st) => st.exportJSON);
@@ -75,7 +90,11 @@ export default function SettingsPage() {
 
   const [confirm, setConfirm] = useState<ConfirmKind>(null);
   const [backupMeta, setBackupMeta] = useState<BackupMeta>(() => readBackupMeta());
-  const [pendingImport, setPendingImport] = useState<{ json: string; summary: ImportSummary } | null>(null);
+  const [pendingImport, setPendingImport] = useState<{
+    json: string;
+    mode: ImportMode;
+    summary: ImportSummary;
+  } | null>(null);
   const [undo, setUndo] = useState<{ snapshot: ImportSnapshot; left: number; message: string } | null>(null);
   const [exportResult, setExportResult] = useState<{ ok: boolean; json: string } | null>(null);
 
@@ -108,15 +127,23 @@ export default function SettingsPage() {
     }
   };
 
-  const runImport = (json: string) => {
+  const runImport = (json: string, mode: ImportMode) => {
     const snapshot = takeImportSnapshot(useStore.getState());
-    const res = importJSON(json);
+    if (hasData) {
+      try {
+        const meta = downloadBackup(
+          exportJSON(),
+          `sendit-before-import-${toDateStr()}.json`,
+          counts.climbs,
+        );
+        setBackupMeta(meta);
+      } catch {
+        // 浏览器阻止自动下载时仍保留内存撤销快照，不阻断本次导入
+      }
+    }
+    const res = importJSON(json, { mode });
     if (res.ok) {
-      const sum = res.summary;
-      const detail = sum
-        ? `已导入 ${sum.backupSessions} 次攀岩、${sum.backupClimbs} 条线路${sum.droppedSessions > 0 ? ` · 丢弃 ${sum.droppedSessions} 次旧记录` : ''}${sum.droppedRouteSets > 0 ? ` · 清空 ${sum.droppedRouteSets} 个换线` : ''}`
-        : '数据已导入';
-      setUndo({ snapshot, left: 10, message: detail });
+      setUndo({ snapshot, left: 10, message: formatImportResult(res.summary, mode) });
     } else {
       toast(res.error ?? '导入失败', { tone: 'danger', duration: 3600 });
     }
@@ -138,58 +165,135 @@ export default function SettingsPage() {
     return () => window.clearInterval(t);
   }, [undo !== null]);
 
-  const onFile = async (file: File | undefined) => {
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const state = useStore.getState();
-      const preview = previewImport(text, {
+  const buildPreview = (text: string, mode: ImportMode) => {
+    const state = useStore.getState();
+    return previewImport(
+      text,
+      {
         sessions: state.sessions,
         videos: state.videos,
         routeSets: state.routeSets,
         routes: state.routes,
-      });
+        tombstones: state.tombstones,
+      },
+      { mode },
+    );
+  };
+
+  const onFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const preview = buildPreview(text, 'merge');
       if (!preview.ok) {
         toast(preview.error, { tone: 'danger', duration: 4200 });
         return;
       }
-      if (hasData) {
-        setPendingImport({ json: text, summary: preview.summary });
+      if (hasData || preview.summary.droppedVideos > 0 || preview.summary.backupVideosIgnored > 0) {
+        setPendingImport({ json: text, mode: 'merge', summary: preview.summary });
         setConfirm('import');
       } else {
-        runImport(text);
+        runImport(text, 'merge');
       }
     } catch {
       toast('文件读不出来，换个文件试试', { tone: 'danger' });
     }
   };
 
+  const switchImportMode = (nextMode: ImportMode) => {
+    if (!pendingImport || pendingImport.mode === nextMode) return;
+    const preview = buildPreview(pendingImport.json, nextMode);
+    if (!preview.ok) {
+      toast(preview.error, { tone: 'danger', duration: 4200 });
+      return;
+    }
+    setPendingImport({ json: pendingImport.json, mode: nextMode, summary: preview.summary });
+  };
+
   const onConfirm = () => {
     const kind = confirm;
-    setConfirm(null);
     if (kind === 'demo') {
+      setConfirm(null);
       loadDemo();
       toast('演示数据已载入', { tone: 'flash' });
     } else if (kind === 'clear') {
+      setConfirm(null);
       clearAll();
       toast('已清空 · 重新开始', { tone: 'flash' });
     } else if (kind === 'import' && pendingImport) {
-      runImport(pendingImport.json);
+      if (pendingImport.mode === 'replace' && hasData) {
+        setConfirm('import-replace-confirm');
+      } else {
+        setConfirm(null);
+        runImport(pendingImport.json, pendingImport.mode);
+      }
+    } else if (kind === 'import-replace-confirm' && pendingImport) {
+      setConfirm(null);
+      runImport(pendingImport.json, 'replace');
+    } else {
+      setConfirm(null);
     }
   };
 
-  const importMessage =
-    pendingImport && hasImportDiff(pendingImport.summary) ? (
-      <div className={s.importDiff}>
-        {importDiffLines(pendingImport.summary).map((line) => (
+  const importMessage = pendingImport ? (
+    <div className={s.importDiff}>
+      {hasData && (
+        <div className={s.modeSwitch} role="group" aria-label="导入方式">
+          <button
+            type="button"
+            className={s.modeBtn}
+            aria-pressed={pendingImport.mode === 'merge'}
+            onClick={() => switchImportMode('merge')}
+          >
+            合并导入（默认）
+          </button>
+          <button
+            type="button"
+            className={s.modeBtn}
+            aria-pressed={pendingImport.mode === 'replace'}
+            onClick={() => switchImportMode('replace')}
+          >
+            覆盖导入
+          </button>
+        </div>
+      )}
+      {hasImportDiff(pendingImport.summary) ? (
+        importDiffLines(pendingImport.summary).map((line) => (
           <p key={line.text} className={line.danger ? s.importDanger : s.importLine}>
             {line.text}
           </p>
+        ))
+      ) : (
+        <p className={s.importLine}>备份内容与当前本机数据一致，确认后不会产生新变动。</p>
+      )}
+      {hasData && (
+        <p className={s.importHint}>导入前会自动导出一份当前数据作为回滚点。</p>
+      )}
+    </div>
+  ) : null;
+
+  const replaceConfirmMessage = pendingImport ? (
+    <div className={s.importDiff}>
+      <p className={s.importDanger}>
+        覆盖导入会清空本机不在备份里的记录，且需要手动从回滚备份恢复：
+      </p>
+      {importDiffLines(pendingImport.summary)
+        .filter((l) => l.danger)
+        .map((line) => (
+          <p key={line.text} className={s.importDanger}>
+            {line.text}
+          </p>
         ))}
-      </div>
-    ) : (
-      '这份文件里的记录会替换掉现在的战绩本。'
-    );
+      {pendingImport.summary.droppedSessions === 0 &&
+        pendingImport.summary.droppedRouteSets === 0 &&
+        pendingImport.summary.droppedVideos === 0 && (
+          <p className={s.importLine}>
+            将以备份中的 {pendingImport.summary.backupSessions} 次攀岩、{pendingImport.summary.backupClimbs} 条线路完全替换当前数据。
+          </p>
+        )}
+      <p className={s.importHint}>点击确认后会先自动导出一份当前数据，再执行覆盖。</p>
+    </div>
+  ) : null;
 
   const confirmCopy = {
     demo: {
@@ -205,9 +309,15 @@ export default function SettingsPage() {
       danger: true,
     },
     import: {
-      title: '导入会覆盖当前数据',
+      title: pendingImport?.mode === 'replace' ? '覆盖导入备份？' : '合并导入备份？',
       message: importMessage,
-      confirmText: '覆盖导入',
+      confirmText: pendingImport?.mode === 'replace' ? '下一步：确认覆盖' : '合并导入',
+      danger: pendingImport?.mode === 'replace',
+    },
+    'import-replace-confirm': {
+      title: '再次确认：覆盖导入？',
+      message: replaceConfirmMessage,
+      confirmText: '确认覆盖',
       danger: true,
     },
   } as const;
@@ -254,7 +364,7 @@ export default function SettingsPage() {
           <ListRow
             leading={<span className={s.rowIcon}>{ICONS.import}</span>}
             title="导入 JSON"
-            subtitle="从备份恢复 · 会覆盖当前数据 · 不含视频文件"
+            subtitle="默认合并保留本机独有记录 · 可切换覆盖 · 不含视频文件"
             onClick={() => fileRef.current?.click()}
             className={s.rowWrap}
           />
@@ -297,7 +407,7 @@ export default function SettingsPage() {
             </p>
             <p className={s.backupNoteWarn}>{dest.truth}</p>
             <p className={s.backupNoteMuted}>
-              建议每个月、或每新增 20 条线路导出一次。视频文件不在备份里。
+              建议每个月、或每新增 20 条线路导出一次。导入默认采用合并模式，旧备份不会误删本机新记录；视频文件不在备份里。
             </p>
           </Card>
         </div>
