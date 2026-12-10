@@ -107,7 +107,13 @@ export default function BottomNav() {
               key={item.to}
               to={item.to}
               end={item.end}
-              onClick={() => haptic('light')}
+              onClick={() => {
+                haptic('light');
+                // 原生 iOS 体验：再次点击当前所在主 Tab 时丝滑回到顶部
+                if (pathname === item.to && typeof window !== 'undefined' && window.scrollY > 12) {
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
               className={({ isActive }) => {
                 const on = isActive || (item.also?.some((p) => pathname.startsWith(p)) ?? false);
                 return cx(s.slot, on && s.on);

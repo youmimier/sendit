@@ -136,12 +136,14 @@ export const useStore = create<State>()(
       addClimb(sessionId, c) {
         const ts = now();
         const isSendResult = c.result === 'send' || c.result === 'flash';
+        const id = uid('c');
         const climb: Climb = {
           ...normalizeClimb(c),
-          id: uid('c'),
+          id,
           sessionId,
-          // 送掉项目线时自动取消标星，保留 projectKey 进入「送掉的线」
+          // 送掉项目线时自动取消标星，保留 projectKey 进入「送掉的线」；首次标星自动固化 projectKey
           starred: isSendResult && c.projectKey ? false : c.starred,
+          projectKey: c.projectKey ?? (c.starred ? id : undefined),
           createdAt: ts,
           updatedAt: ts,
         };
@@ -154,13 +156,13 @@ export const useStore = create<State>()(
           if (isSendResult && climb.projectKey) {
             const pKey = climb.projectKey;
             sessions = sessions.map((s) =>
-              s.climbs.some((x) => x.id !== climb.id && (x.projectKey === pKey || x.id === pKey) && x.starred)
+              s.climbs.some((x) => x.id !== climb.id && (x.projectKey === pKey || x.id === pKey) && (x.starred || !x.projectKey))
                 ? {
                     ...s,
                     updatedAt: ts,
                     climbs: s.climbs.map((x) =>
-                      x.id !== climb.id && (x.projectKey === pKey || x.id === pKey) && x.starred
-                        ? { ...x, starred: false, updatedAt: ts }
+                      x.id !== climb.id && (x.projectKey === pKey || x.id === pKey)
+                        ? { ...x, starred: false, projectKey: x.projectKey ?? pKey, updatedAt: ts }
                         : x,
                     ),
                   }
@@ -194,13 +196,13 @@ export const useStore = create<State>()(
           if (resolvedSent && resolvedKey) {
             const pKey = resolvedKey;
             sessions = sessions.map((s) =>
-              s.climbs.some((x) => x.id !== climbId && (x.projectKey === pKey || x.id === pKey) && x.starred)
+              s.climbs.some((x) => x.id !== climbId && (x.projectKey === pKey || x.id === pKey) && (x.starred || !x.projectKey))
                 ? {
                     ...s,
                     updatedAt: ts,
                     climbs: s.climbs.map((x) =>
-                      x.id !== climbId && (x.projectKey === pKey || x.id === pKey) && x.starred
-                        ? { ...x, starred: false, updatedAt: ts }
+                      x.id !== climbId && (x.projectKey === pKey || x.id === pKey)
+                        ? { ...x, starred: false, projectKey: x.projectKey ?? pKey, updatedAt: ts }
                         : x,
                     ),
                   }

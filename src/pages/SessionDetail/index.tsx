@@ -3,7 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom';
 import type { Climb, Session } from '@/types';
 import { useStore } from '@/store';
 import { formatDuration, weekdayCn } from '@/lib/date';
+import { findBananaStore } from '@/lib/bananaStores';
 import { gradeColor, gradeLabel } from '@/lib/grades';
+import { buildShareUrl } from '@/lib/shareLink';
 import { BabyBanana, ClimberBanana } from '@/ui/BananaMascots';
 import Button from '@/ui/Button';
 import Card from '@/ui/Card';
@@ -11,6 +13,7 @@ import ConfirmDialog from '@/ui/ConfirmDialog';
 import EmptyState from '@/ui/EmptyState';
 import SectionHeader from '@/ui/SectionHeader';
 import Sheet from '@/ui/Sheet';
+import { useToast } from '@/ui/Toast';
 import { haptic } from '@/ui/haptic';
 import {
   APPLE_SHEET_CLASS,
@@ -34,10 +37,12 @@ export default function SessionDetailPage() {
   useDemoPreview();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const toast = useToast();
 
   const session = useStore((st) => st.sessions.find((x) => x.id === id) ?? null);
   const videos = useStore((st) => st.videos);
   const updateClimb = useStore((st) => st.updateClimb);
+  const toggleClimbStar = useStore((st) => st.toggleClimbStar);
   const removeClimb = useStore((st) => st.removeClimb);
   const updateSession = useStore((st) => st.updateSession);
   const removeSession = useStore((st) => st.removeSession);
@@ -71,11 +76,34 @@ export default function SessionDetailPage() {
   }
 
   const stats = sessionStats(session);
+  const officialStore = findBananaStore(session.gym);
   const active = !session.endedAt;
   const duration = (session.endedAt ?? Date.now()) - session.startedAt;
   const dateParts = session.date.split('-');
   const monthDay = `${dateParts[1]}.${dateParts[2]}`;
   const sendRatePct = `${Math.round(stats.sendRate * 100)}%`;
+
+  const copyShareLink = async () => {
+    haptic('light');
+    const url = buildShareUrl(session);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      toast('只读战绩链接已复制，发给搭子打开即看', { tone: 'paper' });
+    } catch {
+      toast('复制受限，可点「分享海报」发给搭子', { tone: 'paper' });
+    }
+  };
 
   const openMeta = () => {
     haptic('light');
@@ -158,6 +186,13 @@ export default function SessionDetailPage() {
             </div>
             <div className={s.heroIdentity}>
               <h1 className={s.gym}>{session.gym || '未命名岩馆'}</h1>
+              {officialStore ? (
+                <p className={s.storeInfo}>
+                  {officialStore.cityName}官方馆
+                  {officialStore.area ? ` · ${officialStore.area}㎡` : ''}
+                  {officialStore.hours ? ` · ${officialStore.hours}` : ''}
+                </p>
+              ) : null}
               {session.note ? <p className={s.note}>{session.note}</p> : null}
             </div>
           </div>
@@ -240,6 +275,20 @@ export default function SessionDetailPage() {
         </Button>
       </div>
 
+      <button type="button" className={s.shareLinkBtn} onClick={copyShareLink}>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path
+            d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 1 0-7.07-7.07L11.4 4.5M14 11a5 5 0 0 0-7.07 0l-2.83 2.83a5 5 0 1 0 7.07 7.07l1.42-1.42"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span>复制只读战绩链接 · 发给搭子免登录打开</span>
+      </button>
+
       {/* 强化视频画廊区：独立立体白卡呈现本场视频与快捷录制 */}
       <div className={s.videoGallery}>
         <div className={s.videoGalleryBar}>
@@ -269,6 +318,10 @@ export default function SessionDetailPage() {
                 climb={c}
                 onOpen={setEditing}
                 onDelete={(cl) => removeClimb(session.id, cl.id)}
+                onToggleStar={(cl) => {
+                  const next = toggleClimbStar(session.id, cl.id);
+                  toast(next ? '已标星为「在磨」项目线' : '已取消项目线标星', { tone: 'paper' });
+                }}
                 videoCount={clips.length}
                 videoThumb={clips[0]?.thumbDataUrl}
                 onPlayVideo={clips.length > 0 ? () => setViewingVideoId(clips[0].id) : undefined}
