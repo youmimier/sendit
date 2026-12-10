@@ -4,7 +4,7 @@
   position: relative;
   display: flex;
   align-items: stretch;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
   padding-bottom: 12px;
   color: var(--text-1);
@@ -72,7 +72,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 13px 14px;
+  padding: 12px 12px;
   border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--surface-1);
@@ -86,13 +86,13 @@
 .cardMain {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
 }
 
 .dateCol {
-  flex: 0 0 50px;
-  height: 50px;
+  flex: 0 0 46px;
+  height: 48px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -160,9 +160,10 @@
 
 .meta {
   font-family: var(--f-body);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
   line-height: 1.35;
   color: var(--text-2);
   overflow: hidden;

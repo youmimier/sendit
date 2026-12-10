@@ -124,8 +124,8 @@
   position: relative;
   z-index: 3;
   display: flex;
-  gap: 6px;
-  padding: 2px 18px 8px;
+  gap: 4px;
+  padding: 2px 12px 8px;
 }
 
 .segBtn {

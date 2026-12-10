@@ -47,9 +47,9 @@ function SessionTicket({ session, clips, isLastInGroup }: SessionTicketProps) {
               {active ? <span className={s.live}>进行中</span> : null}
             </span>
             <span className={s.meta}>
-              {stats.climbs} 条 · {stats.sends} 完攀
+              {stats.climbs}条 · {stats.sends}完攀
               {stats.flashes > 0 ? ` · ${stats.flashes} FLASH` : ''}
-              {videoCount > 0 ? ` · ${videoCount} 视频` : ''}
+              {videoCount > 0 ? ` · ${videoCount}视频` : ''}
             </span>
             {session.note ? <span className={s.note}>{session.note}</span> : null}
           </span>
