@@ -1,12 +1,11 @@
-/* 底部录入面板 —— 固定在拇指区;内容控件全部来自 @/ui */
+/* V5 底部录入面板（专注模式紧凑三行：难度横滑 → 结果三选一 → 次数步进器 + 记上去 + 更多） */
 
 .panel {
-  background: var(--c-ink);
-  /* 深色面板上的岩点标题走深底次级文字档(见 features/log/ui.module.css .holdLabel) */
-  --hold-label: var(--c-mute-on-dark);
-  border-top: 2px solid var(--c-paper);
-  border-radius: var(--r-md) var(--r-md) 0 0;
-  padding: 8px 12px 12px;
+  background: var(--surface-1);
+  --hold-label: var(--text-2);
+  border-top: 1px solid var(--line-strong);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  padding: 8px 12px calc(10px + var(--safe-b));
   touch-action: manipulation;
 }
 
@@ -15,7 +14,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 2px 2px;
+  padding: 0 2px 4px;
   min-height: 16px;
 }
 .panelLabel {
@@ -23,77 +22,140 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: var(--c-neon);
+  color: var(--accent);
   text-transform: uppercase;
   flex: 0 0 auto;
 }
 .panelHint {
   font-family: var(--f-mono);
   font-size: var(--fs-label);
-  color: var(--c-grey);
+  color: var(--text-2);
   text-align: right;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.notice { color: var(--c-orange); }
+.notice { color: var(--flash); }
 
-.stepper { margin-top: 8px; }
+/* 第二行：结果三选一紧凑高度（仍 ≥56px 易点） */
+.resultRow {
+  margin-top: 4px;
+}
+.resultRow :global(.si-res-opt) {
+  min-height: 58px;
+  padding: 6px 4px;
+  border-width: 2px;
+  border-radius: var(--r-card);
+}
+.resultRow :global(.si-res-ico) {
+  height: 18px;
+}
+.resultRow :global(.si-res-cn) {
+  font-size: 16px;
+}
 
+/* 更多选项展开区 */
 .moreFields {
-  border-top: 2px dashed rgba(242, 238, 227, 0.22);
-  margin-top: 10px;
-  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+  padding-top: 8px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  animation: unfold 0.16s ease-out;
+  animation: unfold var(--dur-fast) var(--ease);
 }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .fieldLabel {
   font-family: var(--f-mono);
   font-size: var(--fs-label);
   letter-spacing: 0.06em;
-  color: var(--c-grey);
+  color: var(--text-2);
 }
 .input {
   height: 44px;
   width: 100%;
   padding: 0 10px;
   color-scheme: dark;
-  background: var(--c-black);
-  color: var(--c-paper);
-  border: 2px solid var(--c-paper);
-  border-radius: 4px;
+  background: var(--surface-sunken);
+  color: var(--text-1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
   font-family: var(--f-body);
-  font-size: 15px;
+  font-size: var(--fs-body);
 }
-.input::placeholder { color: var(--c-grey); }
-.input:focus { outline: 3px solid var(--c-neon); outline-offset: 1px; }
+.input::placeholder { color: var(--text-2); }
+.input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
 
+/* 第三行：紧凑次数步进器 + 记上去 + 更多 */
 .actionRow {
   display: flex;
   align-items: stretch;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
-.submitBtn { flex: 1 1 auto; min-width: 0; }
+
+.stepper {
+  flex: 0 0 auto;
+  gap: 0;
+}
+.stepper :global(.si-stp-row) {
+  grid-template-columns: 44px 36px 44px;
+  gap: 4px;
+}
+.stepper :global(.si-stp-btn) {
+  width: 44px;
+  height: 56px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  color: var(--text-1);
+  box-shadow: none;
+}
+.stepper :global(.si-stp-btn:active:not(:disabled)) {
+  transform: scale(0.95);
+  background: var(--surface-sunken);
+}
+.stepper :global(.si-stp-val) {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+.stepper :global(.si-stp-num) {
+  font-size: 26px;
+  line-height: 1;
+}
+.stepper :global(.si-stp-unit) {
+  font-size: 10px;
+  line-height: 1.1;
+  color: var(--text-2);
+  opacity: 1;
+}
+
+.submitBtn {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 12px;
+}
 
 .moreBtn {
-  width: 52px;
-  min-height: 60px;
+  width: 44px;
+  min-height: 56px;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  background: var(--c-ink);
-  color: var(--c-paper);
-  border: 2px solid var(--c-paper);
-  border-radius: var(--r-sm);
-  box-shadow: 3px 3px 0 var(--c-paper);
-  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+  background: var(--surface-2);
+  color: var(--text-1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-card);
+  transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
-.moreBtn:active { transform: translate(3px, 3px); box-shadow: none; }
-.moreBtnOn { background: var(--c-paper); color: var(--c-black); }
+.moreBtn:active { transform: scale(0.95); }
+.moreBtnOn {
+  background: var(--surface-paper);
+  color: var(--text-on-paper-1);
+  border-color: var(--surface-paper);
+}
 
 @keyframes unfold {
   from { opacity: 0; transform: translateY(-4px); }
@@ -102,28 +164,39 @@
 
 .routeBtn {
   min-height: 44px;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   padding: 0 10px;
-  background: var(--c-black);
-  color: var(--c-paper);
-  border: 2px dashed rgba(242, 238, 227, 0.5);
-  border-radius: 4px;
-  font-family: var(--f-body); font-size: 15px; text-align: left;
+  background: var(--surface-sunken);
+  color: var(--text-1);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-sm);
+  font-family: var(--f-body);
+  font-size: var(--fs-body);
+  text-align: left;
 }
 .routeBtnText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .routeClear {
-  flex: 0 0 auto; min-width: 44px; min-height: 44px; margin-right: -10px;
-  display: grid; place-items: center;
-  font-family: var(--f-display); font-size: 22px; color: var(--c-orange);
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  margin-right: -10px;
+  display: grid;
+  place-items: center;
+  font-family: var(--f-display);
+  font-size: 22px;
+  color: var(--danger);
 }
 
-/* 提交瞬间的一记反馈:按钮短促反色,不做 loading 遮挡,不拖慢连续记录 */
+/* 提交瞬间的一记反馈 */
 .submitPulse {
-  animation: submit-pulse 320ms ease-out both;
+  animation: submit-pulse 320ms var(--ease) both;
 }
 @keyframes submit-pulse {
   0% { transform: translate(0, 0); }
-  35% { transform: translate(2px, 2px); filter: brightness(1.15); }
+  35% { transform: translate(2px, 2px); filter: brightness(1.12); }
   100% { transform: translate(0, 0); }
 }
 @media (prefers-reduced-motion: reduce) {

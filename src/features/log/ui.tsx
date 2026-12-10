@@ -1,17 +1,14 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { ClimbResult, Grade, HoldColor } from '@/types';
 import { GRADES, gradeColor, gradeLabel, gradeTextColor, gradeTier } from '@/lib/grades';
 import Chip from '@/ui/Chip';
 import NumberStat from '@/ui/NumberStat';
-import Sticker from '@/ui/Sticker';
 import { cx } from '@/ui/cx';
 import type { StatTone } from '@/ui/NumberStat';
-import type { DraftResult } from './logic';
 import s from './ui.module.css';
 
-// W2 领域组件:组合 @/ui 原语,只保留记录流/历史特有的东西。
-// 通用原语(Sheet / Button / Chip / Stepper / SegmentedResult / GradeBadge / Sticker / Toast)一律用 @/ui。
+// V5-B 领域组件:组合 @/ui 原语,只保留记录流/历史特有的东西。
 
 export const p2 = (n: number) => String(n).padStart(2, '0');
 
@@ -20,27 +17,32 @@ export function formatClock(ts: number): string {
   return `${p2(d.getHours())}:${p2(d.getMinutes())}`;
 }
 
-export const HOLD_COLORS: { key: HoldColor; label: string; cls: string }[] = [
+export const HOLD_COLORS: { key: HoldColor; label: string; cls?: string; swatch?: string }[] = [
   { key: 'green', label: '绿', cls: s.holdGreen },
   { key: 'orange', label: '橙', cls: s.holdOrange },
   { key: 'blue', label: '蓝', cls: s.holdBlue },
   { key: 'black', label: '黑', cls: s.holdBlack },
   { key: 'white', label: '白', cls: s.holdWhite },
-  { key: 'pink', label: '粉', cls: s.holdPink },
-  { key: 'yellow', label: '黄', cls: s.holdYellow },
-  { key: 'purple', label: '紫', cls: s.holdPurple },
-  { key: 'red', label: '红', cls: s.holdRed },
+  { key: 'pink', label: '粉', swatch: '#ff7bd5' },
+  { key: 'yellow', label: '黄', swatch: '#ffd400' },
+  { key: 'purple', label: '紫', swatch: '#8b5cf6' },
+  { key: 'red', label: '红', swatch: '#e11d2e' },
 ];
 
 export function holdColorCls(c: HoldColor | undefined): string | undefined {
   return HOLD_COLORS.find((x) => x.key === c)?.cls;
 }
 
+export function holdColorStyle(c: HoldColor | undefined): CSSProperties | undefined {
+  const swatch = c ? HOLD_COLORS.find((x) => x.key === c)?.swatch : undefined;
+  return swatch ? { background: swatch } : undefined;
+}
+
 export function holdColorLabel(c: HoldColor | undefined): string | undefined {
   return HOLD_COLORS.find((x) => x.key === c)?.label;
 }
 
-/* ===== 图标(@/ui 暂无图标集,保留 W2 最小集) ===== */
+/* ===== 图标(@/ui 暂无图标集,保留最小集) ===== */
 
 type IconProps = { size?: number; className?: string };
 
@@ -48,7 +50,7 @@ const icon = (path: ReactNode) =>
   function Icon({ size = 20, className }: IconProps) {
     return (
       <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor"
-        strokeWidth={2.6} strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true" className={className}>
+        strokeWidth={2.4} strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true" className={className}>
         {path}
       </svg>
     );
@@ -70,7 +72,7 @@ export interface StatItem {
   accent?: StatTone;
 }
 
-/** 战绩格:官方 NumberStat 组成的等分格,带 W2 的分隔线外观。 */
+/** 战绩格:官方 NumberStat 组成的等分格（V5 普通卡样式） */
 export function StatGrid({ items, columns }: { items: StatItem[]; columns?: number }) {
   const cols = columns ?? Math.min(items.length, 4);
   return (
@@ -84,7 +86,7 @@ export function StatGrid({ items, columns }: { items: StatItem[]; columns?: numb
   );
 }
 
-/** 难度选择:官方 Chip,选中的用 gradeColor 上色(契约 §7)。 */
+/** 难度选择:官方 Chip(dark surface),选中的用 gradeColor 上色(契约 §7)。 */
 export function GradeChips({ value, onChange }: { value: Grade; onChange: (g: Grade) => void }) {
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -104,6 +106,7 @@ export function GradeChips({ value, onChange }: { value: Grade; onChange: (g: Gr
         return (
           <Chip
             key={g}
+            surface="dark"
             data-grade={g}
             aria-label={`难度 ${gradeLabel(g)}`}
             selected={selected}
@@ -120,28 +123,18 @@ export function GradeChips({ value, onChange }: { value: Grade; onChange: (g: Gr
   );
 }
 
-const STICKER_TONE: Record<ClimbResult, 'neon' | 'orange' | 'paper'> = {
-  send: 'neon',
-  flash: 'orange',
-  project: 'paper',
-};
-
-const STICKER_TEXT: Record<ClimbResult, string> = {
+const RESULT_TAG_TEXT: Record<ClimbResult, string> = {
   send: 'SEND',
   flash: 'FLASH',
   project: 'PROJECT',
 };
 
-/** 结果贴纸:官方 Sticker + 结果文案。 */
-export function ResultSticker({ result, size = 'sm' }: { result: ClimbResult; size?: 'sm' | 'md' }) {
+/** 结果标签（V5 日常页克制：扁平语义标签，不含倾斜贴纸，保留导出名兼容）。 */
+export function ResultSticker({ result }: { result: ClimbResult; size?: 'sm' | 'md' }) {
   return (
-    <Sticker
-      tone={STICKER_TONE[result]}
-      size={size}
-      rotate={result === 'flash' ? 4 : result === 'send' ? -4 : -2}
-    >
-      {STICKER_TEXT[result]}
-    </Sticker>
+    <span className={cx(s.resultTag, s[`result_${result}`])}>
+      {RESULT_TAG_TEXT[result]}
+    </span>
   );
 }
 
@@ -165,7 +158,7 @@ export function HoldColorPicker({
             className={cx(s.holdChip, value === c.key && s.holdChipOn)}
             onClick={() => onChange(value === c.key ? null : c.key)}
           >
-            <span className={cx(s.holdDot, c.cls)} />
+            <span className={cx(s.holdDot, c.cls)} style={holdColorStyle(c.key)} />
           </button>
         ))}
       </div>
@@ -174,8 +167,7 @@ export function HoldColorPicker({
 }
 
 /**
- * 撤销条:@/ui/Toast 只有消息、没有行动按钮,所以撤销保留 W2 组合。
- * 视觉对齐官方 Toast(纸白 + 黑边 + 硬阴影),并在交接里提出给 Toast 加 action。
+ * 撤销条:浮在录入面板上方；徽章解锁层打开时改用 top,避免盖住徽章内容（R3-D 安全网）。
  */
 export function UndoToast({
   message,
@@ -190,16 +182,12 @@ export function UndoToast({
   message: string;
   actionLabel?: string;
   onAction: () => void;
-  /** 默认贴在底部;徽章解锁层打开时改用 top,避免盖住徽章内容 */
   bottom?: string;
   top?: string;
   extra?: string;
-  /** 次级动作(比如「+ 拍下」),排在撤销左边 */
   secondaryLabel?: string;
   onSecondary?: () => void;
 }) {
-  // portal 到 body:AppShell 的 <main> 是 z-index:1 的堆叠上下文,
-  // 留在页面里再怎么调 z-index 也压不过 body 级的徽章解锁层(960)。
   const node = (
     <div className={s.toast} style={top ? { top } : { bottom }} role="status">
       <span className={s.toastText}>

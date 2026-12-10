@@ -14,7 +14,7 @@
   font-family: var(--f-mono);
   font-size: 10px;
   letter-spacing: 0.08em;
-  color: var(--c-mute-on-dark);
+  color: var(--text-2);
   text-align: center;
 }
 
@@ -46,21 +46,21 @@
 
 .live {
   cursor: pointer;
-  transition: transform 90ms ease;
+  transition: transform var(--dur-fast) var(--ease);
 }
 
 .live:active {
-  transform: translate(1px, 2px) scale(0.97);
+  transform: scale(0.95);
 }
 
 .live:focus-visible {
-  outline: 2px solid var(--c-neon);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
 /* 今天:一圈虚线,不抢岩点的风头 */
 .today {
-  border-color: var(--c-neon);
+  border-color: var(--accent);
   border-style: dashed;
 }
 
@@ -68,21 +68,16 @@
   position: relative;
   z-index: 3;
   font-family: var(--f-mono);
-  font-size: 12px;
+  font-size: var(--fs-meta);
   line-height: 1;
   font-weight: 700;
-  color: var(--c-mute-on-dark);
+  color: var(--text-2);
 }
 
 .cell.live .num {
-  color: var(--c-black);
+  color: var(--text-on-paper-1);
 }
 
-/*
- * 未来:用一圈点线表示,不把字调淡。
- * 之前这里叠了 opacity: .5,字被压到 1.83:1,15–31 号基本读不出来。
- * 现在三种状态靠"线型"区分:没框=已过、荧光虚线=今天、灰点线=未来。
- */
 .future::after {
   content: '';
   position: absolute;
@@ -91,7 +86,7 @@
   bottom: 5px;
   height: 2px;
   border-radius: 1px;
-  background: var(--c-mute-on-dark);
+  background: var(--text-2);
   opacity: 0.6;
   pointer-events: none;
 }
@@ -101,8 +96,8 @@
   position: absolute;
   inset: 3px;
   z-index: 0;
-  border-radius: 4px;
-  background: var(--c-paper);
+  border-radius: 6px;
+  background: var(--surface-paper);
 }
 
 .hold {
@@ -112,7 +107,6 @@
   margin: auto;
 }
 
-/* 拆线:岩点右上角打叉。不打横杠划掉整格 —— 那会把日期数字盖没 */
 .x {
   position: absolute;
   z-index: 4;
@@ -130,12 +124,11 @@
   min-width: 13px;
   padding: 0 3px;
   border-radius: 3px;
-  background: var(--c-black);
-  color: var(--c-neon);
+  background: var(--surface-0);
+  color: var(--accent);
   font-family: var(--f-mono);
   font-size: 9px;
   line-height: 13px;
   text-align: center;
 }
-/* 条数由 attr() 画出来,不进 DOM 文字(见 MonthGrid.tsx 的注释) */
 .count::after { content: attr(data-count); }

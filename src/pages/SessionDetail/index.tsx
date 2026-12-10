@@ -6,7 +6,9 @@ import { formatDuration, toYM, weekdayCn } from '@/lib/date';
 import { gradeColor, gradeTier } from '@/lib/grades';
 import Button from '@/ui/Button';
 import ConfirmDialog from '@/ui/ConfirmDialog';
+import EmptyState from '@/ui/EmptyState';
 import GradeBadge from '@/ui/GradeBadge';
+import SectionHeader from '@/ui/SectionHeader';
 import Sheet from '@/ui/Sheet';
 import {
   ArrowLeftIcon,
@@ -46,11 +48,12 @@ export default function SessionDetailPage() {
   if (!session) {
     return (
       <div className={s.notFound}>
-        <h1 className={s.nfTitle}>没有这次攀岩</h1>
-        <p className={s.nfSub}>记录可能被删了,或者链接不对。</p>
-        <Button variant="neon" size="lg" shadow="blue" onClick={() => navigate('/history')}>
-          回历史看看
-        </Button>
+        <EmptyState
+          title="没有这次攀岩"
+          description="记录可能被删了，或者链接不对。"
+          actionLabel="回历史看看"
+          onAction={() => navigate('/history')}
+        />
       </div>
     );
   }
@@ -154,9 +157,8 @@ export default function SessionDetailPage() {
 
       <div className={s.actions}>
         <Button
-          variant="neon"
+          variant="primary"
           size="lg"
-          shadow="orange"
           className={s.actionBtn}
           trailing={<span aria-hidden="true">→</span>}
           onClick={() => navigate(active ? '/log' : `/log?session=${session.id}`)}
@@ -164,9 +166,8 @@ export default function SessionDetailPage() {
           {active ? '继续记录' : '补录线路'}
         </Button>
         <Button
-          variant="black"
+          variant="secondary"
           size="lg"
-          shadow="paper"
           className={s.actionBtn}
           leading={<ShareIcon size={18} />}
           onClick={() => navigate(`/report/${toYM(session.date)}`)}
@@ -175,16 +176,13 @@ export default function SessionDetailPage() {
         </Button>
       </div>
 
-      <div className={s.listHead}>
-        <h2 className={s.listTitle}>线路</h2>
-        <span className={s.listHint}>点开编辑</span>
-      </div>
+      <SectionHeader title="线路" meta="点开编辑" className={s.listHead} />
 
       {session.climbs.length === 0 ? (
-        <div className={s.emptyList}>
-          <p className={s.emptyTitle}>这次还没记线路。</p>
-          <p className={s.emptySub}>{active ? '回到记录页,三步记一条。' : '用上面的「补录线路」补上。'}</p>
-        </div>
+        <EmptyState
+          title="这次还没记线路"
+          description={active ? '点上面「继续记录」，三步记一条。' : '点上面「补录线路」把线补上。'}
+        />
       ) : (
         <div className={s.list}>
           {session.climbs.map((c) => {
@@ -228,11 +226,12 @@ export default function SessionDetailPage() {
 
       <Sheet
         open={metaOpen}
+        surface="dark"
         title="编辑这次攀岩"
         subtitle="日期、岩馆、备注"
         onClose={() => setMetaOpen(false)}
         footer={
-          <Button variant="neon" full onClick={saveMeta}>
+          <Button variant="primary" full onClick={saveMeta}>
             保存
           </Button>
         }

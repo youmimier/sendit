@@ -1,11 +1,11 @@
-/* 线路行 + 左滑删除 */
+/* V5 线路行 + 左滑删除（普通卡 surface-1，纯语义 token） */
 
 .wrap {
   position: relative;
   overflow: hidden;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-card);
   margin-bottom: 8px;
-  background: var(--c-orange);
+  background: var(--danger);
 }
 .deleteBtn {
   position: absolute;
@@ -15,15 +15,16 @@
   width: 88px;
   display: grid;
   place-items: center;
-  background: var(--c-orange);
-  color: var(--c-black);
-  border: 3px solid var(--c-black);
-  border-radius: var(--r-sm);
-  font-family: var(--f-cn-display);
-  font-size: 18px;
-  letter-spacing: 0.08em;
+  background: var(--danger);
+  color: var(--on-danger);
+  border: 0;
+  border-radius: var(--r-card);
+  font-family: var(--f-body);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.04em;
 }
-.deleteBtn:active { transform: translate(1px, 1px); }
+.deleteBtn:active { opacity: 0.85; }
 
 .row {
   position: relative;
@@ -32,24 +33,24 @@
   gap: 10px;
   width: 100%;
   min-height: 64px;
-  padding: 8px 10px;
-  background: var(--c-ink);
-  border: 3px solid var(--c-paper);
-  border-radius: var(--r-sm);
+  padding: 10px 12px 10px 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
   text-align: left;
   touch-action: pan-y;
-  transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.1s ease;
+  transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
 }
-.row:active { box-shadow: inset 0 0 0 2px rgba(198, 255, 0, 0.35); }
+.row:active { background: var(--surface-2); }
 .dragging { transition: none; }
-.swiped { border-color: var(--c-orange); }
+.swiped { border-color: var(--danger); }
 
-.row_flash { box-shadow: inset 6px 0 0 var(--c-orange); }
-.row_send { box-shadow: inset 6px 0 0 var(--c-neon); }
-.row_project { border-style: dashed; box-shadow: inset 6px 0 0 var(--c-grey); }
+.row_flash { box-shadow: inset 4px 0 0 var(--flash); }
+.row_send { box-shadow: inset 4px 0 0 var(--send); }
+.row_project { border-style: dashed; border-color: var(--line-strong); box-shadow: inset 4px 0 0 var(--project); }
 
 .info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .line1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -59,7 +60,7 @@
   gap: 6px;
   min-width: 0;
   font-size: 13px;
-  color: var(--c-paper);
+  color: var(--text-1);
 }
 .name {
   font-weight: 700;
@@ -69,40 +70,40 @@
   max-width: 45%;
   flex: 0 0 auto;
 }
-.sub { font-family: var(--f-mono); font-size: 11px; color: var(--c-grey); flex: 0 0 auto; }
+.sub { font-family: var(--f-mono); font-size: var(--fs-label); color: var(--text-2); flex: 0 0 auto; }
 .note {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--c-grey);
-  font-size: 12px;
+  color: var(--text-2);
+  font-size: var(--fs-meta);
   min-width: 0;
 }
 .attempts {
   font-family: var(--f-mono);
-  font-size: 12px;
+  font-size: var(--fs-meta);
   font-weight: 700;
-  color: var(--c-neon);
+  color: var(--text-1);
   flex: 0 0 auto;
 }
 .holdDot {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  border: 2px solid var(--c-paper);
+  border: 1px solid var(--line-strong);
   flex: 0 0 auto;
 }
 .time {
   margin-left: auto;
   font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--c-grey);
+  font-size: var(--fs-label);
+  color: var(--text-2);
   flex: 0 0 auto;
 }
-.chevron { color: var(--c-grey); flex: 0 0 auto; }
+.chevron { color: var(--text-2); flex: 0 0 auto; }
 
 /* 视频缩略图入口:行的兄弟节点,44px 命中 */
-.hasVideo { padding-right: 56px; }
+.hasVideo { padding-right: 58px; }
 
 .videoBtn {
   position: absolute;
@@ -113,10 +114,10 @@
   height: 44px;
   padding: 0;
   overflow: hidden;
-  border: 2px solid var(--c-paper);
-  border-radius: 4px;
-  background: var(--c-black);
-  transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-0);
+  transition: transform var(--dur-fast) var(--ease);
 }
 
 .videoBtn:active { opacity: 0.8; }
@@ -133,8 +134,9 @@
   place-items: center;
   width: 100%;
   height: 100%;
-  color: var(--c-paper);
+  color: var(--text-1);
   font-family: var(--f-cn-display);
+  font-weight: 400;
   font-size: 14px;
 }
 
@@ -144,8 +146,8 @@
   bottom: 0;
   min-width: 16px;
   padding: 0 3px;
-  background: var(--c-orange);
-  color: var(--c-black);
+  background: var(--flash);
+  color: var(--on-danger);
   font-family: var(--f-mono);
   font-style: normal;
   font-size: 9px;

@@ -25,7 +25,7 @@ export type {
   RouteProgress, RouteSetCheck, SetProgress, WallBatch, WallGroup,
 } from './logic';
 
-export { HOLD_COLORS, holdColorClass, holdColorLabel } from './colors';
+export { HOLD_COLORS, holdColorClass, holdColorLabel, holdColorStyle } from './colors';
 
 export { errorCount, issueWhere, leftoverText, parseRouteText } from './parse';
 export type { IssueKind, ParseIssue, ParseOptions, ParseResult, ParsedRoute } from './parse';
