@@ -1,10 +1,39 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { totals } from '@/lib/stats';
 import { computeBananaRank, type BananaMascotKind } from '@/lib/bananaRank';
 import { groupGymNames, normalizeGymName } from '@/lib/gym';
+import { findGymInDirectory } from '@/lib/gymDirectory';
 import { weekdayCn } from '@/lib/date';
+import { buildShareUrl, type SharedSession } from '@/lib/shareLink';
+import {
+  DEMO_BUDDIES_RANK,
+  DEMO_FEED,
+  DEMO_MEETUPS,
+  QUICK_CHEERS,
+  buildCatchUpHint,
+  buildMeetupInviteText,
+  buildSessionShareText,
+  formatRelativeTime,
+  isBeginnerMeetup,
+  loadCommunityState,
+  matchesGymSet,
+  saveCommunityState,
+  sortLeaderboard,
+  summarizeSharedSession,
+  type CommunityComment,
+  type CommunityPersistedState,
+  type CommunityTab,
+  type FeedFilter,
+  type FeedPost,
+  type MeetupFilter,
+  type MeetupItem,
+  type RankEntry,
+  type RankMetric,
+  type UserFeedPost,
+  type UserMeetup,
+} from '@/lib/community';
 import type { Grade, Session } from '@/types';
 import {
   BabyBanana,
@@ -16,210 +45,14 @@ import {
   haptic,
   useToast,
 } from '@/ui';
+import {
+  CreateMeetupSheet,
+  ImportBuddySheet,
+  PublishPostSheet,
+} from './CommunitySheets';
 import s from './Community.module.css';
 
-type CommunityTab = 'feed' | 'rank' | 'meetup';
-
-interface FeedPost {
-  id: string;
-  author: string;
-  isMe?: boolean;
-  mascot: BananaMascotKind;
-  rankTitle: string;
-  gym: string;
-  timeLabel: string;
-  bestGrade: Grade | null;
-  sends: number;
-  flashes: number;
-  caption: string;
-  tags: string[];
-  videoPreview?: {
-    title: string;
-    duration: string;
-    tint: 'banana' | 'coral' | 'sky';
-    thumbDataUrl?: string;
-  };
-  baseLikes: number;
-}
-
-interface RankEntry {
-  id: string;
-  name: string;
-  isMe?: boolean;
-  mascot: BananaMascotKind;
-  rankTitle: string;
-  homeGym: string;
-  sends: number;
-  hardest: Grade | null;
-  flashRate: number; // 0..100
-}
-
-interface MeetupItem {
-  id: string;
-  title: string;
-  dateLabel: string;
-  gym: string;
-  gradeRange: string;
-  host: string;
-  hostMascot: BananaMascotKind;
-  vibe: string;
-  joinedBase: number;
-  capacity: number;
-  accent: 'banana' | 'mint' | 'orange' | 'sky';
-}
-
-const DEMO_FEED: FeedPost[] = [
-  {
-    id: 'buddy-xiaojiao',
-    author: '小猴',
-    mascot: 'climber',
-    rankTitle: '攀墙岩猴',
-    gym: '岩时攀岩馆',
-    timeLabel: '2 小时前',
-    bestGrade: 4,
-    sends: 6,
-    flashes: 2,
-    caption: 'B 区新换的蓝点动态太好玩了！第三把终于稳稳抓停大圆点，开心到原地起飞～',
-    tags: ['V4 突破', '动态跑酷', '蓝点线'],
-    videoPreview: {
-      title: 'B 区蓝点 V4 动态完攀片段',
-      duration: '0:24',
-      tint: 'sky',
-    },
-    baseLikes: 18,
-  },
-  {
-    id: 'buddy-ayan',
-    author: '阿岩',
-    mascot: 'warrior',
-    rankTitle: '岩壁猴王',
-    gym: '蜂巢抱石',
-    timeLabel: '昨天 21:10',
-    bestGrade: 6,
-    sends: 9,
-    flashes: 4,
-    caption: '屋檐区黑标 V6 一遍过！脚法跟上了感觉省了一半指力，欢迎搭子来一起拆线。',
-    tags: ['V6 FLASH', '屋檐力量', '夜爬'],
-    videoPreview: {
-      title: '屋檐黑标 V6 一遍过实录',
-      duration: '0:31',
-      tint: 'coral',
-    },
-    baseLikes: 31,
-  },
-  {
-    id: 'buddy-mango',
-    author: '闪电芒',
-    mascot: 'baby',
-    rankTitle: '灵巧猴手',
-    gym: 'BLOC 41',
-    timeLabel: '2 天前',
-    bestGrade: 2,
-    sends: 5,
-    flashes: 3,
-    caption: '新手第二周！一口气连刷 5 条绿标 V2，学会重心贴墙之后轻松太多了，快乐上墙！',
-    tags: ['萌新进阶', '连刷 5 条', '平衡板'],
-    baseLikes: 14,
-  },
-];
-
-const DEMO_BUDDIES_RANK: RankEntry[] = [
-  {
-    id: 'rank-ayan',
-    name: '阿岩',
-    mascot: 'warrior',
-    rankTitle: '岩壁猴王',
-    homeGym: '蜂巢抱石',
-    sends: 54,
-    hardest: 6,
-    flashRate: 41,
-  },
-  {
-    id: 'rank-xiaojiao',
-    name: '小蕉',
-    mascot: 'climber',
-    rankTitle: '攀墙岩猴',
-    homeGym: '岩时攀岩馆',
-    sends: 32,
-    hardest: 4,
-    flashRate: 34,
-  },
-  {
-    id: 'rank-dajiao',
-    name: '大蕉哥',
-    mascot: 'climber',
-    rankTitle: '攀墙岩猴',
-    homeGym: '野猫岩舍',
-    sends: 26,
-    hardest: 5,
-    flashRate: 28,
-  },
-  {
-    id: 'rank-mango',
-    name: '闪电芒',
-    mascot: 'baby',
-    rankTitle: '灵巧猴手',
-    homeGym: 'BLOC 41',
-    sends: 12,
-    hardest: 2,
-    flashRate: 45,
-  },
-];
-
-const MEETUPS: MeetupItem[] = [
-  {
-    id: 'meetup-sat-yanshi',
-    title: '周六午后快乐刷线局',
-    dateLabel: '本周六 14:30',
-    gym: '岩时攀岩馆',
-    gradeRange: 'V2–V5',
-    host: '小蕉',
-    hostMascot: 'climber',
-    vibe: '互相拍 Beta · 轻松氛围',
-    joinedBase: 3,
-    capacity: 6,
-    accent: 'banana',
-  },
-  {
-    id: 'meetup-fri-hive',
-    title: '周五下班夜爬拆红点',
-    dateLabel: '本周五 19:30',
-    gym: '蜂巢抱石',
-    gradeRange: 'V4–V7',
-    host: '阿岩',
-    hostMascot: 'warrior',
-    vibe: '死磕难点 · 指力拉满',
-    joinedBase: 4,
-    capacity: 6,
-    accent: 'orange',
-  },
-  {
-    id: 'meetup-sun-bloc',
-    title: '周日小岩猴萌新友好场',
-    dateLabel: '本周日 10:30',
-    gym: 'BLOC 41',
-    gradeRange: 'V0–V3',
-    host: '闪电芒',
-    hostMascot: 'baby',
-    vibe: '新手友好 · 免费互相拍视频',
-    joinedBase: 2,
-    capacity: 5,
-    accent: 'mint',
-  },
-  {
-    id: 'meetup-wed-cat',
-    title: '周三晚平衡板摸鱼局',
-    dateLabel: '下周三 20:00',
-    gym: '野猫岩舍',
-    gradeRange: 'V1–V4',
-    host: '大蕉哥',
-    hostMascot: 'climber',
-    vibe: '平衡脚法 · 爬完喝冰饮',
-    joinedBase: 3,
-    capacity: 5,
-    accent: 'sky',
-  },
-];
+const SharedSessionSheet = lazy(() => import('@/features/share/SharedSessionSheet'));
 
 function MascotAvatar({ kind, size = 40 }: { kind: BananaMascotKind; size?: number }) {
   if (kind === 'warrior') return <WarriorBanana size={size} />;
@@ -239,6 +72,29 @@ function formatDateShort(dateStr: string): string {
   const [, m, d] = dateStr.split('-').map(Number);
   return `${m}/${d} ${weekdayCn(dateStr)}`;
 }
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+const uid = (p: string) =>
+  `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
 const BackIcon = (
   <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
@@ -264,11 +120,40 @@ const HeartIcon = ({ filled }: { filled: boolean }) => (
   </svg>
 );
 
+const CommentIcon = (
+  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+    <path
+      d="M4.2 14.2 3.5 17l3.2-.8a7.4 7.4 0 0 0 3.3.8c4 0 7-2.7 7-6.2S14 4.5 10 4.5 3 7.2 3 10.8c0 1.3.4 2.5 1.2 3.4Z"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const ShareIcon = (
+  <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+    <path
+      d="M10 3.5v8.8M6.6 6.8 10 3.4l3.4 3.4M4.5 11.8v3.4a1.3 1.3 0 0 0 1.3 1.3h8.4a1.3 1.3 0 0 0 1.3-1.3v-3.4"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 const PlayIcon = (
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
     <path d="M8.5 6.8v10.4L17.5 12 8.5 6.8Z" fill="currentColor" />
   </svg>
 );
+
+const METRIC_LABELS: Record<RankMetric, string> = {
+  sends: '完攀榜',
+  hardest: '难度榜',
+  flashRate: 'FLASH 榜',
+};
 
 export default function CommunityPage() {
   const sessions = useStore((st) => st.sessions);
@@ -277,12 +162,32 @@ export default function CommunityPage() {
   const toast = useToast();
 
   const [tab, setTab] = useState<CommunityTab>('feed');
-  const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
+  const [feedFilter, setFeedFilter] = useState<FeedFilter>('all');
+  const [rankMetric, setRankMetric] = useState<RankMetric>('sends');
+  const [selectedGymKey, setSelectedGymKey] = useState<string | null>(null);
+  const [meetupFilter, setMeetupFilter] = useState<MeetupFilter>('all');
+
+  const [commState, setCommState] = useState<CommunityPersistedState>(() => loadCommunityState());
   const [popId, setPopId] = useState<string | null>(null);
-  const [joinedIds, setJoinedIds] = useState<Record<string, boolean>>({});
+  const [openCommentsId, setOpenCommentsId] = useState<string | null>(null);
+  const [commentDraft, setCommentDraft] = useState('');
+
+  const [publishOpen, setPublishOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [createMeetupOpen, setCreateMeetupOpen] = useState(false);
+  const [inspectShared, setInspectShared] = useState<SharedSession | null>(null);
+
+  useEffect(() => {
+    saveCommunityState(commState);
+  }, [commState]);
 
   const allStat = useMemo(() => totals(sessions), [sessions]);
   const rank = useMemo(() => computeBananaRank(sessions), [sessions]);
+
+  const sessionMap = useMemo(
+    () => new Map(sessions.map((sess) => [sess.id, sess])),
+    [sessions],
+  );
 
   // 汇总本机真实岩馆数据（使用 normalizeGymName / groupGymNames）
   const localGyms = useMemo(() => {
@@ -292,14 +197,29 @@ export default function CommunityPage() {
 
     const map = new Map<
       string,
-      { key: string; name: string; sessions: number; sends: number; best: Grade | null }
+      {
+        key: string;
+        name: string;
+        sessions: number;
+        sends: number;
+        best: Grade | null;
+        cityName?: string;
+      }
     >();
 
     for (const sess of sessions) {
       const raw = (sess.gym ?? '').trim() || '常去岩馆';
       const key = normalizeGymName(raw) || raw;
       const display = displayMap.get(key) ?? raw;
-      const cur = map.get(key) ?? { key, name: display, sessions: 0, sends: 0, best: null };
+      const dir = findGymInDirectory(display);
+      const cur = map.get(key) ?? {
+        key,
+        name: display,
+        sessions: 0,
+        sends: 0,
+        best: null,
+        cityName: dir?.cityName,
+      };
       cur.sessions += 1;
       for (const c of sess.climbs) {
         if (c.result !== 'project') {
@@ -313,54 +233,134 @@ export default function CommunityPage() {
     return [...map.values()].sort((a, b) => b.sessions - a.sessions || b.sends - a.sends);
   }, [sessions]);
 
-  // 本机最近一场动态 + 3 位香蕉搭子动态
-  const feedPosts = useMemo<FeedPost[]>(() => {
+  const myGymKeySet = useMemo(() => new Set(localGyms.map((g) => g.key)), [localGyms]);
+  const defaultGym = localGyms[0]?.name ?? '';
+
+  // 组装动态流：手动发布的动态 + 自动最新一场 + 导入的真实搭子卡 + （可选）演示搭子
+  const allFeedPosts = useMemo<FeedPost[]>(() => {
+    const list: FeedPost[] = [];
+    const postedSessionIds = new Set<string>();
+
+    for (const up of commState.userPosts) {
+      if (up.sessionId) postedSessionIds.add(up.sessionId);
+      const vid = up.sessionId ? videos.find((v) => v.sessionId === up.sessionId) : undefined;
+      list.push({
+        id: up.id,
+        author: '我',
+        isMe: true,
+        isUserPost: true,
+        sessionId: up.sessionId,
+        mascot: rank.tier.mascot,
+        rankTitle: rank.tier.title,
+        gym: up.gym,
+        timeLabel: formatRelativeTime(up.createdAt),
+        bestGrade: up.bestGrade,
+        sends: up.sends,
+        flashes: up.flashes,
+        caption: up.caption,
+        tags: up.tags,
+        videoPreview: vid
+          ? {
+              title: '本场攀岩视频记录',
+              duration: vid.durationSec
+                ? `0:${String(Math.round(vid.durationSec)).padStart(2, '0')}`
+                : '视频',
+              tint: 'banana',
+              thumbDataUrl: vid.thumbDataUrl,
+            }
+          : undefined,
+        baseLikes: 0,
+      });
+    }
+
     const latest = sessions[0];
-    if (!latest) return DEMO_FEED;
+    if (latest && !postedSessionIds.has(latest.id)) {
+      const sends = latest.climbs.filter((c) => c.result !== 'project').length;
+      const flashes = latest.climbs.filter((c) => c.result === 'flash').length;
+      const best = sessionBest(latest);
+      const latestVid = videos.find((v) => v.sessionId === latest.id);
 
-    const sends = latest.climbs.filter((c) => c.result !== 'project').length;
-    const flashes = latest.climbs.filter((c) => c.result === 'flash').length;
-    const best = sessionBest(latest);
-    const latestVid = videos.find((v) => v.sessionId === latest.id);
+      list.push({
+        id: `me-${latest.id}`,
+        author: '我',
+        isMe: true,
+        sessionId: latest.id,
+        mascot: rank.tier.mascot,
+        rankTitle: rank.tier.title,
+        gym: latest.gym ?? '抱石馆',
+        timeLabel: formatDateShort(latest.date),
+        bestGrade: best,
+        sends,
+        flashes,
+        caption:
+          latest.note?.trim() ||
+          `刚在 ${latest.gym ?? '岩馆'} 完成了 ${latest.climbs.length} 条尝试，拿下 ${sends} 条完攀${
+            flashes > 0 ? `（含 ${flashes} 条 FLASH）` : ''
+          }！`,
+        tags: [
+          best !== null ? `最高 V${best}` : '热身打卡',
+          `${sends} 完攀`,
+          ...(flashes > 0 ? [`${flashes} FLASH`] : []),
+        ],
+        videoPreview: latestVid
+          ? {
+              title: '本场攀岩视频记录',
+              duration: latestVid.durationSec
+                ? `0:${String(Math.round(latestVid.durationSec)).padStart(2, '0')}`
+                : '视频',
+              tint: 'banana',
+              thumbDataUrl: latestVid.thumbDataUrl,
+            }
+          : undefined,
+        baseLikes: 6,
+      });
+    }
 
-    const myPost: FeedPost = {
-      id: `me-${latest.id}`,
-      author: '我',
-      isMe: true,
-      mascot: rank.tier.mascot,
-      rankTitle: rank.tier.title,
-      gym: latest.gym ?? '抱石馆',
-      timeLabel: formatDateShort(latest.date),
-      bestGrade: best,
-      sends,
-      flashes,
-      caption:
-        latest.note?.trim() ||
-        `刚在 ${latest.gym ?? '岩馆'} 完成了 ${latest.climbs.length} 条尝试，拿下 ${sends} 条完攀${
-          flashes > 0 ? `（含 ${flashes} 条 FLASH）` : ''
-        }！`,
-      tags: [
-        best !== null ? `最高 V${best}` : '热身打卡',
-        `${sends} 完攀`,
-        ...(flashes > 0 ? [`${flashes} FLASH`] : []),
-      ],
-      videoPreview: latestVid
-        ? {
-            title: '本场攀岩视频记录',
-            duration: latestVid.durationSec
-              ? `0:${String(Math.round(latestVid.durationSec)).padStart(2, '0')}`
-              : '视频',
-            tint: 'banana',
-            thumbDataUrl: latestVid.thumbDataUrl,
-          }
-        : undefined,
-      baseLikes: 6,
-    };
+    for (const card of commState.importedCards) {
+      const sum = summarizeSharedSession(card.shared);
+      list.push({
+        id: card.id,
+        author: card.nickname,
+        isImportedBuddy: true,
+        sharedCard: card.shared,
+        mascot: sum.mascot,
+        rankTitle: sum.rankTitle,
+        gym: card.shared.gym || '抱石馆',
+        timeLabel: `${formatDateShort(card.shared.date)} · 战绩导入`,
+        bestGrade: sum.bestGrade,
+        sends: sum.sends,
+        flashes: sum.flashes,
+        caption:
+          card.shared.note?.trim() ||
+          `分享了一场 ${sum.total} 条线路记录：完攀 ${sum.sends} 条${
+            sum.flashes > 0 ? `，其中 ${sum.flashes} 条一遍 FLASH` : ''
+          }！`,
+        tags: [
+          sum.bestGrade !== null ? `最高 V${sum.bestGrade}` : '打卡记录',
+          `${sum.sends} 完攀`,
+          ...(sum.flashes > 0 ? [`${sum.flashes} FLASH`] : []),
+        ],
+        baseLikes: 1,
+      });
+    }
 
-    return [myPost, ...DEMO_FEED];
-  }, [sessions, videos, rank.tier]);
+    if (!commState.hideDemo) {
+      list.push(...DEMO_FEED);
+    }
 
-  // 真实本机数据 + 演示搭子成绩，排出岩馆/好友榜
+    return list;
+  }, [commState.userPosts, commState.importedCards, commState.hideDemo, sessions, videos, rank.tier]);
+
+  const visibleFeed = useMemo(() => {
+    if (feedFilter === 'mine') return allFeedPosts.filter((p) => p.isMe);
+    if (feedFilter === 'video') return allFeedPosts.filter((p) => Boolean(p.videoPreview));
+    if (feedFilter === 'myGyms') {
+      return allFeedPosts.filter((p) => matchesGymSet(p.gym, myGymKeySet));
+    }
+    return allFeedPosts;
+  }, [allFeedPosts, feedFilter, myGymKeySet]);
+
+  // 真实本机数据 + 导入的真实搭子 + （可选）演示搭子，按当前指标排序
   const leaderboard = useMemo<RankEntry[]>(() => {
     const myEntry: RankEntry = {
       id: 'rank-me',
@@ -374,42 +374,251 @@ export default function CommunityPage() {
       flashRate: allStat.climbs > 0 ? Math.round(allStat.flashRate * 100) : 0,
     };
 
-    return [myEntry, ...DEMO_BUDDIES_RANK].sort(
-      (a, b) =>
-        b.sends - a.sends ||
-        (b.hardest ?? -1) - (a.hardest ?? -1) ||
-        b.flashRate - a.flashRate,
-    );
-  }, [allStat, rank.tier, localGyms]);
+    const importedEntries: RankEntry[] = commState.importedCards.map((card) => {
+      const sum = summarizeSharedSession(card.shared);
+      return {
+        id: `rank-${card.id}`,
+        name: card.nickname,
+        isImportedBuddy: true,
+        mascot: sum.mascot,
+        rankTitle: sum.rankTitle,
+        homeGym: card.shared.gym || '抱石馆',
+        sends: sum.sends,
+        hardest: sum.bestGrade,
+        flashRate: sum.flashRate,
+      };
+    });
+
+    const rawList: RankEntry[] = [
+      myEntry,
+      ...importedEntries,
+      ...(commState.hideDemo ? [] : DEMO_BUDDIES_RANK),
+    ];
+
+    const filtered = selectedGymKey
+      ? rawList.filter((entry) => entry.isMe || matchesGymSet(entry.homeGym, new Set([selectedGymKey])))
+      : rawList;
+
+    return sortLeaderboard(filtered, rankMetric);
+  }, [allStat, rank.tier, localGyms, commState.importedCards, commState.hideDemo, selectedGymKey, rankMetric]);
 
   const topSends = Math.max(1, ...leaderboard.map((e) => e.sends));
+  const topHardest = Math.max(1, ...leaderboard.map((e) => (e.hardest ?? 0) + 1));
+  const topFlash = Math.max(1, ...leaderboard.map((e) => e.flashRate));
   const leader = leaderboard[0];
-  const meRow = leaderboard.find((e) => e.isMe)!;
-  const myRankPos = leaderboard.findIndex((e) => e.isMe) + 1;
+  const meRow = leaderboard.find((e) => e.isMe) ?? leaderboard[0];
+  const myRankPos = Math.max(1, leaderboard.findIndex((e) => e.isMe) + 1);
+  const catchUpHint = useMemo(
+    () => buildCatchUpHint(leaderboard, rankMetric),
+    [leaderboard, rankMetric],
+  );
+
+  // 合并自己发起的约攀局 + （可选）演示约攀局
+  const allMeetups = useMemo<MeetupItem[]>(() => {
+    const mine: MeetupItem[] = commState.userMeetups.map((m) => ({
+      id: m.id,
+      title: m.title,
+      dateLabel: m.dateLabel,
+      gym: m.gym,
+      gradeRange: m.gradeRange,
+      host: '我',
+      hostMascot: rank.tier.mascot,
+      vibe: m.vibe,
+      joinedBase: 1,
+      capacity: m.capacity,
+      accent: m.accent,
+      isUserCreated: true,
+    }));
+    return commState.hideDemo ? mine : [...mine, ...DEMO_MEETUPS];
+  }, [commState.userMeetups, commState.hideDemo, rank.tier.mascot]);
+
+  const visibleMeetups = useMemo(() => {
+    if (meetupFilter === 'joined') {
+      return allMeetups.filter((m) => m.isUserCreated || Boolean(commState.joinedIds[m.id]));
+    }
+    if (meetupFilter === 'myGyms') {
+      return allMeetups.filter((m) => matchesGymSet(m.gym, myGymKeySet));
+    }
+    if (meetupFilter === 'beginner') {
+      return allMeetups.filter((m) => isBeginnerMeetup(m.gradeRange));
+    }
+    return allMeetups;
+  }, [allMeetups, meetupFilter, commState.joinedIds, myGymKeySet]);
+
+  const toggleHideDemo = () => {
+    haptic('light');
+    setCommState((prev) => {
+      const next = !prev.hideDemo;
+      toast(next ? '已隐藏演示搭子，只看真实记录与导入搭子' : '已恢复显示岩猴演示搭子', {
+        tone: 'neutral',
+      });
+      return { ...prev, hideDemo: next };
+    });
+  };
 
   const toggleLike = (id: string) => {
     haptic('light');
-    setLikedIds((prev) => {
-      const nextOn = !prev[id];
+    setCommState((prev) => {
+      const nextOn = !prev.likedIds[id];
       if (nextOn) {
         setPopId(id);
         window.setTimeout(() => setPopId((cur) => (cur === id ? null : cur)), 360);
       }
-      return { ...prev, [id]: nextOn };
+      return { ...prev, likedIds: { ...prev.likedIds, [id]: nextOn } };
     });
   };
 
+  const addComment = (postId: string, rawText: string) => {
+    const text = rawText.trim().slice(0, 80);
+    if (!text) return;
+    haptic('light');
+    const comment: CommunityComment = {
+      id: uid('cm'),
+      author: '我',
+      text,
+      createdAt: Date.now(),
+      isMe: true,
+    };
+    setCommState((prev) => ({
+      ...prev,
+      commentsByPost: {
+        ...prev.commentsByPost,
+        [postId]: [...(prev.commentsByPost[postId] ?? []), comment].slice(-30),
+      },
+    }));
+    setCommentDraft('');
+    toast('已送上加油短评', { tone: 'neutral' });
+  };
+
+  const handlePublishPost = (draft: Omit<UserFeedPost, 'id' | 'createdAt'>) => {
+    const nextPost: UserFeedPost = {
+      ...draft,
+      id: uid('up'),
+      createdAt: Date.now(),
+    };
+    setCommState((prev) => ({
+      ...prev,
+      userPosts: [nextPost, ...prev.userPosts].slice(0, 40),
+    }));
+    setTab('feed');
+    setFeedFilter('all');
+    toast('动态已发布到岩猴搭子社区！', { tone: 'flash' });
+  };
+
+  const handleDeleteUserPost = (id: string) => {
+    haptic('light');
+    setCommState((prev) => ({
+      ...prev,
+      userPosts: prev.userPosts.filter((p) => p.id !== id),
+    }));
+    toast('已删除该条动态', { tone: 'neutral' });
+  };
+
+  const handleImportBuddy = (payload: {
+    nickname: string;
+    token: string;
+    shared: SharedSession;
+  }) => {
+    const nextCard = {
+      id: uid('imp'),
+      nickname: payload.nickname,
+      token: payload.token,
+      shared: payload.shared,
+      importedAt: Date.now(),
+    };
+    setCommState((prev) => ({
+      ...prev,
+      importedCards: [
+        nextCard,
+        ...prev.importedCards.filter((c) => c.token !== payload.token),
+      ].slice(0, 30),
+    }));
+    toast(`已导入「${payload.nickname}」的战绩，快去动态和排行榜看看！`, { tone: 'flash' });
+  };
+
+  const handleRemoveImportedCard = (id: string) => {
+    haptic('light');
+    setCommState((prev) => ({
+      ...prev,
+      importedCards: prev.importedCards.filter((c) => c.id !== id),
+    }));
+    toast('已移除该导入的搭子战绩', { tone: 'neutral' });
+  };
+
+  const handleShareSessionPost = async (sessionId: string) => {
+    const sess = sessionMap.get(sessionId);
+    if (!sess) return;
+    haptic('light');
+    const url = buildShareUrl(sess);
+    const text = buildSessionShareText(sess, url);
+    const ok = await copyText(text);
+    toast(
+      ok ? '已复制战绩分享文案，发给搭子可直接导入 PK' : '复制受限，可进入场次详情生成海报',
+      { tone: ok ? 'paper' : 'neutral' },
+    );
+  };
+
+  const handleCreateMeetup = (draft: Omit<UserMeetup, 'id' | 'createdAt'>) => {
+    const nextMeetup: UserMeetup = {
+      ...draft,
+      id: uid('um'),
+      createdAt: Date.now(),
+    };
+    setCommState((prev) => ({
+      ...prev,
+      userMeetups: [nextMeetup, ...prev.userMeetups].slice(0, 20),
+    }));
+    setTab('meetup');
+    setMeetupFilter('all');
+    toast(`已发起「${nextMeetup.title}」，点「复制口令」发群拉人吧！`, { tone: 'flash' });
+  };
+
+  const handleDeleteUserMeetup = (id: string) => {
+    haptic('light');
+    setCommState((prev) => ({
+      ...prev,
+      userMeetups: prev.userMeetups.filter((m) => m.id !== id),
+    }));
+    toast('已取消你发起的约攀局', { tone: 'neutral' });
+  };
+
   const toggleJoin = (item: MeetupItem) => {
-    const already = Boolean(joinedIds[item.id]);
+    if (item.isUserCreated) return;
+    const already = Boolean(commState.joinedIds[item.id]);
+    const currentCount = item.joinedBase + (already ? 1 : 0);
+    if (!already && currentCount >= item.capacity) {
+      haptic('light');
+      toast('这一局已经满员啦，试试自己发起一场或看看其他局！', { tone: 'neutral' });
+      return;
+    }
+
     if (!already) {
       haptic('success');
-      setJoinedIds((prev) => ({ ...prev, [item.id]: true }));
+      setCommState((prev) => ({ ...prev, joinedIds: { ...prev.joinedIds, [item.id]: true } }));
       toast(`已上车！${item.dateLabel} · ${item.gym}见`, { tone: 'flash' });
     } else {
       haptic('light');
-      setJoinedIds((prev) => ({ ...prev, [item.id]: false }));
+      setCommState((prev) => ({ ...prev, joinedIds: { ...prev.joinedIds, [item.id]: false } }));
       toast(`已取消「${item.title}」报名`, { tone: 'neutral' });
     }
+  };
+
+  const copyMeetupInvite = async (item: MeetupItem, count: number) => {
+    haptic('light');
+    const text = buildMeetupInviteText({
+      title: item.title,
+      dateLabel: item.dateLabel,
+      gym: item.gym,
+      gradeRange: item.gradeRange,
+      vibe: item.vibe,
+      host: item.host,
+      count,
+      capacity: item.capacity,
+    });
+    const ok = await copyText(text);
+    toast(ok ? '约攀邀约口令已复制，快发给微信/小红书搭子！' : '复制受限，请稍后重试', {
+      tone: ok ? 'paper' : 'neutral',
+    });
   };
 
   const onVideoTap = (post: FeedPost) => {
@@ -418,7 +627,23 @@ export default function CommunityPage() {
       navigate('/videos');
       return;
     }
-    toast('本地互动预览 · 你的真实视频可在「视频相册」管理', { tone: 'neutral' });
+    toast('演示搭子片段 · 你的真实 Beta 视频可在「视频相册」管理', { tone: 'neutral' });
+  };
+
+  const metricBarPct = (entry: RankEntry): number => {
+    if (rankMetric === 'hardest') {
+      return Math.max(10, Math.round((((entry.hardest ?? 0) + 1) / topHardest) * 100));
+    }
+    if (rankMetric === 'flashRate') {
+      return Math.max(10, Math.round((entry.flashRate / topFlash) * 100));
+    }
+    return Math.max(10, Math.round((entry.sends / topSends) * 100));
+  };
+
+  const metricValueLabel = (entry: RankEntry): string => {
+    if (rankMetric === 'hardest') return entry.hardest !== null ? `V${entry.hardest}` : '—';
+    if (rankMetric === 'flashRate') return `${entry.flashRate}%`;
+    return `${entry.sends} 条`;
   };
 
   return (
@@ -437,155 +662,399 @@ export default function CommunityPage() {
             {BackIcon}
             <span>返回</span>
           </button>
-          <span className={s.previewBadge}>本地互动预览 · 云端同步开发中</span>
+
+          <button
+            type="button"
+            className={`${s.modeToggle} ${commState.hideDemo ? s.modeToggleReal : ''}`}
+            aria-pressed={commState.hideDemo}
+            onClick={toggleHideDemo}
+          >
+            {commState.hideDemo ? '仅看真实搭子' : '含演示搭子 · 点此切换'}
+          </button>
         </div>
-        <h1 className={s.title}>攀岩搭子</h1>
+        <h1 className={s.title}>岩猴搭子社区</h1>
       </header>
 
-      {/* ---------- 顶部活泼香蕉搭子横幅卡 ---------- */}
+      {/* ---------- 顶部活泼岩猴搭子横幅卡 ---------- */}
       <Card variant="raised" pad="none" className={s.heroBanner}>
         <div className={s.heroCopy}>
-          <span className={s.heroKicker}>CLIMBING BUDDIES</span>
+          <span className={s.heroKicker}>MONKEY BUDDIES · 免后端直连</span>
           <h2 className={s.heroTitle}>找个搭子，一起上墙！</h2>
           <p className={s.heroSub}>
-            本机战绩已同步至排行榜，给搭子点个赞或一键报名周末约攀局。
+            互动与约攀本地持久保存；粘贴搭子 #share= 战绩链接即可真实入榜 PK。
           </p>
         </div>
         <div className={s.heroArt} aria-hidden="true">
-          <BuddyBananas size={120} floating />
+          <BuddyBananas size={114} floating />
         </div>
       </Card>
 
+      {/* ---------- 顶部 3 快捷操作条 ---------- */}
+      <div className={s.quickActions} role="group" aria-label="社区快捷操作">
+        <button
+          type="button"
+          className={`${s.quickBtn} ${s.quickBtnPrimary}`}
+          onClick={() => {
+            haptic('light');
+            setPublishOpen(true);
+          }}
+        >
+          <span>晒战绩</span>
+        </button>
+        <button
+          type="button"
+          className={s.quickBtn}
+          onClick={() => {
+            haptic('light');
+            setImportOpen(true);
+          }}
+        >
+          <span>导入搭子卡</span>
+        </button>
+        <button
+          type="button"
+          className={s.quickBtn}
+          onClick={() => {
+            haptic('light');
+            setCreateMeetupOpen(true);
+          }}
+        >
+          <span>+ 发起约攀</span>
+        </button>
+      </div>
+
       {/* ---------- 3 个滑动胶囊 Tab ---------- */}
       <SegmentedControl<CommunityTab>
-        label="攀岩搭子频道"
+        label="岩猴搭子频道"
         value={tab}
         onChange={setTab}
         options={[
-          { value: 'feed', label: '搭子动态' },
-          { value: 'rank', label: '岩馆排行' },
-          { value: 'meetup', label: '约攀广场' },
+          { value: 'feed', label: `搭子动态 (${allFeedPosts.length})` },
+          { value: 'rank', label: `岩馆排行` },
+          { value: 'meetup', label: `约攀广场 (${allMeetups.length})` },
         ]}
       />
 
       {/* ========== Tab 1 · 搭子动态 ========== */}
       {tab === 'feed' && (
         <section className={s.list} aria-label="搭子动态">
-          {feedPosts.map((post) => {
-            const liked = Boolean(likedIds[post.id]);
-            const likeCount = post.baseLikes + (liked ? 1 : 0);
-            const popping = popId === post.id;
-
-            return (
-              <Card
-                key={post.id}
-                variant="raised"
-                pad="md"
-                className={`${s.feedCard} ${post.isMe ? s.feedCardMe : ''}`}
+          <div className={s.filterRow} role="tablist" aria-label="动态筛选">
+            {(
+              [
+                { value: 'all', label: '全部动态' },
+                { value: 'mine', label: '只看我的' },
+                { value: 'myGyms', label: '我的常去馆' },
+                { value: 'video', label: '含 Beta 视频' },
+              ] as const
+            ).map((f) => (
+              <button
+                key={f.value}
+                type="button"
+                role="tab"
+                aria-selected={feedFilter === f.value}
+                className={`${s.filterPill} ${feedFilter === f.value ? s.filterPillOn : ''}`}
+                onClick={() => {
+                  haptic('light');
+                  setFeedFilter(f.value);
+                }}
               >
-                <div className={s.feedHead}>
-                  <span className={s.avatarWrap} aria-hidden="true">
-                    <MascotAvatar kind={post.mascot} size={42} />
-                  </span>
-                  <div className={s.authorMeta}>
-                    <div className={s.authorRow}>
-                      <span className={s.authorName}>{post.author}</span>
-                      {post.isMe && <span className={s.myBadge}>MY</span>}
-                      <span className={s.rankChip}>{post.rankTitle}</span>
-                    </div>
-                    <p className={s.postMeta}>
-                      <span>{post.gym}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{post.timeLabel}</span>
-                    </p>
-                  </div>
-                  {post.bestGrade !== null && (
-                    <span className={s.gradeChip}>V{post.bestGrade}</span>
-                  )}
-                </div>
+                {f.label}
+              </button>
+            ))}
+          </div>
 
-                <p className={s.feedCaption}>{post.caption}</p>
+          {visibleFeed.length === 0 ? (
+            <Card variant="raised" pad="md" className={s.emptyCard}>
+              <p className={s.emptyTitle}>当前筛选下还没有动态</p>
+              <p className={s.emptySub}>
+                可以发一条自己的爬墙战绩，或导入搭子发来的 #share= 战绩链接。
+              </p>
+              <div className={s.emptyActions}>
+                <button
+                  type="button"
+                  className={s.emptyBtnPrimary}
+                  onClick={() => {
+                    haptic('light');
+                    setPublishOpen(true);
+                  }}
+                >
+                  发一条动态
+                </button>
+                <button
+                  type="button"
+                  className={s.emptyBtnGhost}
+                  onClick={() => {
+                    haptic('light');
+                    setFeedFilter('all');
+                  }}
+                >
+                  查看全部
+                </button>
+              </div>
+            </Card>
+          ) : (
+            visibleFeed.map((post) => {
+              const liked = Boolean(commState.likedIds[post.id]);
+              const likeCount = post.baseLikes + (liked ? 1 : 0);
+              const popping = popId === post.id;
+              const comments = commState.commentsByPost[post.id] ?? [];
+              const commentsOpen = openCommentsId === post.id;
 
-                {post.videoPreview && (
-                  <button
-                    type="button"
-                    className={`${s.videoCard} ${s[`vid_${post.videoPreview.tint}`]}`}
-                    onClick={() => onVideoTap(post)}
-                  >
-                    {post.videoPreview.thumbDataUrl ? (
-                      <img
-                        src={post.videoPreview.thumbDataUrl}
-                        alt={post.videoPreview.title}
-                        className={s.videoThumb}
-                      />
-                    ) : (
-                      <div className={s.videoArtBg} aria-hidden="true">
-                        <span className={s.vidHoldA} />
-                        <span className={s.vidHoldB} />
-                        <span className={s.vidHoldC} />
+              return (
+                <Card
+                  key={post.id}
+                  variant="raised"
+                  pad="md"
+                  className={`${s.feedCard} ${post.isMe ? s.feedCardMe : ''} ${
+                    post.isImportedBuddy ? s.feedCardReal : ''
+                  }`}
+                >
+                  <div className={s.feedHead}>
+                    <span className={s.avatarWrap} aria-hidden="true">
+                      <MascotAvatar kind={post.mascot} size={42} />
+                    </span>
+                    <div className={s.authorMeta}>
+                      <div className={s.authorRow}>
+                        <span className={s.authorName}>{post.author}</span>
+                        {post.isMe && <span className={s.myBadge}>MY</span>}
+                        {post.isImportedBuddy && <span className={s.realBadge}>真实搭子</span>}
+                        {post.isDemo && <span className={s.demoBadge}>示例</span>}
+                        <span className={s.rankChip}>{post.rankTitle}</span>
                       </div>
-                    )}
-                    <span className={s.playOrb} aria-hidden="true">
-                      {PlayIcon}
-                    </span>
-                    <div className={s.videoFoot}>
-                      <span className={s.videoTitle}>{post.videoPreview.title}</span>
-                      <span className={s.videoDur}>{post.videoPreview.duration}</span>
+                      <p className={s.postMeta}>
+                        <span>{post.gym}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{post.timeLabel}</span>
+                      </p>
                     </div>
-                  </button>
-                )}
-
-                <div className={s.feedFooter}>
-                  <div className={s.tagRow}>
-                    {post.tags.map((t) => (
-                      <span key={t} className={s.miniTag}>
-                        #{t}
-                      </span>
-                    ))}
+                    {post.bestGrade !== null && (
+                      <span className={s.gradeChip}>V{post.bestGrade}</span>
+                    )}
                   </div>
 
-                  <button
-                    type="button"
-                    className={`${s.likeBtn} ${liked ? s.likeBtnOn : ''} ${
-                      popping ? s.likeBtnPop : ''
-                    }`}
-                    aria-pressed={liked}
-                    aria-label={`${liked ? '取消点赞' : '给' + post.author + '点赞'}，当前 ${likeCount}`}
-                    onClick={() => toggleLike(post.id)}
-                  >
-                    <span className={s.heartIcon}>
-                      <HeartIcon filled={liked} />
-                    </span>
-                    <span className={s.likeNum}>{likeCount}</span>
-                  </button>
-                </div>
-              </Card>
-            );
-          })}
+                  <p className={s.feedCaption}>{post.caption}</p>
+
+                  {post.sharedCard && (
+                    <button
+                      type="button"
+                      className={s.sharedCardBanner}
+                      onClick={() => {
+                        haptic('light');
+                        setInspectShared(post.sharedCard!);
+                      }}
+                    >
+                      <span className={s.sharedCardCopy}>
+                        <strong>搭子只读战绩卡</strong>
+                        <span>
+                          查看 {post.sharedCard.climbs.length} 条完整线路明细与难度分布
+                        </span>
+                      </span>
+                      <span className={s.sharedCardGo}>打开 →</span>
+                    </button>
+                  )}
+
+                  {post.videoPreview && (
+                    <button
+                      type="button"
+                      className={`${s.videoCard} ${s[`vid_${post.videoPreview.tint}`]}`}
+                      onClick={() => onVideoTap(post)}
+                    >
+                      {post.videoPreview.thumbDataUrl ? (
+                        <img
+                          src={post.videoPreview.thumbDataUrl}
+                          alt={post.videoPreview.title}
+                          className={s.videoThumb}
+                        />
+                      ) : (
+                        <div className={s.videoArtBg} aria-hidden="true">
+                          <span className={s.vidHoldA} />
+                          <span className={s.vidHoldB} />
+                          <span className={s.vidHoldC} />
+                        </div>
+                      )}
+                      <span className={s.playOrb} aria-hidden="true">
+                        {PlayIcon}
+                      </span>
+                      <div className={s.videoFoot}>
+                        <span className={s.videoTitle}>{post.videoPreview.title}</span>
+                        <span className={s.videoDur}>{post.videoPreview.duration}</span>
+                      </div>
+                    </button>
+                  )}
+
+                  <div className={s.feedFooter}>
+                    <div className={s.tagRow}>
+                      {post.tags.map((t) => (
+                        <span key={t} className={s.miniTag}>
+                          #{t}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className={s.actionGroup}>
+                      {post.isMe && post.sessionId && sessionMap.has(post.sessionId) && (
+                        <button
+                          type="button"
+                          className={s.iconPillBtn}
+                          aria-label="复制本场战绩链接发给搭子"
+                          onClick={() => void handleShareSessionPost(post.sessionId!)}
+                        >
+                          {ShareIcon}
+                          <span>发搭子</span>
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        className={`${s.iconPillBtn} ${commentsOpen ? s.iconPillBtnOn : ''}`}
+                        aria-expanded={commentsOpen}
+                        aria-label={`短评与加油，当前 ${comments.length} 条`}
+                        onClick={() => {
+                          haptic('light');
+                          setOpenCommentsId((cur) => (cur === post.id ? null : post.id));
+                          setCommentDraft('');
+                        }}
+                      >
+                        {CommentIcon}
+                        <span>{comments.length > 0 ? comments.length : '加油'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className={`${s.likeBtn} ${liked ? s.likeBtnOn : ''} ${
+                          popping ? s.likeBtnPop : ''
+                        }`}
+                        aria-pressed={liked}
+                        aria-label={`${liked ? '取消点赞' : '给' + post.author + '点赞'}，当前 ${likeCount}`}
+                        onClick={() => toggleLike(post.id)}
+                      >
+                        <span className={s.heartIcon}>
+                          <HeartIcon filled={liked} />
+                        </span>
+                        <span className={s.likeNum}>{likeCount}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {(post.isUserPost || post.isImportedBuddy) && (
+                    <div className={s.manageRow}>
+                      <span className={s.manageHint}>
+                        {post.isUserPost ? '我发布的动态 · 仅存本机' : '通过 #share= 链接导入'}
+                      </span>
+                      <button
+                        type="button"
+                        className={s.deleteLink}
+                        onClick={() =>
+                          post.isUserPost
+                            ? handleDeleteUserPost(post.id)
+                            : handleRemoveImportedCard(post.id)
+                        }
+                      >
+                        {post.isUserPost ? '删除动态' : '移除搭子卡'}
+                      </button>
+                    </div>
+                  )}
+
+                  {commentsOpen && (
+                    <div className={s.commentBox}>
+                      {comments.length > 0 && (
+                        <ul className={s.commentList}>
+                          {comments.map((cm) => (
+                            <li key={cm.id} className={s.commentItem}>
+                              <strong className={s.commentAuthor}>{cm.author}</strong>
+                              <span className={s.commentText}>{cm.text}</span>
+                              <span className={s.commentTime}>
+                                {formatRelativeTime(cm.createdAt)}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      <div className={s.quickCheerRow} aria-label="快捷加油短评">
+                        {QUICK_CHEERS.map((q) => (
+                          <button
+                            key={q}
+                            type="button"
+                            className={s.cheerChip}
+                            onClick={() => addComment(post.id, q)}
+                          >
+                            {q}
+                          </button>
+                        ))}
+                      </div>
+
+                      <form
+                        className={s.commentForm}
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          addComment(post.id, commentDraft);
+                        }}
+                      >
+                        <input
+                          type="text"
+                          className={s.commentInput}
+                          maxLength={80}
+                          value={commentDraft}
+                          placeholder={`给${post.author}留一句加油或 Beta 交流…`}
+                          aria-label={`给${post.author}写短评`}
+                          onChange={(e) => setCommentDraft(e.target.value)}
+                        />
+                        <button
+                          type="submit"
+                          className={s.commentSendBtn}
+                          disabled={!commentDraft.trim()}
+                        >
+                          发送
+                        </button>
+                      </form>
+                    </div>
+                  )}
+                </Card>
+              );
+            })
+          )}
         </section>
       )}
 
       {/* ========== Tab 2 · 岩馆排行 ========== */}
       {tab === 'rank' && (
         <section className={s.list} aria-label="岩馆排行">
-          {/* 我的本机真实岩馆汇总 */}
+          {/* 我的本机真实岩馆汇总（点击可筛选同馆排行） */}
           <Card variant="raised" pad="md" className={s.gymSummaryCard}>
             <div className={s.cardHead}>
               <h2 className={s.cardTitle}>我的常去岩馆</h2>
-              <span className={s.cardSub}>本机真实汇总</span>
+              <span className={s.cardSub}>
+                {selectedGymKey ? '已按该馆筛选 · 再点取消' : '点岩馆可筛选同馆榜'}
+              </span>
             </div>
 
             {localGyms.length > 0 ? (
               <div className={s.gymChipList}>
-                {localGyms.slice(0, 4).map((g) => (
-                  <div key={g.key} className={s.gymStatTile}>
-                    <span className={s.gymName}>{g.name}</span>
-                    <span className={s.gymDetail}>
-                      {g.sessions} 场 · {g.sends} 完攀
-                      {g.best !== null ? ` · V${g.best}` : ''}
-                    </span>
-                  </div>
-                ))}
+                {localGyms.slice(0, 4).map((g) => {
+                  const active = selectedGymKey === g.key;
+                  return (
+                    <button
+                      key={g.key}
+                      type="button"
+                      aria-pressed={active}
+                      className={`${s.gymStatTile} ${active ? s.gymStatTileOn : ''}`}
+                      onClick={() => {
+                        haptic('light');
+                        setSelectedGymKey((cur) => (cur === g.key ? null : g.key));
+                      }}
+                    >
+                      <span className={s.gymNameRow}>
+                        <span className={s.gymName}>{g.name}</span>
+                        {g.cityName && <span className={s.gymCityTag}>{g.cityName}</span>}
+                      </span>
+                      <span className={s.gymDetail}>
+                        {g.sessions} 场 · {g.sends} 完攀
+                        {g.best !== null ? ` · V${g.best}` : ''}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             ) : (
               <div className={s.gymEmpty}>
@@ -597,78 +1066,120 @@ export default function CommunityPage() {
             )}
           </Card>
 
-          {/* 我 vs 榜首 成绩对比卡 */}
+          {/* 我 vs 榜首 成绩对比卡 + 追赶提示 */}
           <Card variant="raised" pad="md" className={s.compareCard}>
             <div className={s.cardHead}>
-              <h2 className={s.cardTitle}>好友成绩对比</h2>
-              <span className={s.rankPosBadge}>当前第 #{myRankPos} 名</span>
+              <h2 className={s.cardTitle}>搭子成绩对比</h2>
+              <span className={s.rankPosBadge}>
+                {METRIC_LABELS[rankMetric]}第 #{myRankPos} 名
+              </span>
             </div>
 
-            <div className={s.compareRows}>
-              <div className={s.compareItem}>
-                <div className={s.compareLabelRow}>
-                  <span className={s.compareMetric}>完攀数</span>
-                  <span className={s.compareVals}>
-                    我 <strong>{meRow.sends}</strong> / 榜首 {leader.sends}
-                  </span>
-                </div>
-                <div className={s.compareTrack}>
-                  <div
-                    className={`${s.compareFill} ${s.fillBanana}`}
-                    style={{
-                      width: `${Math.max(8, Math.min(100, Math.round((meRow.sends / Math.max(1, leader.sends)) * 100)))}%`,
-                    }}
-                  />
-                </div>
-              </div>
-
-              <div className={s.compareItem}>
-                <div className={s.compareLabelRow}>
-                  <span className={s.compareMetric}>最高 V 级</span>
-                  <span className={s.compareVals}>
-                    我 <strong>{meRow.hardest !== null ? `V${meRow.hardest}` : '—'}</strong> / 榜首{' '}
-                    {leader.hardest !== null ? `V${leader.hardest}` : '—'}
-                  </span>
-                </div>
-                <div className={s.compareTrack}>
-                  <div
-                    className={`${s.compareFill} ${s.fillOrange}`}
-                    style={{
-                      width: `${Math.max(
-                        8,
-                        Math.min(
-                          100,
-                          Math.round((((meRow.hardest ?? 0) + 1) / Math.max(1, (leader.hardest ?? 1) + 1)) * 100),
-                        ),
-                      )}%`,
-                    }}
-                  />
-                </div>
-              </div>
-
-              <div className={s.compareItem}>
-                <div className={s.compareLabelRow}>
-                  <span className={s.compareMetric}>FLASH 率</span>
-                  <span className={s.compareVals}>
-                    我 <strong>{meRow.flashRate}%</strong> / 榜首 {leader.flashRate}%
-                  </span>
-                </div>
-                <div className={s.compareTrack}>
-                  <div
-                    className={`${s.compareFill} ${s.fillMint}`}
-                    style={{
-                      width: `${Math.max(8, Math.min(100, Math.round((meRow.flashRate / Math.max(1, Math.max(leader.flashRate, meRow.flashRate))) * 100)))}%`,
-                    }}
-                  />
-                </div>
-              </div>
+            <div className={s.metricSwitch} role="tablist" aria-label="切换排行维度">
+              {(
+                [
+                  { value: 'sends', label: '按完攀数' },
+                  { value: 'hardest', label: '按最高 V 级' },
+                  { value: 'flashRate', label: '按 FLASH 率' },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={rankMetric === m.value}
+                  className={`${s.filterPill} ${rankMetric === m.value ? s.filterPillOn : ''}`}
+                  onClick={() => {
+                    haptic('light');
+                    setRankMetric(m.value);
+                  }}
+                >
+                  {m.label}
+                </button>
+              ))}
             </div>
+
+            <p className={s.catchUpBanner}>{catchUpHint}</p>
+
+            {leader && meRow && (
+              <div className={s.compareRows}>
+                <div className={s.compareItem}>
+                  <div className={s.compareLabelRow}>
+                    <span className={s.compareMetric}>完攀数</span>
+                    <span className={s.compareVals}>
+                      我 <strong>{meRow.sends}</strong> / 榜首 {leader.sends}
+                    </span>
+                  </div>
+                  <div className={s.compareTrack}>
+                    <div
+                      className={`${s.compareFill} ${s.fillBanana}`}
+                      style={{
+                        width: `${Math.max(8, Math.min(100, Math.round((meRow.sends / Math.max(1, leader.sends)) * 100)))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className={s.compareItem}>
+                  <div className={s.compareLabelRow}>
+                    <span className={s.compareMetric}>最高 V 级</span>
+                    <span className={s.compareVals}>
+                      我 <strong>{meRow.hardest !== null ? `V${meRow.hardest}` : '—'}</strong> / 榜首{' '}
+                      {leader.hardest !== null ? `V${leader.hardest}` : '—'}
+                    </span>
+                  </div>
+                  <div className={s.compareTrack}>
+                    <div
+                      className={`${s.compareFill} ${s.fillOrange}`}
+                      style={{
+                        width: `${Math.max(
+                          8,
+                          Math.min(
+                            100,
+                            Math.round(
+                              (((meRow.hardest ?? 0) + 1) / Math.max(1, (leader.hardest ?? 1) + 1)) *
+                                100,
+                            ),
+                          ),
+                        )}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className={s.compareItem}>
+                  <div className={s.compareLabelRow}>
+                    <span className={s.compareMetric}>FLASH 率</span>
+                    <span className={s.compareVals}>
+                      我 <strong>{meRow.flashRate}%</strong> / 榜首 {leader.flashRate}%
+                    </span>
+                  </div>
+                  <div className={s.compareTrack}>
+                    <div
+                      className={`${s.compareFill} ${s.fillMint}`}
+                      style={{
+                        width: `${Math.max(
+                          8,
+                          Math.min(
+                            100,
+                            Math.round(
+                              (meRow.flashRate / Math.max(1, Math.max(leader.flashRate, meRow.flashRate))) *
+                                100,
+                            ),
+                          ),
+                        )}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
           </Card>
 
           {/* 完整搭子排行榜 */}
           <Card variant="raised" pad="none" className={s.boardCard}>
             {leaderboard.map((entry, idx) => {
-              const barPct = Math.max(10, Math.round((entry.sends / topSends) * 100));
+              const barPct = metricBarPct(entry);
               return (
                 <div
                   key={entry.id}
@@ -690,6 +1201,8 @@ export default function CommunityPage() {
                     <div className={s.boardTop}>
                       <span className={s.boardName}>{entry.name}</span>
                       {entry.isMe && <span className={s.myBadge}>MY</span>}
+                      {entry.isImportedBuddy && <span className={s.realBadge}>真实搭子</span>}
+                      {entry.isDemo && <span className={s.demoBadge}>示例</span>}
                       <span className={s.boardGym}>{entry.homeGym}</span>
                     </div>
 
@@ -700,10 +1213,12 @@ export default function CommunityPage() {
                           style={{ width: `${barPct}%` }}
                         />
                       </div>
-                      <span className={s.boardSends}>{entry.sends} 条</span>
+                      <span className={s.boardSends}>{metricValueLabel(entry)}</span>
                     </div>
 
                     <div className={s.boardMetrics}>
+                      <span>{entry.sends} 完攀</span>
+                      <span aria-hidden="true">·</span>
                       <span>最高 {entry.hardest !== null ? `V${entry.hardest}` : '—'}</span>
                       <span aria-hidden="true">·</span>
                       <span>FLASH {entry.flashRate}%</span>
@@ -715,62 +1230,217 @@ export default function CommunityPage() {
               );
             })}
           </Card>
+
+          {leaderboard.length <= 1 && (
+            <Card variant="raised" pad="md" className={s.emptyCard}>
+              <p className={s.emptyTitle}>想和真实爬友同台比拼？</p>
+              <p className={s.emptySub}>
+                让搭子在任意场次详情点「分享链接」，你粘贴导入就能自动加入本排行榜。
+              </p>
+              <div className={s.emptyActions}>
+                <button
+                  type="button"
+                  className={s.emptyBtnPrimary}
+                  onClick={() => {
+                    haptic('light');
+                    setImportOpen(true);
+                  }}
+                >
+                  导入搭子战绩卡
+                </button>
+                {selectedGymKey && (
+                  <button
+                    type="button"
+                    className={s.emptyBtnGhost}
+                    onClick={() => setSelectedGymKey(null)}
+                  >
+                    取消岩馆筛选
+                  </button>
+                )}
+              </div>
+            </Card>
+          )}
         </section>
       )}
 
       {/* ========== Tab 3 · 约攀广场 ========== */}
       {tab === 'meetup' && (
         <section className={s.list} aria-label="约攀广场">
-          {MEETUPS.map((item) => {
-            const joined = Boolean(joinedIds[item.id]);
-            const count = item.joinedBase + (joined ? 1 : 0);
-
-            return (
-              <Card
-                key={item.id}
-                variant="raised"
-                pad="md"
-                className={`${s.meetupCard} ${s[`meetup_${item.accent}`]}`}
+          <div className={s.filterRow} role="tablist" aria-label="约攀局筛选">
+            {(
+              [
+                { value: 'all', label: '全部局' },
+                { value: 'joined', label: '我已报名' },
+                { value: 'myGyms', label: '常去岩馆' },
+                { value: 'beginner', label: '萌新友好' },
+              ] as const
+            ).map((f) => (
+              <button
+                key={f.value}
+                type="button"
+                role="tab"
+                aria-selected={meetupFilter === f.value}
+                className={`${s.filterPill} ${meetupFilter === f.value ? s.filterPillOn : ''}`}
+                onClick={() => {
+                  haptic('light');
+                  setMeetupFilter(f.value);
+                }}
               >
-                <div className={s.meetupTop}>
-                  <span className={s.meetupDate}>{item.dateLabel}</span>
-                  <span className={s.meetupGrade}>{item.gradeRange}</span>
-                </div>
+                {f.label}
+              </button>
+            ))}
+          </div>
 
-                <h3 className={s.meetupTitle}>{item.title}</h3>
+          {visibleMeetups.length === 0 ? (
+            <Card variant="raised" pad="md" className={s.emptyCard}>
+              <p className={s.emptyTitle}>这个筛选下还没有约攀局</p>
+              <p className={s.emptySub}>
+                自己发起一场，支持直接选全国 74 家知名岩馆并一键生成微信约攀口令！
+              </p>
+              <div className={s.emptyActions}>
+                <button
+                  type="button"
+                  className={s.emptyBtnPrimary}
+                  onClick={() => {
+                    haptic('light');
+                    setCreateMeetupOpen(true);
+                  }}
+                >
+                  + 发起约攀局
+                </button>
+                <button
+                  type="button"
+                  className={s.emptyBtnGhost}
+                  onClick={() => setMeetupFilter('all')}
+                >
+                  查看全部
+                </button>
+              </div>
+            </Card>
+          ) : (
+            visibleMeetups.map((item) => {
+              const joined = item.isUserCreated || Boolean(commState.joinedIds[item.id]);
+              const count = item.isUserCreated
+                ? item.joinedBase
+                : item.joinedBase + (joined ? 1 : 0);
+              const left = Math.max(0, item.capacity - count);
+              const isFull = left === 0;
+              const fillPct = Math.min(100, Math.round((count / Math.max(1, item.capacity)) * 100));
 
-                <div className={s.meetupInfo}>
-                  <span className={s.meetupGym}>{item.gym}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{item.vibe}</span>
-                </div>
-
-                <div className={s.meetupFooter}>
-                  <div className={s.hostRow}>
-                    <span className={s.hostAvatar} aria-hidden="true">
-                      <MascotAvatar kind={item.hostMascot} size={30} />
-                    </span>
-                    <div className={s.hostCopy}>
-                      <span className={s.hostName}>发起人 · {item.host}</span>
-                      <span className={s.spotsText}>
-                        已报 {count}/{item.capacity} 人
-                      </span>
+              return (
+                <Card
+                  key={item.id}
+                  variant="raised"
+                  pad="md"
+                  className={`${s.meetupCard} ${s[`meetup_${item.accent}`]}`}
+                >
+                  <div className={s.meetupTop}>
+                    <div className={s.meetupBadges}>
+                      <span className={s.meetupDate}>{item.dateLabel}</span>
+                      {item.isUserCreated && <span className={s.myBadge}>我发起的</span>}
+                      {item.isDemo && <span className={s.demoBadge}>示例</span>}
                     </div>
+                    <span className={s.meetupGrade}>{item.gradeRange}</span>
                   </div>
 
-                  <button
-                    type="button"
-                    className={`${s.joinBtn} ${joined ? s.joinBtnOn : ''}`}
-                    aria-pressed={joined}
-                    onClick={() => toggleJoin(item)}
-                  >
-                    {joined ? '已报名 ✓' : '我要上车'}
-                  </button>
-                </div>
-              </Card>
-            );
-          })}
+                  <h3 className={s.meetupTitle}>{item.title}</h3>
+
+                  <div className={s.meetupInfo}>
+                    <span className={s.meetupGym}>{item.gym}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{item.vibe}</span>
+                  </div>
+
+                  <div className={s.spotsBarWrap}>
+                    <div className={s.spotsTrack}>
+                      <div className={s.spotsFill} style={{ width: `${fillPct}%` }} />
+                    </div>
+                    <span className={s.spotsRemain}>
+                      {isFull ? '已满员' : `还剩 ${left} 位`}
+                    </span>
+                  </div>
+
+                  <div className={s.meetupFooter}>
+                    <div className={s.hostRow}>
+                      <span className={s.hostAvatar} aria-hidden="true">
+                        <MascotAvatar kind={item.hostMascot} size={30} />
+                      </span>
+                      <div className={s.hostCopy}>
+                        <span className={s.hostName}>发起人 · {item.host}</span>
+                        <span className={s.spotsText}>
+                          已报 {count}/{item.capacity} 人
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className={s.meetupActions}>
+                      <button
+                        type="button"
+                        className={s.copyInviteBtn}
+                        onClick={() => void copyMeetupInvite(item, count)}
+                      >
+                        复制口令
+                      </button>
+
+                      {item.isUserCreated ? (
+                        <button
+                          type="button"
+                          className={s.cancelMeetupBtn}
+                          onClick={() => handleDeleteUserMeetup(item.id)}
+                        >
+                          取消局
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className={`${s.joinBtn} ${joined ? s.joinBtnOn : ''} ${
+                            !joined && isFull ? s.joinBtnFull : ''
+                          }`}
+                          aria-pressed={joined}
+                          onClick={() => toggleJoin(item)}
+                        >
+                          {joined ? '已报名 ✓' : isFull ? '已满员' : '我要上车'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </Card>
+              );
+            })
+          )}
         </section>
+      )}
+
+      {/* ---------- 三个 iOS 原生抽屉 ---------- */}
+      <PublishPostSheet
+        open={publishOpen}
+        sessions={sessions}
+        defaultGym={defaultGym}
+        onClose={() => setPublishOpen(false)}
+        onPublish={handlePublishPost}
+      />
+
+      <ImportBuddySheet
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onImport={handleImportBuddy}
+      />
+
+      <CreateMeetupSheet
+        open={createMeetupOpen}
+        defaultGym={defaultGym}
+        recentGyms={localGyms.map((g) => g.name)}
+        onClose={() => setCreateMeetupOpen(false)}
+        onCreate={handleCreateMeetup}
+      />
+
+      {inspectShared && (
+        <Suspense fallback={null}>
+          <SharedSessionSheet
+            session={inspectShared}
+            onClose={() => setInspectShared(null)}
+          />
+        </Suspense>
       )}
     </div>
   );
