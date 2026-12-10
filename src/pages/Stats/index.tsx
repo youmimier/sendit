@@ -1,9 +1,12 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import {
   totals, gradeDistribution, monthlyBuckets, progressSeries, heatmap, streaks,
 } from '@/lib/stats';
+import {
+  computeBananaRank, BANANA_RANK_TIERS, type BananaMascotKind,
+} from '@/lib/bananaRank';
 import { gradeLabel } from '@/lib/grades';
 import { currentYM, monthCn, weekdayCn } from '@/lib/date';
 import GradeBars from '@/features/charts/GradeBars';
@@ -11,18 +14,23 @@ import TrendChart from '@/features/charts/TrendChart';
 import GrowthLine from '@/features/charts/GrowthLine';
 import Heatmap from '@/features/charts/Heatmap';
 import BadgeIcon from '@/features/badges/BadgeIcon';
-import PageHeader from '@/ui/PageHeader';
-import SectionHeader from '@/ui/SectionHeader';
-import Card from '@/ui/Card';
-import EmptyState from '@/ui/EmptyState';
-import Disclosure from '@/ui/Disclosure';
-import SegmentedControl from '@/ui/SegmentedControl';
-import ListRow from '@/ui/ListRow';
-import ConfirmDialog from '@/ui/ConfirmDialog';
-import Sheet from '@/ui/Sheet';
-import { BigBananaMark, BigBananaSpark } from '@/ui/BananaArt';
-import { haptic } from '@/ui/haptic';
-import { useToast } from '@/ui/Toast';
+import {
+  BabyBanana,
+  ClimberBanana,
+  WarriorBanana,
+  BigBananaMark,
+  PageHeader,
+  SectionHeader,
+  Card,
+  EmptyState,
+  Disclosure,
+  SegmentedControl,
+  ListRow,
+  ConfirmDialog,
+  Sheet,
+  haptic,
+  useToast,
+} from '@/ui';
 import styles from './Stats.module.css';
 
 const pct = (r: number) => `${Math.round(r * 100)}%`;
@@ -32,17 +40,25 @@ const RANGE_OPTIONS = [
   { value: '12', label: '近 12 月' },
 ];
 
+function RankMascot({ kind, size = 110 }: { kind: BananaMascotKind; size?: number }) {
+  if (kind === 'baby') return <BabyBanana size={size} floating />;
+  if (kind === 'warrior') return <WarriorBanana size={size} floating />;
+  return <ClimberBanana size={size} floating />;
+}
+
 export default function StatsPage() {
   const sessions = useStore((s) => s.sessions);
   const [months, setMonths] = useState<'6' | '12'>('6');
   const [selGrade, setSelGrade] = useState<number | null>(null);
   const [demoAsk, setDemoAsk] = useState(false);
   const [pickedDay, setPickedDay] = useState<string | null>(null);
+  const [showTierDetail, setShowTierDetail] = useState(false);
   const navigate = useNavigate();
   const loadDemo = useStore((st) => st.loadDemo);
   const toast = useToast();
 
   const t = useMemo(() => totals(sessions), [sessions]);
+  const rank = useMemo(() => computeBananaRank(sessions), [sessions]);
   const dist = useMemo(() => gradeDistribution(sessions), [sessions]);
   const buckets = useMemo(() => monthlyBuckets(sessions, Number(months)), [sessions, months]);
   const growth = useMemo(() => progressSeries(sessions), [sessions]);
@@ -58,6 +74,7 @@ export default function StatsPage() {
   const ym = currentYM();
   const delta = thisMonth.sessions - lastMonth.sessions;
   const flashRate = t.climbs > 0 ? t.flashes / t.climbs : 0;
+  const progressPct = Math.round(rank.progress * 100);
 
   const daySessions = useMemo(
     () => (pickedDay ? sessions.filter((x) => x.date === pickedDay) : []),
@@ -73,15 +90,15 @@ export default function StatsPage() {
   return (
     <div className={styles.page}>
       <PageHeader
-        kicker="SEND IT. / STATS"
+        kicker="BANANA CLIMB · STATS"
         title="数据"
-        subtitle="岩壁不说谎，每一条线都留着印记。"
+        subtitle="每一次完攀都在升级，岩壁记住你的成长。"
       />
 
       {!hasData && (
         <EmptyState
           title="账本还是空的"
-          description="先去爬一条线，或者载入演示数据看看大香蕉数据面板。"
+          description="先去爬一条线，或者载入演示数据解锁你的香蕉成长等级。"
           actionLabel="去记录"
           actionTo="/log"
           secondaryLabel="载入演示数据"
@@ -91,88 +108,228 @@ export default function StatsPage() {
 
       {hasData && (
         <>
-          {/* 顶部大香蕉金总览英雄卡 */}
-          <section className={styles.overview} aria-label="核心数据">
+          {/* 顶部「香蕉成长等级」主英雄卡 */}
+          <section className={styles.overview} aria-label="香蕉成长等级与核心数据">
             <Card variant="banana" pad="lg" className={styles.heroCard}>
-              <div className={styles.heroSculpture} aria-hidden="true">
-                <div className={styles.heroGlow} />
-                <BigBananaMark size={136} subtle className={styles.heroBanana} />
-              </div>
+              <div className={styles.heroGlow} aria-hidden="true" />
 
-              <div className={styles.heroTop}>
-                <span className={styles.heroPill}>
-                  <BigBananaSpark size={13} />
-                  <span>总览战绩</span>
-                </span>
-                <span className={styles.heroSendRate}>完攀率 {pct(t.sendRate)}</span>
-              </div>
+              <div className={styles.rankTop}>
+                <div className={styles.mascotStage} aria-hidden="true">
+                  <RankMascot kind={rank.tier.mascot} size={110} />
+                </div>
 
-              <div className={styles.heroGrid}>
-                <div className={styles.heroStat}>
-                  <span className={styles.heroVal}>
-                    {t.sessions}
-                    <small>次</small>
-                  </span>
-                  <span className={styles.heroLabel}>总攀岩次数</span>
-                </div>
-                <div className={styles.heroStat}>
-                  <span className={styles.heroVal}>
-                    {t.hardestSend === null ? '—' : gradeLabel(t.hardestSend)}
-                  </span>
-                  <span className={styles.heroLabel}>最高完攀</span>
-                </div>
-                <div className={styles.heroStat}>
-                  <span className={styles.heroVal}>
-                    {t.climbs}
-                    <small>条</small>
-                  </span>
-                  <span className={styles.heroLabel}>总线路</span>
-                </div>
-                <div className={styles.heroStat}>
-                  <span className={styles.heroVal}>{pct(flashRate)}</span>
-                  <span className={styles.heroLabel}>FLASH 率 · {t.flashes} 条</span>
+                <div className={styles.rankCopy}>
+                  <div className={styles.rankKickerRow}>
+                    <span className={styles.levelBadge}>LV.{rank.tier.level}</span>
+                    <span className={styles.rankEn}>{rank.tier.enTitle}</span>
+                  </div>
+                  <h2 className={styles.rankTitle}>
+                    Lv.{rank.tier.level} {rank.tier.title}
+                  </h2>
+                  <p className={styles.rankTagline}>{rank.tier.tagline}</p>
+                  {delta !== 0 && (
+                    <span className={`${styles.deltaBadge} ${delta > 0 ? styles.deltaUp : styles.deltaDown}`}>
+                      本月 {thisMonth.sessions} 场 · {delta > 0 ? `+${delta}` : delta}
+                    </span>
+                  )}
                 </div>
               </div>
 
-              <div className={styles.heroFooter}>
-                <span>本月 {thisMonth.sessions} 次 · 上月 {lastMonth.sessions} 次</span>
-                {delta !== 0 && (
-                  <span className={`${styles.deltaBadge} ${delta > 0 ? styles.deltaUp : styles.deltaDown}`}>
-                    {delta > 0 ? `+${delta} 次` : `${delta} 次`}
+              {/* 香蕉金进阶进度条 + 真实差额提示 + 5 阶成长路径胶囊条 */}
+              <div className={styles.progressPanel}>
+                <div className={styles.progressHead}>
+                  <span className={styles.progressLabel}>
+                    {rank.nextTier ? `下一阶 · ${rank.nextTier.title}` : '已登顶终极称号'}
                   </span>
-                )}
-              </div>
-            </Card>
-
-            {/* 迷你大香蕉金封套：月度战报入口卡 */}
-            <Link
-              to={`/report/${ym}`}
-              className={styles.reportLink}
-              onClick={() => haptic('light')}
-            >
-              <div className={styles.envelopeCard}>
-                <span className={styles.envelopeFlap} aria-hidden="true" />
-                <span className={styles.envelopeSeal} aria-hidden="true">
-                  <BigBananaMark size={30} />
-                </span>
-                <div className={styles.reportMain}>
-                  <span className={styles.reportKicker}>MONTHLY REPORT</span>
-                  <span className={styles.reportTitle}>{monthCn(ym)} 战报已备好</span>
-                  <span className={styles.reportSub}>7 张高光海报卡 · 一键分享</span>
+                  <span className={styles.progressPct}>
+                    {rank.nextTier ? `${progressPct}%` : 'MAX'}
+                  </span>
                 </div>
-                <span className={styles.reportArrow} aria-hidden="true">
-                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+
+                <div
+                  className={styles.progressTrack}
+                  role="progressbar"
+                  aria-valuenow={progressPct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label="香蕉成长等级进阶进度"
+                >
+                  <i className={styles.progressFill} style={{ width: `${progressPct}%` }} />
+                </div>
+
+                <p className={styles.nextHint}>{rank.nextHint}</p>
+
+                {/* 5 阶成长路径胶囊条 */}
+                <div className={styles.tierStrip} aria-label="香蕉成长 5 阶路径">
+                  {BANANA_RANK_TIERS.map((item, idx) => {
+                    const isCurrent = item.id === rank.tier.id;
+                    const isReached = item.level < rank.tier.level;
+                    return (
+                      <Fragment key={item.id}>
+                        <span
+                          className={`${styles.tierPill} ${
+                            isCurrent
+                              ? styles.tierPillCurrent
+                              : isReached
+                                ? styles.tierPillDone
+                                : styles.tierPillLocked
+                          }`}
+                          aria-current={isCurrent ? 'step' : undefined}
+                        >
+                          {isReached && <span className={styles.tierCheck} aria-hidden="true">✓</span>}
+                          <span>{item.title}</span>
+                        </span>
+                        {idx < BANANA_RANK_TIERS.length - 1 && (
+                          <span className={styles.tierArrow} aria-hidden="true">→</span>
+                        )}
+                      </Fragment>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  className={styles.tierToggle}
+                  aria-expanded={showTierDetail}
+                  onClick={() => {
+                    haptic('light');
+                    setShowTierDetail((v) => !v);
+                  }}
+                >
+                  <span>{showTierDetail ? '收起 5 阶升级门槛' : '查看 5 阶升级门槛'}</span>
+                  <svg
+                    viewBox="0 0 16 16"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    className={showTierDetail ? styles.chevOpen : styles.chev}
+                    aria-hidden="true"
+                  >
                     <path
-                      d="M7.5 4.5L13 10l-5.5 5.5"
+                      d="M4 6l4 4 4-4"
                       stroke="currentColor"
-                      strokeWidth="2.4"
+                      strokeWidth="2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
                   </svg>
-                </span>
+                </button>
+
+                {showTierDetail && (
+                  <ol className={styles.tierList}>
+                    {BANANA_RANK_TIERS.map((item) => {
+                      const isCurrent = item.id === rank.tier.id;
+                      const isReached = item.level <= rank.tier.level;
+                      const req =
+                        item.level === 1
+                          ? '开启首次记录即可点亮'
+                          : `最高 V${item.minGrade} · 完攀 ${item.minSends} 条 · 累计 ${item.minSessions} 场`;
+                      return (
+                        <li
+                          key={item.id}
+                          className={`${styles.tierRow} ${isCurrent ? styles.tierRowCurrent : ''}`}
+                        >
+                          <span className={styles.tierRowLv}>Lv.{item.level}</span>
+                          <span className={styles.tierRowMain}>
+                            <strong>{item.title}</strong>
+                            <small>{req}</small>
+                          </span>
+                          <span className={styles.tierRowState}>
+                            {isCurrent ? '当前' : isReached ? '已达成' : '待解锁'}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
               </div>
-            </Link>
+
+              {/* 底部一行 4 个 tabular-nums 核心数据 */}
+              <div className={styles.heroMetrics} aria-label="核心战绩指标">
+                <div className={styles.metricCell}>
+                  <span className={styles.metricVal}>
+                    {t.sessions}
+                    <small>次</small>
+                  </span>
+                  <span className={styles.metricLabel}>总次数</span>
+                </div>
+                <div className={styles.metricCell}>
+                  <span className={styles.metricVal}>
+                    {t.hardestSend === null ? '—' : gradeLabel(t.hardestSend)}
+                  </span>
+                  <span className={styles.metricLabel}>最高完攀</span>
+                </div>
+                <div className={styles.metricCell}>
+                  <span className={styles.metricVal}>{pct(t.sendRate)}</span>
+                  <span className={styles.metricLabel}>完攀率</span>
+                </div>
+                <div className={styles.metricCell}>
+                  <span className={styles.metricVal}>{pct(flashRate)}</span>
+                  <span className={styles.metricLabel}>FLASH 率</span>
+                </div>
+              </div>
+            </Card>
+
+            {/* 「AI 成长分析」与「香蕉攀岩月报」双入口卡 */}
+            <div className={styles.entryGrid} aria-label="深度分析与月报入口">
+              <Link
+                to="/insights"
+                className={`${styles.entryCard} ${styles.entryInsights}`}
+                onClick={() => haptic('light')}
+              >
+                <div className={styles.entryHead}>
+                  <span className={`${styles.entryIcon} ${styles.entryIconAi}`} aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                      <path
+                        d="M12 3l2.2 5.4L20 10.6l-5.8 2.2L12 18.2l-2.2-5.4L4 10.6l5.8-2.2L12 3z"
+                        fill="currentColor"
+                      />
+                      <circle cx="18.5" cy="5.5" r="1.5" fill="currentColor" opacity="0.6" />
+                    </svg>
+                  </span>
+                  <span className={styles.entryArrow} aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="14" height="14" fill="none">
+                      <path
+                        d="M7.5 4.5L13 10l-5.5 5.5"
+                        stroke="currentColor"
+                        strokeWidth="2.3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </div>
+                <span className={styles.entryKicker}>AI INSIGHTS</span>
+                <span className={styles.entryTitle}>AI 成长分析</span>
+                <span className={styles.entrySub}>表现评分 · 岩馆体感</span>
+              </Link>
+
+              <Link
+                to={`/report/${ym}`}
+                className={`${styles.entryCard} ${styles.entryReport}`}
+                onClick={() => haptic('light')}
+              >
+                <div className={styles.entryHead}>
+                  <span className={`${styles.entryIcon} ${styles.entryIconReport}`} aria-hidden="true">
+                    <BigBananaMark size={24} />
+                  </span>
+                  <span className={styles.entryArrowDark} aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="14" height="14" fill="none">
+                      <path
+                        d="M7.5 4.5L13 10l-5.5 5.5"
+                        stroke="currentColor"
+                        strokeWidth="2.3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </div>
+                <span className={styles.entryKicker}>MONTHLY REPORT</span>
+                <span className={styles.entryTitle}>香蕉攀岩月报</span>
+                <span className={styles.entrySub}>{monthCn(ym)}高光海报 · 分享</span>
+              </Link>
+            </div>
           </section>
 
           {/* 难度分布：苹果健康风格圆顶竖柱 */}
@@ -272,7 +429,7 @@ export default function StatsPage() {
         onConfirm={() => {
           setDemoAsk(false);
           loadDemo();
-          toast('演示数据已载入 · 随便逛', { tone: 'orange' });
+          toast('演示数据已载入 · 解锁香蕉成长等级', { tone: 'orange' });
         }}
       />
 
@@ -290,13 +447,13 @@ export default function StatsPage() {
             const flashes = x.climbs.filter((c) => c.result === 'flash').length;
             const best = x.climbs
               .filter((c) => c.result !== 'project')
-              .reduce<number | null>((m, c) => (m === null || c.grade > m ? c.grade : m), null);
+              .reduce((m, c) => Math.max(m, c.grade), -1);
             return (
               <ListRow
                 key={x.id}
                 title={x.gym ?? '未命名岩馆'}
                 subtitle={`${x.climbs.length} 条线路 · 完攀 ${sends}${flashes > 0 ? ` · FLASH ${flashes}` : ''}`}
-                trailing={best !== null ? <span className={styles.dayBest}>{gradeLabel(best)}</span> : undefined}
+                trailing={best >= 0 ? <span className={styles.dayBest}>{gradeLabel(best)}</span> : undefined}
                 chevron
                 onClick={() => {
                   haptic('light');
