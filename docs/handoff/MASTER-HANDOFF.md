@@ -9,6 +9,7 @@
 4. 查 **R3-D**(见 §2)有没有推出 `fix/badge-overlay`,有就验收。
 
 ## 1. 当前线上状态
+- **2026-12-10 发布 V6 对比度**:`origin/main` = `aa4ed0c`(V6 对比度达标,5 页 axe 0),线上 bundle `assets/index-CS_pFqxi.js`。线上实测:`--text-3 #66666e`、`--banana-text #7a5f00` 已生效;`/stats` `/badges` `/log` `/me` 正常、0 横向溢出。`visual-verify.py --profile v6`:contrast 0 / touch 0 / overflow 0 / console 0;**剩余 3 条 FAIL 是 V6 有意改的判据,待产品拍板**(tokens 缺 3 个、badges Sticker=14、home「SEND IT.」0 次)。
 - **2026-12-10 发布 V6 香蕉攀岩 × Apple Craft + V5.1 数据可信**：主控 `568394c8`（继承 `8f09cf68`）合入 `feat/v6-banana-apple`、V5.1 数据可信（默认合并导入/备份 v3/墓碑/持久存储）、`fix/feel-stale`、`fix/w3-polish`、`fix/w3-lib`（难度脏数据兜底 + 长历史图表稀释 + 不变量测试）与 `docs/banana-climbing`（36 家官方公开门店快照）。独立复验：22 文件 **486 用例全绿**，主包 **452.36 kB**（gzip 144.63，0 warning），375×812 全站 **14 条路由 0 溢出 / 0 `<44px` / 0 控制台报错**，记录流/撤销/收工三出口/合并导入防丢/岩馆归一/子路径构建全 PASS。
 - **2026-12-08 03:2x 发布**:`origin/main` = `a12be56`(R4 岩馆名归一),线上 bundle `assets/index-Dcjp7aU7.js`,主包 471.93 kB。线上实测:`/log` chips 按归一去重、`/insights` 分组正常、0 横向溢出;`visual-verify.py` 全 PASS。
 - **2026-12-08 03:0x 发布**:`origin/main` = `ec24999`(包体拆层:`/badges` `/insights` 懒加载),线上 bundle `assets/index-Dd6XYFmc.js`,主包 **470.93 kB**(gzip 152.85),无 chunk warning。线上实测:`/badges` `/insights` 直达正常、`/me` 跳转正常、`/data` 中文兜底、0 横向溢出;`visual-verify.py` 全 PASS。子路径 404 是 Pages 的 `404.html` 回退设计,不是 bug。
@@ -46,7 +47,7 @@
 | V5 Phase 1 + V5.1 数据可信 | 待派 | `feat/v5-home-me` / `log-history` / `data` / `moments` / `chore/v5-verify` / V5.1 | `V5-0` 已落地,待派 Phase 1 并行推进;V5.1 需主控先冻结 `updatedAt`/`deletedAt`/备份 v3 契约(仅动 `src/lib` + `src/store`,可与 Phase 1 并行)。 |
 | R4 岩馆名归一 | `sendit-6b`(实施)/ `sendit-21`(独立验收) | `fix/gym-normalize` @ `6424fca` | **已验收并合并**(`badd0e7`),已随 `main` `a12be56` 上线。主控独立复验:6 条验收点全过(岩时 3+岩时攀岩馆 2 → 一行 5 条;A/B 店不合并;「攀岩馆」不变空串;chips 去重;全角/大小写合并;未命名不参与),18 文件 379 用例,`visual-verify.py` 全 PASS。 |
 | V6 视觉判据重定 | `sendit-6b` | `chore/v6-verify` @ `487a683` | **已验收并合并**(`942a9a1`)。V6 主色换成香蕉金 `#FFD200`,旧绿色判据全页 0.00% 假通过;新增 `--profile v6` 按实测重定(内容区 10 页),修了虚线框块检测假阳性;触摸 0 个 <44px、0 溢出、0 控制台报错。 |
-| V6 对比度修复 | `sendit-6e` | `fix/v6-contrast` | **已派**。axe 违规 session 13 / badges 7 / stats 3 / log_start 2 / log_active 3;`--banana-deep #f0b900` 白底 1.8:1、`--text-3 #8c8c94` 3.33:1;要求 AA、axe 归零,不改判据/布局。 |
+| V6 对比度修复 | `sendit-6e` | `fix/v6-contrast` @ `477959f` | **已验收并合并**(`66ca93c`),已随 `main` `aa4ed0c` 上线。axe 28 → **0**(stats/badges/session/log_start/log_active);`--text-3 #66666e`、新增 `--banana-text #7a5f00`、`--data #0062cc`;509 用例、482.89 kB 无 warning;线上 token 已生效。 |
 
 **V4 验收门禁(2026-12-08 主控定)**:报门禁前先合最新 `origin/v2-dev` 再构建;主包 **< 500 kB 且无 chunk warning**;不许调 `chunkSizeWarningLimit` 糊过去。别只看执行窗口自述的「无 warning」。
 
