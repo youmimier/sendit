@@ -89,7 +89,7 @@ export default function BottomNav() {
               to={item.to}
               onClick={() => haptic('medium')}
               className={cx(s.slot, s.centerSlot, hasActive && s.centerOn)}
-              aria-label={hasActive ? '记录中 · 进行中' : '记录一条线路'}
+              aria-label={hasActive ? '记录中 · 进行中' : '攀爬 · 记录一条线路'}
             >
               <span className={s.centerOrb} aria-hidden="true">
                 {hasActive ? (

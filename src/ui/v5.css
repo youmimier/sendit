@@ -915,7 +915,7 @@
 .si-res-opt:active:not(:disabled) { transform: scale(0.94); }
 .si-res-ico { display: inline-flex; align-items: center; justify-content: center; }
 .si-res-cn { font-size: 14px; font-weight: 700; line-height: 1.15; }
-.si-res-en { font-size: 10px; font-weight: 600; opacity: 0.72; letter-spacing: 0.04em; }
+.si-res-en { font-size: 10px; font-weight: 600; letter-spacing: 0.04em; }
 
 .si-res-opt[data-k='send'][aria-pressed='true'] {
   background: var(--send);
