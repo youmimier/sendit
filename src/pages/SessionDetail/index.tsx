@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import type { Climb, Session } from '@/types';
 import { useStore } from '@/store';
 import { formatDuration, weekdayCn } from '@/lib/date';
-import { findBananaStore } from '@/lib/bananaStores';
+import { findGymInDirectory } from '@/lib/gymDirectory';
 import { gradeColor, gradeLabel } from '@/lib/grades';
 import { buildShareUrl } from '@/lib/shareLink';
 import { BabyBanana, ClimberBanana } from '@/ui/BananaMascots';
@@ -76,7 +76,7 @@ export default function SessionDetailPage() {
   }
 
   const stats = sessionStats(session);
-  const officialStore = findBananaStore(session.gym);
+  const officialStore = findGymInDirectory(session.gym);
   const active = !session.endedAt;
   const duration = (session.endedAt ?? Date.now()) - session.startedAt;
   const dateParts = session.date.split('-');
@@ -188,7 +188,8 @@ export default function SessionDetailPage() {
               <h1 className={s.gym}>{session.gym || '未命名岩馆'}</h1>
               {officialStore ? (
                 <p className={s.storeInfo}>
-                  {officialStore.cityName}官方馆
+                  {officialStore.cityName}
+                  {officialStore.brand !== '特色名馆' ? ` · ${officialStore.brand}` : '热门岩馆'}
                   {officialStore.area ? ` · ${officialStore.area}㎡` : ''}
                   {officialStore.hours ? ` · ${officialStore.hours}` : ''}
                 </p>
