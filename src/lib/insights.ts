@@ -445,8 +445,8 @@ export function ruleMonthCompare(sessions: Session[], today: string = toDateStr(
   const delta = curRate - prevRate;
 
   const evidence: Evidence[] = [
-    { label: '本月', value: `${curDays} 次 / ${cur.length} 条 / 完攀率 ${pct(curRate)}` },
-    { label: '上月', value: `${prevDays} 次 / ${prev.length} 条 / 完攀率 ${pct(prevRate)}` },
+    { label: '本月', value: `${curDays} 天 / ${cur.length} 条 / 完攀率 ${pct(curRate)}` },
+    { label: '上月', value: `${prevDays} 天 / ${prev.length} 条 / 完攀率 ${pct(prevRate)}` },
     { label: '最高完攀', value: `本月 ${curHardest === null ? '—' : gradeLabel(curHardest)} / 上月 ${prevHardest === null ? '—' : gradeLabel(prevHardest)}` },
   ];
 
@@ -459,7 +459,7 @@ export function ruleMonthCompare(sessions: Session[], today: string = toDateStr(
       id: 'month-compare',
       kind: 'info',
       title: '这个月 vs 上个月',
-      body: `本月才过了 ${elapsed} 天,已经爬了 ${curDays} 次、${cur.length} 条,完攀率 ${pct(curRate)};上月整月是 ${prevDays} 次、完攀率 ${pct(prevRate)}。先别急着比——月份还没过完,月底再看才准。`,
+      body: `本月才过了 ${elapsed} 天,已经爬了 ${curDays} 天、${cur.length} 条,完攀率 ${pct(curRate)};上月整月是 ${prevDays} 天、完攀率 ${pct(prevRate)}。先别急着比——月份还没过完,月底再看才准。`,
       evidence,
       minData: `本月与上月各至少 ${INSIGHT_CONFIG.monthMinDays} 个攀岩日;本月满 ${INSIGHT_CONFIG.monthJudgeMinDays} 天才下判断`,
       priority: 40,
@@ -470,7 +470,7 @@ export function ruleMonthCompare(sessions: Session[], today: string = toDateStr(
     : delta <= -INSIGHT_CONFIG.monthRateDeltaPp ? 'watch'
       : 'info';
 
-  // 次数差得太多时,「差不多」会盖掉真正重要的信息(量变了),
+  // 天数差得太多时,「差不多」会盖掉真正重要的信息(量变了),
   // 「最高完攀掉了」也解释不了:爬得少本来就更难碰到更高的线
   const volumeMismatch = prevDays > 0
     && (curDays / prevDays >= INSIGHT_CONFIG.monthVolumeRatio || prevDays / curDays >= INSIGHT_CONFIG.monthVolumeRatio);
@@ -486,7 +486,7 @@ export function ruleMonthCompare(sessions: Session[], today: string = toDateStr(
 
   const verdict = rateFlat
     ? volumeMismatch
-      ? `完攀率两者接近,但次数差了 ${(Math.max(curDays, prevDays) / Math.min(curDays, prevDays)).toFixed(1)} 倍——先看量,再看质。`
+      ? `完攀率两者接近,但天数差了 ${(Math.max(curDays, prevDays) / Math.min(curDays, prevDays)).toFixed(1)} 倍——先看量,再看质。`
       : '完攀率差不多,挺稳的。'
     : delta > 0 ? '看起来手感在回来。' : '看起来最近有点吃力,别硬顶。';
 
@@ -494,7 +494,7 @@ export function ruleMonthCompare(sessions: Session[], today: string = toDateStr(
     id: 'month-compare',
     kind,
     title: '这个月 vs 上个月',
-    body: `本月 ${curDays} 次、完攀率 ${pct(curRate)};上月 ${prevDays} 次、完攀率 ${pct(prevRate)}。${trend}${verdict}`,
+    body: `本月 ${curDays} 天、完攀率 ${pct(curRate)};上月 ${prevDays} 天、完攀率 ${pct(prevRate)}。${trend}${verdict}`,
     evidence,
     minData: `本月与上月各至少 ${INSIGHT_CONFIG.monthMinDays} 个攀岩日;本月满 ${INSIGHT_CONFIG.monthJudgeMinDays} 天才下判断`,
     priority: 40,

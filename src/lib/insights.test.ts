@@ -364,8 +364,8 @@ describe('本月 vs 上月', () => {
     ];
     const insight = ruleMonthCompare(sessions, '2025-01-20');
     expect(insight).not.toBeNull();
-    expect(insight!.evidence[0].value).toContain('3 次');
-    expect(insight!.evidence[1].value).toContain('3 次');
+    expect(insight!.evidence[0].value).toContain('3 天');
+    expect(insight!.evidence[1].value).toContain('3 天');
   });
 });
 
