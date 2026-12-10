@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate, useRouteError } from 'react-router-dom';
-import { Button, Card } from '@/ui';
+import { BigBananaMark, Button, Card } from '@/ui';
 import s from './NotFound.module.css';
 
 /**
@@ -13,24 +13,33 @@ export default function NotFoundPage() {
 
   return (
     <div className={s.page}>
-      <span className={s.kicker}>SEND IT. / OFF ROUTE</span>
+      <span className={s.kicker}>SEND IT. · OFF ROUTE</span>
 
-      <div className={s.hero}>
-        <span className={s.big} aria-hidden="true">404</span>
-      </div>
+      <Card variant="raised" pad="none" className={s.card}>
+        <div className={s.emblem} aria-hidden="true">
+          <BigBananaMark size={68} className={s.tiltedBanana} />
+          <span className={s.codePill}>404</span>
+        </div>
 
-      <h1 className={s.title}>墙上没这条线</h1>
-      <p className={s.sub}>地址打错了，或者这条线已经被删了。两条路都能走。</p>
+        <div className={s.copy}>
+          <h1 className={s.title}>墙上没这条线</h1>
+          <p className={s.sub}>地址打错了，或者这条线已经被拆掉了。挑一条顺手的路走吧。</p>
+        </div>
 
-      <Card variant="raised" pad="sm" className={s.pathCard}>
-        <span className={s.pathLabel}>你敲的是</span>
-        <code className={s.code}>{pathname}</code>
+        <div className={s.pathBox}>
+          <span className={s.pathLabel}>你敲的是</span>
+          <code className={s.code}>{pathname}</code>
+        </div>
+
+        <div className={s.actions}>
+          <Button variant="primary" size="lg" full onClick={() => navigate('/')}>
+            回首页
+          </Button>
+          <Button variant="secondary" size="lg" full onClick={() => navigate('/log')}>
+            去记录
+          </Button>
+        </div>
       </Card>
-
-      <div className={s.actions}>
-        <Button variant="primary" size="lg" full onClick={() => navigate('/')}>回首页</Button>
-        <Button variant="secondary" size="md" full onClick={() => navigate('/log')}>去记录</Button>
-      </div>
 
       <p className={s.hint}>底部导航还在，想去哪点哪。</p>
     </div>
@@ -52,19 +61,28 @@ export function RouteErrorPage() {
 
   return (
     <div className={`${s.page} ${s.standalone}`}>
-      <span className={s.kicker}>SEND IT. / ERROR</span>
+      <span className={s.kicker}>SEND IT. · ERROR</span>
 
-      <div className={s.hero}>
-        <span className={`${s.big} ${s.bigError}`} aria-hidden="true">!</span>
-      </div>
+      <Card variant="raised" pad="none" className={s.card}>
+        <div className={`${s.emblem} ${s.emblemError}`} aria-hidden="true">
+          <BigBananaMark size={64} className={s.tiltedBanana} />
+          <span className={`${s.codePill} ${s.codePillError}`}>!</span>
+        </div>
 
-      <h1 className={s.title}>掉线了</h1>
-      <p className={s.sub}>这一页出了点问题，不是你的错。重试一下，或者先回首页。</p>
+        <div className={s.copy}>
+          <h1 className={s.title}>掉线了</h1>
+          <p className={s.sub}>这一页出了点问题，不是你的错。重试一下，或者先回首页。</p>
+        </div>
 
-      <div className={s.actions}>
-        <Button variant="primary" size="lg" full onClick={() => navigate('/')}>回首页</Button>
-        <Button variant="secondary" size="md" full onClick={() => window.location.reload()}>重试</Button>
-      </div>
+        <div className={s.actions}>
+          <Button variant="primary" size="lg" full onClick={() => navigate('/')}>
+            回首页
+          </Button>
+          <Button variant="secondary" size="lg" full onClick={() => window.location.reload()}>
+            重试
+          </Button>
+        </div>
+      </Card>
     </div>
   );
 }
