@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { Climb, ClimbResult, VideoClip } from '@/types';
 import { STORAGE_ERROR_EVENT, useStore, type NewClimb } from '@/store';
@@ -38,6 +38,8 @@ import AddVideoSheet from '@/features/video/AddVideoSheet';
 import VideoViewer from '@/features/video/VideoViewer';
 import type { BadgeState } from '@/lib/achievements';
 import s from './LogPage.module.css';
+
+const BananaStorePickerSheet = lazy(() => import('@/features/gym/BananaStorePickerSheet'));
 
 interface UndoState {
   sessionId: string;
@@ -103,6 +105,7 @@ export default function LogPage() {
   const [date, setDate] = useState(() => toDateStr());
   const [gym, setGym] = useState('');
   const [pastMode, setPastMode] = useState(false);
+  const [storePickerOpen, setStorePickerOpen] = useState(false);
   const recentGyms = useMemo(
     () => groupGymNames(sessions.map((x) => x.gym ?? '')).map((g) => g.display).slice(0, 5),
     [sessions],
@@ -309,11 +312,24 @@ export default function LogPage() {
                 <input
                   className={s.startInput}
                   value={gym}
-                  maxLength={24}
-                  placeholder="输入岩馆名，不填也能开爬"
+                  maxLength={32}
+                  placeholder="输入岩馆名，或点下方选官方门店"
                   onChange={(e) => setGym(e.target.value)}
                 />
               </label>
+
+              <button
+                type="button"
+                className={s.storePickerBtn}
+                onClick={() => {
+                  haptic('light');
+                  setStorePickerOpen(true);
+                }}
+              >
+                <span className={s.storePickerTag}>官方 36 店</span>
+                <span className={s.storePickerLabel}>从香蕉攀岩门店目录速选</span>
+                <span className={s.storePickerArrow} aria-hidden="true">›</span>
+              </button>
 
               {recentGyms.length > 0 && (
                 <div className={s.gymBlock}>
@@ -375,6 +391,19 @@ export default function LogPage() {
                   {sessions[0].date}{sessions[0].gym ? ` · ${sessions[0].gym}` : ''}
                 </Link>
               </p>
+            )}
+            {storePickerOpen && (
+              <Suspense fallback={null}>
+                <BananaStorePickerSheet
+                  open={storePickerOpen}
+                  selected={gym}
+                  onClose={() => setStorePickerOpen(false)}
+                  onSelect={(store) => {
+                    setGym(store.name);
+                    toast(`已选 ${store.name}`);
+                  }}
+                />
+              </Suspense>
             )}
           </>
         )}

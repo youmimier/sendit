@@ -341,6 +341,19 @@ export default function StatsPage() {
                 <span className={styles.entrySub}>{monthCn(ym)}高光海报 · 分享</span>
               </Link>
             </div>
+
+            <Link
+              to={`/year/${ym.slice(0, 4)}`}
+              className={styles.yearBanner}
+              onClick={() => haptic('light')}
+            >
+              <span className={styles.yearBadge}>{ym.slice(0, 4)} WRAPPED</span>
+              <span className={styles.yearBody}>
+                <span className={styles.yearTitle}>{ym.slice(0, 4)} 香蕉攀岩年度报告</span>
+                <span className={styles.yearSub}>全年破级时间线 · 主场岩馆 · 1080×1920 战报海报</span>
+              </span>
+              <span className={styles.yearArrow} aria-hidden="true">›</span>
+            </Link>
           </section>
 
           {/* 难度分布：苹果健康风格圆顶竖柱 */}

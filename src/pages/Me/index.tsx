@@ -264,6 +264,24 @@ export default function MePage() {
         <h2 className={s.groupTitle}>攀岩与搭子</h2>
         <Card variant="raised" pad="none" className={s.groupCard}>
           <Link
+            to={`/year/${new Date().getFullYear()}`}
+            className={`${s.row} ${s.rowInteractive}`}
+            onClick={() => haptic('light')}
+          >
+            <span className={`${s.squircle} ${s.sqBanana}`} aria-hidden="true">
+              {ICONS.badge}
+            </span>
+            <span className={s.rowBody}>
+              <span className={s.rowTitle}>{new Date().getFullYear()} 年度报告</span>
+              <span className={s.rowSub}>破级时间线 · 主场 · 年度战报海报</span>
+            </span>
+            <span className={s.rowRight}>
+              <span className={s.previewPill}>WRAPPED</span>
+              <span className={s.rowChev}>{Chevron}</span>
+            </span>
+          </Link>
+
+          <Link
             to="/badges"
             className={`${s.row} ${s.rowInteractive}`}
             onClick={() => haptic('light')}

@@ -488,6 +488,65 @@
   line-height: 1.3;
 }
 
+.yearBanner {
+  margin-top: 10px;
+  min-height: 64px;
+  padding: 13px 16px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #1E1F24 0%, #111215 100%);
+  color: #FAF9F4;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 10px 24px rgba(24, 24, 27, 0.14);
+  transition: transform var(--dur-press) var(--ease-spring);
+}
+
+.yearBanner:active { transform: scale(0.98); }
+
+.yearBadge {
+  flex: none;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.yearBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.yearTitle {
+  font-family: var(--f-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: #FAF9F4;
+}
+
+.yearSub {
+  font-size: 11.5px;
+  color: rgba(250, 249, 244, 0.72);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yearArrow {
+  flex: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--banana);
+}
+
 /* ---------- 图表区块 ---------- */
 .section {
   display: flex;
