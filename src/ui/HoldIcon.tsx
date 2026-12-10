@@ -36,7 +36,7 @@ const HIGHLIGHTS: Partial<Record<HoldShape, string>> = {
 };
 
 /** 岩点图形:6 种抱石 hold 形状,可作为图标、散点、空状态插画。 */
-export default function HoldIcon({ shape = 'round', color = 'var(--c-neon)', size = 40, flat, className, title }: HoldIconProps) {
+export default function HoldIcon({ shape = 'round', color = 'var(--accent)', size = 40, flat, className, title }: HoldIconProps) {
   return (
     <svg
       viewBox="0 0 100 100"
@@ -51,12 +51,12 @@ export default function HoldIcon({ shape = 'round', color = 'var(--c-neon)', siz
       <path
         d={SHAPES[shape]}
         fill={color}
-        stroke={flat ? 'none' : 'var(--c-black)'}
+        stroke={flat ? 'none' : 'var(--line-ink)'}
         strokeWidth={6}
         strokeLinejoin="round"
       />
       {!flat && HIGHLIGHTS[shape] && (
-        <path d={HIGHLIGHTS[shape]} fill="none" stroke="var(--c-white)" strokeOpacity={0.4} strokeWidth={5} strokeLinecap="round" />
+        <path d={HIGHLIGHTS[shape]} fill="none" stroke="var(--surface-white)" strokeOpacity={0.4} strokeWidth={5} strokeLinecap="round" />
       )}
     </svg>
   );

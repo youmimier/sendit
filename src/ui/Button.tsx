@@ -1,46 +1,55 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { cx } from './cx';
-import s from './Button.module.css';
 
-export type ButtonVariant = 'neon' | 'orange' | 'blue' | 'black' | 'ghost';
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'ghost'
+  | 'danger'
+  | 'neon'
+  | 'orange'
+  | 'blue'
+  | 'black';
 export type ButtonSize = 'lg' | 'md';
 export type ShadowTone = 'black' | 'neon' | 'orange' | 'blue' | 'paper' | 'none';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** 宽度撑满父容器 */
   full?: boolean;
-  /** 硬阴影颜色。默认 black;放在黑底上时用 brand 色才能看见 */
   shadow?: ShadowTone;
   leading?: ReactNode;
   trailing?: ReactNode;
 }
 
 const shadowVar: Record<ShadowTone, string> = {
-  black: 'var(--c-black)',
-  neon: 'var(--c-neon)',
-  orange: 'var(--c-orange)',
-  blue: 'var(--c-blue)',
-  paper: 'var(--c-paper)',
+  black: 'var(--shadow-ink)',
+  neon: 'var(--accent)',
+  orange: 'var(--flash)',
+  blue: 'var(--data)',
+  paper: 'var(--surface-paper)',
   none: 'transparent',
 };
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'neon', size = 'md', full, shadow = 'black', leading, trailing, className, children, type = 'button', style, ...rest },
+  { variant = 'primary', size = 'md', full, shadow, leading, trailing, className, children, type = 'button', style, ...rest },
   ref,
 ) {
   return (
     <button
       ref={ref}
       type={type}
-      className={cx(s.btn, s[size], s[variant], full && s.full, shadow === 'none' && s.noShadow, className)}
-      style={{ ['--btn-sh' as string]: shadowVar[shadow], ...style }}
+      className={cx('si-btn', className)}
+      data-v={variant}
+      data-size={size}
+      data-full={full ? 'true' : undefined}
+      data-sh={shadow ? (shadow === 'none' ? 'none' : 'custom') : undefined}
+      style={shadow ? { ['--btn-sh' as string]: shadowVar[shadow], ...style } : style}
       {...rest}
     >
-      {leading && <span className={s.icon} aria-hidden="true">{leading}</span>}
-      <span className={s.label}>{children}</span>
-      {trailing && <span className={s.icon} aria-hidden="true">{trailing}</span>}
+      {leading && <span className="si-btn-ico" aria-hidden="true">{leading}</span>}
+      <span className="si-btn-lbl">{children}</span>
+      {trailing && <span className="si-btn-ico" aria-hidden="true">{trailing}</span>}
     </button>
   );
 });

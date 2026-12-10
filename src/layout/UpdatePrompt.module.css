@@ -10,25 +10,29 @@
   max-width: 488px;
   margin: 0 auto;
   padding: 6px 6px 6px 14px;
-  border: 3px solid var(--c-black);
-  background: var(--c-paper);
-  color: var(--c-black);
-  box-shadow: 4px 4px 0 var(--c-neon);
-  animation: sendit-pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  border: 3px solid var(--line-ink);
+  border-radius: var(--r-card);
+  background: var(--surface-paper);
+  color: var(--text-on-paper-1);
+  box-shadow: 4px 4px 0 var(--accent);
+  animation: sendit-pop-in var(--dur-fast) var(--ease) both;
 }
 
 .text {
   flex: 1;
   font-family: var(--f-cn-display);
+  font-weight: 400;
   font-size: 17px;
 }
 
 .go {
   min-height: 44px;
   padding: 0 14px;
-  border: 3px solid var(--c-black);
-  background: var(--c-neon);
-  color: var(--c-black);
+  border: 2px solid var(--line-ink);
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--f-body);
   font-weight: 700;
   font-size: 14px;
 }
@@ -39,7 +43,8 @@
   height: 44px;
   border: 0;
   background: transparent;
-  color: var(--c-black);
+  color: var(--text-on-paper-1);
   font-family: var(--f-display);
+  font-weight: 400;
   font-size: 22px;
 }

@@ -1,9 +1,10 @@
-/* 设计 Token —— docs/CONTRACTS.md §7。冻结:需要新增请先告知主控。
-   V4 换色板经用户 2026-12-07 批准(见 docs/briefs/V4-redesign.md)。 */
+/* 设计 Token —— docs/CONTRACTS.md §7。
+   V5 起页面只许引用语义层（--surface-* / --text-* / --accent / --send / --flash / --project / --data / --danger / --line* / --shadow-press / --r-* / --dur* / --ease）。
+   下方 --c-* 原始色板仅为语义层底座与未迁移旧页兼容保留，禁止在 V5 页面与组件 CSS 中直接引用（由 docs/tools/token-lint.mjs 校验）。 */
 @import './fonts.css';
 
 :root {
-  /* 色彩:撞色成块,不用渐变 */
+  /* ===== 原始色板（仅作底座与旧页兼容，V5 页面与组件禁止直接引用） ===== */
   --c-black: #111111;
   --c-ink: #161616;
   --c-paper: #f1efdf;
@@ -12,34 +13,90 @@
   --c-orange: #ff5a1f;
   --c-blue: #2b4bff;
   --c-neon-dark: #8db800;
-  /* 橙色没有深档的时候,橙色文字压纸白只有 2.68:1(AA 小字要 4.5),
-     于是彩色底上只能改成灰或黑,丢掉撞色。这一档专供「浅底上的橙色文字」:
-     纸白 5.24:1、白底 6.09:1。深底上不要用它(和 --c-ink 只差 1.9:1)。 */
+  /* 浅底上的橙色文字：纸白 5.24:1、白底 6.09:1。深底上不要用它。 */
   --c-orange-dark: #b03a00;
   --c-grey: #8a867b;
-  /* 次级文字(实色,不用透明度:叠到别的底色上也不会掉对比度)。
-     深底 = --c-ink / --c-black;浅底 = --c-paper / --c-white。
-     次级文字只许用这两个,不许再写 rgba(...) 做文字色。 */
-  --c-mute-on-dark: #9a968b; /* 在 --c-ink 上 6.13:1 */
-  --c-mute-on-light: #5e5c57; /* 在 --c-paper 上 5.76:1,在白底上 6.68:1 */
+  /* 次级文字（实色，不靠透明度） */
+  --c-mute-on-dark: #9a968b; /* 在 --c-ink 上 6.13:1，在 #1D1D1B 上 5.65:1，在 #262624 上 4.88:1 */
+  --c-mute-on-light: #5e5c57; /* 在 --c-paper 上 5.76:1，在白底上 6.68:1 */
+  --c-graphite: #1d1d1b;
+  --c-bone: #e6dfd0;
 
-  /* V3 辅助色:深灰面板 / 暖米白次级面(降低荧光绿与纯黑白的对撞) */
-  --c-graphite: #1d1d1b; /* 黑底上的抬高面板 */
-  --c-bone: #e6dfd0; /* 暖米白,纸白之下的次级浅面 */
+  /* ===== V5 语义层（V5 起页面与组件只许引用本节及字号/间距/字体/布局） ===== */
+  /* 表面层级（就这几种，不许发明第四种卡片层级） */
+  --surface-0: var(--c-black);        /* #111111 页面底 */
+  --surface-1: var(--c-graphite);     /* #1D1D1B 普通卡片、列表行 */
+  --surface-2: #262624;               /* Sheet、弹层、按下态 */
+  --surface-sunken: #0b0b0b;          /* 输入槽、分段控件底 */
+  --surface-paper: var(--c-paper);    /* 每屏唯一的焦点卡 */
+  --surface-ink: var(--c-ink);        /* 深黑内嵌块（旧组件兼容） */
+  --surface-white: var(--c-white);    /* 亮底上的高亮控件 */
 
-  /* 描边与硬阴影 */
+  /* 文字色 */
+  --text-1: var(--c-paper);                /* 深底主文字 */
+  --text-2: var(--c-mute-on-dark);         /* 深底次级文字（≥4.88:1） */
+  --text-on-paper-1: var(--c-black);       /* 纸白底主文字 */
+  --text-on-paper-2: var(--c-mute-on-light); /* 纸白底次级文字（5.76:1） */
+
+  /* 强调与语义色 */
+  --accent: var(--c-neon);            /* 主按钮、底栏激活 */
+  --on-accent: var(--c-black);        /* 主强调色上的文字 */
+  --send: var(--c-neon);              /* 完攀语义 */
+  --send-dark: var(--c-neon-dark);    /* V7+ 深色徽章描边阴影 */
+  --flash: var(--c-orange);           /* FLASH、进行中 */
+  --flash-on-paper: var(--c-orange-dark); /* 浅底上的橙字（≥5.24:1） */
+  --project: var(--c-grey);           /* 未完成语义 */
+  --data: var(--c-blue);              /* 图表数据、冷对比 */
+  --on-data: var(--c-white);          /* 数据蓝底上的文字 */
+  --danger: var(--c-orange);          /* 危险操作（深底） */
+  --on-danger: var(--c-black);        /* 危险按钮上的文字 */
+
+  /* 描边与阴影 */
+  --line: #2e2e2b;                    /* 1px 分隔线、普通卡片描边 */
+  --line-strong: #4a4843;             /* 输入框、未选中 chip 描边 */
+  --line-ink: var(--c-black);         /* 焦点卡/亮底控件的深色描边 */
+  --line-paper-subtle: rgba(17, 17, 17, 0.24); /* 纸白底上的辅助分隔线 */
+  --shadow-ink: #000000;
+  --shadow-press: 4px 4px 0 #000000;  /* 只给主按钮和焦点卡 */
+  --shadow-press-md: 3px 3px 0 #000000;
+  --shadow-press-sm: 2px 2px 0 #000000;
+  --backdrop: rgba(11, 11, 11, 0.74); /* 弹层遮罩 */
+  --grid-line: rgba(11, 11, 11, 0.06);
+  --nav-center-shadow: 0 0 0 3px var(--c-white), 3px 5px 0 3px rgba(11, 11, 11, 0.75);
+  --sheet-paper-glow: 0 -6px 0 rgba(181, 245, 26, 0.9);
+
+  /* 高光时刻装饰专用（日常页禁止使用） */
+  --sticker-shadow: 0 0 0 3px var(--c-white), 3px 5px 0 rgba(11, 11, 11, 0.55);
+  --sticker-shadow-sm: 0 0 0 2px var(--c-white), 2px 3px 0 rgba(11, 11, 11, 0.5);
+  --sticker-shadow-lg: 0 0 0 4px var(--c-white), 4px 7px 0 rgba(11, 11, 11, 0.6);
+  --tape-paper: rgba(242, 238, 227, 0.62);
+  --tape-neon: rgba(181, 245, 26, 0.62);
+  --tape-orange: rgba(255, 90, 31, 0.58);
+  --tape-stripe: rgba(255, 255, 255, 0.14);
+  --tape-stripe-clear: rgba(255, 255, 255, 0);
+  --tape-edge: rgba(11, 11, 11, 0.18);
+  --tape-shadow: rgba(11, 11, 11, 0.22);
+
+  /* 圆角 */
+  --r-card: 12px;
+  --r-sheet: 20px;
+  --r-pill: 999px;
+  --r-sm: 6px;
+  --r-md: 12px;
+
+  /* 动效 */
+  --dur-fast: 150ms;
+  --dur: 240ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* 旧版描边与硬阴影别名（未迁移页面兼容） */
   --bd: 3px solid var(--c-black);
   --bd-light: 3px solid var(--c-paper);
   --shadow-hard: 4px 4px 0 var(--c-black);
   --shadow-hard-sm: 2px 2px 0 var(--c-black);
   --shadow-hard-lg: 6px 6px 0 var(--c-black);
 
-  /* 圆角:克制,多直角 + 偶尔大圆 */
-  --r-sm: 6px;
-  --r-md: 12px;
-  --r-pill: 999px;
-
-  /* V4 字号阶梯(移动端):页面 30–36 / 模块 19–22 / 数字 32–44 / 正文 14–16 / 辅助 12–13 */
+  /* V4/V5 字号阶梯（移动端）：页面 30–36 / 模块 19–22 / 数字 32–44 / 正文 14–16 / 辅助 12–13 */
   --fs-page: 34px;
   --fs-section: 20px;
   --fs-num: 40px;
@@ -55,7 +112,7 @@
   --sp-5: 24px;
   --sp-6: 32px;
 
-  /* 字体 */
+  /* 字体（ZCOOL 黄油体只允许 font-weight: 400） */
   --f-display: 'Anton', 'ZCOOL QingKe HuangYou', sans-serif;
   --f-cn-display: 'ZCOOL QingKe HuangYou', 'Anton', sans-serif;
   --f-hand: 'Permanent Marker', cursive;
