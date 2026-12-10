@@ -6,6 +6,7 @@ import { RESULT_LABEL, daysBetween, effectiveTeardown, routeProgress, setProgres
 import { issueWhere, leftoverText, parseRouteText } from '@/features/routes/parse';
 import { HOLD_COLORS, holdColorClass, holdColorStyle } from '@/features/routes/colors';
 import Sheet from '@/ui/Sheet';
+import { APPLE_SHEET_CLASS } from '@/features/log';
 import Button from '@/ui/Button';
 import ConfirmDialog from '@/ui/ConfirmDialog';
 import GradeBadge from '@/ui/GradeBadge';
@@ -117,7 +118,8 @@ export default function SetSheet({ setId, today, onClose, onEdit, onFixDate, onD
     <>
       <Sheet
         open={setId !== null}
-        surface="dark"
+        surface="paper"
+        className={APPLE_SHEET_CLASS}
         onClose={onClose}
         title={
           <span className={s.title}>

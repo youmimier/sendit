@@ -1,67 +1,156 @@
-/* 编辑线路弹层（V5 Sheet surface="dark"） */
+/* Big Banana × Apple Craft · 明亮苹果风线路编辑底部抽屉 */
 
-.footBtn { flex: 1; }
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
 
-.group { margin-bottom: 16px; }
 .groupLabel {
-  display: block;
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
+  font-family: var(--f-body);
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.08em;
   color: var(--text-2);
-  margin-bottom: 8px;
-  text-transform: uppercase;
+  padding-left: 2px;
 }
 
-.darkPanel {
-  padding: var(--sp-3);
-  background: var(--surface-1);
-  color: var(--text-1);
+.sectionCard {
+  background: var(--surface-0);
   border: 1px solid var(--line);
-  border-radius: var(--r-card);
-}
-.darkDivider {
-  height: 0;
-  border-top: 1px solid var(--line);
-  margin: var(--sp-3) 0;
-}
-
-.fields {
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
+  border-radius: 20px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.field { display: flex; flex-direction: column; gap: 6px; }
-.fieldLabel {
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--text-2);
-  text-transform: uppercase;
+
+.divider {
+  height: 1px;
+  background: var(--line);
 }
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stepper :global(.si-stp-lbl) {
+  font-family: var(--f-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.stepper :global(.si-stp-row) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+}
+
+.stepper :global(.si-stp-btn) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-1);
+  transition: transform var(--dur-press) var(--ease-spring), background var(--dur-fast);
+}
+
+.stepper :global(.si-stp-btn svg) {
+  width: 18px;
+  height: 18px;
+}
+
+.stepper :global(.si-stp-btn:active:not(:disabled)) {
+  transform: scale(0.9);
+  background: var(--surface-3);
+}
+
+.stepper :global(.si-stp-btn:disabled) {
+  opacity: 0.36;
+}
+
+.stepper :global(.si-stp-val) {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  min-width: 48px;
+}
+
+.stepper :global(.si-stp-num) {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  color: var(--text-1);
+}
+
+.stepper :global(.si-stp-unit) {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLabel {
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  padding-left: 2px;
+}
+
 .input {
   height: 46px;
   width: 100%;
-  padding: 0 12px;
-  color-scheme: dark;
-  background: var(--surface-sunken);
+  padding: 0 14px;
+  color-scheme: light;
+  background: var(--surface-0);
   color: var(--text-1);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  border-radius: 14px;
   font-family: var(--f-body);
-  font-size: var(--fs-body);
+  font-size: 15px;
+  transition: background var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast);
 }
-.input::placeholder { color: var(--text-2); }
-.input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
 
-/* ---------- T5 体感三选一 ---------- */
+.input::placeholder { color: var(--text-3); }
+.input:focus {
+  outline: none;
+  background: var(--surface-1);
+  border-color: var(--banana-deep);
+  box-shadow: 0 0 0 3px var(--banana-tint);
+}
+
+.footBtn { flex: 1; }
+
+/* 体感三档：柔和白/金胶囊卡片 */
 .feelRow {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
 
@@ -70,65 +159,58 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  min-height: 56px;
-  padding: 6px 4px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-card);
-  background: var(--surface-1);
+  gap: 2px;
+  min-height: 54px;
+  padding: 8px 6px;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  background: var(--surface-0);
   color: var(--text-1);
-  transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  transition:
+    transform var(--dur-press) var(--ease-spring),
+    background var(--dur-fast) var(--ease-apple),
+    box-shadow var(--dur-fast) var(--ease-apple);
 }
 
-.feelOpt:active {
-  transform: scale(0.97);
-}
-
-.feelOpt:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
+.feelOpt:active { transform: scale(0.95); }
 
 .feelOn {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--line-ink);
-  box-shadow: var(--shadow-press-sm);
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 6px 16px rgba(245, 185, 0, 0.28);
 }
 
 .feelCn {
   font-family: var(--f-body);
-  font-size: 14px;
   font-weight: 700;
-  line-height: 1.1;
+  font-size: 14px;
+  line-height: 1.15;
 }
 
 .feelHint {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.02em;
+  font-size: 11px;
+  font-weight: 500;
   color: var(--text-2);
+  line-height: 1.2;
 }
 
-.feelOn .feelHint {
-  color: var(--text-on-paper-2);
-}
+.feelOn .feelHint { color: var(--banana-ink-2); }
 
 .feelNote {
-  margin: 8px 0 0;
-  font-family: var(--f-body);
-  font-size: var(--fs-meta);
+  margin: 0;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--text-2);
 }
 
 .feelClearedNote {
-  margin: 8px 0 0;
-  padding: 4px 0 4px 10px;
-  border-left: 3px solid var(--flash);
-  font-family: var(--f-body);
-  font-size: var(--fs-meta);
-  font-weight: 700;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--flash-soft);
+  color: #c44108;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1.45;
-  color: var(--flash);
 }

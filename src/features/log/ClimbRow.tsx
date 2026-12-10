@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
-import type { Climb } from '@/types';
+import { useRef, useState, type CSSProperties } from 'react';
+import type { Climb, ClimbFeel } from '@/types';
 import GradeBadge from '@/ui/GradeBadge';
+import { haptic } from '@/ui/haptic';
 import { ChevronRightIcon, formatClock, holdColorCls, holdColorStyle, ResultSticker } from './ui';
 import s from './ClimbRow.module.css';
 
@@ -13,18 +14,40 @@ const SUBLINE: Record<Climb['result'], string> = {
   project: '还在磨',
 };
 
+const FEEL_LABEL: Record<ClimbFeel, string> = {
+  soft: '偏软',
+  fair: '相当',
+  hard: '偏硬',
+};
+
+const GRADE_PILL_STYLE: Record<Climb['result'], CSSProperties> = {
+  send: { background: 'var(--send-soft)', color: '#0d7c43' },
+  flash: { background: 'var(--flash-soft)', color: '#c44108' },
+  project: { background: 'var(--project-soft)', color: '#4b5563' },
+};
+
 export interface ClimbRowProps {
   climb: Climb;
   onOpen: (climb: Climb) => void;
   onDelete?: (climb: Climb) => void;
+  /** 新记入的线路，触发 banana-pop 弹簧入场动效 */
+  isNew?: boolean;
   /** 这条线路关联的视频数量;>0 时在行尾显示缩略图入口 */
   videoCount?: number;
   videoThumb?: string | null;
   onPlayVideo?: () => void;
 }
 
-/** 线路行:点开编辑;左滑露出删除。删除入口同时保留在编辑弹层里(可无障碍访问)。 */
-export default function ClimbRow({ climb, onOpen, onDelete, videoCount = 0, videoThumb, onPlayVideo }: ClimbRowProps) {
+/** 线路行：必须保持 div[role=button] 且不加 aria-label；点开编辑，左滑露出删除。 */
+export default function ClimbRow({
+  climb,
+  onOpen,
+  onDelete,
+  isNew,
+  videoCount = 0,
+  videoThumb,
+  onPlayVideo,
+}: ClimbRowProps) {
   const [dx, setDx] = useState(0);
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{ x: number; y: number; base: number; active: boolean; moved: boolean } | null>(null);
@@ -42,7 +65,7 @@ export default function ClimbRow({ climb, onOpen, onDelete, videoCount = 0, vide
     const my = e.clientY - d.y;
     if (!d.active) {
       if (Math.abs(my) > 10 && Math.abs(my) >= Math.abs(mx)) {
-        drag.current = null; // 纵向滚动,交还给浏览器
+        drag.current = null;
         return;
       }
       if (Math.abs(mx) < 10 || Math.abs(mx) <= Math.abs(my)) return;
@@ -51,7 +74,7 @@ export default function ClimbRow({ climb, onOpen, onDelete, videoCount = 0, vide
       try {
         e.currentTarget.setPointerCapture?.(e.pointerId);
       } catch {
-        /* 某些环境(合成事件)不支持捕获,退化为普通事件即可 */
+        /* 合成事件降级 */
       }
     }
     d.moved = true;
@@ -76,11 +99,12 @@ export default function ClimbRow({ climb, onOpen, onDelete, videoCount = 0, vide
       setDx(0);
       return;
     }
+    haptic('light');
     onOpen(climb);
   };
 
   return (
-    <div className={s.wrap}>
+    <div className={cx(s.wrap, isNew && s.popIn)}>
       {onDelete ? (
         <button
           type="button"
@@ -89,6 +113,7 @@ export default function ClimbRow({ climb, onOpen, onDelete, videoCount = 0, vide
           aria-hidden={dx === 0}
           onClick={(e) => {
             e.stopPropagation();
+            haptic('medium');
             setDx(0);
             onDelete(climb);
           }}
@@ -107,7 +132,7 @@ export default function ClimbRow({ climb, onOpen, onDelete, videoCount = 0, vide
           dx !== 0 && s.swiped,
           videoCount > 0 && s.hasVideo,
         )}
-        style={{ transform: `translateX(${dx}px)` }}
+        style={dx !== 0 ? { transform: `translateX(${dx}px)` } : undefined}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
@@ -119,17 +144,27 @@ export default function ClimbRow({ climb, onOpen, onDelete, videoCount = 0, vide
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            onOpen(climb);
+            handleOpen();
           }
         }}
       >
-        <GradeBadge grade={climb.grade} size="md" />
+        <GradeBadge
+          grade={climb.grade}
+          size="md"
+          className={s.gradePill}
+          style={GRADE_PILL_STYLE[climb.result]}
+        />
         <div className={s.info}>
           <div className={s.line1}>
-            <ResultSticker result={climb.result} size="sm" />
-            <span className={s.attempts}>×{climb.attempts}</span>
+            <ResultSticker result={climb.result} />
+            <span className={s.attempts}>{climb.attempts} 次</span>
+            {climb.feel ? <span className={s.feelPill}>{FEEL_LABEL[climb.feel]}</span> : null}
             {climb.holdColor ? (
-              <span className={cx(s.holdDot, holdColorCls(climb.holdColor))} style={holdColorStyle(climb.holdColor)} aria-hidden="true" />
+              <span
+                className={cx(s.holdDot, holdColorCls(climb.holdColor))}
+                style={holdColorStyle(climb.holdColor)}
+                aria-hidden="true"
+              />
             ) : null}
             <span className={s.time}>{formatClock(climb.createdAt)}</span>
           </div>
@@ -139,11 +174,9 @@ export default function ClimbRow({ climb, onOpen, onDelete, videoCount = 0, vide
           </div>
         </div>
         {videoCount === 0 ? <ChevronRightIcon size={18} className={s.chevron} /> : null}
-        {/* 可见文字已经有了难度/结果/次数/时间,这里只补动作提示 */}
         <span className="sr-only">,点击编辑</span>
       </div>
 
-      {/* 视频入口做成行的兄弟节点,避免 button 嵌在 role=button 里(axe nested-interactive) */}
       {videoCount > 0 && onPlayVideo ? (
         <button
           type="button"
@@ -154,6 +187,7 @@ export default function ClimbRow({ climb, onOpen, onDelete, videoCount = 0, vide
               setDx(0);
               return;
             }
+            haptic('light');
             onPlayVideo();
           }}
           aria-label={`播放这条线路的视频,共 ${videoCount} 段`}

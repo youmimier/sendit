@@ -1,32 +1,36 @@
-/* V5 换线日历（纯语义 token，无 56px 蓝阴影、无歪斜贴纸、无撕纸边） */
+/* Big Banana × Apple Craft · 换线日历 */
 
 .page {
   max-width: 520px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
-  padding: calc(var(--safe-t) + 20px) var(--page-pad) var(--sp-6);
+  gap: 18px;
+  padding: calc(var(--safe-t) + 18px) var(--page-pad) calc(var(--nav-h) + 28px);
   overflow-x: hidden;
 }
 
-/* ---------- 月视图 ---------- */
+.seg :global(.si-seg-item) {
+  min-height: 44px;
+}
+
+/* ---------- 苹果日历明亮月卡 ---------- */
 .calendar {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
-  /* 左右留 8px:375px 下每格保证 ≥44px 触摸目标 */
-  padding: var(--sp-3) 8px;
+  gap: 14px;
+  padding: 16px 10px 14px;
   border: 1px solid var(--line);
-  border-radius: var(--r-card);
+  border-radius: 24px;
   background: var(--surface-1);
+  box-shadow: var(--shadow-card);
 }
 
 .monthBar {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
-  gap: var(--sp-2);
+  gap: 8px;
   padding: 0 4px;
 }
 
@@ -35,18 +39,19 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-card);
-  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-0);
   color: var(--text-1);
   font-size: 22px;
+  font-weight: 600;
   line-height: 1;
-  transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  transition: transform var(--dur-press) var(--ease-spring), background var(--dur-fast);
 }
 
 .monthBtn:active {
-  transform: scale(0.95);
-  background: var(--surface-sunken);
+  transform: scale(0.92);
+  background: var(--surface-2);
 }
 
 .monthTitle {
@@ -60,11 +65,11 @@
 
 .monthEn {
   font-family: var(--f-display);
-  font-weight: 400;
-  font-size: 26px;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  color: var(--accent);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -72,36 +77,38 @@
 }
 
 .monthCn {
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.14em;
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--text-2);
 }
 
 .backToday {
   align-self: center;
   min-height: 44px;
-  padding: 0 var(--sp-4);
-  border: 1px solid var(--line-strong);
+  padding: 0 18px;
+  border: 1px solid var(--line);
   border-radius: var(--r-pill);
-  background: transparent;
+  background: var(--surface-0);
   color: var(--text-1);
-  font-size: var(--fs-meta);
+  font-size: 13px;
   font-weight: 700;
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  transition: transform var(--dur-press) var(--ease-spring), background var(--dur-fast);
 }
 
 .backToday:active {
-  background: var(--surface-paper);
-  color: var(--text-on-paper-1);
+  transform: scale(0.95);
+  background: var(--banana-soft);
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-2) var(--sp-4);
+  justify-content: center;
+  gap: 8px 16px;
   margin: 0 4px;
-  padding-top: var(--sp-2);
+  padding-top: 12px;
   border-top: 1px solid var(--line);
 }
 
@@ -109,59 +116,52 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 600;
   color: var(--text-2);
 }
 
 .lgSet,
 .lgTear,
 .lgClimb,
-.lgFuture {
+.lgToday {
   display: inline-block;
-  width: 16px;
-  height: 16px;
   flex: 0 0 auto;
 }
 
-.lgFuture {
-  height: 2px;
-  border-radius: 1px;
-  background: var(--text-2);
-}
-
 .lgSet {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--send);
-  border: 2px solid var(--line-ink);
+  background: var(--banana-deep);
 }
 
 .lgTear {
-  position: relative;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--flash);
-  border: 2px solid var(--line-ink);
-}
-
-.lgTear::after {
-  content: '✕';
-  position: absolute;
-  right: -3px;
-  top: -6px;
-  font-size: 10px;
-  line-height: 1;
-  color: var(--line-ink);
 }
 
 .lgClimb {
-  border-radius: 3px;
-  background: var(--surface-paper);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--banana-soft);
+  border: 1px solid rgba(240, 185, 0, 0.35);
+}
+
+.lgToday {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--banana-deep);
 }
 
 .monthEmpty {
-  margin: 0 4px;
-  font-size: var(--fs-meta);
+  margin: 0 6px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--text-2);
   text-align: center;
@@ -171,48 +171,46 @@
 .wallSection {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
-  padding-top: var(--sp-3);
-  border-top: 1px solid var(--line);
+  gap: 12px;
 }
 
 .cards {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  gap: 12px;
 }
 
 /* 已拆的墙 */
 .dead {
-  margin-top: var(--sp-1);
+  margin-top: 4px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 6px 12px;
+  box-shadow: var(--shadow-card);
 }
 
 .deadSummary {
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 var(--sp-2);
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.06em;
+  padding: 0 4px;
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 700;
   color: var(--text-2);
   cursor: pointer;
   list-style: none;
 }
 
-.deadSummary::before {
-  content: '▸ ';
-}
-
-.dead[open] .deadSummary::before {
-  content: '▾ ';
-}
+.deadSummary::before { content: '▸ '; margin-right: 4px; }
+.dead[open] .deadSummary::before { content: '▾ '; }
 
 .deadList {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin: var(--sp-2) 0 0;
+  margin: 4px 0 6px;
   padding: 0;
   list-style: none;
 }
@@ -220,56 +218,49 @@
 .deadItem {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
-  border-bottom: 1px solid var(--line);
+  gap: 8px;
+  border-top: 1px solid var(--line);
 }
 
 .deadFix {
   flex: 0 0 auto;
   min-height: 44px;
-  padding: 0 var(--sp-2);
-  border: 1px solid var(--flash);
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--flash);
-  font-size: var(--fs-label);
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--flash-soft);
+  color: #c44108;
+  font-size: 12px;
   font-weight: 700;
 }
 
-.deadFix:active {
-  background: var(--flash);
-  color: var(--on-danger);
-}
+.deadFix:active { opacity: 0.8; }
 
 .deadRow {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: 8px;
   flex: 1 1 auto;
   min-width: 0;
   min-height: 44px;
-  padding: 0 var(--sp-2);
+  padding: 0 4px;
   border: 0;
   background: transparent;
-  color: var(--text-2);
+  color: var(--text-1);
   font: inherit;
   text-align: left;
 }
 
-.deadRow:active {
-  background: var(--surface-2);
-}
-
 .deadWall {
   font-weight: 700;
-  font-size: 13px;
-  color: var(--text-1);
-  flex: 0 0 auto;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .deadGym {
-  font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-2);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -278,33 +269,29 @@
 
 .deadDate {
   margin-left: auto;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--text-2);
   flex: 0 0 auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
 }
 
 .deadArrow {
   flex: 0 0 auto;
-  font-size: 13px;
+  color: var(--text-3);
 }
 
-/* ---------- 归档卡（V5 surface-1 普通卡，去掉撕纸边） ---------- */
+/* ---------- 归档 ---------- */
 .archive {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
-  padding: var(--sp-4);
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  background: var(--surface-1);
-  color: var(--text-1);
+  gap: 10px;
 }
 
 .archiveEmpty {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-2);
+  padding: 0 4px;
 }
 
 .monthChips {
@@ -315,25 +302,26 @@
 
 .monthChip {
   min-height: 44px;
-  padding: 0 var(--sp-3);
-  border: 1px solid var(--line-strong);
+  padding: 0 14px;
+  border: 1px solid var(--line);
   border-radius: var(--r-pill);
-  background: var(--surface-2);
+  background: var(--surface-1);
   color: var(--text-1);
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
+  font-family: var(--f-body);
+  font-size: 13px;
   font-weight: 700;
-  transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 4px rgba(24, 24, 27, 0.04);
+  transition: transform var(--dur-press) var(--ease-spring), background var(--dur-fast);
 }
 
-.monthChip:active {
-  transform: scale(0.96);
-}
+.monthChip:active { transform: scale(0.94); }
 
 .monthChipOn {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--line-ink);
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(245, 185, 0, 0.28);
 }
 
 .archLink {
@@ -341,26 +329,24 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--accent);
-  font-size: 13px;
+  padding: 0 4px;
+  font-size: 14px;
   font-weight: 700;
-  text-decoration: none;
+  color: var(--data);
 }
 
 .footnote {
   margin: 0;
   text-align: center;
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.04em;
-  color: var(--text-2);
+  font-size: 12px;
+  color: var(--text-3);
 }
 
-/* ---------- 某天详情（V5 Sheet surface="dark"） ---------- */
+/* ---------- 某天详情 Sheet ---------- */
 .dayBody {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
+  gap: 14px;
 }
 
 .dayBlock {
@@ -370,64 +356,65 @@
 }
 
 .dayLabel {
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.1em;
+  font-size: 12px;
+  font-weight: 700;
   color: var(--text-2);
+  padding-left: 2px;
 }
 
 .dayRow {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
+  gap: 10px;
   width: 100%;
   min-height: 52px;
-  padding: 0 var(--sp-3);
+  padding: 0 14px;
   border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  background: var(--surface-1);
+  border-radius: 16px;
+  background: var(--surface-0);
   color: var(--text-1);
   font: inherit;
-  font-weight: 700;
   text-align: left;
-  transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  transition: transform var(--dur-press) var(--ease-spring), background var(--dur-fast);
 }
 
 .dayRow:active {
-  background: var(--surface-sunken);
-  transform: scale(0.99);
+  transform: scale(0.975);
+  background: var(--surface-2);
 }
 
 .dayDotNeon,
 .dayDotOrange,
 .dayDotPaper {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  border: 2px solid var(--line-ink);
+  flex: 0 0 auto;
 }
 
-.dayDotNeon { background: var(--send); }
+.dayDotNeon { background: var(--banana-deep); }
 .dayDotOrange { background: var(--flash); }
-.dayDotPaper { background: var(--surface-paper); }
+.dayDotPaper { background: var(--send); }
 
 .dayMain {
   flex: 1 1 auto;
   min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14px;
 }
 
 .dayArrow {
   flex: 0 0 auto;
-  color: var(--accent);
+  color: var(--text-3);
 }
 
 .dayEmpty {
   margin: 0;
-  font-size: 13px;
+  padding: 16px 0;
+  font-size: 14px;
   color: var(--text-2);
+  text-align: center;
 }

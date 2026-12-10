@@ -2,18 +2,18 @@ import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import type { Session } from '@/types';
 import { weekdayCn } from '@/lib/date';
-import GradeBadge from '@/ui/GradeBadge';
-import { sessionStats } from '@/features/log';
+import { gradeLabel } from '@/lib/grades';
+import { ChevronRightIcon, sessionStats } from '@/features/log';
 import s from './SessionTicket.module.css';
 
 export interface SessionTicketProps {
   session: Session;
 }
 
-/** 历史时间轴的一条记录:日期做主锚点,岩馆次之,数字收在第二行。 */
+/** 历史时间轴纯净白卡：清晰日期徽章 + 岩馆 + 统计 + 最高 V 级大香蕉金胶囊。 */
 function SessionTicket({ session }: SessionTicketProps) {
   const stats = sessionStats(session);
-  const [, m, d] = session.date.split('-');
+  const [, , d] = session.date.split('-');
   const active = !session.endedAt;
 
   return (
@@ -35,9 +35,12 @@ function SessionTicket({ session }: SessionTicketProps) {
       </span>
 
       <span className={s.badgeSlot}>
-        {stats.hardestSend === null
-          ? <span className={s.dash}>—</span>
-          : <GradeBadge grade={stats.hardestSend} size="sm" flat />}
+        {stats.hardestSend === null ? (
+          <span className={s.dash}>—</span>
+        ) : (
+          <span className={s.gradePill}>{gradeLabel(stats.hardestSend)}</span>
+        )}
+        <ChevronRightIcon size={16} className={s.chev} />
       </span>
     </Link>
   );

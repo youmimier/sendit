@@ -3,6 +3,7 @@ import type { RouteSet } from '@/types';
 import { useStore } from '@/store';
 import { checkRouteSet, isValidDateStr, todayStr } from '@/features/routes/logic';
 import Sheet from '@/ui/Sheet';
+import { APPLE_SHEET_CLASS } from '@/features/log';
 import Button from '@/ui/Button';
 import Chip from '@/ui/Chip';
 import { useToast } from '@/ui/Toast';
@@ -123,7 +124,8 @@ export default function SetFormSheet({ open, editing, focusField, onClose, onSav
   return (
     <Sheet
       open={open}
-      surface="dark"
+      surface="paper"
+      className={APPLE_SHEET_CLASS}
       onClose={onClose}
       title={editing ? '改这批' : '换线了?'}
       subtitle={editing ? `${editing.gym} · ${editing.setDate}` : '记一批:哪面墙、哪天上的'}
@@ -148,7 +150,7 @@ export default function SetFormSheet({ open, editing, focusField, onClose, onSav
         {knownGyms.length > 0 && (
           <div className={s.chips} role="group" aria-label="常去的岩馆">
             {knownGyms.map((g) => (
-              <Chip key={g} surface="dark" size="sm" selected={gym === g} onClick={() => { setGym(g); setError(null); }}>
+              <Chip key={g} surface="paper" size="sm" selected={gym === g} onClick={() => { setGym(g); setError(null); }}>
                 {g}
               </Chip>
             ))}
@@ -167,7 +169,7 @@ export default function SetFormSheet({ open, editing, focusField, onClose, onSav
         </label>
         <div className={s.chips} role="group" aria-label="墙面">
           {knownWalls.map((w) => (
-            <Chip key={w} surface="dark" size="sm" selected={wall === w} onClick={() => setWall(wall === w ? '' : w)}>
+            <Chip key={w} surface="paper" size="sm" selected={wall === w} onClick={() => setWall(wall === w ? '' : w)}>
               {w}
             </Chip>
           ))}

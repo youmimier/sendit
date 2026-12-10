@@ -1,97 +1,216 @@
-/* V5-B 记录流领域组合样式（纯语义 token） */
+/* Big Banana × Apple Craft · 记录流领域组件样式 */
 
-/* ===== 难度 chips ===== */
+/* ===== 统一 Apple iOS 18 底部抽屉样式（补齐 Sheet.tsx 类名） ===== */
+.appleSheet {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 30px 30px 0 0;
+  background: var(--surface-1);
+  color: var(--text-1);
+  box-shadow: 0 -12px 44px rgba(24, 24, 27, 0.16);
+  overflow: hidden;
+  animation: si-sheet-up 340ms var(--ease-apple);
+  outline: none;
+}
+
+.appleSheet :global(.si-sheet-ht) {
+  min-width: 0;
+  flex: 1;
+}
+
+.appleSheet :global(.si-sheet-sub) {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.appleSheet :global(.si-sheet-close) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  transition: transform var(--dur-press) var(--ease-spring), background var(--dur-fast);
+}
+
+.appleSheet :global(.si-sheet-close:active) {
+  transform: scale(0.9);
+  background: var(--surface-3);
+}
+
+.appleSheet :global(.si-sheet-foot) {
+  display: flex;
+  gap: 10px;
+  padding: 12px 18px calc(16px + var(--safe-b));
+  border-top: 1px solid var(--line);
+  background: var(--surface-1);
+}
+
+/* ===== 难度药丸横滑选择器 ===== */
 .gradeChips {
   display: flex;
-  gap: var(--sp-2);
+  gap: 8px;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 2px 2px 4px;
+  padding: 4px 4px 8px;
+  margin: 0 -2px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   scroll-snap-type: x proximity;
 }
 .gradeChips::-webkit-scrollbar { display: none; }
+
 .gradeChip {
   flex: 0 0 auto;
   scroll-snap-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 50px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(24, 24, 27, 0.06);
+  background: var(--surface-2);
+  color: var(--text-1);
   font-family: var(--f-display);
-  font-weight: 400;
-  font-size: 18px;
-  letter-spacing: 0.02em;
-}
-.gradeChipDark {
-  border-color: var(--accent) !important;
-  box-shadow: var(--shadow-press-sm) !important;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    background var(--dur-fast) var(--ease-apple),
+    color var(--dur-fast) var(--ease-apple),
+    box-shadow var(--dur-fast) var(--ease-apple),
+    border-color var(--dur-fast) var(--ease-apple);
 }
 
-/* ===== 结果标签（日常页克制：扁平语义标签，不使用倾斜贴纸） ===== */
+.gradeChip:active {
+  transform: scale(0.92);
+}
+
+.gradeChipSelected {
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 6px 16px rgba(245, 185, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transform: scale(1.06);
+}
+
+.gradeChipSelected:active {
+  transform: scale(0.98);
+}
+
+/* ===== 结果语义软标签 ===== */
 .resultTag {
   display: inline-flex;
   align-items: center;
-  padding: 2px 7px;
-  border-radius: var(--r-sm);
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  font-family: var(--f-body);
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  line-height: 1.25;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
   flex: 0 0 auto;
 }
+
 .result_send {
-  background: var(--send);
-  color: var(--on-accent);
-}
-.result_flash {
-  background: var(--flash);
-  color: var(--on-danger);
-}
-.result_project {
-  background: var(--surface-2);
-  color: var(--text-1);
-  border: 1px solid var(--line-strong);
+  background: var(--send-soft);
+  color: #0d7c43;
 }
 
-/* ===== 战绩格（V5 普通卡 surface-1） ===== */
+.result_flash {
+  background: var(--flash-soft);
+  color: #c44108;
+}
+
+.result_project {
+  background: var(--project-soft);
+  color: #4b5563;
+}
+
+/* ===== 战绩格（Apple Fitness 浮起白卡） ===== */
 .statGrid {
   display: grid;
-  gap: 4px;
+  gap: 2px;
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   background: var(--surface-1);
-  padding: 12px 4px;
+  box-shadow: var(--shadow-card);
+  padding: 13px 6px;
 }
+
 .statCell {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 4px;
+  padding: 2px 4px;
   border-right: 1px solid var(--line);
   min-width: 0;
 }
+
 .statCell:last-child { border-right: 0; }
 .statGrid[data-cols='3'] .statCell:nth-child(3n) { border-right: 0; }
 .statGrid[data-cols='2'] .statCell:nth-child(2n) { border-right: 0; }
-.statCell > div { align-items: center; }
 
-/* ===== 岩点颜色 ===== */
+.statVal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-size: 24px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+  min-height: 26px;
+}
+
+.statCell[data-tone='neon'] .statVal { color: var(--send); }
+.statCell[data-tone='orange'] .statVal { color: var(--flash); }
+.statCell[data-tone='blue'] .statVal { color: var(--data); }
+
+.statLabel {
+  font-family: var(--f-body);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+/* ===== 岩点颜色选择器（柔和物理色点 + 44×44 触控） ===== */
 .holdRow { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .holdLabel {
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
-  color: var(--hold-label, var(--text-2));
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
   flex: 0 0 auto;
-  letter-spacing: 0.06em;
 }
 .holdSwatches {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   overflow-x: auto;
-  padding: 2px;
+  padding: 3px 2px;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 .holdSwatches::-webkit-scrollbar { display: none; }
+
 .holdChip {
   flex: 0 0 auto;
   width: 44px;
@@ -102,44 +221,63 @@
   background: transparent;
   border: 0;
   border-radius: 50%;
+  transition: transform var(--dur-press) var(--ease-spring);
 }
+.holdChip:active { transform: scale(0.9); }
+
 .holdDot {
   display: block;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  border: 2px solid var(--line-ink);
-  transition: transform var(--dur-fast) var(--ease);
+  border: 1.5px solid rgba(24, 24, 27, 0.16);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.4), 0 1px 3px rgba(24, 24, 27, 0.08);
+  transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-apple);
 }
+
 .holdChipOn .holdDot {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  box-shadow: 0 0 0 2.5px var(--surface-1), 0 0 0 5px var(--banana-deep);
   transform: scale(1.1);
 }
+
 .holdGreen { background: var(--send); }
 .holdOrange { background: var(--flash); }
 .holdBlue { background: var(--data); }
-.holdBlack { background: var(--surface-0); border-color: var(--line-strong); }
-.holdWhite { background: var(--surface-white); }
+.holdBlack { background: #1c1c1e; border-color: rgba(24, 24, 27, 0.35); }
+.holdWhite { background: #ffffff; border-color: rgba(24, 24, 27, 0.24); }
 
-/* ===== 撤销条（浮在录入面板上方；高于徽章解锁层 960 保证随时可撤） ===== */
+/* ===== 撤销条：Apple 灵动岛风格悬浮深色毛玻璃胶囊（z=970 高于徽章层 960） ===== */
 .toast {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  width: min(calc(100% - 32px), 488px);
+  width: min(calc(100% - 28px), 488px);
   z-index: 970;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px 6px 14px;
-  background: var(--surface-paper);
-  color: var(--text-on-paper-1);
-  border: 2px solid var(--line-ink);
-  border-radius: var(--r-card);
-  box-shadow: var(--shadow-press);
-  animation: sendit-pop-in 180ms var(--ease) both;
+  padding: 6px 6px 6px 18px;
+  background: rgba(24, 24, 27, 0.88);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--r-pill);
+  box-shadow: 0 14px 34px rgba(24, 24, 27, 0.28), 0 2px 8px rgba(24, 24, 27, 0.14);
+  animation: island-in 260ms var(--ease-spring) both;
 }
+
+@keyframes island-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
 .toastText {
   flex: 1;
   min-width: 0;
@@ -147,44 +285,49 @@
   font-weight: 700;
   font-size: 14px;
   line-height: 1.25;
+  color: #ffffff;
 }
+
 .toastExtra {
   display: block;
   font-style: normal;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--text-on-paper-2);
-  font-weight: 400;
+  font-family: var(--f-body);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.68);
+  font-weight: 500;
+  margin-top: 1px;
 }
+
 .toastAction {
   min-height: 44px;
-  padding: 0 14px;
-  background: var(--accent);
-  color: var(--on-accent);
-  border: 2px solid var(--line-ink);
-  border-radius: var(--r-sm);
+  padding: 0 16px;
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  border: 0;
+  border-radius: var(--r-pill);
   font-family: var(--f-body);
   font-weight: 700;
   font-size: 14px;
-  letter-spacing: 0.02em;
-  box-shadow: var(--shadow-press-sm);
   flex: 0 0 auto;
-  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  box-shadow: 0 4px 12px rgba(255, 210, 0, 0.28);
+  transition: transform var(--dur-press) var(--ease-spring), filter var(--dur-fast);
 }
-.toastAction:active { transform: translate(2px, 2px); box-shadow: none; }
+.toastAction:active { transform: scale(0.93); filter: brightness(0.96); }
 
 .toastSecondary {
   min-height: 44px;
-  padding: 0 10px;
-  background: transparent;
-  color: var(--text-on-paper-1);
-  border: 2px solid var(--line-ink);
-  border-radius: var(--r-sm);
+  padding: 0 12px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 0;
+  border-radius: var(--r-pill);
   font-family: var(--f-body);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 13px;
-  letter-spacing: 0.02em;
   flex: 0 0 auto;
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  transition: transform var(--dur-press) var(--ease-spring), background var(--dur-fast);
 }
-.toastSecondary:active { background: var(--surface-0); color: var(--text-1); }
+.toastSecondary:active {
+  transform: scale(0.93);
+  background: rgba(255, 255, 255, 0.22);
+}

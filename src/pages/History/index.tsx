@@ -5,6 +5,7 @@ import { monthCn, monthEn, splitYM } from '@/lib/date';
 import EmptyState from '@/ui/EmptyState';
 import PageHeader from '@/ui/PageHeader';
 import SegmentedControl from '@/ui/SegmentedControl';
+import { haptic } from '@/ui/haptic';
 import { useDemoPreview } from '@/features/log';
 import SessionTicket from './SessionTicket';
 import { HISTORY_FILTERS, filterSessions, groupByMonth, type HistoryFilter } from './filters';
@@ -46,7 +47,10 @@ export default function HistoryPage() {
               type="button"
               className={`${s.filter} ${filter === f.key ? s.filterOn : ''}`}
               aria-pressed={filter === f.key}
-              onClick={() => setFilter(f.key)}
+              onClick={() => {
+                haptic('light');
+                setFilter(f.key);
+              }}
             >
               {f.label}
             </button>
