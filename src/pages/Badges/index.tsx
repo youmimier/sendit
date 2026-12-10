@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useStore } from '@/store';
 import { evaluate, type BadgeState } from '@/lib/achievements';
+import { useLockBodyScroll } from '@/ui/useLockBodyScroll';
 import BadgeIcon from '@/features/badges/BadgeIcon';
 import BadgeUnlock from '@/features/badges/BadgeUnlock';
 import styles from './Badges.module.css';
@@ -46,6 +47,25 @@ export default function BadgesPage() {
   const locked = states.filter((s) => !s.unlocked);
   const [selected, setSelected] = useState<BadgeState | null>(null);
   const [preview, setPreview] = useState<BadgeState | null>(null);
+  const sheetCloseRef = useRef<HTMLButtonElement>(null);
+
+  // 详情弹层:锁背景滚动、Esc 关闭、打开时把焦点移进弹层、关闭后还给原来的卡片
+  useLockBodyScroll(selected !== null);
+
+  useEffect(() => {
+    if (!selected) return;
+    const lastFocus = document.activeElement;
+    const timer = window.setTimeout(() => sheetCloseRef.current?.focus(), 20);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelected(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('keydown', onKey);
+      if (lastFocus instanceof HTMLElement) lastFocus.focus();
+    };
+  }, [selected]);
 
   const ratio = states.length === 0 ? 0 : unlocked.length / states.length;
 
@@ -121,6 +141,7 @@ export default function BadgesPage() {
           >
             <span className={styles.grip} aria-hidden="true" />
             <button
+              ref={sheetCloseRef}
               type="button"
               className={styles.sheetClose}
               onClick={() => setSelected(null)}

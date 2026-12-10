@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { BadgeState } from '@/lib/achievements';
+import { useLockBodyScroll } from '@/ui/useLockBodyScroll';
 import BadgeIcon from './BadgeIcon';
 import { badgeUnlockView } from './unlock';
 import styles from './BadgeUnlock.module.css';
@@ -32,6 +33,26 @@ export default function BadgeUnlock({ state, states, onClose, autoHideMs = 2800 
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoHideMs]);
+
+  // 弹层期间锁背景滚动;Esc 关闭;焦点移进「收下」,关闭后还给原处
+  const open = list.length > 0;
+  const btnRef = useRef<HTMLButtonElement>(null);
+  useLockBodyScroll(open);
+
+  useEffect(() => {
+    if (!open) return;
+    const lastFocus = document.activeElement;
+    const timer = window.setTimeout(() => btnRef.current?.focus(), 20);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeRef.current?.();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('keydown', onKey);
+      if (lastFocus instanceof HTMLElement) lastFocus.focus();
+    };
+  }, [open]);
 
   if (list.length === 0) return null;
 
@@ -84,7 +105,7 @@ export default function BadgeUnlock({ state, states, onClose, autoHideMs = 2800 
         )}
 
         {onClose && (
-          <button type="button" className={styles.close} onClick={onClose} aria-label="收下">
+          <button ref={btnRef} type="button" className={styles.close} onClick={onClose} aria-label="收下">
             收下
           </button>
         )}

@@ -286,19 +286,15 @@ export default function StatsPage() {
         title={pickedDay ? `${pickedDay} · ${weekdayCn(pickedDay)}` : ''}
         subtitle={`这天去了 ${daySessions.length} 次,看哪一次?`}
       >
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
+        <ul className={styles.dayList}>
           {daySessions.map((x) => {
             const sends = x.climbs.filter((c) => c.result !== 'project').length;
             return (
               <li key={x.id}>
                 <button
                   type="button"
+                  className={styles.dayItem}
                   onClick={() => { setPickedDay(null); navigate(`/session/${x.id}`); }}
-                  style={{
-                    width: '100%', minHeight: 56, padding: '10px 14px', textAlign: 'left',
-                    border: '2px solid var(--c-black)', background: 'var(--c-bone)', color: 'var(--c-black)',
-                    borderRadius: 4, fontFamily: 'var(--f-body)', fontWeight: 700,
-                  }}
                 >
                   {x.gym ?? '未命名岩馆'} · {x.climbs.length} 条 · 完攀 {sends}
                 </button>

@@ -518,3 +518,30 @@
   color: var(--c-mute-on-dark);
   text-align: center;
 }
+
+/* 热力日历点某天、当天有多场时,Sheet 里的场次列表 */
+.dayList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.dayItem {
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  text-align: left;
+  border: 2px solid var(--c-black);
+  border-radius: 4px;
+  background: var(--c-bone);
+  color: var(--c-black);
+  font-family: var(--f-body);
+  font-weight: 700;
+  transition: transform 0.08s ease;
+}
+
+.dayItem:active {
+  transform: translate(2px, 2px);
+}
