@@ -28,9 +28,6 @@ img, svg { display: block; max-width: 100%; }
 button, [role='button'], a {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  -webkit-touch-callout: none;
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

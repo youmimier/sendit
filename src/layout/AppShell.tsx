@@ -175,10 +175,10 @@ export default function AppShell() {
       <ToastProvider>
         <div
           className={s.shell}
-          onTouchStart={onTouchStart}
-          onTouchMove={onTouchMove}
-          onTouchEnd={onTouchEnd}
-          onTouchCancel={onTouchEnd}
+          onTouchStart={canEdgeBack ? onTouchStart : undefined}
+          onTouchMove={canEdgeBack ? onTouchMove : undefined}
+          onTouchEnd={canEdgeBack ? onTouchEnd : undefined}
+          onTouchCancel={canEdgeBack ? onTouchEnd : undefined}
         >
           <div className={s.ambient} aria-hidden="true" />
           {edgePull > 0.12 ? (
