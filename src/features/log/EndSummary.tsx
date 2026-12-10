@@ -1,7 +1,10 @@
+import { useMemo } from 'react';
 import type { Session } from '@/types';
 import type { BadgeState } from '@/lib/achievements';
+import { computeBananaRank } from '@/lib/bananaRank';
 import { formatDuration } from '@/lib/date';
-import { BigBananaMark, BigBananaSpark } from '@/ui';
+import { useStore } from '@/store';
+import { BigBananaSpark, ClimberBanana } from '@/ui';
 import Button from '@/ui/Button';
 import GradeBadge from '@/ui/GradeBadge';
 import Sheet from '@/ui/Sheet';
@@ -22,12 +25,18 @@ export interface EndSummaryProps {
   onHome: () => void;
 }
 
-/** Apple Fitness 运动完成风格收工小结。真正 endSession 由调用方在两个出口里执行。 */
+/** 香蕉攀岩收工战报卡：ClimberBanana 主角 + 实时香蕉成长等级胶囊 + 核心统计与 3 出口按钮。 */
 export default function EndSummary({ open, session, stats, badges, now, onClose, onViewDetail, onHome }: EndSummaryProps) {
+  const sessions = useStore((st) => st.sessions);
+  const rank = useMemo(() => {
+    const merged = sessions.some((x) => x.id === session.id) ? sessions : [...sessions, session];
+    return computeBananaRank(merged);
+  }, [sessions, session]);
+
   return (
     <Sheet
       open={open}
-      title="收工小结"
+      title="香蕉攀岩 · 收工战报"
       subtitle={`${session.date}${session.gym ? ` · ${session.gym}` : ''} · ${formatDuration(sessionDuration(session, now))}`}
       surface="paper"
       className={s.sheet}
@@ -43,21 +52,29 @@ export default function EndSummary({ open, session, stats, badges, now, onClose,
         </>
       }
     >
-      {/* 顶部大香蕉雕塑庆祝卡 */}
+      {/* 顶部香蕉攀岩收工战报英雄卡 */}
       <div className={s.heroCard}>
-        <div className={s.heroWatermark} aria-hidden="true">
-          <BigBananaMark size={116} subtle />
+        <div className={s.heroTopRow}>
+          <span className={s.kicker}>
+            <BigBananaSpark size={11} className={s.kickerSpark} />
+            BANANA CLIMB · 完攀收工
+          </span>
+          <span
+            className={s.rankPill}
+            style={{ background: rank.tier.softBg, borderColor: rank.tier.accent }}
+          >
+            <span className={s.rankDot} style={{ background: rank.tier.accent }} aria-hidden="true" />
+            <span className={s.rankText}>
+              {rank.tier.title} · Lv.{rank.tier.level}
+            </span>
+          </span>
         </div>
 
         <div className={s.heroHead}>
-          <span className={s.heroEmblem} aria-hidden="true">
-            <BigBananaMark size={30} className={s.heroMark} />
+          <span className={s.heroMascotWrap} aria-hidden="true">
+            <ClimberBanana size={76} className={s.heroMascot} />
           </span>
           <div className={s.heroMeta}>
-            <span className={s.kicker}>
-              <BigBananaSpark size={11} className={s.kickerSpark} />
-              SESSION COMPLETE · 完攀收工
-            </span>
             <h3 className={s.heroTitle}>
               <span className={s.heroBig}>{stats.climbs}</span>
               <span className={s.heroUnit}>条线路</span>
@@ -66,6 +83,7 @@ export default function EndSummary({ open, session, stats, badges, now, onClose,
               <span className={s.heroUnit}>完攀</span>
               {stats.flashes > 0 ? <span className={s.heroFlash}>{stats.flashes} FLASH</span> : null}
             </h3>
+            <p className={s.rankTagline}>{rank.tier.tagline}</p>
           </div>
         </div>
 
@@ -122,12 +140,12 @@ export default function EndSummary({ open, session, stats, badges, now, onClose,
             ))}
           </ul>
         ) : (
-          <p className={s.badgeEmpty}>本次没有新解锁——线还在，明天继续。</p>
+          <p className={s.badgeEmpty}>这场没撞上新徽章，但手感已经攒进肌肉记忆里了。</p>
         )}
       </div>
 
-      <Button variant="ghost" full onClick={onHome} className={s.homeBtn}>
-        结束并回首页 →
+      <Button variant="ghost" size="sm" full onClick={onHome} className={s.homeBtn}>
+        回首页
       </Button>
     </Sheet>
   );

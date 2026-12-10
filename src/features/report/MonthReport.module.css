@@ -205,8 +205,8 @@
 }
 
 .emptyEmblem {
-  width: 112px;
-  height: 112px;
+  width: 132px;
+  height: 132px;
   display: grid;
   place-items: center;
   border-radius: 999px;
@@ -290,5 +290,8 @@
   .emptyBtn,
   .emptyBtnGhost {
     transition: none;
+  }
+  .emptyEmblem svg {
+    animation: none !important;
   }
 }

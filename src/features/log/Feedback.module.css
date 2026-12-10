@@ -123,7 +123,7 @@
 }
 
 .bananaMini {
-  filter: none;
+  filter: none !important;
 }
 
 .boltBadge {

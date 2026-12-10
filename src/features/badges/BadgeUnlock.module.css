@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BadgeUnlock · Apple Watch Award × Big Banana 金属圆章解锁仪式
+   BadgeUnlock · 香蕉战士登场解锁仪式（收藏贴纸白边质感 × 旋转阳光射线）
    ========================================================================== */
 
 .overlay {
@@ -10,7 +10,7 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(16, 16, 20, 0.54);
+  background: rgba(16, 16, 20, 0.56);
   backdrop-filter: blur(20px) saturate(165%);
   -webkit-backdrop-filter: blur(20px) saturate(165%);
   animation: fadeIn 220ms var(--ease-apple) both;
@@ -22,15 +22,15 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  width: min(336px, calc(100vw - 36px));
+  width: min(340px, calc(100vw - 36px));
   max-height: calc(100dvh - 48px);
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 26px 22px 22px;
+  padding: 24px 22px 22px;
   border-radius: 32px;
-  background: linear-gradient(180deg, #fffdf4 0%, #ffffff 44%, #f9f7f0 100%);
+  background: linear-gradient(180deg, #fffdf0 0%, #ffffff 48%, #f8f5ea 100%);
   color: var(--text-1);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.90);
   box-shadow:
     0 28px 72px rgba(0, 0, 0, 0.34),
     0 6px 20px rgba(0, 0, 0, 0.14),
@@ -39,23 +39,23 @@
   animation: cardRise 380ms var(--ease-apple) both;
 }
 
-/* ---- 顶部 3D 圆章舞台 + 缓慢旋转阳光射线 ---- */
+/* ---- 顶部香蕉战士贴纸舞台 + 缓慢旋转阳光射线 ---- */
 .stage {
   position: relative;
-  width: 156px;
-  height: 136px;
+  width: 176px;
+  height: 158px;
   display: grid;
   place-items: center;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   flex: none;
 }
 
 .raysWrap {
   position: absolute;
-  inset: -44px;
+  inset: -48px;
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 20%, rgba(0, 0, 0, 0) 68%);
-  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 20%, rgba(0, 0, 0, 0) 68%);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.92) 22%, rgba(0, 0, 0, 0) 68%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.92) 22%, rgba(0, 0, 0, 0) 68%);
 }
 
 .rays {
@@ -63,7 +63,7 @@
   inset: 0;
   background: repeating-conic-gradient(
     from 0deg,
-    rgba(255, 210, 0, 0.28) 0deg 14deg,
+    rgba(255, 210, 0, 0.32) 0deg 14deg,
     rgba(255, 210, 0, 0) 14deg 30deg
   );
   will-change: transform;
@@ -72,13 +72,13 @@
 
 .aura {
   position: absolute;
-  width: 134px;
-  height: 134px;
+  width: 156px;
+  height: 156px;
   border-radius: 999px;
   background: radial-gradient(
     circle,
-    rgba(255, 224, 71, 0.52) 0%,
-    rgba(255, 210, 0, 0.18) 52%,
+    rgba(255, 224, 71, 0.56) 0%,
+    rgba(255, 210, 0, 0.20) 52%,
     rgba(255, 210, 0, 0) 74%
   );
   pointer-events: none;
@@ -93,58 +93,50 @@
 }
 
 .sparkLeft {
-  left: 10px;
-  top: 20px;
+  left: 4px;
+  top: 16px;
   animation: sparkTwinkle 2.4s ease-in-out infinite;
 }
 
 .sparkRight {
-  right: 14px;
-  bottom: 22px;
-  color: #ff8c24;
+  right: 6px;
+  bottom: 20px;
+  color: #ff621f;
   animation: sparkTwinkle 2.4s ease-in-out 0.6s infinite;
 }
 
-/* ---- 3D 金属大香蕉金光晕圆章 ---- */
+/* ---- 收藏贴纸白边圆章（包裹 112px 香蕉战士） ---- */
 .medallion {
   position: relative;
   z-index: 1;
-  width: 96px;
-  height: 96px;
-  padding: 5px;
+  width: 132px;
+  height: 132px;
   border-radius: 999px;
-  background: linear-gradient(145deg, #fff6a8 0%, #ffd200 36%, #e5a300 72%, #fff18f 100%);
+  padding: 6px;
+  background: #ffffff;
   box-shadow:
-    0 14px 30px rgba(224, 158, 0, 0.38),
-    0 4px 10px rgba(24, 24, 27, 0.14),
-    inset 0 2px 3px rgba(255, 255, 255, 0.85),
-    inset 0 -3px 6px rgba(133, 86, 0, 0.28);
+    0 16px 34px rgba(224, 158, 0, 0.34),
+    0 5px 14px rgba(24, 24, 27, 0.14),
+    0 0 0 1.5px rgba(27, 25, 23, 0.08);
   will-change: transform, opacity;
   animation: medalDrop 560ms var(--ease-spring) 60ms both;
 }
 
-.med_rare {
-  background: linear-gradient(145deg, #d6ecff 0%, #3b9eff 38%, #0066db 74%, #ffe566 100%);
-  box-shadow:
-    0 14px 30px rgba(0, 122, 255, 0.34),
-    0 4px 10px rgba(24, 24, 27, 0.14),
-    inset 0 2px 3px rgba(255, 255, 255, 0.82);
-}
-
-.med_epic {
-  background: linear-gradient(145deg, #ffe08a 0%, #ff7a2e 42%, #e04600 74%, #ffd200 100%);
-  box-shadow:
-    0 14px 32px rgba(255, 98, 31, 0.38),
-    0 4px 10px rgba(24, 24, 27, 0.16),
-    inset 0 2px 3px rgba(255, 255, 255, 0.8);
-}
-
-.medallionRing {
+.stickerRim {
   width: 100%;
   height: 100%;
-  padding: 4px;
   border-radius: 999px;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.12) 55%, rgba(0, 0, 0, 0.12) 100%);
+  padding: 4px;
+  background: linear-gradient(145deg, #fff5a8 0%, #ffd200 45%, #f0aa00 100%);
+  box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.85);
+}
+
+.med_rare .stickerRim {
+  background: linear-gradient(145deg, #d6ecff 0%, #3b9eff 45%, #0066db 100%);
+}
+
+.med_epic .stickerRim {
+  background: linear-gradient(145deg, #ffe08a 0%, #ff7a2e 46%, #e04600 100%);
 }
 
 .medallionFace {
@@ -153,26 +145,44 @@
   display: grid;
   place-items: center;
   border-radius: 999px;
-  background: linear-gradient(155deg, #fff9d2 0%, #ffd82b 58%, #f2b400 100%);
-  color: #1b1917;
-  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.75);
+  overflow: visible;
+  background: radial-gradient(circle at 50% 42%, #fffef2 0%, #fff2ad 64%, #ffd836 100%);
 }
 
 .med_rare .medallionFace {
-  background: linear-gradient(155deg, #47a6ff 0%, #007aff 62%, #0057c2 100%);
-  color: #ffffff;
+  background: radial-gradient(circle at 50% 42%, #f4faff 0%, #d4ebff 66%, #8bc4ff 100%);
 }
 
 .med_epic .medallionFace {
-  background: linear-gradient(155deg, #ff8d47 0%, #ff621f 60%, #d94300 100%);
-  color: #ffffff;
+  background: radial-gradient(circle at 50% 42%, #fff8eb 0%, #ffdfbf 64%, #ffae70 100%);
 }
 
-.medBanana {
-  filter: drop-shadow(0 3px 6px rgba(120, 78, 0, 0.22));
+.warriorHero {
+  transform: translateY(-2px);
 }
 
-/* ---- 文案与多徽章精致卡片列表 ---- */
+.badgePin {
+  position: absolute;
+  right: -2px;
+  bottom: 2px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 14px rgba(24, 24, 27, 0.20);
+}
+
+.pinCount {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ---- 文案与收藏贴纸提示 ---- */
 .kicker {
   display: inline-flex;
   align-items: center;
@@ -208,8 +218,29 @@
   overflow-wrap: anywhere;
 }
 
+.stickerBanner {
+  margin: 10px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: var(--r-pill);
+  background: #fff9db;
+  border: 1.5px dashed rgba(217, 154, 0, 0.45);
+  color: var(--banana-ink-2);
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.bannerSpark {
+  color: #ff621f;
+  flex: none;
+}
+
 .desc {
-  margin: 12px 0 0;
+  margin: 10px 0 0;
   font-size: 14px;
   line-height: 1.6;
   color: var(--text-2);
@@ -221,7 +252,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 10px;
 }
 
 .miniIcon {
@@ -314,12 +345,12 @@
   white-space: nowrap;
 }
 
-/* ---- 醒目香蕉金大胶囊「收下」按钮（≥ 50px） ---- */
+/* ---- 醒目香蕉金大胶囊「收下」按钮（≥ 52px） ---- */
 .close {
   width: 100%;
   min-height: 52px;
   flex: none;
-  margin-top: 20px;
+  margin-top: 18px;
   padding: 0 24px;
   border: 0;
   border-radius: var(--r-pill);

@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { gradeLabel } from '@/lib/grades';
-import { BigBananaMark, BigBananaSpark } from '@/ui';
+import { BigBananaSpark, ClimberBanana, WarriorBanana } from '@/ui';
 import { MiniGradeBars } from '@/features/report/parts';
 import type { PosterData, PosterTemplateId } from './types';
 import { POSTER_H, POSTER_W } from './types';
@@ -61,33 +61,49 @@ function BananaGoldTemplate({ data, nickname }: { data: PosterData; nickname: st
   return (
     <div className={cx(p.canvas, p.t1)}>
       <div className={p.t1Halo} aria-hidden="true" />
-      <div className={p.t1Art} aria-hidden="true">
-        <BigBananaMark size={450} className={p.t1ArtSvg} />
-      </div>
 
-      {/* 顶栏品牌与期号 */}
+      {/* 顶栏固定品牌标识与期号 */}
       <div className={p.t1Top}>
-        <span className={p.t1Brand}>
-          <BigBananaMark size={44} className={p.flatSvg} />
-          <span>SEND IT. 岩记</span>
-        </span>
+        <div className={p.t1Brand}>
+          <span className={p.t1BrandIcon} aria-hidden="true">
+            <ClimberBanana size={52} className={p.flatSvg} />
+          </span>
+          <div className={p.t1BrandText}>
+            <span className={p.t1BrandCn}>香蕉攀岩</span>
+            <span className={p.t1BrandEn}>BANANA CLIMB</span>
+          </div>
+        </div>
         <span className={p.t1Stamp}>{data.stamp}</span>
       </div>
 
-      {/* 标题与大数字 */}
-      <div className={p.t1Hero}>
-        <div className={p.t1Head}>
-          <span>{w0}</span>
-          {w1 && <span className={p.t1HeadDim}>{w1}</span>}
-        </div>
-        <div className={p.t1Sub}>{data.subline}</div>
+      {/* 英雄视觉区：左侧成长称号+大数字，右侧 ClimberBanana 卡通主角 */}
+      <div className={p.t1HeroStage}>
+        <div className={p.t1HeroCopy}>
+          <span className={p.t1RankPill}>
+            <span className={p.t1RankDot} style={{ background: data.bananaRank.accent }} aria-hidden="true" />
+            <span>
+              {data.bananaRank.title} · Lv.{data.bananaRank.level}
+            </span>
+          </span>
 
-        <div className={p.t1NumRow}>
-          <span className={p.t1Num}>{data.climbs}</span>
-          <div className={p.t1NumSide}>
-            <span className={p.t1Unit}>条攀爬记录</span>
-            <span className={p.t1RatePill}>完攀率 {pct(data.sendRate)}</span>
+          <div className={p.t1Head}>
+            <span>{w0}</span>
+            {w1 && <span className={p.t1HeadDim}>{w1}</span>}
           </div>
+          <div className={p.t1Sub}>{data.subline}</div>
+
+          <div className={p.t1NumRow}>
+            <span className={p.t1Num}>{data.climbs}</span>
+            <div className={p.t1NumSide}>
+              <span className={p.t1Unit}>条攀爬线路</span>
+              <span className={p.t1RatePill}>完攀率 {pct(data.sendRate)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className={p.t1MascotStage} aria-hidden="true">
+          <div className={p.t1MascotRing} />
+          <ClimberBanana size={330} className={cx(p.flatSvg, p.t1MascotSvg)} />
         </div>
       </div>
 
@@ -95,21 +111,26 @@ function BananaGoldTemplate({ data, nickname }: { data: PosterData; nickname: st
       <div className={p.t1Card}>
         <div className={p.t1Stats}>
           <div className={p.t1StatCell}>
-            <b>{data.sessions}</b>
-            <span>进馆次数</span>
-          </div>
-          <div className={p.t1StatCell}>
             <b>{data.climbs}</b>
-            <span>攀爬条数</span>
-          </div>
-          <div className={p.t1StatCell}>
-            <b>{pct(data.sendRate)}</b>
-            <span>完攀率</span>
+            <span>线路数</span>
           </div>
           <div className={cx(p.t1StatCell, p.t1StatGold)}>
             <b>{hardest}</b>
-            <span>最高完攀</span>
+            <span>最高 V 级</span>
           </div>
+          <div className={cx(p.t1StatCell, p.t1StatFlash)}>
+            <b>{data.flashes}</b>
+            <span>FLASH</span>
+          </div>
+          <div className={cx(p.t1StatCell, p.t1StatSend)}>
+            <b>{pct(data.sendRate)}</b>
+            <span>完攀率</span>
+          </div>
+        </div>
+
+        <div className={p.t1MomBar}>
+          <span className={p.t1MomTag}>成长变化</span>
+          <span className={p.t1MomVal}>{data.momText}</span>
         </div>
 
         <div className={p.t1ChartWrap}>
@@ -137,23 +158,25 @@ function BananaGoldTemplate({ data, nickname }: { data: PosterData; nickname: st
         </div>
       </div>
 
-      {/* 称号黑金徽章条 + 底部落款 */}
+      {/* 称号黑金徽章条 + 底部固定品牌落款 */}
       <div className={p.t1TitleBar}>
         <div className={p.t1TitleLeft}>
           <span className={p.t1TitleEn}>
             <BigBananaSpark size={22} />
-            <span>{data.title.en}</span>
+            <span>
+              {data.bananaRank.enTitle} · {data.title.en}
+            </span>
           </span>
           <span className={p.t1TitleName}>{data.title.name}</span>
         </div>
-        <span className={p.t1TitleMark} aria-hidden="true">
-          <BigBananaMark size={74} className={p.flatSvg} />
+        <span className={p.t1TitleBadge} aria-hidden="true">
+          <WarriorBanana size={108} className={p.flatSvg} />
         </span>
       </div>
 
       <div className={p.t1Foot}>
         <span className={p.t1Nick}>BY {nickname}</span>
-        <span className={p.t1Sign}>SEND IT. 岩记 · {data.kind === 'month' ? '月度回顾' : '单次战绩'}</span>
+        <span className={p.t1Sign}>香蕉攀岩 · BANANA CLIMB</span>
       </div>
     </div>
   );
@@ -171,15 +194,15 @@ function ChalkGalleryTemplate({ data, nickname }: { data: PosterData; nickname: 
     <div className={cx(p.canvas, p.t2)}>
       <div className={p.t2GridBg} aria-hidden="true" />
 
-      {/* 杂志级顶部栏 */}
+      {/* 杂志级顶部固定品牌栏 */}
       <div className={p.t2Top}>
         <div className={p.t2Brand}>
-          <span className={p.t2Logo}>
-            <BigBananaMark size={50} className={p.flatSvg} />
+          <span className={p.t2Logo} aria-hidden="true">
+            <ClimberBanana size={60} className={p.flatSvg} />
           </span>
           <div>
-            <div className={p.t2Mast}>SEND IT. 岩记</div>
-            <div className={p.t2MastSub}>APPLE CRAFT CLIMBING JOURNAL</div>
+            <div className={p.t2Mast}>香蕉攀岩 · BANANA CLIMB</div>
+            <div className={p.t2MastSub}>CHALK GALLERY · CLIMBING REPORT</div>
           </div>
         </div>
         <div className={p.t2StampBox}>
@@ -188,47 +211,61 @@ function ChalkGalleryTemplate({ data, nickname }: { data: PosterData; nickname: 
         </div>
       </div>
 
-      {/* 标题与香蕉金称号胶囊 */}
-      <div className={p.t2Hero}>
-        <div className={p.t2Headline}>{data.headline}</div>
-        <div className={p.t2SubRow}>
-          <span className={p.t2Sub}>{data.subline}</span>
-          <span className={p.t2TitlePill}>
-            <BigBananaSpark size={20} />
-            <span>{data.title.name}</span>
-          </span>
+      {/* 阳光画廊主角卡：左侧等级称号与环比，右侧 ClimberBanana 卡通焦点 */}
+      <div className={p.t2HeroCard}>
+        <div className={p.t2HeroLeft}>
+          <div className={p.t2RankRow}>
+            <span className={p.t2RankBadge}>
+              <span className={p.t2RankDot} style={{ background: data.bananaRank.accent }} aria-hidden="true" />
+              <span>
+                {data.bananaRank.title} · Lv.{data.bananaRank.level}
+              </span>
+            </span>
+          </div>
+          <div className={p.t2Headline}>{data.headline}</div>
+          <div className={p.t2Sub}>{data.subline}</div>
+          <div className={p.t2TitleRow}>
+            <span className={p.t2TitlePill}>
+              <BigBananaSpark size={18} />
+              <span>{data.title.name}</span>
+            </span>
+          </div>
+          <div className={p.t2MomChip}>{data.momText}</div>
+        </div>
+        <div className={p.t2HeroRight} aria-hidden="true">
+          <ClimberBanana size={278} className={p.flatSvg} />
         </div>
       </div>
 
-      {/* 2×2 苹果画廊 Bento 卡片 */}
+      {/* 2×2 苹果画廊 Bento 核心数据卡片 */}
       <div className={p.t2Bento}>
         <div className={p.t2Tile}>
-          <span className={p.t2TileK}>LINES CLIMBED · 条数</span>
+          <span className={p.t2TileK}>LINES · 线路数</span>
           <b className={p.t2TileV}>{data.climbs}</b>
         </div>
-        <div className={p.t2Tile}>
+        <div className={cx(p.t2Tile, p.t2TileGold)}>
+          <span className={p.t2TileK}>HARDEST · 最高 V 级</span>
+          <b className={p.t2TileV}>{hardest}</b>
+        </div>
+        <div className={cx(p.t2Tile, p.t2TileFlash)}>
+          <span className={p.t2TileK}>FLASH · 一把过</span>
+          <b className={p.t2TileV}>{data.flashes}</b>
+        </div>
+        <div className={cx(p.t2Tile, p.t2TileSend)}>
           <span className={p.t2TileK}>SEND RATE · 完攀率</span>
           <b className={p.t2TileV}>{pct(data.sendRate)}</b>
         </div>
-        <div className={p.t2Tile}>
-          <span className={p.t2TileK}>SESSIONS · 进馆</span>
-          <b className={p.t2TileV}>{data.sessions}</b>
-        </div>
-        <div className={cx(p.t2Tile, p.t2TileGold)}>
-          <span className={p.t2TileK}>HARDEST · 最高完攀</span>
-          <b className={p.t2TileV}>{hardest}</b>
-        </div>
       </div>
 
-      {/* 极简难度条目录 */}
+      {/* 极简难度条目录 + 亮点索引 */}
       <div className={p.t2Section}>
         <div className={p.t2SecHead}>
           <span>DIFFICULTY INDEX · 难度分布</span>
-          <span>{data.title.en}</span>
+          <span>{data.bananaRank.enTitle}</span>
         </div>
         <div className={p.t2Bars}>
           {rows.length > 0 ? (
-            rows.slice(0, 7).map((r) => (
+            rows.slice(0, 6).map((r) => (
               <div key={r.grade} className={p.t2BarRow}>
                 <span className={p.t2BarGrade}>{gradeLabel(r.grade)}</span>
                 <span className={p.t2BarTrack}>
@@ -244,26 +281,23 @@ function ChalkGalleryTemplate({ data, nickname }: { data: PosterData; nickname: 
             <div className={p.t2Empty}>NO CLIMBS RECORDED</div>
           )}
         </div>
+        <div className={p.t2Leaders}>
+          {data.highlights.map((h) => (
+            <div key={h.label} className={p.t2HlPill}>
+              <span>{h.label}</span>
+              <b>{h.value}</b>
+            </div>
+          ))}
+        </div>
       </div>
 
-      {/* 极简索引行 */}
-      <div className={p.t2Leaders}>
-        {data.highlights.map((h) => (
-          <div key={h.label} className={p.t2Row}>
-            <span className={p.t2RowLabel}>{h.label}</span>
-            <span className={p.t2Dots} />
-            <span className={p.t2RowValue}>{h.value}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* 底部落款与条码 */}
+      {/* 底部品牌落款与条码 */}
       <div className={p.t2Foot}>
         <div className={p.t2FootLeft}>
           <span className={p.t2Nick}>CLIMBER / {nickname}</span>
-          <span className={p.t2FootSub}>SEND IT. 岩记 · ARCHIVE EDITION</span>
+          <span className={p.t2FootSub}>香蕉攀岩 · BANANA CLIMB · ARCHIVE</span>
         </div>
-        <Barcode seed={`${data.slug}-${nickname}`} color="#1B1917" height={60} bars={30} />
+        <Barcode seed={`${data.slug}-${nickname}`} color="#18181B" height={72} bars={32} />
       </div>
     </div>
   );
@@ -278,39 +312,49 @@ function MidnightGoldTemplate({ data, nickname }: { data: PosterData; nickname: 
 
   return (
     <div className={cx(p.canvas, p.t3)}>
-      <div className={p.t3Glow} aria-hidden="true" />
+      <div className={p.t3Aura} aria-hidden="true" />
       <div className={p.t3RingOuter} aria-hidden="true" />
       <div className={p.t3RingInner} aria-hidden="true" />
-      <div className={p.t3Art} aria-hidden="true">
-        <BigBananaMark size={380} className={p.flatSvg} />
-      </div>
 
-      {/* 顶栏黑金标识 */}
+      {/* 顶栏品牌与期号 */}
       <div className={p.t3Top}>
-        <span className={p.t3Brand}>
-          <BigBananaMark size={40} className={p.flatSvg} />
-          <span>SEND IT. 岩记</span>
-        </span>
+        <div className={p.t3Brand}>
+          <span className={p.t3BrandIcon} aria-hidden="true">
+            <ClimberBanana size={48} className={p.flatSvg} />
+          </span>
+          <div className={p.t3BrandText}>
+            <span className={p.t3BrandCn}>香蕉攀岩</span>
+            <span className={p.t3BrandEn}>BANANA CLIMB</span>
+          </div>
+        </div>
         <span className={p.t3Stamp}>{data.stamp}</span>
       </div>
 
-      {/* 耀眼黑金主视觉 */}
-      <div className={p.t3Hero}>
-        <span className={p.t3Kicker}>
-          <BigBananaSpark size={20} />
-          <span>MIDNIGHT EDITION · {data.subline}</span>
-        </span>
-        <div className={p.t3Head}>
-          <span>{w0}</span>
-          {w1 && <span className={p.t3HeadGold}>{w1}</span>}
+      {/* 英雄黑金竞技区：左侧等级与大数字，右侧香蕉战士主角 */}
+      <div className={p.t3HeroStage}>
+        <div className={p.t3HeroCopy}>
+          <span className={p.t3RankBadge}>
+            <BigBananaSpark size={20} />
+            <span>
+              {data.bananaRank.title} · Lv.{data.bananaRank.level}
+            </span>
+          </span>
+          <div className={p.t3Head}>
+            <span>{w0}</span>
+            {w1 && <span className={p.t3HeadGold}>{w1}</span>}
+          </div>
+          <span className={p.t3Sub}>{data.subline}</span>
+          <div className={p.t3Metric}>
+            <span className={p.t3BigNum}>{data.climbs}</span>
+            <div className={p.t3MetricRight}>
+              <span className={p.t3BigUnit}>LINES</span>
+              <span className={p.t3RateBadge}>完攀 {pct(data.sendRate)}</span>
+            </div>
+          </div>
         </div>
 
-        <div className={p.t3Metric}>
-          <span className={p.t3BigNum}>{data.climbs}</span>
-          <div className={p.t3MetricRight}>
-            <span className={p.t3BigUnit}>LINES</span>
-            <span className={p.t3RateBadge}>完攀 {pct(data.sendRate)}</span>
-          </div>
+        <div className={p.t3MascotStage} aria-hidden="true">
+          <WarriorBanana size={356} className={cx(p.flatSvg, p.t3MascotSvg)} />
         </div>
       </div>
 
@@ -318,17 +362,26 @@ function MidnightGoldTemplate({ data, nickname }: { data: PosterData; nickname: 
       <div className={p.t3Panel}>
         <div className={p.t3Stats}>
           <div className={p.t3Stat}>
-            <b>{data.sessions}</b>
-            <span>进馆次数</span>
-          </div>
-          <div className={p.t3Stat}>
-            <b>{pct(data.sendRate)}</b>
-            <span>完攀率</span>
+            <b>{data.climbs}</b>
+            <span>线路数</span>
           </div>
           <div className={p.t3Stat}>
             <b className={p.t3StatGold}>{hardest}</b>
-            <span>最高完攀</span>
+            <span>最高 V 级</span>
           </div>
+          <div className={p.t3Stat}>
+            <b className={p.t3StatFlash}>{data.flashes}</b>
+            <span>FLASH</span>
+          </div>
+          <div className={p.t3Stat}>
+            <b className={p.t3StatSend}>{pct(data.sendRate)}</b>
+            <span>完攀率</span>
+          </div>
+        </div>
+
+        <div className={p.t3MomStrip}>
+          <span className={p.t3MomLabel}>成长趋势</span>
+          <span className={p.t3MomVal}>{data.momText}</span>
         </div>
 
         <div className={p.t3Mini}>
@@ -336,7 +389,7 @@ function MidnightGoldTemplate({ data, nickname }: { data: PosterData; nickname: 
             dist={data.gradeDist}
             color="rgba(255, 210, 0, 0.36)"
             highlightColor="#FFD200"
-            labelColor="rgba(255, 255, 255, 0.62)"
+            labelColor="rgba(255, 255, 255, 0.68)"
           />
         </div>
 
@@ -353,7 +406,9 @@ function MidnightGoldTemplate({ data, nickname }: { data: PosterData; nickname: 
       {/* 耀眼香蕉金称号勋章条 */}
       <div className={p.t3Banner}>
         <div className={p.t3BannerCopy}>
-          <span className={p.t3BannerEn}>{data.title.en}</span>
+          <span className={p.t3BannerEn}>
+            {data.bananaRank.enTitle} · {data.title.en}
+          </span>
           <span className={p.t3BannerName}>{data.title.name}</span>
         </div>
         <span className={p.t3BannerSpark} aria-hidden="true">
@@ -363,7 +418,7 @@ function MidnightGoldTemplate({ data, nickname }: { data: PosterData; nickname: 
 
       <div className={p.t3Foot}>
         <span className={p.t3Nick}>BY {nickname}</span>
-        <span className={p.t3Sign}>SEND IT. 岩记 · MIDNIGHT GOLD</span>
+        <span className={p.t3Sign}>香蕉攀岩 · BANANA CLIMB</span>
       </div>
     </div>
   );
