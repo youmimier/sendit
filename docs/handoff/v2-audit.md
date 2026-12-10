@@ -382,3 +382,83 @@ dist/assets/index-B4eyJAU8.js  500.33 kB │ gzip: 162.04 kB
 **测量噪声说明**:本轮 `/` 首次跑出 perf 81(TBT 760 ms),同构建连跑三次 TBT 为 110 / 650 / 270 ms、LCP 始终 1.4 s,
 当时本机 load average 6.4(多个并行 worktree 的 preview 服务在跑)。判定为宿主负载抖动,不是回归;负载降下来后重跑即回到 98。
 以后看到 TBT 单项飙高、LCP 不动,先看 `uptime` 再下结论。
+
+### 7.11 第八次全量复验(2026-12-10,基线 `origin/v2-dev` @ `e2e47b8`)
+
+**这一轮不是例行复验 —— V6「香蕉攀岩 × Apple Craft」全站重构(166 文件、+22439/−9572)带回了可访问性回归。**
+§7.5–§7.10 连续六轮全清的记录到此中断。
+
+| 检查 | 结果 |
+|---|---|
+| `tsc --noEmit` | 干净 |
+| `npm run build` | **无 warning**,主包 `index-7N7pHXj6.js` **454.52 kB**(gzip 145.25),CSS `index-CVCAn_zM.css` **149.46 kB** |
+| `npm test` | **24 文件 / 494 用例全过** |
+| axe(**14 条路由**,新增 `/community`) | ❌ **14 条全有违规** |
+| 横向溢出 | 14 条路由全 0 |
+| 触摸目标 <44px | **14 条路由全 0** |
+| 控制台 error / warning | 全干净 |
+
+覆盖路由:`/` `/history` `/log` `/stats` `/community` `/badges` `/me` `/videos` `/insights` `/settings` `/calendar` `/session/:id` `/report/:ym` `/no-such-page`。
+
+#### 7.11.1 确认是问题
+
+**① `label-content-name-mismatch` ×1 —— 14 条路由全中(全局单点)**
+
+- **现象**:底部导航中间那颗按钮,可见文字是「攀爬」,`aria-label` 是「记录一条线路」,两者不匹配。
+- **涉及文件**:`src/layout/BottomNav.tsx:92` —— `aria-label={hasActive ? '记录中 · 进行中' : '记录一条线路'}`,可见文字在 `s.centerLabel`。
+- **复现**:任意路由,axe 报 `._centerSlot_b8k9f_86`。
+- **严重程度**:中。读屏用户听到的名字和看到的字对不上(WCAG 2.5.3)。
+- **建议谁来修**:前端窗口。**改一处,14 条路由全清** —— 把可见文字并进 label,例如 `aria-label="攀爬 · 记录一条线路"`。
+  注意「记录中」态反而没问题(可见「记录中」包含在「记录中 · 进行中」里),别一起改坏。
+
+**② `color-contrast` 59 处 —— 7 条路由,根因是换色板**
+
+| 路由 | 处数 | 典型元素 | 前景 / 背景 | 比值 |
+|---|---|---|---|---|
+| `/calendar` | **27** | 未来日期 `.num` | `#a6a6aa` / `#ffffff` | **2.42** |
+| `/session/:id` | 13 | `.time`、`.hint`、`.allLink` | `#8c8c94` / `#ffffff`;`#007aff` / `#ffffff` | 3.33;4.01 |
+| `/videos` | 8 | `.monthMeta`、`.size` | `#8c8c94` / `#f5f4f0`、`#ffffff` | 3.03、3.33 |
+| `/badges` | 7 | `.stickerNo`、`.rarityTag`、`.stickerProgress` | `#8f8e8c`、`#8c8c94` / `#fbfaf8`、`#edeceb` | 2.82–3.19 |
+| `/stats` | 2 | `.hint`、`.footnote` | `#8c8c94` / `#ffffff`、`#f5f4f0` | 3.33、3.03 |
+| `/log` | 1 | 场次链接 | `#007aff` / `#f5f4f0` | 3.64 |
+| `/insights` | 1 | `.footNote` | `#8c8c94` / `#f5f4f0` | 3.03 |
+
+- **根因(两个 token,`src/styles/tokens.css`)**:
+  - `--text-3: #8c8c94` —— 注释写着「严格 WCAG AA/AAA」,但它在白底只有 **3.33:1**、在 `#f5f4f0` 上 **3.03:1**;小字 AA 要 4.5。`--c-grey` 也是同一个值。
+  - `--data: #007aff` —— 当**链接文字**用时 3.64–4.01,不够 4.5。当图表填充色没问题,当文字色不行。
+- **`/calendar` 的 27 处是老问题复发**:`src/pages/Calendar/MonthGrid.module.css:84` 的 `.future .num { opacity: 0.56 }` 叠在 `--text-3` 上,
+  算出 `#a6a6aa` = **2.42:1** —— 和 §1 的 P1 一模一样的写法,未来日期又变成看不清了。
+- **严重程度**:中高。`/calendar` 的未来日期是用户规划要用的那一半,2.42:1 肉眼基本读不出。
+- **建议谁来修**:前端窗口。顺序:**`--text-3` 提深到 ≥4.5:1 → `/calendar` 的 opacity → `--data` 当文字用时换深一档**。
+  改 token 能一次清掉 59 处里的绝大多数,比逐页改样式划算。
+
+#### 7.11.2 性能:大幅改善,§7.10 的待拍板问题自愈
+
+| 路由 | perf | LCP |
+|---|---|---|
+| `/` `/no-such-page` | 99 | **0.9 s** |
+| `/stats` `/videos` | 87–91 | 0.9 s / 2.4 s |
+| `/me` `/badges` `/insights` `/settings` `/calendar` `/community` | 95–97 | 2.3–2.5 s |
+
+LCP 从 V4 的「同步 1.4 s / 懒加载 4–7 s」变成「**0.9 s / 2.4 s**」——主包 497.87 → 454.52 kB、CSS 441.58 → 149.46 kB,
+懒加载的代价跟着降下来了。**§7.10 里那个「4 条懒加载路由低于 85」的问题不再成立,不需要再拍板。**
+
+`/stats` 本轮跑出 87(TBT 520 ms),同构建前一轮是 99;当时 load average 10.8,判定为负载抖动。
+
+#### 7.11.3 Lighthouse 的 a11y 分会骗人
+
+LH 报 a11y 95–100,但 axe 在演示数据下抓到 59 处对比度问题。两个原因:
+
+1. **LH 跑的是空数据**,大部分对比度问题(场次时间、视频大小、徽章进度)在空状态下根本不渲染;
+2. **`label-content-name-mismatch` 在 LH 的 a11y 类别里权重是 0**,抓到了也不扣分。
+
+**结论:可访问性以「axe + 演示数据」为准,LH 的 a11y 分只能当参考。**
+
+#### 7.11.4 建议派单顺序
+
+1. `BottomNav` 的 `aria-label`(一处改 14 条路由)
+2. `--text-3` 提深到 ≥4.5:1(一次清掉大部分对比度问题)
+3. `/calendar` 未来日期的 `opacity: 0.56`
+4. `--data` 当文字用时换深一档
+
+修完这四条,再跑一次 §0 的全量复验即可。
