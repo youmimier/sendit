@@ -1,0 +1,412 @@
+{
+  "success": true,
+  "count": 15,
+  "data": [
+    {
+      "category": "day_pass",
+      "name": {
+        "zh-CN": "单次票",
+        "zh-TW": "單次票",
+        "en": "Single Day Pass",
+        "fr": "Entrée à la journée",
+        "de": "Tageskarte"
+      },
+      "price": "¥120"
+    },
+    {
+      "category": "punch_card",
+      "name": {
+        "zh-CN": "10次卡",
+        "zh-TW": "10次卡",
+        "en": "10-Visit Card",
+        "fr": "Carte de 10 entrées",
+        "de": "10er-Karte"
+      },
+      "price": "¥950",
+      "note": {
+        "zh-CN": "约¥95/次",
+        "zh-TW": "約¥95/次",
+        "en": "~¥95/visit",
+        "fr": "Environ 95 ¥ par entrée",
+        "de": "Ca. 95 ¥ pro Besuch"
+      }
+    },
+    {
+      "category": "punch_card",
+      "name": {
+        "zh-CN": "20次卡",
+        "zh-TW": "20次卡",
+        "en": "20-Visit Card",
+        "fr": "Carte de 20 entrées",
+        "de": "20er-Karte"
+      },
+      "price": "¥1,750",
+      "note": {
+        "zh-CN": "约¥87.5/次",
+        "zh-TW": "約¥87.5/次",
+        "en": "~¥87.5/visit",
+        "fr": "Environ 87,5 ¥ par entrée",
+        "de": "Ca. 87,50 ¥ pro Besuch"
+      }
+    },
+    {
+      "category": "membership",
+      "name": {
+        "zh-CN": "月卡",
+        "zh-TW": "月卡",
+        "en": "Monthly Pass",
+        "fr": "Abonnement mensuel",
+        "de": "Monatskarte"
+      },
+      "price": "¥599",
+      "unit": "30 days"
+    },
+    {
+      "category": "membership",
+      "name": {
+        "zh-CN": "季卡",
+        "zh-TW": "季卡",
+        "en": "Quarterly Pass",
+        "fr": "Abonnement trimestriel",
+        "de": "Vierteljahreskarte"
+      },
+      "price": "¥1,299",
+      "unit": "90 days"
+    },
+    {
+      "category": "membership",
+      "name": {
+        "zh-CN": "年卡",
+        "zh-TW": "年卡",
+        "en": "Annual Pass",
+        "fr": "Abonnement annuel",
+        "de": "Jahreskarte"
+      },
+      "price": "¥4,799",
+      "unit": "365 days"
+    },
+    {
+      "category": "coaching",
+      "name": {
+        "zh-CN": "入门体验课（1人）",
+        "zh-TW": "入門體驗課（1人）",
+        "en": "Intro Session (1 person)",
+        "fr": "Séance découverte (1 personne)",
+        "de": "Schnupperkurs (1 Person)"
+      },
+      "price": "¥299"
+    },
+    {
+      "category": "coaching",
+      "name": {
+        "zh-CN": "入门体验课（2人）",
+        "zh-TW": "入門體驗課（2人）",
+        "en": "Intro Session (2 persons)",
+        "fr": "Séance découverte (2 personnes)",
+        "de": "Schnupperkurs (2 Personen)"
+      },
+      "price": "¥399"
+    },
+    {
+      "category": "coaching",
+      "name": {
+        "zh-CN": "私教课 3节",
+        "zh-TW": "私教課 3節",
+        "en": "Private Coaching (3 sessions)",
+        "fr": "Cours particuliers (3 séances)",
+        "de": "Einzeltraining (3 Einheiten)"
+      },
+      "price": "¥999"
+    },
+    {
+      "category": "coaching",
+      "name": {
+        "zh-CN": "私教课 10节",
+        "zh-TW": "私教課 10節",
+        "en": "Private Coaching (10 sessions)",
+        "fr": "Cours particuliers (10 séances)",
+        "de": "Einzeltraining (10 Einheiten)"
+      },
+      "price": "¥3,999"
+    },
+    {
+      "category": "youth",
+      "name": {
+        "zh-CN": "青少年团课 10节",
+        "zh-TW": "青少年團課 10節",
+        "en": "Youth Group (10 sessions)",
+        "fr": "Cours collectifs jeunes (10 séances)",
+        "de": "Jugend-Gruppenkurs (10 Einheiten)"
+      },
+      "price": "¥2,799"
+    },
+    {
+      "category": "youth",
+      "name": {
+        "zh-CN": "青少年团课 20节",
+        "zh-TW": "青少年團課 20節",
+        "en": "Youth Group (20 sessions)",
+        "fr": "Cours collectifs jeunes (20 séances)",
+        "de": "Jugend-Gruppenkurs (20 Einheiten)"
+      },
+      "price": "¥4,999"
+    },
+    {
+      "category": "youth",
+      "name": {
+        "zh-CN": "青少年私教 10节",
+        "zh-TW": "青少年私教 10節",
+        "en": "Youth Private (10 sessions)",
+        "fr": "Cours particuliers jeunes (10 séances)",
+        "de": "Jugend-Einzeltraining (10 Einheiten)"
+      },
+      "price": "¥3,999"
+    },
+    {
+      "category": "rental",
+      "name": {
+        "zh-CN": "攀岩鞋租赁",
+        "zh-TW": "攀岩鞋租賃",
+        "en": "Climbing Shoes Rental",
+        "fr": "Location de chaussons",
+        "de": "Kletterschuhverleih"
+      },
+      "price": "¥15"
+    },
+    {
+      "category": "rental",
+      "name": {
+        "zh-CN": "粉袋租赁",
+        "zh-TW": "粉袋租賃",
+        "en": "Chalk Bag Rental",
+        "fr": "Location de sac à magnésie",
+        "de": "Chalkbag-Verleih"
+      },
+      "price": "¥9.9",
+      "note": {
+        "zh-CN": "部分门店提供免费公用碳酸镁粉（液态镁粉）",
+        "zh-TW": "部分門店提供免費公用碳酸鎂粉（液態鎂粉）",
+        "en": "Some locations offer free liquid chalk",
+        "fr": "Certaines salles proposent de la magnésie liquide gratuite",
+        "de": "Einige Hallen bieten kostenloses Flüssigchalk"
+      }
+    }
+  ],
+  "grouped": {
+    "day_pass": [
+      {
+        "category": "day_pass",
+        "name": {
+          "zh-CN": "单次票",
+          "zh-TW": "單次票",
+          "en": "Single Day Pass",
+          "fr": "Entrée à la journée",
+          "de": "Tageskarte"
+        },
+        "price": "¥120"
+      }
+    ],
+    "punch_card": [
+      {
+        "category": "punch_card",
+        "name": {
+          "zh-CN": "10次卡",
+          "zh-TW": "10次卡",
+          "en": "10-Visit Card",
+          "fr": "Carte de 10 entrées",
+          "de": "10er-Karte"
+        },
+        "price": "¥950",
+        "note": {
+          "zh-CN": "约¥95/次",
+          "zh-TW": "約¥95/次",
+          "en": "~¥95/visit",
+          "fr": "Environ 95 ¥ par entrée",
+          "de": "Ca. 95 ¥ pro Besuch"
+        }
+      },
+      {
+        "category": "punch_card",
+        "name": {
+          "zh-CN": "20次卡",
+          "zh-TW": "20次卡",
+          "en": "20-Visit Card",
+          "fr": "Carte de 20 entrées",
+          "de": "20er-Karte"
+        },
+        "price": "¥1,750",
+        "note": {
+          "zh-CN": "约¥87.5/次",
+          "zh-TW": "約¥87.5/次",
+          "en": "~¥87.5/visit",
+          "fr": "Environ 87,5 ¥ par entrée",
+          "de": "Ca. 87,50 ¥ pro Besuch"
+        }
+      }
+    ],
+    "membership": [
+      {
+        "category": "membership",
+        "name": {
+          "zh-CN": "月卡",
+          "zh-TW": "月卡",
+          "en": "Monthly Pass",
+          "fr": "Abonnement mensuel",
+          "de": "Monatskarte"
+        },
+        "price": "¥599",
+        "unit": "30 days"
+      },
+      {
+        "category": "membership",
+        "name": {
+          "zh-CN": "季卡",
+          "zh-TW": "季卡",
+          "en": "Quarterly Pass",
+          "fr": "Abonnement trimestriel",
+          "de": "Vierteljahreskarte"
+        },
+        "price": "¥1,299",
+        "unit": "90 days"
+      },
+      {
+        "category": "membership",
+        "name": {
+          "zh-CN": "年卡",
+          "zh-TW": "年卡",
+          "en": "Annual Pass",
+          "fr": "Abonnement annuel",
+          "de": "Jahreskarte"
+        },
+        "price": "¥4,799",
+        "unit": "365 days"
+      }
+    ],
+    "coaching": [
+      {
+        "category": "coaching",
+        "name": {
+          "zh-CN": "入门体验课（1人）",
+          "zh-TW": "入門體驗課（1人）",
+          "en": "Intro Session (1 person)",
+          "fr": "Séance découverte (1 personne)",
+          "de": "Schnupperkurs (1 Person)"
+        },
+        "price": "¥299"
+      },
+      {
+        "category": "coaching",
+        "name": {
+          "zh-CN": "入门体验课（2人）",
+          "zh-TW": "入門體驗課（2人）",
+          "en": "Intro Session (2 persons)",
+          "fr": "Séance découverte (2 personnes)",
+          "de": "Schnupperkurs (2 Personen)"
+        },
+        "price": "¥399"
+      },
+      {
+        "category": "coaching",
+        "name": {
+          "zh-CN": "私教课 3节",
+          "zh-TW": "私教課 3節",
+          "en": "Private Coaching (3 sessions)",
+          "fr": "Cours particuliers (3 séances)",
+          "de": "Einzeltraining (3 Einheiten)"
+        },
+        "price": "¥999"
+      },
+      {
+        "category": "coaching",
+        "name": {
+          "zh-CN": "私教课 10节",
+          "zh-TW": "私教課 10節",
+          "en": "Private Coaching (10 sessions)",
+          "fr": "Cours particuliers (10 séances)",
+          "de": "Einzeltraining (10 Einheiten)"
+        },
+        "price": "¥3,999"
+      }
+    ],
+    "youth": [
+      {
+        "category": "youth",
+        "name": {
+          "zh-CN": "青少年团课 10节",
+          "zh-TW": "青少年團課 10節",
+          "en": "Youth Group (10 sessions)",
+          "fr": "Cours collectifs jeunes (10 séances)",
+          "de": "Jugend-Gruppenkurs (10 Einheiten)"
+        },
+        "price": "¥2,799"
+      },
+      {
+        "category": "youth",
+        "name": {
+          "zh-CN": "青少年团课 20节",
+          "zh-TW": "青少年團課 20節",
+          "en": "Youth Group (20 sessions)",
+          "fr": "Cours collectifs jeunes (20 séances)",
+          "de": "Jugend-Gruppenkurs (20 Einheiten)"
+        },
+        "price": "¥4,999"
+      },
+      {
+        "category": "youth",
+        "name": {
+          "zh-CN": "青少年私教 10节",
+          "zh-TW": "青少年私教 10節",
+          "en": "Youth Private (10 sessions)",
+          "fr": "Cours particuliers jeunes (10 séances)",
+          "de": "Jugend-Einzeltraining (10 Einheiten)"
+        },
+        "price": "¥3,999"
+      }
+    ],
+    "rental": [
+      {
+        "category": "rental",
+        "name": {
+          "zh-CN": "攀岩鞋租赁",
+          "zh-TW": "攀岩鞋租賃",
+          "en": "Climbing Shoes Rental",
+          "fr": "Location de chaussons",
+          "de": "Kletterschuhverleih"
+        },
+        "price": "¥15"
+      },
+      {
+        "category": "rental",
+        "name": {
+          "zh-CN": "粉袋租赁",
+          "zh-TW": "粉袋租賃",
+          "en": "Chalk Bag Rental",
+          "fr": "Location de sac à magnésie",
+          "de": "Chalkbag-Verleih"
+        },
+        "price": "¥9.9",
+        "note": {
+          "zh-CN": "部分门店提供免费公用碳酸镁粉（液态镁粉）",
+          "zh-TW": "部分門店提供免費公用碳酸鎂粉（液態鎂粉）",
+          "en": "Some locations offer free liquid chalk",
+          "fr": "Certaines salles proposent de la magnésie liquide gratuite",
+          "de": "Einige Hallen bieten kostenloses Flüssigchalk"
+        }
+      }
+    ]
+  },
+  "meta": {
+    "api_version": "v1",
+    "categories": [
+      "day_pass",
+      "punch_card",
+      "membership",
+      "coaching",
+      "youth",
+      "rental"
+    ],
+    "currency": "CNY",
+    "note": "Prices are reference prices for standard locations. BANANA+ locations and specific cities may vary.",
+    "timestamp": "2026-11-24T11:02:27.176Z"
+  }
+}

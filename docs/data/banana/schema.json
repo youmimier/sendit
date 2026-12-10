@@ -1,0 +1,79 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Banana Climbing Public API",
+    "version": "1.0.0",
+    "description": "Public API for Banana Climbing (香蕉攀岩). Provides gym locations, pricing, and updates. Designed for AI agents, chatbots, and third-party integrations. No authentication required. Served as pre-rendered static JSON: every endpoint returns its full dataset with all languages (zh-CN, zh-TW, en, fr, de; other translations where available) inlined, and query-string filters are not supported — filter client-side. Data published at 2026-11-24T11:02:27.176Z.",
+    "contact": {
+      "email": "business@bananaclimbing.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "API v1 (static)"
+    }
+  ],
+  "paths": {
+    "/locations": {
+      "get": {
+        "summary": "All gym locations, every language inlined",
+        "responses": {
+          "200": {
+            "description": "List of locations"
+          }
+        }
+      }
+    },
+    "/locations/{id}": {
+      "get": {
+        "summary": "A single location by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Location details"
+          }
+        }
+      }
+    },
+    "/pricing": {
+      "get": {
+        "summary": "Pricing information, flat and grouped by category",
+        "responses": {
+          "200": {
+            "description": "Pricing data"
+          }
+        }
+      }
+    },
+    "/updates": {
+      "get": {
+        "summary": "Upcoming openings and newly opened stores",
+        "responses": {
+          "200": {
+            "description": "Updates data"
+          }
+        }
+      }
+    },
+    "/cities": {
+      "get": {
+        "summary": "Available cities with store counts",
+        "responses": {
+          "200": {
+            "description": "City list"
+          }
+        }
+      }
+    }
+  }
+}
