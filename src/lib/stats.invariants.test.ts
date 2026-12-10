@@ -166,7 +166,8 @@ describe('rateRuns 不变量', () => {
       for (const run of runs) {
         expect(run.length).toBeGreaterThan(0);
         for (let i = 0; i < run.length; i++) {
-          expect(buckets[run[i].index].sessions).toBeGreaterThan(0);
+          // 判据是 climbs:开了场次但没记线路的月份没有完攀率可言,不该有点
+          expect(buckets[run[i].index].climbs).toBeGreaterThan(0);
           expect(run[i].rate).toBeGreaterThanOrEqual(0);
           expect(run[i].rate).toBeLessThanOrEqual(1);
           if (i > 0) expect(run[i].index).toBeGreaterThan(run[i - 1].index);
@@ -174,7 +175,7 @@ describe('rateRuns 不变量', () => {
       }
       const covered = new Set(runs.flat().map((p) => p.index));
       buckets.forEach((b, i) => {
-        if (b.sessions > 0) expect(covered.has(i)).toBe(true);
+        if (b.climbs > 0) expect(covered.has(i)).toBe(true);
       });
     });
   }
