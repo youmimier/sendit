@@ -85,3 +85,17 @@ export type { ScribbleProps, ScribbleKind } from './Scribble';
 
 export { default as Marquee } from './Marquee';
 export type { MarqueeProps, MarqueeTone } from './Marquee';
+
+export { BigBananaMark, BigBananaHeroArt, BigBananaSpark } from './BananaArt';
+export type { BananaArtProps } from './BananaArt';
+export { haptic } from './haptic';
+export type { HapticKind } from './haptic';
+
+export {
+  ClimberBanana,
+  WarriorBanana,
+  BabyBanana,
+  BuddyBananas,
+  BananaClimbLogo,
+} from './BananaMascots';
+export type { MascotProps, BananaClimbLogoProps } from './BananaMascots';

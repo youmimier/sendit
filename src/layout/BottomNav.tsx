@@ -2,57 +2,78 @@ import type { ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useStore } from '@/store';
 import { cx } from '@/ui/cx';
+import { haptic } from '@/ui/haptic';
 import s from './BottomNav.module.css';
 
 interface Item {
   to: string;
   label: string;
-  icon: ReactNode;
+  icon: (active: boolean) => ReactNode;
   end?: boolean;
-  /** 这些路径下也算「当前页」(如数据页的子页:徽章、分析报告) */
   also?: string[];
 }
 
-const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.6, strokeLinecap: 'square', strokeLinejoin: 'miter' } as const;
-
-const HomeIcon = (
+const HomeIcon = (active: boolean) => (
   <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-    <path d="M3 11.5 12 3.5l9 8V21h-6v-6.5H9V21H3Z" {...stroke} />
+    <path
+      d="M3.8 10.6 11.2 4.3a1.3 1.3 0 0 1 1.6 0l7.4 6.3a1.2 1.2 0 0 1 .4.9v7.8a1.7 1.7 0 0 1-1.7 1.7h-4.4v-5.6a1.5 1.5 0 0 0-1.5-1.5h-2a1.5 1.5 0 0 0-1.5 1.5V21H5.1a1.7 1.7 0 0 1-1.7-1.7v-7.8c0-.35.15-.68.4-.9Z"
+      fill={active ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeWidth={active ? 1.6 : 2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
-const HistoryIcon = (
+const HistoryIcon = (active: boolean) => (
   <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-    <circle cx="12" cy="12" r="8.5" {...stroke} />
-    <path d="M12 7v5.5l4 2.5" {...stroke} />
+    <circle
+      cx="12"
+      cy="12"
+      r="8.5"
+      fill={active ? 'currentColor' : 'none'}
+      fillOpacity={active ? 0.14 : 0}
+      stroke="currentColor"
+      strokeWidth="2"
+    />
+    <path d="M12 7.5V12l3.2 2" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
-const StatsIcon = (
+const StatsIcon = (active: boolean) => (
   <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-    <path d="M4 20V13M10 20V5M16 20v-9M22 20H2" {...stroke} />
+    <rect x="4" y="12.5" width="4" height="7.5" rx="2" fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" />
+    <rect x="10" y="5" width="4" height="15" rx="2" fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" />
+    <rect x="16" y="9" width="4" height="11" rx="2" fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" />
   </svg>
 );
 
-const MeIcon = (
+const MeIcon = (active: boolean) => (
   <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-    <circle cx="12" cy="8" r="4" {...stroke} />
-    <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" {...stroke} />
+    <circle cx="12" cy="8" r="3.8" fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" />
+    <path
+      d="M4.8 20c.5-3.9 3.6-6.2 7.2-6.2s6.7 2.3 7.2 6.2"
+      fill={active ? 'currentColor' : 'none'}
+      fillOpacity={active ? 0.16 : 0}
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
   </svg>
 );
 
 const items: Item[] = [
   { to: '/', label: '首页', icon: HomeIcon, end: true },
   { to: '/history', label: '历史', icon: HistoryIcon, also: ['/calendar', '/session/'] },
-  { to: '/log', label: '记录', icon: null },
+  { to: '/log', label: '记录', icon: () => null },
   { to: '/stats', label: '数据', icon: StatsIcon, also: ['/report/'] },
   { to: '/me', label: '我的', icon: MeIcon, also: ['/badges', '/videos', '/insights', '/settings'] },
 ];
 
-/** 底部导航:5 项,中间「＋」凸起大按钮;进行中时变橙并显示「记录中」。 */
+/** Apple iOS 18 风格悬浮毛玻璃底栏 + 中央大香蕉雕塑金「＋」按钮。 */
 export default function BottomNav() {
   const { pathname } = useLocation();
-  // 状态来自数据(activeSessionId + 未结束),不是当前路由
   const hasActive = useStore((st) => {
     const id = st.activeSessionId;
     return Boolean(id) && st.sessions.some((x) => x.id === id && !x.endedAt);
@@ -60,31 +81,49 @@ export default function BottomNav() {
 
   return (
     <nav className={s.nav} aria-label="主导航">
-      <div className={s.inner}>
+      <div className={s.dock}>
         {items.map((item) =>
           item.to === '/log' ? (
             <NavLink
               key={item.to}
               to={item.to}
+              onClick={() => haptic('medium')}
               className={cx(s.slot, s.centerSlot, hasActive && s.centerOn)}
               aria-label={hasActive ? '记录中 · 进行中' : '记录一条线路'}
             >
-              <span className={s.centerBtn} aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="30" height="30">
-                  <path d="M12 4.5v15M4.5 12h15" stroke="currentColor" strokeWidth="4" strokeLinecap="square" />
-                </svg>
+              <span className={s.centerOrb} aria-hidden="true">
+                {hasActive ? (
+                  <span className={s.liveDot} />
+                ) : (
+                  <svg viewBox="0 0 24 24" width="24" height="24">
+                    <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+                  </svg>
+                )}
               </span>
-              <span className={s.centerLabel}>{hasActive ? '记录中' : '记录'}</span>
+              <span className={s.centerLabel}>{hasActive ? '记录中' : '攀爬'}</span>
             </NavLink>
           ) : (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
-              className={({ isActive }) => cx(s.slot, (isActive || (item.also?.some((p) => pathname.startsWith(p)) ?? false)) && s.on)}
+              onClick={() => haptic('light')}
+              className={({ isActive }) => {
+                const on = isActive || (item.also?.some((p) => pathname.startsWith(p)) ?? false);
+                return cx(s.slot, on && s.on);
+              }}
             >
-              <span className={s.icon} aria-hidden="true">{item.icon}</span>
-              <span className={s.label}>{item.label}</span>
+              {({ isActive }) => {
+                const on = isActive || (item.also?.some((p) => pathname.startsWith(p)) ?? false);
+                return (
+                  <>
+                    <span className={s.pill} aria-hidden="true">
+                      <span className={s.icon}>{item.icon(on)}</span>
+                    </span>
+                    <span className={s.label}>{item.label}</span>
+                  </>
+                );
+              }}
             </NavLink>
           ),
         )}

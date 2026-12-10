@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { currentYM, splitYM, toDateStr, weekdayCn } from '@/lib/date';
-import { monthStats } from '@/lib/stats';
+import { monthStats, totals } from '@/lib/stats';
+import { computeBananaRank } from '@/lib/bananaRank';
 import {
   describeBackupStatus,
   downloadBackup,
@@ -10,31 +11,79 @@ import {
   shouldRemindBackup,
   writeBackupMeta,
 } from '@/lib/backup';
+import type { Grade, Session } from '@/types';
 import {
+  BabyBanana,
+  BananaClimbLogo,
+  BuddyBananas,
   Button,
   Card,
+  ClimberBanana,
   ConfirmDialog,
-  EmptyState,
-  PageHeader,
-  SectionHeader,
-  StatTile,
+  haptic,
   useToast,
 } from '@/ui';
 import BackupResultSheet from '@/pages/Settings/BackupResultSheet';
 import s from './Home.module.css';
 
-const pct = (n: number) => `${Math.round(n * 100)}%`;
-
-function greetingNow(): string {
-  const h = new Date().getHours();
-  if (h >= 5 && h < 12) return '早安，去攀岩';
-  if (h >= 12 && h < 18) return '下午好，去攀岩';
-  return '晚上好，去攀岩';
+function pad2(n: number): string {
+  return n < 10 ? `0${n}` : `${n}`;
 }
 
-/** V5 首页：一屏分明三件事 —— 今天、本月（唯一焦点卡）、上次。 */
+function shortDateCn(dateStr: string): string {
+  const [, m, d] = dateStr.split('-').map(Number);
+  return `${m}月${d}日 · ${weekdayCn(dateStr)}`;
+}
+
+function sessionBestSend(session: Session): { grade: Grade | null; isSend: boolean } {
+  let bestSend: Grade | null = null;
+  let bestAny: Grade | null = null;
+  for (const c of session.climbs) {
+    if (bestAny === null || c.grade > bestAny) bestAny = c.grade;
+    if (c.result !== 'project' && (bestSend === null || c.grade > bestSend)) {
+      bestSend = c.grade;
+    }
+  }
+  if (bestSend !== null) return { grade: bestSend, isSend: true };
+  return { grade: bestAny, isSend: false };
+}
+
+function sendRateEncourage(pct: number): string {
+  if (pct >= 80) return '手感火热！';
+  if (pct >= 60) return '状态在线！';
+  if (pct >= 40) return '继续加油！';
+  return '蓄力突破！';
+}
+
+const ChevronRight = (
+  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">
+    <path
+      d="M6 3.5L10.5 8L6 12.5"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const VideoIcon = (
+  <svg viewBox="0 0 18 18" width="13" height="13" fill="none" aria-hidden="true">
+    <rect x="2" y="4.5" width="9.5" height="9" rx="2" stroke="currentColor" strokeWidth="1.7" />
+    <path
+      d="m11.5 7.5 4.2-2v7l-4.2-2"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+/** 香蕉攀岩 (BANANA CLIMB) 四段式首页：品牌顶栏 · 攀岩主角任务卡 · 2×2 活力数据拼贴 · 最近一次冒险与搭子社区 */
 export default function HomePage() {
   const sessions = useStore((st) => st.sessions);
+  const videos = useStore((st) => st.videos);
   const activeId = useStore((st) => st.activeSessionId);
   const startSession = useStore((st) => st.startSession);
   const loadDemo = useStore((st) => st.loadDemo);
@@ -45,17 +94,47 @@ export default function HomePage() {
   const [demoAsk, setDemoAsk] = useState(false);
   const [backupMeta, setBackupMeta] = useState(() => readBackupMeta());
   const [exportResult, setExportResult] = useState<{ ok: boolean; json: string } | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const active = sessions.find((x) => x.id === activeId && !x.endedAt);
+
+  useEffect(() => {
+    if (!active) return;
+    setNowMs(Date.now());
+    const t = window.setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => window.clearInterval(t);
+  }, [active]);
 
   const ym = currentYM();
-  const stat = useMemo(() => monthStats(sessions, ym), [sessions, ym]);
-  const active = sessions.find((x) => x.id === activeId && !x.endedAt);
-  const latest = sessions[0];
-  const hasData = sessions.length > 0;
-  const monthLabel = `${splitYM(ym).year}.${String(splitYM(ym).month).padStart(2, '0')}`;
+  const monthNum = splitYM(ym).month;
+  const mStat = useMemo(() => monthStats(sessions, ym), [sessions, ym]);
+  const allStat = useMemo(() => totals(sessions), [sessions]);
+  const rank = useMemo(() => computeBananaRank(sessions), [sessions]);
 
-  const totalClimbs = useMemo(() => sessions.reduce((n, x) => n + x.climbs.length, 0), [sessions]);
+  const hasData = sessions.length > 0;
+  const latestSession = sessions[0] ?? null;
+
+  const latestVideoCount = useMemo(() => {
+    if (!latestSession) return 0;
+    return videos.filter((v) => v.sessionId === latestSession.id).length;
+  }, [videos, latestSession]);
+
+  // 优先展示本月；若本月尚未开张但有历史记录，平滑展示历史累计避免冷冰冰的 0
+  const useMonthScope = mStat.climbs > 0;
+  const scopeStat = useMonthScope ? mStat : allStat;
+  const scopeSub = useMonthScope ? '本月累计' : '累计战绩';
+
+  const ratePct = scopeStat.climbs > 0 ? Math.round(scopeStat.sendRate * 100) : 0;
+  const hardestGrade = allStat.hardestSend ?? scopeStat.hardestSend;
+  const hardestLabel = hardestGrade === null ? '—' : `V${hardestGrade}`;
+
+  const totalClimbs = allStat.climbs;
   const isDemo = sessions.some((x) => x.id.startsWith('demo-'));
   const remindBackup = shouldRemindBackup({ climbs: totalClimbs, isDemo, now: Date.now() }, backupMeta);
+
+  const activeMinutes = active
+    ? Math.max(1, Math.floor((nowMs - active.startedAt) / 60_000))
+    : 0;
 
   const onBackup = () => {
     const json = exportJSON();
@@ -67,130 +146,251 @@ export default function HomePage() {
     }
   };
 
-  const onSnooze = () => setBackupMeta(writeBackupMeta({ dismissedAt: Date.now() }));
+  const onSnooze = () => {
+    haptic('light');
+    setBackupMeta(writeBackupMeta({ dismissedAt: Date.now() }));
+  };
 
   const onStart = () => {
+    haptic('medium');
     if (!active) startSession();
     navigate('/log');
   };
 
-  const onDemoConfirm = () => {
-    setDemoAsk(false);
-    loadDemo();
-    toast('演示数据已载入 · 随便逛', { tone: 'flash' });
+  const onDemoTrigger = () => {
+    if (!hasData) {
+      haptic('success');
+      loadDemo();
+      toast('演示数据已载入 · 欢迎来到香蕉攀岩！', { tone: 'flash' });
+      return;
+    }
+    setDemoAsk(true);
   };
 
-  const rate = stat.climbs > 0 ? pct(stat.sendRate) : '—';
-  const hardestLabel = stat.hardestSend === null ? '—' : `V${stat.hardestSend}`;
+  const onDemoConfirm = () => {
+    setDemoAsk(false);
+    haptic('success');
+    loadDemo();
+    toast('演示数据已载入 · 随便逛逛', { tone: 'flash' });
+  };
 
-  const latestSends = latest ? latest.climbs.filter((c) => c.result !== 'project').length : 0;
-  const latestFlashes = latest ? latest.climbs.filter((c) => c.result === 'flash').length : 0;
+  const latestMeta = useMemo(() => {
+    if (!latestSession) return null;
+    const sends = latestSession.climbs.filter((c) => c.result !== 'project').length;
+    const flashes = latestSession.climbs.filter((c) => c.result === 'flash').length;
+    const best = sessionBestSend(latestSession);
+    const isPb =
+      best.isSend &&
+      best.grade !== null &&
+      allStat.hardestSend !== null &&
+      best.grade === allStat.hardestSend;
+    return { sends, flashes, best, isPb };
+  }, [latestSession, allStat.hardestSend]);
 
   return (
     <div className={s.page}>
-      <PageHeader
-        kicker="SEND IT."
-        title={greetingNow()}
-        subtitle="记录每一次尝试和突破"
-      />
+      {/* ========== 第一段 · 品牌顶栏 ========== */}
+      <header className={s.header}>
+        <div className={s.topBar}>
+          <BananaClimbLogo size="md" kicker="CLIMBING JOURNAL" />
+          <Link
+            to="/stats"
+            className={s.rankPill}
+            onClick={() => haptic('light')}
+            aria-label={`当前成长等级：${rank.tier.title} Lv.${rank.tier.level}，点击查看统计`}
+          >
+            <span
+              className={s.rankDot}
+              style={{ background: rank.tier.accent }}
+              aria-hidden="true"
+            />
+            <span className={s.rankTitle}>{rank.tier.title}</span>
+            <span className={s.rankLv}>Lv.{rank.tier.level}</span>
+          </Link>
+        </div>
 
-      {/* ---------- ① 今天 ---------- */}
-      <section className={s.block} aria-label="今天">
-        <SectionHeader
-          title="今天"
-          meta={active ? '进行中' : undefined}
-        />
-        <Button
-          variant="primary"
-          size="lg"
-          full
-          onClick={onStart}
-          leading={active ? <span className={s.liveDot} aria-hidden="true" /> : undefined}
-          trailing={<span aria-hidden="true">{active ? '→' : '↗'}</span>}
-        >
-          {active ? `继续记录 · 已记 ${active.climbs.length} 条` : '开始攀岩'}
-        </Button>
+        <div className={s.greetingBlock}>
+          <h1 className={s.greeting}>今天想爬几条？</h1>
+          <p className={s.tagline}>把烦恼留在地面，把快乐带上墙。</p>
+        </div>
+      </header>
+
+      {/* ========== 第二段 · 品牌主视觉插画 + 有趣主操作卡 ========== */}
+      <section aria-label="今日攀岩任务">
+        <Card variant="banana" pad="none" className={s.missionCard}>
+          {/* 柔和彩色岩点微背景 */}
+          <div className={s.holdsBackdrop} aria-hidden="true">
+            <span className={`${s.holdBlob} ${s.holdGreen}`} />
+            <span className={`${s.holdBlob} ${s.holdCoral}`} />
+            <span className={`${s.holdBlob} ${s.holdSky}`} />
+            <span className={`${s.holdBlob} ${s.holdCream}`} />
+          </div>
+
+          <div className={s.missionStage}>
+            <div className={s.missionCopy}>
+              {active ? (
+                <span className={`${s.missionPill} ${s.missionPillLive}`}>
+                  <span className={s.liveDot} aria-hidden="true" />
+                  <span>LIVE · 正在上墙</span>
+                </span>
+              ) : (
+                <span className={s.missionPill}>TODAY&apos;S MISSION</span>
+              )}
+
+              <h2 className={s.missionTitle}>
+                {active ? (active.gym || '正在上墙！') : '今天，去上墙！'}
+              </h2>
+              <p className={s.missionSub}>
+                {active
+                  ? `已攀爬 ${activeMinutes} 分钟 · 本场 ${active.climbs.length} 条线`
+                  : '记录今天的每一次尝试和突破。'}
+              </p>
+            </div>
+
+            <div className={s.mascotStage} aria-hidden="true">
+              <ClimberBanana size={138} floating className={s.climberMascot} />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className={s.missionCta}
+            onClick={onStart}
+          >
+            <span className={s.ctaBadge} aria-hidden="true">CLIMB!</span>
+            <span className={s.ctaText}>
+              {active ? '继续上墙 →' : '开始攀岩 →'}
+            </span>
+          </button>
+        </Card>
       </section>
 
-      {/* ---------- ② 本月（唯一焦点卡） ---------- */}
-      <section className={s.block} aria-label="本月">
-        {stat.climbs > 0 ? (
-          <Card variant="paper" pad="md">
-            <SectionHeader
-              title="本月"
-              meta={monthLabel}
-              onPaper
-              action={
-                <Link to={`/report/${ym}`} className={s.reportLink}>
-                  月报 →
-                </Link>
-              }
-            />
-            <div className={s.monthGrid}>
-              <StatTile
-                value={stat.sessions}
-                label="次数"
-                surface="plain"
-                onPaper
-                size="lg"
-              />
-              <StatTile
-                value={stat.sends}
-                label="完攀"
-                tone="flash"
-                surface="plain"
-                onPaper
-                size="lg"
-              />
-              <StatTile
-                value={hardestLabel}
-                label="最高难度"
-                surface="plain"
-                onPaper
-                size="lg"
-              />
-            </div>
-            <p className={s.monthFoot}>
-              完攀率 {rate} · {stat.flashes} FLASH · {stat.attempts} 次尝试
-            </p>
-          </Card>
+      {/* ========== 第三段 · 活泼但有秩序的数据拼贴 (Bento Collage) ========== */}
+      <section className={s.section} aria-label="我的攀岩战绩">
+        <div className={s.secHead}>
+          <div className={s.secLeft}>
+            <h2 className={s.secTitle}>我的攀岩战绩</h2>
+            <span className={s.monthPill}>
+              {useMonthScope || !hasData ? `本月 · ${monthNum}月` : '全部累计'}
+            </span>
+          </div>
+          {hasData && (
+            <Link
+              to="/stats"
+              className={s.secLink}
+              onClick={() => haptic('light')}
+            >
+              <span>趋势</span>
+              {ChevronRight}
+            </Link>
+          )}
+        </div>
+
+        {hasData ? (
+          <div className={s.bentoGrid}>
+            {/* 1. 暖香蕉奶油底：完攀线路 */}
+            <Link
+              to="/stats"
+              className={`${s.bentoTile} ${s.tileBanana}`}
+              onClick={() => haptic('light')}
+            >
+              <span className={s.tileLabel}>完攀线路</span>
+              <div className={s.tileValRow}>
+                <span className={s.tileNum}>{pad2(scopeStat.sends)}</span>
+                <span className={s.tileUnit}>条</span>
+              </div>
+              <span className={s.tileSub}>{scopeSub}</span>
+            </Link>
+
+            {/* 2. 清新薄荷绿底：完攀率 */}
+            <Link
+              to="/stats"
+              className={`${s.bentoTile} ${s.tileMint}`}
+              onClick={() => haptic('light')}
+            >
+              <span className={s.tileLabel}>完攀率</span>
+              <div className={s.tileValRow}>
+                <span className={s.tileNum}>{ratePct}%</span>
+              </div>
+              <span className={s.tileSub}>{sendRateEncourage(ratePct)}</span>
+            </Link>
+
+            {/* 3. 阳光蜜橘橙底：最高难度 */}
+            <Link
+              to="/stats"
+              className={`${s.bentoTile} ${s.tileOrange}`}
+              onClick={() => haptic('light')}
+            >
+              <span className={s.tileLabel}>最高难度</span>
+              <div className={s.tileValRow}>
+                <span className={s.tileNum}>{hardestLabel}</span>
+              </div>
+              <span className={s.tileSub}>个人最佳</span>
+            </Link>
+
+            {/* 4. 苹果天空蓝底：攀岩次数 */}
+            <Link
+              to="/history"
+              className={`${s.bentoTile} ${s.tileSky}`}
+              onClick={() => haptic('light')}
+            >
+              <span className={s.tileLabel}>攀岩次数</span>
+              <div className={s.tileValRow}>
+                <span className={s.tileNum}>{pad2(scopeStat.sessions)}</span>
+                <span className={s.tileUnit}>次</span>
+              </div>
+              <span className={s.tileSub}>{scopeSub}</span>
+            </Link>
+          </div>
         ) : (
-          <>
-            <SectionHeader
-              title="本月"
-              meta={monthLabel}
-              action={
-                hasData ? (
-                  <Link to={`/report/${ym}`} className={s.darkLink}>
-                    月报 →
-                  </Link>
-                ) : undefined
-              }
-            />
-            <EmptyState
-              title={hasData ? '这个月还没开张' : '战绩本还是空的'}
-              description={
-                hasData
-                  ? '上次的记录在下面，今天去爬一条新的。'
-                  : '先去爬第一条线，本月数字会自己填上来。'
-              }
-              secondaryLabel={!hasData ? '先看看演示数据' : undefined}
-              onSecondary={!hasData ? () => setDemoAsk(true) : undefined}
-            />
-          </>
+          <Card variant="raised" pad="none" className={s.onboardingCard}>
+            <div className={s.onboardingTop}>
+              <div className={s.babyWrap} aria-hidden="true">
+                <BabyBanana size={112} floating />
+              </div>
+              <div className={s.onboardingCopy}>
+                <span className={s.onboardingTag}>ROOKIE GUIDE</span>
+                <h3 className={s.onboardingTitle}>小香蕉新手引导</h3>
+                <p className={s.onboardingText}>
+                  上墙记下第一条线，就能点亮你的 2×2 战绩拼贴与香蕉成长等级！
+                </p>
+              </div>
+            </div>
+            <div className={s.onboardingActions}>
+              <Button variant="primary" size="md" full onClick={onStart}>
+                开始第一次攀岩
+              </Button>
+              <Button variant="secondary" size="md" full onClick={onDemoTrigger}>
+                载入演示数据预览
+              </Button>
+            </div>
+          </Card>
         )}
       </section>
 
-      {/* ---------- 备份提醒（仅真实数据 ≥20 条且到期时显示） ---------- */}
+      {/* ========== 备份提醒（保留完整 V5.1 保护能力） ========== */}
       {remindBackup && (
         <aside aria-label="备份提醒">
           <Card variant="raised" pad="md" className={s.backupCard}>
-            <div className={s.backupBody}>
-              <p className={s.backupTitle}>{totalClimbs} 条线路只存在这台手机里</p>
-              <p className={s.backupStatus}>{describeBackupStatus(backupMeta, totalClimbs)}</p>
+            <div className={s.backupHead}>
+              <span className={s.backupIcon} aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+                  <path
+                    d="M12 4v10m0 0 4-4m-4 4-4-4M5 17v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+              <div className={s.backupBody}>
+                <p className={s.backupTitle}>{totalClimbs} 条线路只存在这台手机里</p>
+                <p className={s.backupStatus}>{describeBackupStatus(backupMeta, totalClimbs)}</p>
+              </div>
             </div>
             <div className={s.backupActions}>
-              <Button variant="secondary" size="md" onClick={onBackup}>
+              <Button variant="primary" size="sm" onClick={onBackup}>
                 立即备份
               </Button>
               <button type="button" className={s.textAction} onClick={onSnooze}>
@@ -208,40 +408,102 @@ export default function HomePage() {
         </aside>
       )}
 
-      {/* ---------- ③ 上次（普通卡） ---------- */}
-      <section className={s.block} aria-label="上次">
-        <SectionHeader
-          title="上次"
-          action={
-            latest ? (
-              <Link to="/history" className={s.darkLink}>
-                全部 →
-              </Link>
-            ) : undefined
-          }
-        />
-        {latest ? (
-          <Card variant="raised" pad="none">
-            <Link to={`/session/${latest.id}`} className={s.recentLink}>
-              <div className={s.recentTop}>
-                <span className={s.recentDate}>
-                  {latest.date} · {weekdayCn(latest.date)}
-                </span>
-                <span className={s.recentChev} aria-hidden="true">›</span>
-              </div>
-              <p className={s.recentGym}>{latest.gym ?? '不知名岩馆'}</p>
-              <p className={s.recentMeta}>
-                <span>{latest.climbs.length} 条</span>
-                <span>{latestSends} 完攀</span>
-                {latestFlashes > 0 && <span className={s.recentFlash}>{latestFlashes} FLASH</span>}
-              </p>
+      {/* ========== 第四段 · 最近一次冒险 + 搭子快捷入口 ========== */}
+      <section className={s.section} aria-label="最近一次冒险">
+        <div className={s.secHead}>
+          <div className={s.secLeft}>
+            <h2 className={s.secTitle}>最近一次冒险</h2>
+          </div>
+          {hasData && (
+            <Link
+              to="/history"
+              className={s.secLink}
+              onClick={() => haptic('light')}
+            >
+              <span>全部记录 →</span>
             </Link>
-          </Card>
+          )}
+        </div>
+
+        {latestSession && latestMeta ? (
+          <Link
+            to={`/session/${latestSession.id}`}
+            className={s.adventureCard}
+            onClick={() => haptic('light')}
+          >
+            <div className={s.adventureMain}>
+              <div className={s.adventureTop}>
+                <h3 className={s.adventureGym}>{latestSession.gym ?? '抱石馆'}</h3>
+                {latestVideoCount > 0 && (
+                  <span className={s.videoChip} aria-label={`${latestVideoCount} 段视频`}>
+                    {VideoIcon}
+                    <span>{latestVideoCount}</span>
+                  </span>
+                )}
+              </div>
+              <p className={s.adventureDate}>{shortDateCn(latestSession.date)}</p>
+              <div className={s.adventureStats}>
+                <span>{latestSession.climbs.length} 条线路</span>
+                <span className={s.dot} aria-hidden="true">·</span>
+                <span className={s.adventureSend}>{latestMeta.sends} 完攀</span>
+                {latestMeta.flashes > 0 && (
+                  <>
+                    <span className={s.dot} aria-hidden="true">·</span>
+                    <span className={s.adventureFlash}>{latestMeta.flashes} FLASH</span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className={s.adventureAside}>
+              {latestMeta.best.grade !== null ? (
+                <span className={`${s.gradePill} ${latestMeta.isPb ? s.gradePillPb : ''}`}>
+                  <strong className={s.gradePillNum}>V{latestMeta.best.grade}</strong>
+                  <span className={s.gradePillTag}>
+                    {latestMeta.isPb ? '个人最佳' : '本场最高'}
+                  </span>
+                </span>
+              ) : (
+                <span className={s.gradePill}>
+                  <strong className={s.gradePillNum}>—</strong>
+                  <span className={s.gradePillTag}>热身</span>
+                </span>
+              )}
+              <span className={s.adventureChev}>{ChevronRight}</span>
+            </div>
+          </Link>
         ) : (
-          <Card variant="raised" pad="md">
-            <p className={s.recentEmpty}>还没有攀岩记录，记完第一场会出现在这里。</p>
-          </Card>
+          <Link
+            to="/log"
+            className={s.adventureEmpty}
+            onClick={() => haptic('light')}
+          >
+            <div className={s.adventureEmptyBody}>
+              <span className={s.adventureEmptyTitle}>首场冒险等你解锁</span>
+              <span className={s.adventureEmptySub}>去记下第一条岩壁线路吧</span>
+            </div>
+            <span className={s.adventureChev}>{ChevronRight}</span>
+          </Link>
         )}
+
+        {/* 香蕉搭子社区横向小横幅卡 */}
+        <Link
+          to="/community"
+          className={s.buddyBanner}
+          onClick={() => haptic('light')}
+        >
+          <span className={s.buddyArt} aria-hidden="true">
+            <BuddyBananas size={64} />
+          </span>
+          <div className={s.buddyCopy}>
+            <span className={s.buddyTitle}>香蕉搭子社区</span>
+            <span className={s.buddySub}>攀岩搭子 · 动态 / 岩馆榜 / 约攀</span>
+          </div>
+          <span className={s.buddyGo}>
+            <span>逛逛</span>
+            {ChevronRight}
+          </span>
+        </Link>
       </section>
 
       <ConfirmDialog

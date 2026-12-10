@@ -9,6 +9,7 @@ export { default as Feedback, type FeedbackState } from './Feedback';
 export { useDemoPreview } from './useDemoPreview';
 
 export {
+  APPLE_SHEET_CLASS,
   ArrowLeftIcon,
   BoltIcon,
   ChevronRightIcon,
@@ -16,11 +17,13 @@ export {
   GradeChips,
   HoldColorPicker,
   PencilIcon,
+  PlayIcon,
   ResultSticker,
   ShareIcon,
   StatGrid,
   TrashIcon,
   UndoToast,
+  VideoIcon,
   formatClock,
   holdColorCls,
   holdColorLabel,

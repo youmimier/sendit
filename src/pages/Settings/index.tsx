@@ -17,15 +17,7 @@ import {
   type ImportSnapshot,
   type ImportSummary,
 } from '@/lib/backup';
-import {
-  Button,
-  Card,
-  ConfirmDialog,
-  ListRow,
-  PageHeader,
-  SectionHeader,
-  useToast,
-} from '@/ui';
+import { BananaClimbLogo, Button, Card, ConfirmDialog, haptic, useToast } from '@/ui';
 import BackupResultSheet from './BackupResultSheet';
 import s from './Settings.module.css';
 
@@ -33,30 +25,71 @@ const VERSION = '0.1.0';
 
 type ConfirmKind = 'demo' | 'clear' | 'import' | 'import-replace-confirm' | null;
 
+const Chevron = (
+  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">
+    <path
+      d="M6 3.5L10.5 8L6 12.5"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 const ICONS = {
   back: (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-      <path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="square" />
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+      <path
+        d="M14.5 6 8.5 12l6 6"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   ),
   export: (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-      <path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5M4 17v3h16v-3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="square" strokeLinejoin="miter" />
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <path
+        d="M12 4v10m0 0 4-4m-4 4-4-4M5 16.5v2A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-2"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   ),
   import: (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-      <path d="M12 14V3m0 0 4.5 4.5M12 3 7.5 7.5M4 17v3h16v-3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="square" strokeLinejoin="miter" />
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <path
+        d="M12 14V4m0 0 4 4m-4-4-4 4M5 16.5v2A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-2"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   ),
   demo: (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-      <path d="m12 2 2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6Z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="miter" />
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <path
+        d="m12 3 2.3 6.2L20.5 11.5l-6.2 2.3L12 20l-2.3-6.2-6.2-2.3 6.2-2.3L12 3Z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
     </svg>
   ),
   trash: (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-      <path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="square" strokeLinejoin="miter" />
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <path
+        d="M4.5 7h15M9.5 7V4.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V7M6.5 7l1 12.5A1.5 1.5 0 0 0 9 21h6a1.5 1.5 0 0 0 1.5-1.5L17.5 7M10 11v6M14 11v6"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   ),
 };
@@ -75,7 +108,7 @@ function formatImportResult(sum: ImportSummary | undefined, mode: ImportMode): s
   return parts.join(' · ');
 }
 
-/** V5 设置：去掉旧装饰，只留清晰的「数据」与「关于」两块；支持 V5.1 默认合并导入与显式覆盖导入。 */
+/** 设置：Apple iOS 18 分组卡片美学；完整保留 V5.1 默认合并导入、覆盖二次确认、导入前回滚自动导出、丢弃视频数明示、10 秒悬浮撤销与 BackupResultSheet。 */
 export default function SettingsPage() {
   const sessions = useStore((st) => st.sessions);
   const exportJSON = useStore((st) => st.exportJSON);
@@ -117,6 +150,7 @@ export default function SettingsPage() {
   const dest = backupDestination(platform);
 
   const doExport = () => {
+    haptic('light');
     const json = exportJSON();
     try {
       const meta = downloadBackup(json, `sendit-${toDateStr()}.json`, counts.climbs);
@@ -143,8 +177,10 @@ export default function SettingsPage() {
     }
     const res = importJSON(json, { mode });
     if (res.ok) {
+      haptic('success');
       setUndo({ snapshot, left: 10, message: formatImportResult(res.summary, mode) });
     } else {
+      haptic('heavy');
       toast(res.error ?? '导入失败', { tone: 'danger', duration: 3600 });
     }
     setPendingImport(null);
@@ -152,6 +188,7 @@ export default function SettingsPage() {
 
   const undoImport = () => {
     if (!undo) return;
+    haptic('medium');
     useStore.setState(undo.snapshot);
     setUndo(null);
     toast('已撤销导入，恢复到导入前的数据', { tone: 'neutral' });
@@ -202,6 +239,7 @@ export default function SettingsPage() {
 
   const switchImportMode = (nextMode: ImportMode) => {
     if (!pendingImport || pendingImport.mode === nextMode) return;
+    haptic('light');
     const preview = buildPreview(pendingImport.json, nextMode);
     if (!preview.ok) {
       toast(preview.error, { tone: 'danger', duration: 4200 });
@@ -249,7 +287,7 @@ export default function SettingsPage() {
           </button>
           <button
             type="button"
-            className={s.modeBtn}
+            className={`${s.modeBtn} ${s.modeBtnDanger}`}
             aria-pressed={pendingImport.mode === 'replace'}
             onClick={() => switchImportMode('replace')}
           >
@@ -324,68 +362,114 @@ export default function SettingsPage() {
 
   return (
     <div className={s.page}>
-      <PageHeader
-        leading={
+      <header className={s.header}>
+        <div className={s.topBar}>
           <button
             type="button"
             className={s.back}
-            onClick={() => navigate(-1)}
+            onClick={() => {
+              haptic('light');
+              navigate(-1);
+            }}
             aria-label="返回"
           >
             {ICONS.back}
           </button>
-        }
-        kicker="SETTINGS"
-        title="设置"
-        subtitle="数据仅存本机，换机前请导出"
-      />
+          <span className={s.kicker}>SETTINGS</span>
+        </div>
+        <div className={s.headerText}>
+          <h1 className={s.title}>设置</h1>
+          <p className={s.subtitle}>数据全存在本机浏览器里，不需要账号</p>
+        </div>
+      </header>
 
-      {/* ---------- 块 1：数据 ---------- */}
+      {/* ---------- 块 1：数据（Apple Inset Grouped + Squircle） ---------- */}
       <section className={s.section} aria-label="数据">
-        <SectionHeader
-          title="数据"
-          meta={`${counts.sessions} 次 · ${counts.climbs} 条`}
-        />
+        <div className={s.secBar}>
+          <h2 className={s.secTitle}>数据管理</h2>
+          <span className={s.secMeta}>{counts.sessions} 次 · {counts.climbs} 条</span>
+        </div>
 
-        <div className={s.rows}>
-          <ListRow
-            leading={<span className={s.rowIcon}>{ICONS.export}</span>}
-            title="导出 JSON"
-            subtitle={
-              hasData
-                ? describeBackupStatus(backupMeta, counts.climbs)
-                : '还没有数据可以导出'
-            }
+        <Card variant="raised" pad="none" className={s.groupCard}>
+          <button
+            type="button"
+            className={s.row}
             onClick={doExport}
             disabled={!hasData}
-            className={s.rowWrap}
-          />
+          >
+            <span className={`${s.squircle} ${s.sqBlue}`} aria-hidden="true">
+              {ICONS.export}
+            </span>
+            <span className={s.rowBody}>
+              <span className={s.rowTitle}>导出 JSON</span>
+              <span className={s.rowSub}>
+                {hasData
+                  ? describeBackupStatus(backupMeta, counts.climbs)
+                  : '还没有数据可以导出'}
+              </span>
+            </span>
+            {hasData && <span className={s.rowChev}>{Chevron}</span>}
+          </button>
 
-          <ListRow
-            leading={<span className={s.rowIcon}>{ICONS.import}</span>}
-            title="导入 JSON"
-            subtitle="默认合并保留本机独有记录 · 可切换覆盖 · 不含视频文件"
-            onClick={() => fileRef.current?.click()}
-            className={s.rowWrap}
-          />
+          <button
+            type="button"
+            className={s.row}
+            onClick={() => {
+              haptic('light');
+              fileRef.current?.click();
+            }}
+          >
+            <span className={`${s.squircle} ${s.sqGreen}`} aria-hidden="true">
+              {ICONS.import}
+            </span>
+            <span className={s.rowBody}>
+              <span className={s.rowTitle}>导入 JSON</span>
+              <span className={s.rowSub}>默认合并保留本机独有记录 · 可切换覆盖 · 不含视频文件</span>
+            </span>
+            <span className={s.rowChev}>{Chevron}</span>
+          </button>
 
-          <ListRow
-            leading={<span className={s.rowIcon}>{ICONS.demo}</span>}
-            title="载入演示数据"
-            subtitle="用 16 周示例战绩预览各个页面"
-            onClick={() => setConfirm('demo')}
-            className={s.rowWrap}
-          />
+          <button
+            type="button"
+            className={s.row}
+            onClick={() => {
+              haptic('light');
+              setConfirm('demo');
+            }}
+          >
+            <span className={`${s.squircle} ${s.sqBanana}`} aria-hidden="true">
+              {ICONS.demo}
+            </span>
+            <span className={s.rowBody}>
+              <span className={s.rowTitle}>载入演示数据</span>
+              <span className={s.rowSub}>用 16 周示例战绩预览各个页面</span>
+            </span>
+            <span className={s.rowChev}>{Chevron}</span>
+          </button>
 
-          <ListRow
-            leading={<span className={`${s.rowIcon} ${s.rowIconDanger}`}>{ICONS.trash}</span>}
-            title="清空所有数据"
-            subtitle={hasData ? '删掉全部记录，无法撤销' : '已经是空的了'}
-            onClick={() => setConfirm('clear')}
+          <button
+            type="button"
+            className={s.row}
+            onClick={() => {
+              haptic('heavy');
+              setConfirm('clear');
+            }}
             disabled={!hasData}
-            className={`${s.rowWrap} ${s.dangerRow}`}
-          />
-        </div>
+          >
+            <span className={`${s.squircle} ${s.sqRed}`} aria-hidden="true">
+              {ICONS.trash}
+            </span>
+            <span className={s.rowBody}>
+              <span className={`${s.rowTitle} ${hasData ? s.rowTitleDanger : ''}`}>
+                清空所有数据
+              </span>
+              <span className={s.rowSub}>
+                {hasData ? '删掉全部记录，无法撤销' : '已经是空的了'}
+              </span>
+            </span>
+            {hasData && <span className={s.rowChev}>{Chevron}</span>}
+          </button>
+        </Card>
 
         <input
           ref={fileRef}
@@ -401,7 +485,10 @@ export default function SettingsPage() {
 
         <div id="backup" ref={backupNoteRef} className={s.backupAnchor}>
           <Card variant="raised" pad="md" className={s.backupNote} aria-labelledby="backup-note-title">
-            <h3 id="backup-note-title" className={s.backupNoteTitle}>备份到哪了？</h3>
+            <div className={s.backupNoteHead}>
+              <span className={s.backupBadge}>备份贴士</span>
+              <h3 id="backup-note-title" className={s.backupNoteTitle}>备份到哪了？</h3>
+            </div>
             <p className={s.backupNoteText}>
               {dest.title}。{dest.steps.join('；')}。
             </p>
@@ -415,11 +502,14 @@ export default function SettingsPage() {
 
       {/* ---------- 块 2：关于 ---------- */}
       <section className={s.section} aria-label="关于">
-        <SectionHeader title="关于" />
+        <div className={s.secBar}>
+          <h2 className={s.secTitle}>关于</h2>
+        </div>
+
         <Card variant="raised" pad="md" className={s.aboutCard}>
           <div className={s.aboutHead}>
-            <span className={s.aboutBrand}>SEND IT. 岩记</span>
-            <p className={s.aboutLine}>抱石战绩本 · 月度战报 · 成绩海报</p>
+            <BananaClimbLogo size="md" kicker="CLIMBING JOURNAL" />
+            <p className={s.aboutLine}>把烦恼留在地面，把快乐带上墙 · 抱石战绩本</p>
           </div>
           <dl className={s.meta}>
             <div>
@@ -440,6 +530,7 @@ export default function SettingsPage() {
             </div>
           </dl>
         </Card>
+
         <div className={s.aboutActions}>
           <Button variant="secondary" size="md" full onClick={() => navigate('/')}>
             回到首页

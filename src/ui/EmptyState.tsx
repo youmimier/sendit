@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import Button from './Button';
+import { BabyBanana } from './BananaMascots';
 import { cx } from './cx';
 
 export interface EmptyStateProps {
@@ -16,14 +17,16 @@ export interface EmptyStateProps {
   className?: string;
 }
 
-/** V5 空状态：标题 + 一句话 + 一个主按钮 + 可选文字链。 */
+/** 香蕉攀岩空状态：小香蕉攀岩插画 + 轻松引导文案 + 饱满主按钮。 */
 export default function EmptyState({
   title, description, actionLabel, onAction, actionTo,
   secondaryLabel, onSecondary, secondaryTo, icon, className,
 }: EmptyStateProps) {
   return (
     <section className={cx('si-empty', className)}>
-      {icon && <div className="si-empty-icon" aria-hidden="true">{icon}</div>}
+      <div className="si-empty-icon" aria-hidden="true">
+        {icon ?? <BabyBanana size={108} floating />}
+      </div>
       <h2 className="si-empty-title">{title}</h2>
       <p className="si-empty-desc">{description}</p>
       {actionLabel && (

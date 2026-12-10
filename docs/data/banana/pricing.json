@@ -1,0 +1,196 @@
+{
+ "success": true,
+ "count": 15,
+ "data": [
+  {
+   "category": "day_pass",
+   "name": "单次票",
+   "price": "¥120"
+  },
+  {
+   "category": "punch_card",
+   "name": "10次卡",
+   "price": "¥950",
+   "note": "约¥95/次"
+  },
+  {
+   "category": "punch_card",
+   "name": "20次卡",
+   "price": "¥1,750",
+   "note": "约¥87.5/次"
+  },
+  {
+   "category": "membership",
+   "name": "月卡",
+   "price": "¥599",
+   "unit": "30 days"
+  },
+  {
+   "category": "membership",
+   "name": "季卡",
+   "price": "¥1,299",
+   "unit": "90 days"
+  },
+  {
+   "category": "membership",
+   "name": "年卡",
+   "price": "¥4,799",
+   "unit": "365 days"
+  },
+  {
+   "category": "coaching",
+   "name": "入门体验课（1人）",
+   "price": "¥299"
+  },
+  {
+   "category": "coaching",
+   "name": "入门体验课（2人）",
+   "price": "¥399"
+  },
+  {
+   "category": "coaching",
+   "name": "私教课 3节",
+   "price": "¥999"
+  },
+  {
+   "category": "coaching",
+   "name": "私教课 10节",
+   "price": "¥3,999"
+  },
+  {
+   "category": "youth",
+   "name": "青少年团课 10节",
+   "price": "¥2,799"
+  },
+  {
+   "category": "youth",
+   "name": "青少年团课 20节",
+   "price": "¥4,999"
+  },
+  {
+   "category": "youth",
+   "name": "青少年私教 10节",
+   "price": "¥3,999"
+  },
+  {
+   "category": "rental",
+   "name": "攀岩鞋租赁",
+   "price": "¥15"
+  },
+  {
+   "category": "rental",
+   "name": "粉袋租赁",
+   "price": "¥9.9",
+   "note": "部分门店提供免费公用碳酸镁粉（液态镁粉）"
+  }
+ ],
+ "grouped": {
+  "day_pass": [
+   {
+    "category": "day_pass",
+    "name": "单次票",
+    "price": "¥120"
+   }
+  ],
+  "punch_card": [
+   {
+    "category": "punch_card",
+    "name": "10次卡",
+    "price": "¥950",
+    "note": "约¥95/次"
+   },
+   {
+    "category": "punch_card",
+    "name": "20次卡",
+    "price": "¥1,750",
+    "note": "约¥87.5/次"
+   }
+  ],
+  "membership": [
+   {
+    "category": "membership",
+    "name": "月卡",
+    "price": "¥599",
+    "unit": "30 days"
+   },
+   {
+    "category": "membership",
+    "name": "季卡",
+    "price": "¥1,299",
+    "unit": "90 days"
+   },
+   {
+    "category": "membership",
+    "name": "年卡",
+    "price": "¥4,799",
+    "unit": "365 days"
+   }
+  ],
+  "coaching": [
+   {
+    "category": "coaching",
+    "name": "入门体验课（1人）",
+    "price": "¥299"
+   },
+   {
+    "category": "coaching",
+    "name": "入门体验课（2人）",
+    "price": "¥399"
+   },
+   {
+    "category": "coaching",
+    "name": "私教课 3节",
+    "price": "¥999"
+   },
+   {
+    "category": "coaching",
+    "name": "私教课 10节",
+    "price": "¥3,999"
+   }
+  ],
+  "youth": [
+   {
+    "category": "youth",
+    "name": "青少年团课 10节",
+    "price": "¥2,799"
+   },
+   {
+    "category": "youth",
+    "name": "青少年团课 20节",
+    "price": "¥4,999"
+   },
+   {
+    "category": "youth",
+    "name": "青少年私教 10节",
+    "price": "¥3,999"
+   }
+  ],
+  "rental": [
+   {
+    "category": "rental",
+    "name": "攀岩鞋租赁",
+    "price": "¥15"
+   },
+   {
+    "category": "rental",
+    "name": "粉袋租赁",
+    "price": "¥9.9",
+    "note": "部分门店提供免费公用碳酸镁粉（液态镁粉）"
+   }
+  ]
+ },
+ "meta": {
+  "api_version": "v1",
+  "categories": [
+   "day_pass",
+   "punch_card",
+   "membership",
+   "coaching",
+   "youth",
+   "rental"
+  ],
+  "currency": "CNY",
+  "note": "Prices are reference prices for standard locations. BANANA+ locations and specific cities may vary.",
+  "timestamp": "2026-11-24T11:02:27.176Z"
+ }
+}

@@ -3,24 +3,29 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--sp-2);
-  padding: var(--sp-4);
-  background: var(--surface-sunken);
+  gap: 6px;
+  padding: var(--sp-5) var(--sp-4);
+  background: var(--surface-2);
   border: 1px dashed var(--line-strong);
   border-radius: var(--r-card);
   color: var(--text-1);
   text-align: center;
 }
 
+.mark {
+  opacity: 0.72;
+  margin-bottom: 2px;
+}
+
 .label {
   font-family: var(--f-body);
-  font-size: var(--fs-body);
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--text-1);
 }
 
 .hint {
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: var(--fs-meta);
   color: var(--text-2);
 }

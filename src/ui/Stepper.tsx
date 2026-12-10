@@ -22,7 +22,7 @@ export default function Stepper({
       <div className="si-stp-row">
         <button type="button" className="si-stp-btn" aria-label="减少" disabled={disabled || value <= min} onClick={() => onChange(clamp(value - step))}>
           <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-            <path d="M5 12h14" stroke="currentColor" strokeWidth="4" strokeLinecap="square" />
+            <path d="M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
           </svg>
         </button>
         <div className="si-stp-val" aria-live="polite">
@@ -31,7 +31,7 @@ export default function Stepper({
         </div>
         <button type="button" className="si-stp-btn" aria-label="增加" disabled={disabled || value >= max} onClick={() => onChange(clamp(value + step))}>
           <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-            <path d="M5 12h14M12 5v14" stroke="currentColor" strokeWidth="4" strokeLinecap="square" />
+            <path d="M5 12h14M12 5v14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
           </svg>
         </button>
       </div>

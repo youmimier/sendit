@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import type { Insight } from '@/lib/insights';
+import { haptic } from '@/ui/haptic';
 import styles from './CoachNote.module.css';
 
 export interface CoachNoteProps {
@@ -15,7 +16,7 @@ const KIND_LABEL: Record<Insight['kind'], string> = {
 };
 
 /**
- * 一条教练便签：--surface-1 普通卡 + 语义色条/标签 + 结论正文 + 可折叠「依据」。
+ * Apple Health 洞察白卡：语义胶囊标签 + 简明结论 + 平滑展开的依据列表。
  */
 export default function CoachNote({ insight }: CoachNoteProps) {
   const [open, setOpen] = useState(false);
@@ -24,7 +25,10 @@ export default function CoachNote({ insight }: CoachNoteProps) {
   return (
     <article className={`${styles.note} ${styles[insight.kind]}`}>
       <div className={styles.head}>
-        <span className={styles.kind}>{KIND_LABEL[insight.kind]}</span>
+        <span className={styles.kind}>
+          <i className={styles.dot} aria-hidden="true" />
+          {KIND_LABEL[insight.kind]}
+        </span>
         <h3 className={styles.title}>{insight.title}</h3>
       </div>
 
@@ -35,9 +39,12 @@ export default function CoachNote({ insight }: CoachNoteProps) {
         className={styles.toggle}
         aria-expanded={open}
         aria-controls={panelId}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          haptic('light');
+          setOpen((v) => !v);
+        }}
       >
-        <span className={styles.toggleText}>{open ? '收起依据' : '查看依据'}</span>
+        <span className={styles.toggleText}>{open ? '收起依据' : '查看数据依据'}</span>
         <span className={`${styles.chev} ${open ? styles.chevOpen : ''}`} aria-hidden="true">▾</span>
       </button>
 

@@ -1,52 +1,123 @@
-/* V5 历史时间轴卡：Anton 大号日期 + 岩馆为主，条数 · 完攀 · 最高难度为辅 */
+/* 香蕉攀岩 BANANA CLIMB · 时间轴式攀岩日记卡（content-visibility 保持 130 场 60fps） */
 
-.card {
+.item {
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: var(--sp-3);
+  align-items: stretch;
+  gap: 8px;
   width: 100%;
-  min-height: 84px;
-  padding: 14px 16px;
-  margin-bottom: 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  background: var(--surface-1);
+  padding-bottom: 12px;
   color: var(--text-1);
   text-decoration: none;
   content-visibility: auto;
-  contain-intrinsic-size: auto 94px;
-  transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  contain-intrinsic-size: auto 96px;
 }
 
-.card:active {
-  background: var(--surface-2);
-  transform: scale(0.99);
+.item:active .card {
+  background: var(--surface-0);
+  transform: scale(0.978);
+}
+
+/* 左侧柔和时间轴竖线 + 香蕉金时间圆点 */
+.rail {
+  position: relative;
+  flex: 0 0 18px;
+  display: flex;
+  justify-content: center;
+}
+
+.railLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    rgba(240, 185, 0, 0.34) 0%,
+    rgba(240, 185, 0, 0.22) 100%
+  );
+  border-radius: 2px;
+}
+
+.railLineEnd {
+  bottom: auto;
+  height: 36px;
+  background: linear-gradient(180deg, rgba(240, 185, 0, 0.32) 0%, rgba(240, 185, 0, 0) 100%);
+}
+
+.railDot {
+  position: relative;
+  z-index: 2;
+  margin-top: 32px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--banana-grad);
+  border: 2px solid var(--surface-1);
+  box-shadow: 0 0 0 2px rgba(240, 185, 0, 0.26), 0 2px 6px rgba(240, 185, 0, 0.34);
+  flex: 0 0 auto;
+}
+
+.railDotLive {
+  background: var(--send);
+  box-shadow: 0 0 0 3px rgba(20, 168, 93, 0.24);
+}
+
+/* 右侧立体圆角日记卡 */
+.card {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--dur-press) var(--ease-spring),
+    background-color var(--dur-fast) var(--ease-apple),
+    box-shadow var(--dur-fast) var(--ease-apple);
+}
+
+.cardMain {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
 .dateCol {
-  flex: 0 0 52px;
+  flex: 0 0 46px;
+  height: 48px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding-right: var(--sp-3);
-  border-right: 1px solid var(--line);
+  justify-content: center;
+  gap: 1px;
+  border-radius: 14px;
+  background: var(--banana-grad-soft);
+  border: 1px solid rgba(240, 185, 0, 0.24);
 }
 
 .day {
   font-family: var(--f-display);
-  font-weight: 400;
-  font-size: 32px;
-  line-height: 0.92;
-  color: var(--text-1);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--banana-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .week {
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: 10px;
-  letter-spacing: 0.06em;
-  color: var(--text-2);
+  font-weight: 700;
+  color: var(--banana-ink-2);
 }
 
 .body {
@@ -54,20 +125,20 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .topRow {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: 6px;
   min-width: 0;
 }
 
 .gym {
   font-family: var(--f-body);
   font-weight: 700;
-  font-size: 16px;
+  font-size: 15.5px;
   line-height: 1.25;
   color: var(--text-1);
   overflow: hidden;
@@ -80,18 +151,35 @@
   flex: 0 0 auto;
   padding: 2px 7px;
   border-radius: var(--r-pill);
-  background: var(--flash);
-  color: var(--on-danger);
-  font-family: var(--f-mono);
-  font-size: 10px;
+  background: var(--send-soft);
+  color: #0d7c43;
+  font-family: var(--f-body);
+  font-size: 10.5px;
   font-weight: 700;
 }
 
 .meta {
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
-  line-height: 1.4;
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
   color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note {
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .badgeSlot {
@@ -99,13 +187,126 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  min-width: 38px;
+  gap: 5px;
+}
+
+.gradePill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 29px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px;
+  line-height: 1;
+  box-shadow: 0 4px 10px rgba(245, 185, 0, 0.24);
 }
 
 .dash {
   font-family: var(--f-display);
-  font-weight: 400;
-  font-size: 22px;
+  font-weight: 700;
+  font-size: 18px;
   line-height: 1;
-  color: var(--text-2);
+  color: var(--text-3);
+  padding: 0 6px;
+}
+
+.chev {
+  color: var(--text-3);
+  flex: 0 0 auto;
+}
+
+/* 底部迷你视频缩略图条 */
+.videoStrip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+  overflow: hidden;
+}
+
+.thumb {
+  position: relative;
+  flex: 0 0 auto;
+  width: 60px;
+  height: 44px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 1px solid rgba(24, 24, 27, 0.08);
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.08);
+}
+
+.thumbImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thumbFallback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(145deg, #fff5c2 0%, #ffe382 55%, #f5c84c 100%);
+}
+
+.playBadge {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(24, 24, 27, 0.56);
+  color: #ffffff;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.thumbGrade {
+  position: absolute;
+  left: 4px;
+  bottom: 3px;
+  max-width: calc(100% - 8px);
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(24, 24, 27, 0.74);
+  color: #ffe347;
+  font-family: var(--f-display);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thumbMore {
+  flex: 0 0 auto;
+  min-width: 34px;
+  height: 44px;
+  padding: 0 8px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--banana-soft);
+  border: 1px solid rgba(240, 185, 0, 0.28);
+  color: var(--banana-ink);
+  font-family: var(--f-display);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }

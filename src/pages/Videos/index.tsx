@@ -8,7 +8,8 @@ import PageHeader from '@/ui/PageHeader';
 import EmptyState from '@/ui/EmptyState';
 import Card from '@/ui/Card';
 import Button from '@/ui/Button';
-import HoldIcon from '@/ui/HoldIcon';
+import { BabyBanana, BigBananaMark } from '@/ui';
+import { haptic } from '@/ui/haptic';
 import AddVideoSheet from '@/features/video/AddVideoSheet';
 import VideoViewer from '@/features/video/VideoViewer';
 import { formatBytes, formatDuration, splitDate } from '@/features/video/format';
@@ -18,7 +19,7 @@ import s from './Videos.module.css';
 
 const PAGE_SIZE = 24;
 
-/** 相册：按月 → 按天/岩馆自动归档的攀岩视频。 */
+/** 苹果相册风格攀岩视频库：按月 → 按天/岩馆自动归档。 */
 export default function VideosPage() {
   const videos = useStore((st) => st.videos);
   const videosReady = useStore((st) => st.videosReady);
@@ -50,7 +51,6 @@ export default function VideosPage() {
     return () => window.clearTimeout(t);
   }, [flash, metaPendingId]);
 
-  /** 元数据没写进 IndexedDB 时的补救：再写一次并读回校验 */
   const retryMeta = useCallback(async () => {
     if (!metaPendingId) return false;
     try {
@@ -118,7 +118,7 @@ export default function VideosPage() {
       setFlash(
         info.persisted
           ? '视频存好了，只在这台手机上。'
-          : '视频存好了 —— 但浏览器没给持久化存储。把「岩记」添加到主屏幕，系统更不容易清理它。',
+          : '视频存好了 —— 但浏览器没给持久化存储。把「香蕉攀岩」添加到主屏幕，系统更不容易清理它。',
       );
     }
   };
@@ -128,11 +128,19 @@ export default function VideosPage() {
   return (
     <div className={s.page}>
       <PageHeader
-        kicker="SEND IT. / CLIPS"
+        kicker="BANANA CLIMB · ALBUM"
         title="爬过的那些段"
-        subtitle="只存在这台手机上，备份不含视频。"
+        subtitle="本地私密相册，只存在这台手机上。"
         action={total > 0 ? (
-          <Button variant="primary" size="md" onClick={() => setAdding(true)} disabled={!videosReady}>
+          <Button
+            variant="primary"
+            size="md"
+            onClick={() => {
+              haptic('light');
+              setAdding(true);
+            }}
+            disabled={!videosReady}
+          >
             添加视频
           </Button>
         ) : undefined}
@@ -140,11 +148,11 @@ export default function VideosPage() {
 
       {videosReady && (total > 0 || (usage && usage.quota > 0)) && (
         <div className={s.metaBar}>
-          <span className={s.count}>{total} 段视频</span>
-          {total > 0 && <span className={s.usage}>视频共 {formatBytes(videoBytes)}</span>}
+          <span className={s.metaPill}>{total} 段视频</span>
+          {total > 0 && <span className={s.metaPill}>共 {formatBytes(videoBytes)}</span>}
           {usage && usage.quota > 0 && (
-            <span className={s.usage} title="整个网站在这个浏览器里占用的空间，不只是视频">
-              本站已用 {formatBytes(usage.usage)} / {formatBytes(usage.quota)}
+            <span className={s.metaPill} title="整个网站在这个浏览器里占用的空间，不只是视频">
+              已用 {formatBytes(usage.usage)} / {formatBytes(usage.quota)}
             </span>
           )}
         </div>
@@ -170,25 +178,31 @@ export default function VideosPage() {
 
       {!videosReady ? (
         <Card variant="raised" pad="md" className={s.loading} role="status" aria-live="polite">
-          <span className={s.loadingDot} aria-hidden="true" />
+          <BabyBanana size={72} floating />
           <p className={s.loadingText}>正在翻相册…</p>
-          <p className={s.loadingHint}>视频记录存在手机本地，第一次打开要读一会儿</p>
+          <p className={s.loadingHint}>视频记录存在本机存储，首次打开稍等片刻</p>
         </Card>
       ) : total === 0 ? (
         <EmptyState
-          title="一段视频都没有"
-          description="下次爬完把那条磨了很久的线录下来，回看才发现自己多稳。"
-          actionLabel="添加第一段"
-          onAction={() => setAdding(true)}
+          icon={<BabyBanana size={104} floating />}
+          title="相册还是空的"
+          description="把那条磨了很久终于完攀的线路录下来，回看才发现自己多稳。"
+          actionLabel="添加第一段视频"
+          onAction={() => {
+            haptic('light');
+            setAdding(true);
+          }}
         />
       ) : (
         <div className={s.list}>
           {months.map((m) => (
             <section key={m.ym} className={s.month} aria-label={`${m.ym} 的视频`}>
               <h2 className={s.monthTitle}>
-                <span className={s.monthEn}>{monthEn(m.ym)}</span>
                 <span className={s.monthCn}>
-                  {splitYM(m.ym).year} · {monthCn(m.ym)} · {m.count} 段
+                  {splitYM(m.ym).year} 年 {monthCn(m.ym)}
+                </span>
+                <span className={s.monthMeta}>
+                  {monthEn(m.ym)} · {m.count} 段
                 </span>
               </h2>
               {m.days.map((day) => {
@@ -199,7 +213,9 @@ export default function VideosPage() {
                 return (
                   <div key={`${day.date}-${day.gym ?? ''}`} className={s.day}>
                     <div className={s.dayHead}>
-                      <span className={s.dayNum}>{String(Number(day.date.slice(8, 10))).padStart(2, '0')}</span>
+                      <span className={s.dayBadge}>
+                        {String(Number(day.date.slice(8, 10))).padStart(2, '0')}
+                      </span>
                       <span className={s.dayMeta}>
                         <b>{weekdayCn(day.date)}</b>
                         <span>{day.gym ?? '未记岩馆'}</span>
@@ -211,7 +227,10 @@ export default function VideosPage() {
                           key={it.clip.id}
                           type="button"
                           className={s.card}
-                          onClick={() => setViewingId(it.clip.id)}
+                          onClick={() => {
+                            haptic('light');
+                            setViewingId(it.clip.id);
+                          }}
                         >
                           <span className="sr-only">{`${label}${day.gym ? ` ${day.gym}` : ''}的视频：`}</span>
                           <span className={s.thumb}>
@@ -219,17 +238,19 @@ export default function VideosPage() {
                               <img src={it.clip.thumbDataUrl} alt="" loading="lazy" className={s.thumbImg} />
                             ) : (
                               <span className={s.thumbFallback} aria-hidden="true">
-                                <HoldIcon shape="jug" color="var(--text-2)" size={36} />
+                                <BigBananaMark size={38} subtle />
                               </span>
+                            )}
+                            {it.grade !== undefined && (
+                              <em className={s.grade}>{gradeLabel(it.grade)}</em>
                             )}
                             {it.clip.durationSec ? (
                               <em className={s.duration}>{formatDuration(it.clip.durationSec)}</em>
                             ) : null}
-                            {it.grade !== undefined && <em className={s.grade}>{gradeLabel(it.grade)}</em>}
                           </span>
                           <span className={s.meta}>
                             <span className={s.cardTag}>
-                              {it.climbName ?? (it.grade !== undefined ? '线路视频' : '整场')}
+                              {it.climbName ?? (it.grade !== undefined ? '线路视频' : '整场记录')}
                             </span>
                             <span className={s.size}>{formatBytes(it.clip.sizeBytes)}</span>
                           </span>

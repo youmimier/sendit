@@ -1,9 +1,115 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.popoverArea {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popover {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 20px rgba(24, 24, 27, 0.08), 0 1px 3px rgba(24, 24, 27, 0.04);
+  animation: popIn 220ms var(--ease-spring) both;
+}
+
+.popoverArrow {
+  position: absolute;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: var(--surface-1);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  transform: rotate(45deg);
+  transition: left 200ms var(--ease-apple);
+  pointer-events: none;
+}
+
+.popoverGrade {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  font-family: var(--f-display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.popoverStats {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.popStat {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.popStat i {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.popStat b {
+  font-family: var(--f-display);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.dotSend,
+.dotFlash,
+.dotProj {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  flex: none;
+}
+
+.dotSend { background: var(--send); }
+.dotFlash { background: var(--flash); }
+.dotProj { background: #D8D5CC; }
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+  text-align: center;
+}
+
 .root {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
-  /* 纵向滑动仍交给页面滚动,横向手势留给擦洗选中 */
   touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
@@ -11,14 +117,17 @@
 
 .slot {
   cursor: pointer;
-  transition: opacity 0.18s ease;
+  transition: opacity 200ms var(--ease-apple);
 }
 
 .slot:focus {
   outline: none;
 }
 
-/* 键盘焦点:整列套一圈荧光绿虚线(frame 见 GradeBars.tsx 的 focusRing rect) */
+.activeTrack {
+  transition: opacity 200ms var(--ease-apple);
+}
+
 .focusRing {
   opacity: 0;
   pointer-events: none;
@@ -28,36 +137,25 @@
   opacity: 1;
 }
 
-/* 指针点选时不留键盘焦点框(见 GradeBars.tsx 的 pointerMode) */
+/* 指针点选时不留键盘焦点框 */
 .root[data-pointer='1'] .slot:focus-visible .focusRing {
   opacity: 0;
-}
-
-.slot:focus-visible .rock {
-  stroke-width: 3.5;
 }
 
 .bar {
   transform-box: fill-box;
   transform-origin: bottom center;
-  animation: grow 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) both;
-  animation-delay: calc(var(--i, 0) * 45ms);
+  animation: grow 520ms var(--ease-apple) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+  transition: transform 180ms var(--ease-spring);
+}
+
+.slotPressed .bar {
+  transform: scaleY(0.95) scaleX(1.04);
 }
 
 .hit {
   cursor: pointer;
-}
-
-.rock {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: fill 0.15s ease, stroke 0.15s ease, transform 0.1s ease;
-}
-
-/* 按下反馈:岩点缩一下。命中区外扩后相邻列会重叠,`:active` 会落到后绘制的邻居上,
-   所以按下态由 React 状态驱动(见 GradeBars.tsx 的 pressedGrade)。 */
-.slotPressed .rock {
-  transform: scale(0.86);
 }
 
 @keyframes grow {
@@ -69,8 +167,25 @@
   }
 }
 
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .bar {
+  .bar,
+  .popover {
     animation: none;
+  }
+  .popoverArrow,
+  .slot,
+  .bar {
+    transition: none;
   }
 }

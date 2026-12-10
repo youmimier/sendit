@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Outlet } from 'react-router-dom';
-import { ToastProvider } from '@/ui/Toast';
-import { cx } from '@/ui/cx';
+import { Outlet, useLocation } from 'react-router-dom';
+import { ToastProvider, cx } from '@/ui';
 import BottomNav from './BottomNav';
 import UpdatePrompt from './UpdatePrompt';
 import StorageWatcher from './StorageWatcher';
@@ -15,11 +14,6 @@ interface ImmersiveApi {
 
 const ImmersiveCtx = createContext<ImmersiveApi | null>(null);
 
-/**
- * 专注模式开关（V5-B 记录中页面调用）：
- * 传入 true 时隐藏 BottomNav 并去掉底部导航留白；组件卸载或切回 false 时自动恢复。
- * 使用引用计数，避免路由切换或 StrictMode 下状态错乱。
- */
 export function useImmersive(active = true): void {
   const ctx = useContext(ImmersiveCtx);
   const enter = ctx?.enter;
@@ -31,13 +25,13 @@ export function useImmersive(active = true): void {
   }, [active, enter, leave]);
 }
 
-/** 读取当前是否处于专注模式 */
 export function useIsImmersive(): boolean {
   return useContext(ImmersiveCtx)?.immersive ?? false;
 }
 
-/** 全局外壳:内容区 + 噪点纹理 + 底部导航 + 专注模式开关。默认导出名与 <Outlet/> 用法保持不变。 */
+/** 全局外壳：阳光环境光 + 丝滑页面切换 + Apple 悬浮毛玻璃导航 + 专注模式开关。 */
 export default function AppShell() {
+  const { pathname } = useLocation();
   const [immersiveCount, setImmersiveCount] = useState(0);
   const immersive = immersiveCount > 0;
 
@@ -62,9 +56,11 @@ export default function AppShell() {
     <ImmersiveCtx.Provider value={api}>
       <ToastProvider>
         <div className={s.shell}>
-          <div className={s.grain} aria-hidden="true" />
+          <div className={s.ambient} aria-hidden="true" />
           <main className={cx(s.main, immersive && s.immersive)}>
-            <Outlet />
+            <div key={pathname} className={s.routeFrame}>
+              <Outlet />
+            </div>
           </main>
           {!immersive && <BottomNav />}
           <UpdatePrompt />
