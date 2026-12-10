@@ -8,6 +8,7 @@
   --banana: #ffd200;
   --banana-bright: #ffe138;
   --banana-deep: #f0b900;
+  --banana-text: #7a5f00;                    /* 金色当文字时的深一档:白底 6.06:1 */
   --banana-soft: #fff5c2;
   --banana-tint: rgba(255, 210, 0, 0.16);
   --banana-grad: linear-gradient(140deg, #ffe347 0%, #ffd000 54%, #ffb800 100%);
@@ -33,7 +34,7 @@
   /* ---- 文字层级（严格 WCAG AA/AAA） ---- */
   --text-1: #18181b;                        /* 主墨黑：15.5:1 on surface-0 */
   --text-2: #606067;                        /* 苹果次级灰：5.8:1 on surface-0 */
-  --text-3: #8c8c94;                        /* 辅助提示/占位 */
+  --text-3: #66666e;                        /* 辅助提示/占位:白底 5.69:1,暖灰底 ≥4.8:1 */
   --text-on-paper-1: #1b1917;               /* 大香蕉金上深咖墨：13.2:1 */
   --text-on-paper-2: #544600;               /* 大香蕉金上次级文字：6.8:1 */
 
@@ -49,7 +50,7 @@
   --on-flash: #ffffff;
   --project: #6b7280;                       /* 未完/在磨·柔和岩灰 */
   --project-soft: #efeff3;
-  --data: #007aff;                          /* Apple 系统蓝·图表数据 */
+  --data: #0062cc;                          /* Apple 系统蓝·图表数据/链接:白底 5.8:1 */
   --data-soft: #eaf4ff;
   --on-data: #ffffff;
   --danger: #ff3b30;                        /* Apple 系统红·危险操作 */

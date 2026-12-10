@@ -327,7 +327,7 @@ export default function GradeBars({
               role={onSelect ? 'button' : undefined}
               tabIndex={onSelect ? 0 : undefined}
               aria-pressed={onSelect ? active : undefined}
-              aria-label={`${gradeLabel(d.grade)}:总计 ${d.total} 条,完攀 ${d.sends} 条,FLASH ${d.flashes} 条`}
+              aria-label={`${d.total} ${gradeLabel(d.grade)} · 总计 ${d.total} 条,完攀 ${d.sends} 条,FLASH ${d.flashes} 条`}
               onKeyDown={
                 onSelect
                   ? (e) => {
