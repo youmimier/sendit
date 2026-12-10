@@ -624,7 +624,7 @@ for (const store of BANANA_STORES) {
   const key = normalizeGymName(store.name);
   if (key && !BY_NORM_NAME.has(key)) BY_NORM_NAME.set(key, store);
   // 同时索引去掉「香蕉攀岩 / BANANA+」品牌前缀后的短店名（如「后海汇店」「嘉乐道店」）
-  const shortName = store.name.replace(/^(BANANA+|香蕉攀岩)s*/i, '').trim();
+  const shortName = store.name.replace(/^(BANANA\+|香蕉攀岩)\s*/i, '').trim();
   const shortKey = normalizeGymName(shortName);
   if (shortKey && shortKey.length >= 2 && !BY_NORM_NAME.has(shortKey)) {
     BY_NORM_NAME.set(shortKey, store);

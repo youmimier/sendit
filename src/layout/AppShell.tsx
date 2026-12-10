@@ -1,10 +1,24 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
+import {
+  createContext,
+  lazy,
+  Suspense,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+import { decodeSharedSession, extractShareTokenFromHash, type SharedSession } from '@/lib/shareLink';
 import { ToastProvider, cx } from '@/ui';
+import { haptic } from '@/ui/haptic';
 import BottomNav from './BottomNav';
 import UpdatePrompt from './UpdatePrompt';
 import StorageWatcher from './StorageWatcher';
 import s from './AppShell.module.css';
+
+const SharedSessionSheet = lazy(() => import('@/features/share/SharedSessionSheet'));
 
 interface ImmersiveApi {
   immersive: boolean;
@@ -51,15 +65,31 @@ function computeMotion(prev: string | null, next: string, navType: string): Rout
   return 'push';
 }
 
-/** 全局外壳：阳光环境光 + iOS 方向感知页面切换 + Apple 悬浮毛玻璃导航 + 专注模式开关。 */
+function readSharedFromLocation(): SharedSession | null {
+  if (typeof window === 'undefined') return null;
+  const token = extractShareTokenFromHash(window.location.hash);
+  return token ? decodeSharedSession(token) : null;
+}
+
+/** 全局外壳：阳光环境光 + iOS 方向感知页面切换 + 左边缘右滑返回 + 只读分享卡 + Apple 悬浮毛玻璃导航。 */
 export default function AppShell() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const navType = useNavigationType();
   const prevPathRef = useRef<string | null>(null);
   const motion = computeMotion(prevPathRef.current, pathname, navType);
 
   const [immersiveCount, setImmersiveCount] = useState(0);
   const immersive = immersiveCount > 0;
+  const [sharedSession, setSharedSession] = useState<SharedSession | null>(() => readSharedFromLocation());
+
+  // iOS 左边缘右滑返回手势状态（仅二级页启用，不干扰主 Tab 与年报横滑）
+  const [edgePull, setEdgePull] = useState(0);
+  const edgeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const canEdgeBack =
+    !immersive
+    && TAB_ORDER[pathname] === undefined
+    && !pathname.startsWith('/year/');
 
   const enter = useCallback(() => setImmersiveCount((c) => c + 1), []);
   const leave = useCallback(() => setImmersiveCount((c) => Math.max(0, c - 1)), []);
@@ -67,8 +97,25 @@ export default function AppShell() {
   const api = useMemo<ImmersiveApi>(() => ({ immersive, enter, leave }), [immersive, enter, leave]);
 
   useEffect(() => {
+    const onHashChange = () => {
+      const next = readSharedFromLocation();
+      if (next) setSharedSession(next);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const closeShared = useCallback(() => {
+    setSharedSession(null);
+    if (typeof window !== 'undefined' && extractShareTokenFromHash(window.location.hash)) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+  }, []);
+
+  useEffect(() => {
     const prev = prevPathRef.current;
     prevPathRef.current = pathname;
+    setEdgePull(0);
     // 切换主 Tab 或进入新详情页时自动回到顶部，符合原生 iOS UINavigationController 体验
     if (prev && prev !== pathname && navType !== 'POP' && typeof window !== 'undefined') {
       window.scrollTo(0, 0);
@@ -87,11 +134,64 @@ export default function AppShell() {
     };
   }, [immersive]);
 
+  const onTouchStart = (e: React.TouchEvent) => {
+    if (!canEdgeBack || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    if (t.clientX <= 28) {
+      edgeStartRef.current = { x: t.clientX, y: t.clientY };
+    }
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    const start = edgeStartRef.current;
+    if (!start || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - start.x;
+    const dy = Math.abs(t.clientY - start.y);
+    if (dy > 44) {
+      edgeStartRef.current = null;
+      setEdgePull(0);
+      return;
+    }
+    if (dx > 8) {
+      setEdgePull(Math.min(1, dx / 72));
+    }
+  };
+
+  const onTouchEnd = () => {
+    const triggered = edgePull >= 0.92;
+    edgeStartRef.current = null;
+    setEdgePull(0);
+    if (triggered && canEdgeBack) {
+      haptic('light');
+      if (window.history.length > 1) navigate(-1);
+      else navigate('/');
+    }
+  };
+
   return (
     <ImmersiveCtx.Provider value={api}>
       <ToastProvider>
-        <div className={s.shell}>
+        <div
+          className={s.shell}
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+          onTouchCancel={onTouchEnd}
+        >
           <div className={s.ambient} aria-hidden="true" />
+          {edgePull > 0.12 ? (
+            <div
+              className={s.edgeBackIndicator}
+              style={{
+                opacity: Math.min(1, edgePull * 1.15),
+                transform: `translate3d(${Math.round(edgePull * 22 - 12)}px, -50%, 0) scale(${0.86 + edgePull * 0.14})`,
+              }}
+              aria-hidden="true"
+            >
+              ‹
+            </div>
+          ) : null}
           <main className={cx(s.main, immersive && s.immersive)}>
             <div key={pathname} className={s.routeFrame} data-motion={motion}>
               <Outlet />
@@ -100,6 +200,11 @@ export default function AppShell() {
           {!immersive && <BottomNav />}
           <UpdatePrompt />
           <StorageWatcher />
+          {sharedSession ? (
+            <Suspense fallback={null}>
+              <SharedSessionSheet session={sharedSession} onClose={closeShared} />
+            </Suspense>
+          ) : null}
         </div>
       </ToastProvider>
     </ImmersiveCtx.Provider>

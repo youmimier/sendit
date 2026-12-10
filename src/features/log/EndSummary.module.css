@@ -308,6 +308,137 @@
   color: var(--text-1);
 }
 
+/* ---- 项目线送掉高光卡 ---- */
+.projectCelebrate {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fff8cc 0%, #fff0a8 100%);
+  border: 1px solid rgba(240, 185, 0, 0.45);
+  box-shadow: 0 6px 18px rgba(240, 185, 0, 0.16);
+}
+
+.projectHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.projectTitle {
+  font-family: var(--f-display);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--banana-ink);
+}
+
+.projectCount {
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--banana-text);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.projectList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.projectItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.86);
+}
+
+.projectMeta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.projectMeta strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.projectMeta span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* ---- 今日目标回看 ---- */
+.goalBox {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+}
+
+.goalHit {
+  background: var(--send-soft);
+  border-color: rgba(20, 168, 93, 0.25);
+}
+
+.goalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.goalLabel {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.goalBadge {
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.goalBadgeHit {
+  background: rgba(255, 255, 255, 0.85);
+  color: #0e7a43;
+}
+
+.goalHeadline {
+  margin: 5px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-1);
+  line-height: 1.4;
+}
+
+.goalStatus {
+  margin: 3px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
 /* ---- 新解锁徽章横排光晕展台 ---- */
 .badgeBlock {
   margin-top: 16px;

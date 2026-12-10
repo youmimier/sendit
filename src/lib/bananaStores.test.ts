@@ -33,6 +33,7 @@ describe('bananaStores 官方门店目录', () => {
   it('findBananaStore 精确匹配官方店且不误匹配其他岩馆', () => {
     expect(findBananaStore('香蕉攀岩 后海汇店')?.city).toBe('shenzhen');
     expect(findBananaStore('BANANA+ 嘉乐道店')?.area).toBe(1200);
+    expect(findBananaStore('嘉乐道店')?.name).toBe('BANANA+ 嘉乐道店');
     expect(findBananaStore('后海汇店')?.name).toBe('香蕉攀岩 后海汇店');
     expect(findBananaStore('岩时攀岩馆')).toBeNull();
     expect(findBananaStore('')).toBeNull();

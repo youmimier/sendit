@@ -22,7 +22,6 @@ import {
   ClimbComposer,
   ClimbEditor,
   ClimbRow,
-  EndSummary,
   Feedback,
   PencilIcon,
   RESULT_LABEL,
@@ -35,13 +34,14 @@ import {
   useDemoPreview,
   type FeedbackState,
 } from '@/features/log';
-import BadgeUnlock from '@/features/badges/BadgeUnlock';
-import AddVideoSheet from '@/features/video/AddVideoSheet';
-import VideoViewer from '@/features/video/VideoViewer';
 import type { BadgeState } from '@/lib/achievements';
 import s from './LogPage.module.css';
 
 const BananaStorePickerSheet = lazy(() => import('@/features/gym/BananaStorePickerSheet'));
+const BadgeUnlock = lazy(() => import('@/features/badges/BadgeUnlock'));
+const AddVideoSheet = lazy(() => import('@/features/video/AddVideoSheet'));
+const VideoViewer = lazy(() => import('@/features/video/VideoViewer'));
+const EndSummary = lazy(() => import('@/features/log/EndSummary'));
 
 interface UndoState {
   sessionId: string;
@@ -619,27 +619,37 @@ export default function LogPage() {
         />
       ) : null}
 
-      <AddVideoSheet
-        open={videoFor !== null}
-        onClose={() => setVideoFor(null)}
-        onImported={() => toast('视频存好了，在「相册」与日记里看', { tone: 'paper' })}
-        defaultSessionId={videoFor?.sessionId}
-        defaultClimbId={videoFor?.climbId}
-      />
+      {videoFor !== null ? (
+        <Suspense fallback={null}>
+          <AddVideoSheet
+            open={videoFor !== null}
+            onClose={() => setVideoFor(null)}
+            onImported={() => toast('视频存好了，在「相册」与日记里看', { tone: 'paper' })}
+            defaultSessionId={videoFor.sessionId}
+            defaultClimbId={videoFor.climbId}
+          />
+        </Suspense>
+      ) : null}
 
-      <VideoViewer
-        clip={sessionVideos.find((v) => v.id === viewingVideoId) ?? null}
-        onClose={() => setViewingVideoId(null)}
-      />
+      {viewingVideoId !== null ? (
+        <Suspense fallback={null}>
+          <VideoViewer
+            clip={sessionVideos.find((v) => v.id === viewingVideoId) ?? null}
+            onClose={() => setViewingVideoId(null)}
+          />
+        </Suspense>
+      ) : null}
 
       <Feedback fx={fx} onDone={onFxDone} />
-      {badgeBatches[0] && (
-        <BadgeUnlock
-          key={badgeBatches[0].map((b) => b.def.id).join('|')}
-          states={badgeBatches[0]}
-          onClose={() => setBadgeBatches((q) => q.slice(1))}
-        />
-      )}
+      {badgeBatches[0] ? (
+        <Suspense fallback={null}>
+          <BadgeUnlock
+            key={badgeBatches[0].map((b) => b.def.id).join('|')}
+            states={badgeBatches[0]}
+            onClose={() => setBadgeBatches((q) => q.slice(1))}
+          />
+        </Suspense>
+      ) : null}
 
       {editing ? (
         <ClimbEditor
@@ -692,16 +702,20 @@ export default function LogPage() {
         </label>
       </Sheet>
 
-      <EndSummary
-        open={endOpen}
-        session={target}
-        stats={stats}
-        badges={badges}
-        now={now}
-        onClose={() => setEndOpen(false)}
-        onViewDetail={() => finish('detail')}
-        onHome={() => finish('home')}
-      />
+      {endOpen ? (
+        <Suspense fallback={null}>
+          <EndSummary
+            open={endOpen}
+            session={target}
+            stats={stats}
+            badges={badges}
+            now={now}
+            onClose={() => setEndOpen(false)}
+            onViewDetail={() => finish('detail')}
+            onHome={() => finish('home')}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

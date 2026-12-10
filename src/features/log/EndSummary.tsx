@@ -3,6 +3,9 @@ import type { Session } from '@/types';
 import type { BadgeState } from '@/lib/achievements';
 import { computeBananaRank } from '@/lib/bananaRank';
 import { formatDuration } from '@/lib/date';
+import { gradeLabel } from '@/lib/grades';
+import { computeNextGoal } from '@/lib/nextGoal';
+import { deriveProjects, projectsSentInSession } from '@/lib/projects';
 import { useStore } from '@/store';
 import { BigBananaSpark, ClimberBanana } from '@/ui';
 import Button from '@/ui/Button';
@@ -28,10 +31,55 @@ export interface EndSummaryProps {
 /** 香蕉攀岩收工战报卡：ClimberBanana 主角 + 实时香蕉成长等级胶囊 + 核心统计与 3 出口按钮。 */
 export default function EndSummary({ open, session, stats, badges, now, onClose, onViewDetail, onHome }: EndSummaryProps) {
   const sessions = useStore((st) => st.sessions);
-  const rank = useMemo(() => {
-    const merged = sessions.some((x) => x.id === session.id) ? sessions : [...sessions, session];
-    return computeBananaRank(merged);
-  }, [sessions, session]);
+  const routeSets = useStore((st) => st.routeSets);
+  const mergedSessions = useMemo(
+    () => (sessions.some((x) => x.id === session.id) ? sessions : [...sessions, session]),
+    [sessions, session],
+  );
+  const rank = useMemo(() => computeBananaRank(mergedSessions), [mergedSessions]);
+
+  const sentProjects = useMemo(
+    () => (open ? projectsSentInSession(mergedSessions, session.id) : []),
+    [open, mergedSessions, session.id],
+  );
+
+  const goalReview = useMemo(() => {
+    if (!open) return null;
+    const prior = mergedSessions.filter((x) => x.id !== session.id);
+    if (prior.length === 0) return null;
+    const { active } = deriveProjects(prior, routeSets);
+    const goal = computeNextGoal(prior, active, session.gym);
+    if (!goal) return null;
+
+    const focusGrade = goal.focusGrade;
+    const gradeSends =
+      focusGrade === null
+        ? 0
+        : session.climbs.filter(
+            (c) => (c.result === 'send' || c.result === 'flash') && c.grade >= focusGrade,
+          ).length;
+    const projectTouched = goal.focusProject
+      ? session.climbs.some(
+          (c) => c.projectKey === goal.focusProject!.key || c.id === goal.focusProject!.key,
+        )
+      : false;
+    const projectSent = goal.focusProject
+      ? sentProjects.some((p) => p.key === goal.focusProject!.key)
+      : false;
+
+    const hit = gradeSends > 0 || projectSent || projectTouched;
+    let statusText: string;
+    if (projectSent) {
+      statusText = `已送掉目标项目线「${goal.focusProject!.title}」`;
+    } else if (focusGrade !== null && gradeSends > 0) {
+      statusText = `本场拿下 ${gradeSends} 条 ${gradeLabel(focusGrade)}+ 完攀`;
+    } else if (projectTouched && goal.focusProject) {
+      statusText = `本场继续推进了项目线「${goal.focusProject.title}」`;
+    } else {
+      statusText = '今天先攒手感，下次继续冲这个目标';
+    }
+    return { headline: goal.headline, hit, statusText };
+  }, [open, mergedSessions, routeSets, session, sentProjects]);
 
   return (
     <Sheet
@@ -120,6 +168,43 @@ export default function EndSummary({ open, session, stats, badges, now, onClose,
       <p className={s.quipWrap}>
         <span className={s.quip}>「{sessionQuip(stats)}」</span>
       </p>
+
+      {/* 送掉的项目线专属高光庆祝卡 */}
+      {sentProjects.length > 0 ? (
+        <div className={s.projectCelebrate} aria-label="本次送掉的项目线">
+          <div className={s.projectHead}>
+            <span className={s.projectTitle}>★ 项目线终于送掉了！</span>
+            <span className={s.projectCount}>+{sentProjects.length}</span>
+          </div>
+          <ul className={s.projectList}>
+            {sentProjects.map((p) => (
+              <li key={p.key} className={s.projectItem}>
+                <GradeBadge grade={p.grade} size="sm" />
+                <div className={s.projectMeta}>
+                  <strong>{p.title}</strong>
+                  <span>
+                    磨了 {p.sessionCount} 场 · 共 {p.totalAttempts} 把
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {/* 本次目标达成度回看 */}
+      {goalReview ? (
+        <div className={cx(s.goalBox, goalReview.hit && s.goalHit)}>
+          <div className={s.goalRow}>
+            <span className={s.goalLabel}>今日目标回看</span>
+            <span className={cx(s.goalBadge, goalReview.hit && s.goalBadgeHit)}>
+              {goalReview.hit ? '已推进 ✓' : '下次继续'}
+            </span>
+          </div>
+          <p className={s.goalHeadline}>{goalReview.headline}</p>
+          <p className={s.goalStatus}>{goalReview.statusText}</p>
+        </div>
+      ) : null}
 
       {/* 新解锁徽章横排光晕展台 */}
       <div className={s.badgeBlock}>

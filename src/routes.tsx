@@ -5,21 +5,47 @@ import AppShell from '@/layout/AppShell';
 import HomePage from '@/pages/Home';
 import LogPage from '@/pages/Log';
 import HistoryPage from '@/pages/History';
-import SessionDetailPage from '@/pages/SessionDetail';
 import StatsPage from '@/pages/Stats';
 import MePage from '@/pages/Me';
 import NotFoundPage, { RouteErrorPage } from '@/pages/NotFound';
 
+const loadSessionDetail = () => import('@/pages/SessionDetail');
+const loadBadges = () => import('@/pages/Badges');
+const loadSettings = () => import('@/pages/Settings');
+const loadInsights = () => import('@/pages/Insights');
+
 // 二级页面懒加载拆出主包，保持首屏轻量；附柔和过渡占位，避免慢网白屏。
+const SessionDetailPage = lazy(loadSessionDetail);
 const DevUiPage = lazy(() => import('@/ui/dev/UiShowcase'));
-const SettingsPage = lazy(() => import('@/pages/Settings'));
-const BadgesPage = lazy(() => import('@/pages/Badges'));
-const InsightsPage = lazy(() => import('@/pages/Insights'));
+const SettingsPage = lazy(loadSettings);
+const BadgesPage = lazy(loadBadges);
+const InsightsPage = lazy(loadInsights);
 const ReportPage = lazy(() => import('@/pages/Report'));
 const YearReportPage = lazy(() => import('@/pages/YearReport'));
 const CalendarPage = lazy(() => import('@/pages/Calendar'));
 const VideosPage = lazy(() => import('@/pages/Videos'));
 const CommunityPage = lazy(() => import('@/pages/Community'));
+
+let prefetched = false;
+/** 首屏绘制完成后空闲预取高频二级页（场次详情/徽章/设置/洞察），兼顾小主包与秒开手感。 */
+export function prefetchSecondaryRoutes(): void {
+  if (prefetched || typeof window === 'undefined') return;
+  prefetched = true;
+  const run = () => {
+    void loadSessionDetail().catch(() => {});
+    void loadBadges().catch(() => {});
+    void loadSettings().catch(() => {});
+    void loadInsights().catch(() => {});
+  };
+  const win = window as Window & {
+    requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+  };
+  if (typeof win.requestIdleCallback === 'function') {
+    win.requestIdleCallback(run, { timeout: 2200 });
+  } else {
+    window.setTimeout(run, 1400);
+  }
+}
 
 const RouteFallback = <div className="si-route-loading" aria-busy="true">正在打开…</div>;
 
@@ -34,7 +60,7 @@ export const router = createBrowserRouter([
       { path: '/log', element: <LogPage /> },
       { path: '/stats', element: <StatsPage /> },
       { path: '/me', element: <MePage /> },
-      { path: '/session/:id', element: <SessionDetailPage /> },
+      { path: '/session/:id', element: <Suspense fallback={RouteFallback}><SessionDetailPage /></Suspense> },
       { path: '/community', element: <Suspense fallback={RouteFallback}><CommunityPage /></Suspense> },
       { path: '/badges', element: <Suspense fallback={RouteFallback}><BadgesPage /></Suspense> },
       { path: '/report/:ym', element: <Suspense fallback={RouteFallback}><ReportPage /></Suspense> },

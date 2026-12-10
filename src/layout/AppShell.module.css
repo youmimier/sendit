@@ -54,3 +54,24 @@
 .immersive {
   padding-bottom: var(--safe-b);
 }
+
+.edgeBackIndicator {
+  position: fixed;
+  top: 50%;
+  left: 6px;
+  z-index: 90;
+  width: 34px;
+  height: 52px;
+  border-radius: 999px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-float);
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-1);
+  pointer-events: none;
+}

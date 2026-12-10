@@ -4,7 +4,6 @@
 export { default as ClimbComposer } from './ClimbComposer';
 export { default as ClimbRow } from './ClimbRow';
 export { default as ClimbEditor } from './ClimbEditor';
-export { default as EndSummary } from './EndSummary';
 export { default as Feedback, type FeedbackState } from './Feedback';
 export { useDemoPreview } from './useDemoPreview';
 
