@@ -70,7 +70,7 @@ export default function Feedback({ fx, onDone }: { fx: FeedbackState | null; onD
             </span>
             <div className={s.copy}>
               <span className={s.flashTitle}>FLASH · {gradeText}</span>
-              <span className={s.flashSub}>一把过 · 香蕉攀岩</span>
+              <span className={s.flashSub}>一把过 · SEND IT.</span>
             </div>
           </div>
         </>

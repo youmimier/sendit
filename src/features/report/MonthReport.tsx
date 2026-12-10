@@ -150,7 +150,7 @@ export function MonthReport({ ymParam }: MonthReportProps) {
   };
 
   const content = (
-    <div className={s.root} role="region" aria-label="香蕉攀岩月度报告">
+    <div className={s.root} role="region" aria-label="岩记月度报告">
       <div className={s.bar}>
         <button type="button" className={s.iconBtn} onClick={back} aria-label="返回">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
@@ -252,7 +252,7 @@ export function MonthReport({ ymParam }: MonthReportProps) {
         open={posterOpen}
         onClose={() => setPosterOpen(false)}
         data={posterData}
-        heading={`香蕉攀岩 · ${month} 月海报`}
+        heading={`岩记 · ${month} 月海报`}
       />
     </div>
   );
