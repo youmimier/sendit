@@ -150,11 +150,15 @@
   transform-origin: bottom center;
   animation: grow 520ms var(--ease-apple) both;
   animation-delay: calc(var(--i, 0) * 35ms);
-  transition: transform 180ms var(--ease-spring);
+  transition: scale 180ms var(--ease-spring);
 }
 
+/* 按下反馈:必须用 scale,不能用 transform。
+   .bar 上有 grow 动画且 fill-mode: both,动画的 transform 会一直盖住普通声明里的
+   transform —— 原来写 `transform: scaleY(0.95) scaleX(1.04)` 按下时纹丝不动。
+   scale 是独立属性,和 transform 相乘,不会被动画覆盖。 */
 .slotPressed .bar {
-  transform: scaleY(0.95) scaleX(1.04);
+  scale: 1.04 0.95;
 }
 
 .hit {

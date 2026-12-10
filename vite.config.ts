@@ -21,14 +21,14 @@ export default defineConfig({
       transformIndexHtml: (html: string) => html.replaceAll('%SITE_URL%', SITE_URL),
     },
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       includeAssets: ['icons/*.svg', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'],
       manifest: {
         name: 'SEND IT. 岩记',
         short_name: 'SEND IT.',
         description: '抱石战绩本 + 月度战报海报',
-        theme_color: '#0B0B0B',
-        background_color: '#0B0B0B',
+        theme_color: '#F5F4F0',
+        background_color: '#F5F4F0',
         display: 'standalone',
         orientation: 'portrait',
         start_url: BASE,
@@ -41,6 +41,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg}'],
         runtimeCaching: [
           { urlPattern: /\/fonts\/.*\.woff2$/, handler: 'CacheFirst', options: { cacheName: 'fonts', expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 } } },

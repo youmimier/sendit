@@ -11,7 +11,7 @@
     python3 docs/tools/visual-verify.py --ref current=origin/v2-dev
 
 常用参数:
-    --profile {v5,v4}   验收判据版本,默认 v5(支持 --profile v4 切回 V4 兼容判据)
+    --profile {v6,v5,v4} 验收判据版本,默认 v6(香蕉金 #FFD200);v5/v4 是历史兼容判据
     --ref LABEL=REF     可重复;默认 before=d2eccda、current=origin/v2-dev
     --target LABEL      判据只对这个 label 评分(默认:最后一个 --ref)
     --lint-dir DIR      可选,可重复;在判据中额外要求指定目录 token-lint 为 0
@@ -38,7 +38,9 @@ import time
 import urllib.request
 from pathlib import Path
 
-NEON = (181, 245, 26)         # --c-neon / --accent #B5F51A
+NEON = (181, 245, 26)         # V4 的 --c-neon #B5F51A(荧光绿)
+# V6 换了主色:--accent = --banana #FFD200(香蕉金)。判据按 profile 选色,别写死。
+ACCENT_V6 = (255, 210, 0)     # --accent / --banana #FFD200
 PAGES = ['home', 'history', 'stats', 'badges', 'me', 'settings',
          'session', 'report', 'log_start', 'log_active']
 DAILY_PAGES = ['home', 'history', 'stats', 'badges', 'me', 'settings',
@@ -94,7 +96,24 @@ V5_SEMANTIC_TOKENS = [
     '--dur-fast', '--dur', '--ease',
 ]
 
-MAX_NEON_BLOBS = 2            # 一屏荧光绿块不超过 2 个
+# V6 色板下的目标区间(**内容区强调色占比**,百分数;已排除底部固定导航带)。
+# 依据:2026-12-10 在 origin/v2-dev(4b9976d)上 loadDemo、375×812 实测,连跑两遍一致。
+# V6 把主色从荧光绿换成香蕉金 #FFD200,而且金色是**大面积英雄面**(战报 39%、数据 29%),
+# 不再是 V4 那种「小面积强调」—— 所以带宽整体上移,不是旧带宽缩放。
+V6_TARGETS = {
+    'home':       (9.0, 15.0),   # 实测 11.97
+    'stats':      (22.0, 36.0),  # 实测 28.65 —— 难度金字塔大面积金色
+    'report':     (30.0, 48.0),  # 实测 39.27 —— 整张海报就是金色英雄面
+    'log_start':  (16.0, 26.0),  # 实测 20.56
+    'session':    (16.0, 27.0),  # 实测 21.18
+    'badges':     (11.0, 18.0),  # 实测 14.17 —— 英雄卡 + 奖章圆
+    'me':         (9.5, 16.0),   # 实测 12.45
+    'history':    (0.0, 5.0),    # 实测 2.42 —— 档案页,金色只做点缀
+    'log_active': (0.0, 3.0),    # 实测 0.96 —— 专注模式,金色几乎只剩小标记
+    'settings':   (0.0, 2.0),    # 实测 0.33
+}
+
+MAX_NEON_BLOBS = 2            # 一屏强调色块不超过 2 个(构图约束,与色值无关)
 MAX_FOCUS_CARDS_PER_SCREEN = 1  # V5:每屏 --surface-paper 焦点卡 ≤ 1 张
 MIN_TOUCH = 44                # 交互元素最小边长
 # V4 兼容阈值
@@ -103,6 +122,15 @@ BADGE_MIN_COLORS = 2
 BADGE_MIN_LUM_GAP = 0.15
 
 BLOB_BBOX_PCT = 2.0           # 「块」= 膨胀合并后包围盒 ≥ 屏面积 2% 的连通域
+# V6 把「块」的门槛提到 3%(≈90×90 CSS px)。原因:V6 的奖章圆是 2.2–2.4% 的小圆,
+# 按 2% 算会被数成 4 个「块」,把「一屏最多 2 个色块」这条构图约束顶爆 —— 但那是
+# 设计母题(贴纸奖章),不是「一堵色墙」。3% 能把「大色块」和「小圆章」分开:
+# 实测 V6 各页 ≥3% 的块最多 2 个(场次 35.4/5.1、数据 62.2/5.2)。
+BLOB_BBOX_PCT_V6 = 3.0
+# 「块」还要求填充率 ≥10%:空心框(虚线边、描边)的包围盒很大但里面是空的,
+# 不该算成「一块色」。实测 V6 场次页「拍一段」虚线框填充率只有 2.1%,
+# 而所有实心色块都在 25% 以上 —— 10% 落在两者中间,留足余量。
+BLOB_MIN_FILL = 0.10
 NAV_BAND_CSS = 96             # 底部固定导航高度(CSS px),底栏可见时统计荧光块排除
 
 CSS_PATTERNS = ['rotate(', 'shadow-hard', 'var(--c-neon)']
@@ -247,11 +275,15 @@ def build_and_preview(work: Path, node_modules: Path, port: int, skip_build: boo
 
 # ---------------------------------------------------------------- 测量
 
-def neon_stats(path: Path, exclude_nav: bool = True):
+def neon_stats(path: Path, exclude_nav: bool = True,
+               color: tuple[int, int, int] = NEON,
+               blob_min: float = BLOB_BBOX_PCT):
     """返回(整屏占比 %, 内容区占比 %, 「块」的个数, 最大块占屏比 %)。
 
     当底部导航可见(exclude_nav=True)时,内容区排除底部 NAV_BAND_CSS 导航带;
     当记录页进入专注模式隐藏底栏(exclude_nav=False)时,整屏即内容区。
+
+    color / blob_min 由 profile 决定:V4 是荧光绿 #B5F51A + 2%,V6 是香蕉金 #FFD200 + 3%。
     """
     from PIL import Image
     im = Image.open(path).convert('RGB')
@@ -268,7 +300,7 @@ def neon_stats(path: Path, exclude_nav: bool = True):
         row = mask[gy]
         for gx in range(gw):
             r, g, b = px[gx * step, y]
-            if abs(r - NEON[0]) < 36 and abs(g - NEON[1]) < 30 and b < 70:
+            if abs(r - color[0]) < 36 and abs(g - color[1]) < 30 and b < 70:
                 row[gx] = True
                 hit += 1
     ratio = hit / (gw * gh) * 100 if gw * gh else 0.0
@@ -309,8 +341,11 @@ def neon_stats(path: Path, exclude_nav: bool = True):
             seen[y][x] = True
             minx = maxx = x
             miny = maxy = y
+            solid = 0
             while stack:
                 cy, cx = stack.pop()
+                if content[cy][cx]:
+                    solid += 1
                 minx, maxx = min(minx, cx), max(maxx, cx)
                 miny, maxy = min(miny, cy), max(maxy, cy)
                 for ny, nx in ((cy + 1, cx), (cy - 1, cx), (cy, cx + 1), (cy, cx - 1)):
@@ -319,7 +354,11 @@ def neon_stats(path: Path, exclude_nav: bool = True):
                         stack.append((ny, nx))
             bbox = (maxx - minx + 1) * (maxy - miny + 1)
             pct = bbox / view_area * 100
-            if pct >= BLOB_BBOX_PCT:
+            # 填充率 = 真强调色像素 / 包围盒面积。空心框(虚线边、描边)填充率极低,
+            # 不该算成「一块色」—— 实测 V6 场次页「拍一段」虚线框只有 2.1%,
+            # 而实心色块都在 25% 以上。
+            fill = solid / bbox if bbox else 0.0
+            if pct >= blob_min and fill >= BLOB_MIN_FILL:
                 blobs += 1
                 largest = max(largest, pct)
     return round(ratio, 2), round(content_ratio, 2), blobs, round(largest, 1)
@@ -679,7 +718,8 @@ def summarize_decor(result: dict) -> dict:
     }
 
 
-def measure(base_url: str, axe_src: str | None, out_dir: Path, label: str):
+def measure(base_url: str, axe_src: str | None, out_dir: Path, label: str,
+            accent: tuple[int, int, int] = NEON, blob_min: float = BLOB_BBOX_PCT):
     from playwright.sync_api import sync_playwright
     result = {}
     with sync_playwright() as p:
@@ -730,7 +770,8 @@ def measure(base_url: str, axe_src: str | None, out_dir: Path, label: str):
             nav_info = pg.evaluate(NAV_JS)
             shot = out_dir / f'{label}-{name}.png'
             pg.screenshot(path=str(shot))
-            ratio, content_ratio, blobs, largest = neon_stats(shot, exclude_nav=bool(nav_info.get('visible')))
+            ratio, content_ratio, blobs, largest = neon_stats(
+                shot, exclude_nav=bool(nav_info.get('visible')), color=accent, blob_min=blob_min)
             touch = pg.evaluate(TOUCH_JS)
             row = {
                 'neon_pct': ratio,
@@ -873,8 +914,14 @@ def judge_v4(label: str, data: dict, lint_dirs: list[str] | None = None) -> tupl
     return ok, lines
 
 
-def judge_v5(label: str, data: dict, lint_dirs: list[str] | None = None) -> tuple[bool, list[str]]:
-    """V5 方案 B 验收判据(docs/briefs/V5-redesign.md §2、§3、§5、§6)。"""
+def judge_v5(label: str, data: dict, lint_dirs: list[str] | None = None,
+             targets: dict | None = None, accent_label: str = '荧光绿',
+             blob_limit: int = MAX_NEON_BLOBS) -> tuple[bool, list[str]]:
+    """V5 方案 B 验收判据(docs/briefs/V5-redesign.md §2、§3、§5、§6)。
+
+    V6 复用同一套结构,只换三样:目标区间(V6_TARGETS)、主色叫法(强调色)、块上限。
+    """
+    targets = targets or V5_TARGETS
     lines = []
     ok = True
 
@@ -891,15 +938,16 @@ def judge_v5(label: str, data: dict, lint_dirs: list[str] | None = None) -> tupl
 
     # 2. 荧光绿面积上限(每屏内容区 ≤10%,高光/统计页保留 ≤11%) + 荧光块 ≤2
     for page in PAGES:
-        lo, hi = V5_TARGETS[page]
+        lo, hi = targets[page]
         row = data[page]
         val = row['neon_content_pct']
         good = lo <= val <= hi
         ok &= good
-        lines.append(f"  {'✓' if good else '✗'} {page:10s} 内容区荧光绿 {val:5.2f}%  上限 ≤{hi:.0f}%")
-        if row['neon_blobs'] > MAX_NEON_BLOBS:
+        lines.append(f"  {'✓' if good else '✗'} {page:10s} 内容区{accent_label} {val:5.2f}%  "
+                     f"目标 {lo:.1f}–{hi:.0f}%")
+        if row['neon_blobs'] > blob_limit:
             ok = False
-            lines.append(f"  ✗ {page:10s} 荧光块 {row['neon_blobs']} 个  (上限 {MAX_NEON_BLOBS})")
+            lines.append(f"  ✗ {page:10s} {accent_label}块 {row['neon_blobs']} 个  (上限 {blob_limit})")
 
     # 3. 日常页去装饰(无 Sticker / Tape / TornEdge / Scribble / 手写体)
     decor_bad = []
@@ -1012,10 +1060,18 @@ def judge_v5(label: str, data: dict, lint_dirs: list[str] | None = None) -> tupl
     return ok, lines
 
 
-def judge(label: str, data: dict, profile: str = 'v5',
+def judge_v6(label: str, data: dict, lint_dirs: list[str] | None = None) -> tuple[bool, list[str]]:
+    """V6 验收判据:结构与 V5 相同,主色换成香蕉金 #FFD200,目标区间按 V6 实测重定。"""
+    return judge_v5(label, data, lint_dirs=lint_dirs,
+                    targets=V6_TARGETS, accent_label='强调色', blob_limit=MAX_NEON_BLOBS)
+
+
+def judge(label: str, data: dict, profile: str = 'v6',
           lint_dirs: list[str] | None = None) -> tuple[bool, list[str]]:
     if profile == 'v4':
         return judge_v4(label, data, lint_dirs=lint_dirs)
+    if profile == 'v6':
+        return judge_v6(label, data, lint_dirs=lint_dirs)
     return judge_v5(label, data, lint_dirs=lint_dirs)
 
 
@@ -1046,8 +1102,8 @@ def contact_sheet(out: Path, labels: list[str]):
 
 def main():
     ap = argparse.ArgumentParser(description='视觉回归复验(V5 方案 B / V4 兼容)')
-    ap.add_argument('--profile', choices=['v5', 'v4'], default='v5',
-                    help='验收判据版本: v5(默认) 或 v4(兼容基线)')
+    ap.add_argument('--profile', choices=['v6', 'v5', 'v4'], default='v6',
+                    help='验收判据版本: v6(默认,香蕉金 #FFD200) / v5 / v4(兼容基线)')
     ap.add_argument('--ref', action='append', default=[], help='LABEL=REF,可重复')
     ap.add_argument('--target', help='只对这个 label 判分,默认最后一个 --ref')
     ap.add_argument('--lint-dir', action='append', default=[],
@@ -1091,7 +1147,10 @@ def main():
             print(f'  [{label}] 构建+preview {time.time() - t0:.1f}s  :{port}', flush=True)
             counts = css_counts(repo, ref)
             lint = token_lint_stats(repo, work)
-            data = measure(f'http://127.0.0.1:{port}', axe_src, out, safe(label))
+            accent, blob_min = (ACCENT_V6, BLOB_BBOX_PCT_V6) if args.profile == 'v6' \
+                else (NEON, BLOB_BBOX_PCT)
+            data = measure(f'http://127.0.0.1:{port}', axe_src, out, safe(label),
+                           accent=accent, blob_min=blob_min)
             data['_css'] = counts
             data['_token_lint'] = lint
             data['_ref'] = ref

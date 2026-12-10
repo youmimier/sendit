@@ -44,8 +44,11 @@ export default function TrendChart({
 }: TrendChartProps) {
   const uid = useId().replace(/:/g, '');
 
+  // 走到这里说明「这个窗口里没有场次」,不一定是「一条记录都没有」:
+  // 数据页只在有记录时才渲染图表,所以老用户(比如半年没去)看到的是空窗口。
+  // 文案要说「这段时间」,别写「还没有月度数据」—— 人家可能记了 600 场。
   if (data.length === 0 || data.every((d) => d.sessions === 0)) {
-    return <ChartEmpty label="还没有月度数据" hint="记几次攀岩，趋势就出来了" height={height} />;
+    return <ChartEmpty label="这段时间没有记录" hint="换个时间范围，或者去爬一次" height={height} />;
   }
 
   const padX = 14;

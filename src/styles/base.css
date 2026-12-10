@@ -59,6 +59,15 @@ button, [role='button'], a { touch-action: manipulation; }
   padding: var(--sp-4) var(--page-pad) var(--sp-6);
 }
 
+.si-route-loading {
+  min-height: 46vh;
+  display: grid;
+  place-items: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
 /* 保留兼容类（柔和化） */
 .noise { position: relative; }
 .halftone { background-image: radial-gradient(rgba(27, 25, 23, 0.07) 1.2px, transparent 1.3px); background-size: 11px 11px; }

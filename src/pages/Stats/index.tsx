@@ -85,7 +85,7 @@ export default function StatsPage() {
 
   const hasData = sessions.length > 0;
   const ym = currentYM();
-  const delta = thisMonth.sessions - lastMonth.sessions;
+  const delta = (thisMonth?.sessions ?? 0) - (lastMonth?.sessions ?? 0);
   const flashRate = t.climbs > 0 ? t.flashes / t.climbs : 0;
   const progressPct = Math.round(rank.progress * 100);
 
