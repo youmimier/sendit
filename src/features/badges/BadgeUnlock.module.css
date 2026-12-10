@@ -6,8 +6,8 @@
   display: grid;
   place-items: center;
   padding: var(--sp-5);
-  background: rgba(11, 11, 11, 0.82);
-  animation: fade 0.18s ease both;
+  background: var(--backdrop);
+  animation: fade var(--dur-fast) var(--ease) both;
 }
 
 .card {
@@ -18,33 +18,35 @@
   gap: 6px;
   width: min(320px, 100%);
   padding: var(--sp-5) var(--sp-4) var(--sp-4);
-  background: var(--c-paper);
-  color: var(--c-black);
-  border: 3px solid var(--c-black);
+  background: var(--surface-paper);
+  color: var(--text-on-paper-1);
+  border: 3px solid var(--line-ink);
   border-radius: var(--r-sm);
-  box-shadow: 8px 8px 0 var(--c-neon);
+  box-shadow: 8px 8px 0 var(--accent);
   text-align: center;
   transform: rotate(-2deg);
   animation: slam 0.42s cubic-bezier(0.25, 1.4, 0.5, 1) both;
 }
 
 .card.common {
-  box-shadow: 8px 8px 0 var(--c-neon);
+  box-shadow: 8px 8px 0 var(--accent);
 }
 
 .card.rare {
-  box-shadow: 8px 8px 0 var(--c-blue);
+  box-shadow: 8px 8px 0 var(--data);
 }
 
 .card.epic {
-  box-shadow: 8px 8px 0 var(--c-orange);
+  box-shadow: 8px 8px 0 var(--flash);
 }
 
 .kicker {
   font-family: var(--f-mono);
   font-size: 10px;
+  font-weight: 700;
   letter-spacing: 0.2em;
-  color: var(--c-orange);
+  /* 纸白底橙字使用深橙档，确保 ≥5.24:1 对比度 */
+  color: var(--flash-on-paper);
 }
 
 .icon {
@@ -53,24 +55,25 @@
   width: 96px;
   height: 96px;
   margin: var(--sp-2) 0;
-  color: var(--c-black);
-  background: var(--c-neon);
-  border: 3px solid var(--c-black);
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 3px solid var(--line-ink);
   border-radius: var(--r-pill);
 }
 
 .rare .icon {
-  background: var(--c-blue);
-  color: var(--c-white);
+  background: var(--data);
+  color: var(--on-data);
 }
 
 .epic .icon {
-  background: var(--c-orange);
-  color: var(--c-black);
+  background: var(--flash);
+  color: var(--on-danger);
 }
 
 .name {
   font-family: var(--f-cn-display);
+  font-weight: 400;
   font-size: 30px;
   line-height: 1.1;
 }
@@ -79,7 +82,7 @@
   font-family: var(--f-mono);
   font-size: 11px;
   letter-spacing: 0.18em;
-  opacity: 0.6;
+  color: var(--text-on-paper-2);
 }
 
 .desc {
@@ -92,9 +95,9 @@
   margin-top: var(--sp-3);
   min-height: 44px;
   padding: 0 var(--sp-5);
-  background: var(--c-black);
-  color: var(--c-neon);
-  border: 3px solid var(--c-black);
+  background: var(--surface-0);
+  color: var(--accent);
+  border: 3px solid var(--line-ink);
   border-radius: var(--r-sm);
   font-family: var(--f-mono);
   font-size: 13px;
@@ -140,17 +143,17 @@
   place-items: center;
   width: 52px;
   height: 52px;
-  color: var(--c-black);
-  background: var(--c-neon);
-  border: 3px solid var(--c-black);
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 3px solid var(--line-ink);
   border-radius: var(--r-pill);
 }
-.miniIcon.rare { background: var(--c-blue); color: var(--c-white); }
-.miniIcon.epic { background: var(--c-orange); color: var(--c-black); }
+.miniIcon.rare { background: var(--data); color: var(--on-data); }
+.miniIcon.epic { background: var(--flash); color: var(--on-danger); }
 .moreIcons {
   font-family: var(--f-mono);
   font-size: 12px;
-  opacity: 0.6;
+  color: var(--text-on-paper-2);
 }
 .list {
   width: 100%;
@@ -167,7 +170,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 4px 8px;
-  border-bottom: 2px dashed rgba(11, 11, 11, 0.22);
+  border-bottom: 2px dashed var(--line-paper-subtle);
 }
-.itemName { font-family: var(--f-cn-display); font-size: 16px; line-height: 1.2; }
-.itemEn { font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.1em; opacity: 0.55; }
+.itemName { font-family: var(--f-cn-display); font-weight: 400; font-size: 16px; line-height: 1.2; }
+.itemEn { font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.1em; color: var(--text-on-paper-2); }

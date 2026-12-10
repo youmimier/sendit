@@ -68,10 +68,10 @@ function CoverCard({ view }: { view: ReportView }) {
   const { ym, st } = view;
   const { year } = splitYM(ym);
   const holds: { shape: HoldShape; c: string; st: CSSProperties }[] = [
-    { shape: 'round', c: 'var(--c-neon)', st: { top: '18%', right: '-4%', width: '38%', transform: 'rotate(14deg)' } },
-    { shape: 'hive', c: 'var(--c-orange)', st: { top: '54%', left: '-6%', width: '34%', transform: 'rotate(-18deg)' } },
-    { shape: 'sloper', c: 'var(--c-blue)', st: { bottom: '4%', right: '8%', width: '26%', transform: 'rotate(24deg)' } },
-    { shape: 'jug', c: 'var(--c-paper)', st: { top: '34%', left: '8%', width: '16%', transform: 'rotate(-8deg)' } },
+    { shape: 'round', c: 'var(--accent)', st: { top: '18%', right: '-4%', width: '38%', transform: 'rotate(14deg)' } },
+    { shape: 'hive', c: 'var(--flash)', st: { top: '54%', left: '-6%', width: '34%', transform: 'rotate(-18deg)' } },
+    { shape: 'sloper', c: 'var(--data)', st: { bottom: '4%', right: '8%', width: '26%', transform: 'rotate(24deg)' } },
+    { shape: 'jug', c: 'var(--surface-paper)', st: { top: '34%', left: '8%', width: '16%', transform: 'rotate(-8deg)' } },
   ];
   return (
     <div className={cx(s.card, s.cover)}>
@@ -172,7 +172,7 @@ function GradeCard({ view }: { view: ReportView }) {
       ) : (
         <div className={s.gradeEmpty}>
           <span className={s.gradeEmptyArt} aria-hidden="true">
-            <HoldIcon shape="round" color="rgba(11, 11, 11, 0.1)" size={132} />
+            <HoldIcon shape="round" color="var(--grid-line)" size={132} />
           </span>
           <p className={s.gradeEmptyText}>
             这个月一条都没记。
@@ -238,8 +238,8 @@ function ArrowIcon({ down }: { down: boolean }) {
     <svg viewBox="0 0 100 100" className={cx(s.arrowSvg, down && s.arrowDown)} aria-hidden="true">
       <path
         d="M50 6 90 52H68v40H32V52H10Z"
-        fill="var(--c-black)"
-        stroke="var(--c-white)"
+        fill="var(--line-ink)"
+        stroke="var(--surface-white)"
         strokeWidth="5"
         strokeLinejoin="round"
       />

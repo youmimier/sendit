@@ -28,7 +28,7 @@ function hash(str: string): number {
 
 function Barcode({
   seed,
-  color = 'var(--c-black)',
+  color = 'var(--line-ink)',
   height = 90,
   bars = 42,
 }: {
@@ -80,13 +80,13 @@ function StickerTemplate({ data, nickname }: { data: PosterData; nickname: strin
       <div className={p.t1RateRow}>
         <span className={p.t1RateWrap}>
           <span className={p.t1Rate}>{pct(data.sendRate)}</span>
-          <Scribble kind="circle" color="var(--c-neon)" weight={6} />
+          <Scribble kind="circle" color="var(--accent)" weight={6} />
         </span>
         <span className={p.t1LabelSm}>SEND RATE</span>
       </div>
 
       <div className={p.t1PaperWrap}>
-        <TornEdge edge="top" height={30} color="var(--c-paper)" />
+        <TornEdge edge="top" height={30} color="var(--surface-paper)" />
         <div className={p.t1Paper}>
           <div className={p.t1Stats}>
             <div>
@@ -107,10 +107,10 @@ function StickerTemplate({ data, nickname }: { data: PosterData; nickname: strin
             </div>
           </div>
           <div className={p.t1Mini}>
-            <MiniGradeBars dist={data.gradeDist} color="var(--c-black)" />
+            <MiniGradeBars dist={data.gradeDist} color="var(--line-ink)" />
           </div>
         </div>
-        <TornEdge edge="bottom" height={30} color="var(--c-paper)" />
+        <TornEdge edge="bottom" height={30} color="var(--surface-paper)" />
       </div>
 
       <div className={p.t1TitleRow}>
@@ -215,13 +215,13 @@ function CatalogTemplate({ data, nickname }: { data: PosterData; nickname: strin
 
 function RouteArt() {
   const holds = [
-    { x: 62, y: 392, c: 'var(--c-orange)', r: 19 },
-    { x: 148, y: 330, c: 'var(--c-black)', r: 15 },
-    { x: 118, y: 248, c: 'var(--c-orange)', r: 16 },
-    { x: 250, y: 212, c: 'var(--c-black)', r: 18 },
-    { x: 360, y: 252, c: 'var(--c-orange)', r: 15 },
-    { x: 452, y: 168, c: 'var(--c-black)', r: 19 },
-    { x: 536, y: 104, c: 'var(--c-orange)', r: 16 },
+    { x: 62, y: 392, c: 'var(--flash)', r: 19 },
+    { x: 148, y: 330, c: 'var(--line-ink)', r: 15 },
+    { x: 118, y: 248, c: 'var(--flash)', r: 16 },
+    { x: 250, y: 212, c: 'var(--line-ink)', r: 18 },
+    { x: 360, y: 252, c: 'var(--flash)', r: 15 },
+    { x: 452, y: 168, c: 'var(--line-ink)', r: 19 },
+    { x: 536, y: 104, c: 'var(--flash)', r: 16 },
   ];
   return (
     <svg viewBox="0 0 600 440" className={p.t3Route} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -229,7 +229,7 @@ function RouteArt() {
       <path
         d="M62 392 C 96 386 120 356 148 330 C 176 304 108 276 118 248 C 130 220 214 226 250 212 C 288 198 320 268 360 252 C 400 236 420 190 452 168 C 486 144 512 128 536 104"
         fill="none"
-        stroke="rgba(11, 11, 11, 0.32)"
+        stroke="var(--line-paper-subtle)"
         strokeWidth="6"
         strokeDasharray="16 13"
         strokeLinecap="round"
@@ -243,19 +243,19 @@ function RouteArt() {
             height={h.r * 1.4}
             rx={h.r * 0.45}
             fill={h.c}
-            stroke="var(--c-black)"
+            stroke="var(--line-ink)"
             strokeWidth="5"
           />
-          <circle cx={h.x} cy={h.y} r={3.5} fill="var(--c-black)" opacity="0.5" />
+          <circle cx={h.x} cy={h.y} r={3.5} fill="var(--line-ink)" opacity="0.5" />
         </g>
       ))}
       {/* 顶上插旗 */}
       <g transform="rotate(8 570 76)">
-        <path d="M566 128V38" stroke="var(--c-black)" strokeWidth="7" strokeLinecap="round" />
+        <path d="M566 128V38" stroke="var(--line-ink)" strokeWidth="7" strokeLinecap="round" />
         <path
           d="M570 40h28l-7 11 7 11h-28z"
-          fill="var(--c-neon)"
-          stroke="var(--c-black)"
+          fill="var(--accent)"
+          stroke="var(--line-ink)"
           strokeWidth="5"
           strokeLinejoin="round"
         />
@@ -316,7 +316,7 @@ function TicketTemplate({ data, nickname }: { data: PosterData; nickname: string
           </div>
 
           <div className={p.t3Bars}>
-            <MiniGradeBars dist={data.gradeDist} color="var(--c-orange)" />
+            <MiniGradeBars dist={data.gradeDist} color="var(--flash)" />
           </div>
 
           <div className={p.t3Dash} />

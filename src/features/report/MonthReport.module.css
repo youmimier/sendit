@@ -5,8 +5,8 @@
   z-index: 600;
   display: flex;
   flex-direction: column;
-  background: var(--c-black);
-  color: var(--c-paper);
+  background: var(--surface-0);
+  color: var(--text-1);
   padding-top: var(--safe-t);
   overscroll-behavior: contain;
 }
@@ -24,9 +24,9 @@
   height: 44px;
   display: grid;
   place-items: center;
-  background: var(--c-ink);
-  color: var(--c-paper);
-  border: 2px solid var(--c-paper);
+  background: var(--surface-1);
+  color: var(--text-1);
+  border: 2px solid var(--surface-paper);
   border-radius: var(--r-sm);
   font-size: 20px;
   line-height: 1;
@@ -45,7 +45,7 @@
   height: 44px;
   background: transparent;
   border: none;
-  color: var(--c-paper);
+  color: var(--text-1);
   font-size: 22px;
   line-height: 1;
   opacity: 0.85;
@@ -61,11 +61,12 @@
 .posterBtn {
   height: 44px;
   padding: 0 14px;
-  background: var(--c-neon);
-  color: var(--c-black);
-  border: 2px solid var(--c-black);
-  box-shadow: var(--shadow-hard-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 2px solid var(--line-ink);
+  box-shadow: var(--shadow-press-sm);
   font-family: var(--f-cn-display);
+  font-weight: 400;
   font-size: 14px;
   letter-spacing: 0.04em;
 }
@@ -94,12 +95,12 @@
 .seg {
   display: block;
   height: 3px;
-  background: rgba(242, 238, 227, 0.22);
+  background: color-mix(in srgb, var(--text-1) 22%, transparent);
   border-radius: 2px;
   transition: background 0.2s ease;
 }
-.segDone { background: rgba(242, 238, 227, 0.6); }
-.segOn { background: var(--c-neon); }
+.segDone { background: var(--tape-paper); }
+.segOn { background: var(--accent); }
 
 /* ---- 卡片舞台 ---- */
 .viewport {
@@ -156,7 +157,7 @@
   font-size: clamp(140px, 40vw, 180px);
   line-height: 0.82;
   letter-spacing: -0.02em;
-  color: var(--c-neon);
+  color: var(--accent);
 }
 /* 涂鸦圈:ui/Scribble 按 120×100 画,这里按宽度定尺寸再居中,避免被 max-width 压扁 */
 .emptyZeroWrap svg {
@@ -193,14 +194,15 @@
   font-family: var(--f-mono);
   font-size: 11px;
   letter-spacing: 0.16em;
-  color: var(--c-orange);
+  color: var(--flash);
 }
 .emptyTitle {
   margin: 0;
   font-family: var(--f-cn-display);
+  font-weight: 400;
   font-size: clamp(32px, 9.6vw, 44px);
   line-height: 1.1;
-  color: var(--c-paper);
+  color: var(--text-1);
 }
 .emptyText {
   margin: 0;
@@ -214,14 +216,24 @@
 .emptyBtnGhost {
   min-height: 48px;
   padding: 0 18px;
-  border: var(--bd);
-  box-shadow: var(--shadow-hard-sm);
+  border: 3px solid var(--line-ink);
+  box-shadow: var(--shadow-press-sm);
   font-family: var(--f-cn-display);
+  font-weight: 400;
   font-size: 16px;
   transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
-.emptyBtn { background: var(--c-neon); color: var(--c-black); }
-.emptyBtnGhost { background: transparent; color: var(--c-paper); border-color: var(--c-paper); }
+.emptyBtn { background: var(--accent); color: var(--on-accent); }
+.emptyBtnGhost { background: transparent; color: var(--text-1); border-color: var(--text-1); }
 .emptyBtn:active,
 .emptyBtnGhost:active { transform: translate(2px, 2px); box-shadow: none; }
 .emptyTape { flex: none; padding-top: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .seg,
+  .emptyBtn,
+  .emptyBtnGhost {
+    transition: none;
+  }
+}

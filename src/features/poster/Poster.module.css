@@ -5,7 +5,7 @@
 .canvasFrame {
   position: relative;
   overflow: hidden;
-  background: var(--c-black);
+  background: var(--surface-0);
   flex: none;
 }
 
@@ -19,8 +19,8 @@
 
 /* ============ T1 街头贴纸 ============ */
 .t1 {
-  background: var(--c-black);
-  color: var(--c-paper);
+  background: var(--surface-0);
+  color: var(--text-1);
   padding: 72px 72px 60px;
   gap: 26px;
   justify-content: space-between;
@@ -42,10 +42,10 @@
   align-items: baseline;
   gap: 12px;
   padding: 8px 22px;
-  background: var(--c-neon);
-  color: var(--c-black);
-  border: 6px solid var(--c-black);
-  box-shadow: 12px 12px 0 var(--c-orange);
+  background: var(--accent);
+  color: var(--text-on-paper-1);
+  border: 6px solid var(--line-ink);
+  box-shadow: 12px 12px 0 var(--flash);
   font-family: var(--f-display);
   font-size: 54px;
   line-height: 1.1;
@@ -53,6 +53,7 @@
 }
 .t1Brand em {
   font-family: var(--f-cn-display);
+  font-weight: 400;
   font-style: normal;
   font-size: 34px;
 }
@@ -60,7 +61,7 @@
   font-family: var(--f-mono);
   font-size: 30px;
   letter-spacing: 0.16em;
-  color: var(--c-neon);
+  color: var(--accent);
   padding-top: 10px;
 }
 .t1Head {
@@ -70,16 +71,17 @@
   font-family: var(--f-display);
   font-size: 168px;
   letter-spacing: -0.01em;
-  color: var(--c-neon);
+  color: var(--accent);
   position: relative;
   line-height: 0.9;
 }
 .t1Outline {
   color: transparent;
-  -webkit-text-stroke: 5px var(--c-neon);
+  -webkit-text-stroke: 5px var(--accent);
 }
 .t1Sub {
   font-family: var(--f-cn-display);
+  font-weight: 400;
   font-size: 46px;
   position: relative;
 }
@@ -94,7 +96,7 @@
   font-size: 264px;
   line-height: 0.8;
   letter-spacing: -0.03em;
-  color: var(--c-neon);
+  color: var(--accent);
 }
 .t1RateRow {
   display: flex;
@@ -136,7 +138,7 @@
   font-family: var(--f-display);
   font-size: 82px;
   line-height: 1;
-  color: var(--c-neon);
+  color: var(--accent);
 }
 .t1PaperWrap {
   position: relative;
@@ -144,8 +146,8 @@
   margin: 26px 0 10px;
 }
 .t1Paper {
-  background: var(--c-paper);
-  color: var(--c-black);
+  background: var(--surface-paper);
+  color: var(--text-on-paper-1);
   padding: 54px 46px 44px;
 }
 .t1Stats {
@@ -180,11 +182,12 @@
 .t1TitleSticker {
   display: inline-block;
   padding: 14px 30px;
-  background: var(--c-orange);
-  color: var(--c-black);
-  border: 8px solid var(--c-black);
-  box-shadow: 12px 12px 0 var(--c-neon);
+  background: var(--flash);
+  color: var(--text-on-paper-1);
+  border: 8px solid var(--line-ink);
+  box-shadow: 12px 12px 0 var(--accent);
   font-family: var(--f-cn-display);
+  font-weight: 400;
   font-size: 66px;
   line-height: 1.1;
   transform: rotate(-3deg);
@@ -195,7 +198,7 @@
   font-weight: 700;
   font-size: 28px;
   letter-spacing: 0.18em;
-  color: var(--c-neon);
+  color: var(--accent);
 }
 .t1Foot {
   display: flex;
@@ -206,9 +209,9 @@
 }
 .t1Name {
   padding: 12px 22px;
-  background: var(--c-paper);
-  color: var(--c-black);
-  border: 5px solid var(--c-neon);
+  background: var(--surface-paper);
+  color: var(--text-on-paper-1);
+  border: 5px solid var(--accent);
   font-family: var(--f-mono);
   font-weight: 700;
   font-size: 30px;
@@ -228,8 +231,8 @@
 
 /* ============ T2 复古目录 ============ */
 .t2 {
-  background: var(--c-paper);
-  color: var(--c-black);
+  background: var(--surface-paper);
+  color: var(--text-on-paper-1);
   padding: 76px 72px 56px;
   gap: 0;
 }
@@ -253,6 +256,7 @@
 }
 .t2MastCn {
   font-family: var(--f-cn-display);
+  font-weight: 400;
   font-size: 34px;
   margin-top: 4px;
 }
@@ -271,7 +275,7 @@
 }
 .t2Rule {
   height: 18px;
-  background: var(--c-blue);
+  background: var(--data);
   margin: 26px 0 22px;
   position: relative;
 }
@@ -279,11 +283,12 @@
   font-family: var(--f-display);
   font-size: 84px;
   line-height: 0.95;
-  color: var(--c-blue);
+  color: var(--data);
   position: relative;
 }
 .t2Sub {
   font-family: var(--f-cn-display);
+  font-weight: 400;
   font-size: 34px;
   margin: 8px 0 26px;
   position: relative;
@@ -297,7 +302,7 @@
   font-weight: 700;
   font-size: 23px;
   letter-spacing: 0.14em;
-  border-bottom: 4px solid var(--c-black);
+  border-bottom: 4px solid var(--line-ink);
   padding-bottom: 8px;
   margin-bottom: 12px;
 }
@@ -315,14 +320,14 @@
 }
 .t2Dots {
   flex: 1;
-  border-bottom: 4px dotted rgba(11, 11, 11, 0.4);
+  border-bottom: 4px dotted var(--project);
   transform: translateY(-8px);
 }
 .t2RowValue {
   font-family: var(--f-display);
   font-size: 42px;
   line-height: 1;
-  color: var(--c-blue);
+  color: var(--data);
 }
 .t2Grades {
   display: flex;
@@ -342,13 +347,13 @@
 }
 .t2GradeTrack {
   height: 28px;
-  border: 4px solid var(--c-black);
-  background: rgba(11, 11, 11, 0.05);
+  border: 4px solid var(--line-ink);
+  background: var(--grid-line);
 }
 .t2GradeFill {
   display: block;
   height: 100%;
-  background: var(--c-blue);
+  background: var(--data);
 }
 .t2GradeNum {
   font-family: var(--f-mono);
@@ -356,8 +361,8 @@
   text-align: right;
 }
 .t2TitleBlock {
-  background: var(--c-blue);
-  color: var(--c-paper);
+  background: var(--data);
+  color: var(--text-1);
   padding: 28px 34px 30px;
   margin-bottom: 24px;
   position: relative;
@@ -366,12 +371,13 @@
   font-family: var(--f-mono);
   font-size: 21px;
   letter-spacing: 0.14em;
-  color: var(--c-paper);
-  border-bottom: 3px solid rgba(242, 238, 227, 0.45);
+  color: var(--text-1);
+  border-bottom: 3px solid var(--tape-paper);
   padding-bottom: 6px;
 }
 .t2Title {
   font-family: var(--f-cn-display);
+  font-weight: 400;
   font-size: 72px;
   line-height: 1.1;
   margin-top: 12px;
@@ -388,8 +394,8 @@
   display: flex;
   align-items: baseline;
   gap: 18px;
-  border-top: 6px solid var(--c-black);
-  border-bottom: 6px solid var(--c-black);
+  border-top: 6px solid var(--line-ink);
+  border-bottom: 6px solid var(--line-ink);
   padding: 14px 0;
   position: relative;
 }
@@ -427,8 +433,8 @@
 
 /* ============ T3 战绩票根 ============ */
 .t3 {
-  background: var(--c-orange);
-  color: var(--c-black);
+  background: var(--flash);
+  color: var(--text-on-paper-1);
   padding: 58px 64px 52px;
 }
 .t3Top {
@@ -449,8 +455,8 @@
 .t3Ticket {
   position: relative;
   width: 800px;
-  background: var(--c-paper);
-  color: var(--c-black);
+  background: var(--surface-paper);
+  color: var(--text-on-paper-1);
   padding: 48px 62px 40px;
   display: flex;
   flex-direction: column;
@@ -461,7 +467,7 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: var(--c-orange);
+  background: var(--flash);
 }
 .t3PunchL { left: -28px; }
 .t3PunchR { right: -28px; }
@@ -480,10 +486,11 @@
 }
 .t3Venue {
   font-family: var(--f-cn-display);
+  font-weight: 400;
   font-size: 30px;
 }
 .t3Dash {
-  border-top: 5px dashed rgba(11, 11, 11, 0.4);
+  border-top: 5px dashed var(--project);
   margin: 4px 0;
 }
 .t3GradeBox {
@@ -491,8 +498,8 @@
   align-items: baseline;
   gap: 22px;
   padding: 22px 30px;
-  background: var(--c-black);
-  color: var(--c-neon);
+  background: var(--surface-0);
+  color: var(--accent);
 }
 .t3Grade {
   font-family: var(--f-display);
@@ -517,7 +524,7 @@
 }
 .t3Rows > div {
   flex: 1;
-  border: 4px solid var(--c-black);
+  border: 4px solid var(--line-ink);
   padding: 10px 6px;
   text-align: center;
 }
@@ -539,6 +546,7 @@
 }
 .t3Title {
   font-family: var(--f-cn-display);
+  font-weight: 400;
   font-size: 62px;
   line-height: 1.1;
 }
@@ -567,7 +575,7 @@
   font-family: var(--f-mono);
   font-size: 18px;
   letter-spacing: 0.1em;
-  color: var(--c-mute-on-light);
+  color: var(--text-on-paper-2);
 }
 .t3BarcodeWrap {
   margin-top: 4px;
