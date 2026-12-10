@@ -17,8 +17,8 @@
   gap: 8px;
   padding: calc(var(--safe-t) + 8px) var(--page-pad) 10px;
   background: var(--glass-bg);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
   border-bottom: 1px solid var(--line);
 }
 
@@ -345,7 +345,7 @@
   flex-direction: column;
   gap: 14px;
   overflow: hidden;
-  animation: banana-enter 380ms var(--ease-apple) both;
+  animation: banana-enter 220ms var(--ease-apple) backwards;
 }
 
 .heroTopRow {

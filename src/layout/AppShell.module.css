@@ -28,27 +28,23 @@
 }
 
 .routeFrame {
-  animation: banana-enter 220ms var(--ease-apple) backwards;
+  animation: ios-tab-fade 110ms var(--ease-apple) backwards;
 }
 
 .routeFrame[data-motion='push'] {
-  animation: ios-push 280ms var(--ease-apple) backwards;
+  animation: ios-push 200ms var(--ease-apple) backwards;
 }
 
 .routeFrame[data-motion='pop'] {
-  animation: ios-pop 250ms var(--ease-apple) backwards;
+  animation: ios-pop 175ms var(--ease-apple) backwards;
 }
 
-.routeFrame[data-motion='tab-right'] {
-  animation: ios-tab-right 210ms var(--ease-apple) backwards;
-}
-
-.routeFrame[data-motion='tab-left'] {
-  animation: ios-tab-left 210ms var(--ease-apple) backwards;
+.routeFrame[data-motion='tab'] {
+  animation: ios-tab-fade 95ms ease-out backwards;
 }
 
 .routeFrame[data-motion='modal'] {
-  animation: ios-modal-up 290ms var(--ease-apple) backwards;
+  animation: ios-modal-up 210ms var(--ease-apple) backwards;
 }
 
 .immersive {

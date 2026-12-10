@@ -6,7 +6,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .card {
-    animation: banana-enter 260ms var(--ease-apple) both;
+    animation: banana-enter 180ms var(--ease-apple) backwards;
   }
 }
 
