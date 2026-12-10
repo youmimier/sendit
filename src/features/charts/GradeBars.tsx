@@ -33,7 +33,7 @@ function rockPath(cx: number, cy: number, r: number): string {
 const labelStyle: CSSProperties = {
   fontFamily: 'var(--f-mono)',
   fontSize: 9,
-  fill: 'var(--c-paper)',
+  fill: 'var(--text-1)',
   letterSpacing: '0.02em',
 };
 
@@ -65,8 +65,8 @@ export default function GradeBars({
   selectedGrade = null,
   onSelect,
   onClear,
-  sendColor = 'var(--c-neon)',
-  flashColor = 'var(--c-orange)',
+  sendColor = 'var(--send)',
+  flashColor = 'var(--flash)',
 }: GradeBarsProps) {
   const hatchId = `hatch-${useId().replace(/:/g, '')}`;
   const svgRef = useRef<SVGSVGElement>(null);
@@ -221,7 +221,7 @@ export default function GradeBars({
           patternUnits="userSpaceOnUse"
           patternTransform="rotate(45)"
         >
-          <line x1={0} y1={0} x2={0} y2={7} stroke="rgba(242,238,227,0.5)" strokeWidth={2.5} />
+          <line x1={0} y1={0} x2={0} y2={7} stroke="var(--text-2)" strokeWidth={2.5} />
         </pattern>
       </defs>
 
@@ -229,7 +229,7 @@ export default function GradeBars({
       <line
         x1={padX} x2={W - padX}
         y1={baseY} y2={baseY}
-        stroke="rgba(242,238,227,0.45)" strokeWidth={1.5}
+        stroke="var(--line-strong)" strokeWidth={1.5}
       />
 
       {data.map((d, i) => {
@@ -302,7 +302,7 @@ export default function GradeBars({
               height={height - 6}
               rx={6}
               fill="none"
-              stroke="var(--c-neon)"
+              stroke="var(--accent)"
               strokeWidth={3}
               strokeDasharray="7 5"
               className={styles.focusRing}
@@ -319,7 +319,7 @@ export default function GradeBars({
                   x={cx - barW / 2} y={y}
                   width={barW} height={projH}
                   fill={`url(#${hatchId})`}
-                  stroke="rgba(242,238,227,0.32)"
+                  stroke="var(--line-strong)"
                   strokeWidth={1}
                 />
               )}
@@ -343,9 +343,9 @@ export default function GradeBars({
             <path
               d={rockPath(cx, d.total === 0 ? baseY - (active ? 9 : 7) : y - 10, active ? 9 : 7)}
               className={styles.rock}
-              fill={active ? 'var(--c-paper)' : 'var(--c-black)'}
+              fill={active ? 'var(--surface-paper)' : 'var(--surface-0)'}
               stroke={
-                active ? 'var(--c-neon)' : d.total === 0 ? 'rgba(242,238,227,0.35)' : 'var(--c-paper)'
+                active ? 'var(--accent)' : d.total === 0 ? 'var(--line-strong)' : 'var(--text-1)'
               }
               strokeWidth={2}
             />
@@ -354,7 +354,7 @@ export default function GradeBars({
               <text
                 x={cx} y={y - 22}
                 textAnchor="middle"
-                style={{ ...labelStyle, fontSize: active ? 11 : 9, fill: active ? 'var(--c-neon)' : 'rgba(242,238,227,0.75)' }}
+                style={{ ...labelStyle, fontSize: active ? 11 : 9, fill: active ? 'var(--accent)' : 'var(--text-2)' }}
               >
                 {d.total}
               </text>

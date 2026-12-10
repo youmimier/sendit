@@ -1,302 +1,122 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-6);
-  padding: calc(var(--safe-t) + 22px) var(--page-pad) var(--sp-6);
+  gap: var(--sp-5);
+  padding: calc(var(--safe-t) + 20px) var(--page-pad) var(--sp-6);
   overflow-x: hidden;
 }
 
-/* ---------- 页头 ---------- */
-.hero {
+/* ---------- 第一层：4 格核心数字 + 战报焦点卡 ---------- */
+.overview {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-.heroKicker {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: var(--c-mute-on-dark);
-}
-
-.title {
-  margin: 0;
-  font-family: var(--f-cn-display);
-  /* ZCOOL QingKe HuangYou 只有 400 一个字重;h1/h2 默认 font-weight:bold 会让浏览器
-     合成粗体,笔画被拉宽糊在一起(「分布」看着像「分析」)。必须显式写 400。 */
-  font-weight: 400;
-  font-size: var(--fs-page);
-  line-height: 0.95;
-  letter-spacing: 0.02em;
-  color: var(--c-paper);
-}
-
-.sub {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.65;
-  color: var(--c-mute-on-dark);
-}
-
-/* ---------- 空状态 ---------- */
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   gap: var(--sp-3);
-  padding: var(--sp-4);
-  border: 1px dashed var(--c-mute-on-dark);
-  border-radius: var(--r-sm);
 }
 
-.emptyTitle {
-  font-family: var(--f-cn-display);
-  font-size: 24px;
-  color: var(--c-paper);
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
 }
 
-.emptyText {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.65;
-  color: var(--c-mute-on-dark);
-}
-
-.emptyActions {
+.monthCompare {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-3);
-}
-
-.btnPrimary,
-.btnGhost {
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 var(--sp-4);
-  border: 2px solid var(--c-black);
-  border-radius: var(--r-sm);
+  gap: var(--sp-2);
+  margin: 0;
   font-family: var(--f-mono);
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
-}
-
-.btnPrimary {
-  background: var(--c-neon);
-  color: var(--c-black);
-  box-shadow: 3px 3px 0 var(--c-black);
-}
-
-.btnGhost {
-  background: var(--c-bone);
-  color: var(--c-black);
-  box-shadow: 2px 2px 0 var(--c-black);
-}
-
-.btnPrimary:active,
-.btnGhost:active {
-  transform: translate(2px, 2px);
-  box-shadow: none;
-}
-
-/* ---------- 首屏总览 ---------- */
-.overview {
-  padding: 16px;
-  border-radius: var(--r-sm);
-  background: var(--c-graphite);
-}
-
-.overviewHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sp-3);
-}
-
-.overviewLabel {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--c-mute-on-dark);
-}
-
-.overviewMeta {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--c-mute-on-dark);
-}
-
-.nums {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-3);
-  margin-top: var(--sp-4);
-  padding: 10px 12px;
-  border: 2px solid var(--c-black);
-  border-radius: var(--r-sm);
-  background: var(--c-neon);
-  color: var(--c-black);
-  box-shadow: var(--shadow-hard);
-}
-
-.num {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.numVal {
-  font-family: var(--f-display);
-  font-size: 40px;
-  line-height: 0.92;
-  letter-spacing: 0.01em;
-  color: var(--c-paper);
-}
-
-/* 荧光带上统一黑字 */
-.nums .num { justify-content: space-between; }
-.nums .numVal { color: var(--c-black); }
-.nums .numAccent { color: var(--c-black); }
-.nums .numLabel { color: var(--c-mute-on-light); }
-.nums .dash { color: var(--c-mute-on-light); }
-
-.gradeSlot {
-  display: flex;
-  align-items: center;
-  min-height: 38px;
-}
-
-.dash {
-  font-family: var(--f-display);
-  font-size: 34px;
-  line-height: 1;
-  color: var(--c-mute-on-dark);
-}
-
-.numLabel {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  color: var(--c-mute-on-dark);
-}
-
-.overviewFoot {
-  margin: var(--sp-4) 0 0;
-  font-family: var(--f-mono);
-  font-size: 11px;
-  color: var(--c-mute-on-dark);
+  font-size: var(--fs-meta);
+  color: var(--text-2);
 }
 
 .deltaUp {
-  color: var(--c-orange);
+  color: var(--send);
   font-weight: 700;
 }
 
 .deltaDown {
-  color: var(--c-paper);
+  color: var(--flash);
   font-weight: 700;
 }
 
-/* ---------- 行入口(本月战报 / 分析报告) ---------- */
-.reportRow {
+.reportLink {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.reportCard {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
   min-height: 64px;
-  padding: 14px 16px;
-  border-radius: var(--r-sm);
-  background: var(--c-bone);
-  color: var(--c-black);
-  text-decoration: none;
-  transition: opacity 0.1s ease;
+  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
 
-.reportRow:active {
-  opacity: 0.8;
+.reportLink:active .reportCard {
+  transform: translate(3px, 3px);
+  box-shadow: none;
 }
 
 .reportMain {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
 
-.reportText {
+.reportTitle {
   font-family: var(--f-cn-display);
-  font-size: 18px;
+  font-weight: 400;
+  font-size: var(--fs-section);
   line-height: 1.15;
+  color: var(--text-on-paper-1);
 }
 
 .reportSub {
   font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--c-mute-on-light);
+  font-size: var(--fs-meta);
+  color: var(--text-on-paper-2);
 }
 
-.rowArrow {
-  flex: 0 0 auto;
-  font-family: var(--f-mono);
-  font-size: 18px;
-  font-weight: 700;
+.reportArrow {
+  font-family: var(--f-display);
+  font-size: 24px;
+  line-height: 1;
+  color: var(--text-on-paper-1);
+  flex: none;
 }
 
-/* ---------- 区块 ---------- */
+/* ---------- 图表区块 ---------- */
 .section {
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
 }
 
-.sectionHead {
+.chartCard {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
+  flex-direction: column;
   gap: var(--sp-3);
 }
 
-.kicker {
-  display: block;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  color: var(--c-mute-on-dark);
-}
-
-.h2 {
-  margin: 2px 0 0;
-  font-family: var(--f-cn-display);
-  /* 同上:字体只有 400,不写就会被合成粗体糊掉 */
-  font-weight: 400;
-  font-size: 20px;
-  line-height: 1.1;
-  letter-spacing: 0.02em;
-  color: var(--c-paper);
-}
-
-.sectionMeta {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--c-mute-on-dark);
+.chips {
+  display: flex;
+  gap: var(--sp-2);
 }
 
 .detail {
   margin: 0;
-  min-height: 16px;
+  min-height: 18px;
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   letter-spacing: 0.02em;
-  color: var(--c-mute-on-dark);
+  color: var(--text-2);
 }
 
-/* 选中某一级时的明细:一行排下,数字用展示字,不折行 */
+/* 选中某一级时的明细：一行排下，数字用展示字，不折行 */
 .detailRow {
   display: flex;
   flex-wrap: nowrap;
@@ -308,13 +128,13 @@
 
 .detailGrade {
   flex: 0 0 auto;
-  padding: 0 6px;
+  padding: 1px 6px;
   font-family: var(--f-display);
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.1;
-  color: var(--c-black);
-  background: var(--c-neon);
-  border-radius: 2px;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: var(--r-sm);
 }
 
 .detailItem {
@@ -322,14 +142,14 @@
   align-items: baseline;
   gap: 3px;
   white-space: nowrap;
-  color: var(--c-paper);
+  color: var(--text-1);
 }
 
 .detailItem i {
   font-style: normal;
-  font-size: 9px;
+  font-size: var(--fs-label);
   letter-spacing: 0.04em;
-  color: var(--c-mute-on-dark);
+  color: var(--text-2);
 }
 
 .detailItem em {
@@ -340,8 +160,8 @@
 }
 
 .detailHint {
-  font-size: 10px;
-  color: var(--c-mute-on-dark);
+  font-size: var(--fs-meta);
+  color: var(--text-2);
   white-space: nowrap;
 }
 
@@ -351,9 +171,9 @@
   flex-wrap: wrap;
   gap: var(--sp-4);
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: var(--fs-label);
   letter-spacing: 0.06em;
-  color: var(--c-mute-on-dark);
+  color: var(--text-2);
 }
 
 .legendItem {
@@ -370,93 +190,40 @@
 }
 
 .swatchSend {
-  background: var(--c-bone);
+  background: var(--surface-paper);
 }
 
-.swatchOrange {
-  background: var(--c-orange);
+.swatchFlash {
+  background: var(--flash);
 }
 
 /* 与图表里的「未完成」斜线纹理保持一致 */
-.swatchGhost {
-  background: var(--c-graphite);
-  border: 1px solid var(--c-mute-on-dark);
+.swatchProject {
+  background: var(--surface-sunken);
+  border: 1px solid var(--line-strong);
   background-image: repeating-linear-gradient(
     45deg,
-    var(--c-mute-on-dark) 0 1px,
+    var(--text-2) 0 1px,
     transparent 1px 4px
   );
 }
 
-.swatchPaperRound {
-  background: var(--c-paper);
-  border-radius: 50%;
-}
-
-/* ---------- 范围切换 ---------- */
-.chips {
-  display: flex;
-  gap: 6px;
-}
-
-.chip {
-  min-height: 44px;
-  padding: 0 14px;
-  background: transparent;
-  color: var(--c-mute-on-dark);
-  border: 2px solid var(--c-graphite);
+.swatchRate {
+  background: var(--accent);
   border-radius: var(--r-pill);
-  font-family: var(--f-mono);
-  font-size: 12px;
-  transition: background-color 0.1s ease, color 0.1s ease;
 }
 
-.chip:active {
-  opacity: 0.75;
-}
-
-.chipActive {
-  background: var(--c-paper);
-  color: var(--c-black);
-  border-color: var(--c-paper);
-}
-
-/* ---------- 成长曲线折叠 ---------- */
-.growthToggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 52px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: var(--c-graphite);
-  color: var(--c-paper);
-  font-family: var(--f-mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.growthToggle:active {
-  opacity: 0.8;
-}
-
-.toggleMark {
-  font-family: var(--f-display);
-  font-size: 22px;
-  line-height: 1;
-  color: var(--c-mute-on-dark);
-}
-
-.growthPanel {
+/* ---------- 折叠模块 ---------- */
+.disclosures {
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
-  padding: 12px 8px;
-  border-radius: var(--r-sm);
-  background: var(--c-graphite);
+}
+
+.discStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
 }
 
 /* ---------- 连击 ---------- */
@@ -464,20 +231,21 @@
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  padding: 14px 16px;
-  border-radius: var(--r-sm);
-  background: var(--c-graphite);
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface-sunken);
 }
 
 .streakIcon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   flex: 0 0 auto;
   border-radius: var(--r-pill);
-  background: var(--c-black);
-  color: var(--c-neon);
+  background: var(--surface-2);
+  color: var(--accent);
 }
 
 .streakMain {
@@ -488,15 +256,16 @@
 
 .streakNum {
   font-family: var(--f-display);
-  font-size: 38px;
+  font-size: 32px;
   line-height: 0.9;
-  color: var(--c-paper);
+  color: var(--text-1);
 }
 
 .streakUnit {
   font-family: var(--f-cn-display);
-  font-size: 15px;
-  color: var(--c-paper);
+  font-weight: 400;
+  font-size: var(--fs-body);
+  color: var(--text-1);
 }
 
 .streakMeta {
@@ -506,15 +275,27 @@
   margin-left: auto;
   text-align: right;
   font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--c-mute-on-dark);
+  font-size: var(--fs-label);
+  color: var(--text-2);
+}
+
+.dayList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
 }
 
 .footnote {
   margin: 0;
-  padding-top: var(--sp-3);
+  padding-top: var(--sp-2);
   font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--c-mute-on-dark);
+  font-size: var(--fs-label);
+  color: var(--text-2);
   text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reportCard {
+    transition: none;
+  }
 }

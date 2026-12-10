@@ -1,10 +1,14 @@
 import { useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useStore } from '@/store';
 import { evaluate, type BadgeState } from '@/lib/achievements';
 import BadgeIcon from '@/features/badges/BadgeIcon';
 import BadgeUnlock from '@/features/badges/BadgeUnlock';
+import PageHeader from '@/ui/PageHeader';
+import SectionHeader from '@/ui/SectionHeader';
+import Card from '@/ui/Card';
+import Sheet from '@/ui/Sheet';
+import Button from '@/ui/Button';
 import styles from './Badges.module.css';
 
 const TIER_CN: Record<string, string> = { common: '普通', rare: '稀有', epic: '史诗' };
@@ -19,9 +23,11 @@ function BadgeCard({ state, onClick }: { state: BadgeState; onClick: () => void 
       className={`${styles.card} ${unlocked ? `${styles.unlocked} ${styles[`tierBg_${def.tier}`]}` : styles.locked}`}
       onClick={onClick}
     >
-      <span className={`${styles.tierDot} ${styles[`tier_${def.tier}`]}`} aria-hidden="true" />
+      {!unlocked && (
+        <span className={`${styles.tierDot} ${styles[`tier_${def.tier}`]}`} aria-hidden="true" />
+      )}
       <span className={styles.cardIcon}>
-        <BadgeIcon icon={def.icon} size={34} />
+        <BadgeIcon icon={def.icon} size={32} />
       </span>
       <span className={styles.cardName}>{def.name}</span>
       <span className={styles.cardEn}>{def.en}</span>
@@ -51,13 +57,13 @@ export default function BadgesPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.hero}>
-        <span className={styles.kicker}>SEND IT. / BADGES</span>
-        <h1 className={styles.title}>徽章</h1>
-        <p className={styles.sub}>每一块贴纸,都是你在墙上待过的证据。</p>
-      </header>
+      <PageHeader
+        kicker="SEND IT. / BADGES"
+        title="徽章"
+        subtitle="每一块徽章，都是在墙上待过的证据。"
+      />
 
-      <section className={styles.summary} aria-label="解锁进度">
+      <Card variant="raised" pad="md" className={styles.summary} aria-label="解锁进度">
         <div className={styles.summaryTop}>
           <span className={styles.summaryNum}>
             {unlocked.length}
@@ -69,17 +75,18 @@ export default function BadgesPage() {
           <i style={{ width: `${ratio * 100}%` }} />
         </div>
         {unlocked.length === 0 && (
-          <p className={styles.summaryHint}>
-            第一块贴纸就在第一条线后面。<Link to="/log" className={styles.link}>去爬一条</Link>
-          </p>
+          <div className={styles.summaryEmpty}>
+            <span className={styles.summaryHint}>第一块徽章就在第一条线后面。</span>
+            <Link to="/log" className={styles.link}>去爬一条 →</Link>
+          </div>
         )}
-      </section>
+      </Card>
 
-      <section aria-labelledby="unlocked-title">
-        <div className={styles.sectionHead}>
-          <h2 id="unlocked-title" className={styles.h2}>已解锁</h2>
-          <span className={styles.count}>{unlocked.length}</span>
-        </div>
+      <section className={styles.section} aria-labelledby="unlocked-title">
+        <SectionHeader
+          title={<span id="unlocked-title">已解锁</span>}
+          meta={`${unlocked.length}`}
+        />
         {unlocked.length > 0 ? (
           <div className={styles.grid}>
             {unlocked.map((s) => (
@@ -87,15 +94,15 @@ export default function BadgesPage() {
             ))}
           </div>
         ) : (
-          <p className={styles.placeholder}>还空着。别急,第一条完攀就来了。</p>
+          <p className={styles.placeholder}>还空着，完成第一条完攀就会亮起来。</p>
         )}
       </section>
 
-      <section aria-labelledby="locked-title">
-        <div className={styles.sectionHead}>
-          <h2 id="locked-title" className={styles.h2}>还差一点</h2>
-          <span className={styles.count}>{locked.length}</span>
-        </div>
+      <section className={styles.section} aria-labelledby="locked-title">
+        <SectionHeader
+          title={<span id="locked-title">还差一点</span>}
+          meta={`${locked.length}`}
+        />
         {locked.length > 0 ? (
           <div className={styles.grid}>
             {locked.map((s) => (
@@ -103,45 +110,42 @@ export default function BadgesPage() {
             ))}
           </div>
         ) : (
-          <p className={styles.placeholder}>全部拿完了。你是真的常驻。</p>
+          <p className={styles.placeholder}>全部拿完了，你是真的常驻。</p>
         )}
       </section>
 
       <p className={styles.footnote}>徽章由本地数据实时计算 · 换设备请先导出 JSON</p>
 
-      {/* 挂到 body:AppShell 的 <main> 是 stacking context,放页面里会被底部导航盖住 */}
-      {selected && createPortal(
-        <div className={styles.sheetOverlay} onClick={() => setSelected(null)} role="presentation">
-          <div
-            className={styles.sheet}
-            role="dialog"
-            aria-modal="true"
-            aria-label={selected.def.name}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <span className={styles.grip} aria-hidden="true" />
-            <button
-              type="button"
-              className={styles.sheetClose}
-              onClick={() => setSelected(null)}
-              aria-label="关闭"
+      <Sheet
+        open={selected !== null}
+        onClose={() => setSelected(null)}
+        surface="dark"
+        title={selected?.def.name}
+        subtitle={selected?.def.en}
+      >
+        {selected && (
+          <div className={styles.detail}>
+            <span
+              className={`${styles.sheetIcon} ${
+                selected.unlocked ? styles[`sheetTier_${selected.def.tier}`] : styles.sheetLocked
+              }`}
             >
-              ×
-            </button>
-            <span className={styles.sheetIcon}>
-              <BadgeIcon icon={selected.def.icon} size={56} />
+              <BadgeIcon icon={selected.def.icon} size={48} />
             </span>
-            <h3 className={styles.sheetName}>{selected.def.name}</h3>
-            <span className={styles.sheetEn}>{selected.def.en}</span>
+
             <span className={styles.tierTag}>
-              <i className={`${styles.tierDot} ${styles[`tier_${selected.def.tier}`]}`} aria-hidden="true" />
+              <i className={`${styles.tierDotInline} ${styles[`tier_${selected.def.tier}`]}`} aria-hidden="true" />
               {TIER_CN[selected.def.tier] ?? '普通'}
             </span>
+
             <p className={styles.sheetDesc}>{selected.def.desc}</p>
 
             <div className={styles.sheetProgress}>
               <div className={styles.sheetBar} aria-hidden="true">
-                <i style={{ width: `${Math.min(1, selected.progress / selected.def.target) * 100}%` }} />
+                <i
+                  className={selected.unlocked ? styles.sheetBarDone : undefined}
+                  style={{ width: `${Math.min(1, selected.progress / selected.def.target) * 100}%` }}
+                />
               </div>
               <span className={styles.sheetProgressText}>
                 {selected.unlocked
@@ -150,20 +154,16 @@ export default function BadgesPage() {
               </span>
             </div>
 
-            {/* 开发期自测入口,生产构建里不渲染 */}
             {import.meta.env.DEV && (
-              <button
-                type="button"
-                className={styles.previewBtn}
-                onClick={() => setPreview(selected)}
-              >
-                预览解锁动效
-              </button>
+              <div className={styles.previewWrap}>
+                <Button variant="secondary" size="md" onClick={() => setPreview(selected)}>
+                  预览解锁动效
+                </Button>
+              </div>
             )}
           </div>
-        </div>,
-        document.body,
-      )}
+        )}
+      </Sheet>
 
       {preview && <BadgeUnlock state={preview} onClose={() => setPreview(null)} />}
     </div>

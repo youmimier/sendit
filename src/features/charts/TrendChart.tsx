@@ -21,8 +21,8 @@ const W = 360;
 export default function TrendChart({
   data,
   height = 200,
-  barColor = 'var(--c-neon)',
-  lineColor = 'var(--c-paper)',
+  barColor = 'var(--surface-paper)',
+  lineColor = 'var(--accent)',
 }: TrendChartProps) {
   if (data.length === 0 || data.every((d) => d.sessions === 0)) {
     return <ChartEmpty label="还没有月度数据" hint="记几次攀岩,趋势就出来了" height={height} />;
@@ -55,7 +55,7 @@ export default function TrendChart({
           key={r}
           x1={padX} x2={W - padX}
           y1={rateY(r)} y2={rateY(r)}
-          stroke="rgba(242,238,227,0.14)"
+          stroke="var(--line)"
           strokeWidth={1}
           strokeDasharray={r === 0 ? '0' : '3 5'}
         />
@@ -73,7 +73,7 @@ export default function TrendChart({
             y={height - bottom - h}
             width={barW}
             height={h}
-            fill={d.climbs === 0 ? 'rgba(242,238,227,0.18)' : barColor}
+            fill={d.climbs === 0 ? 'var(--line)' : barColor}
           />
         );
       })}
@@ -89,7 +89,7 @@ export default function TrendChart({
               pathLength={1}
               className={styles.line}
               fill="none"
-              stroke="var(--c-black)"
+              stroke="var(--surface-0)"
               strokeWidth={5.5}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -117,7 +117,7 @@ export default function TrendChart({
             cy={rateY(p.rate)}
             r={3}
             fill={lineColor}
-            stroke="var(--c-black)"
+            stroke="var(--surface-0)"
             strokeWidth={1.5}
           />
         )),
@@ -133,7 +133,7 @@ export default function TrendChart({
             x={cx(i)}
             y={height - 9}
             textAnchor="middle"
-            style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fill: 'rgba(242,238,227,0.6)' }}
+            style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fill: 'var(--text-2)' }}
           >
             {month}月
           </text>

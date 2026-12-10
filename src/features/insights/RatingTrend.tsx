@@ -15,13 +15,13 @@ export interface RatingTrendProps {
 const W = 320;
 
 /**
- * 评分趋势小折线。空周断线(不插值),避免把「没去爬」读成「水平变化」。
- * 入场动画:线条描边 + 点依次弹出;prefers-reduced-motion 下直接到位。
+ * 评分趋势小折线。空周断线（不插值），避免把「没去爬」读成「水平变化」。
+ * 入场动画：线条描边 + 点依次弹出；prefers-reduced-motion 下直接到位。
  */
 export default function RatingTrend({
   data,
   height = 74,
-  lineColor = 'var(--c-neon)',
+  lineColor = 'var(--text-on-paper-1)',
 }: RatingTrendProps) {
   const valid = data.filter((p) => p.rating !== null) as { weekStart: string; rating: number }[];
 
@@ -31,15 +31,14 @@ export default function RatingTrend({
         viewBox={`0 0 ${W} ${height}`}
         width="100%"
         role="img"
-        aria-label="评分趋势:还没有足够的数据"
+        aria-label="评分趋势：还没有足够的数据"
         className={styles.root}
       >
         <line
           x1={8} x2={W - 8}
           y1={height / 2} y2={height / 2}
-          stroke="currentColor"
-          strokeOpacity={0.35}
-          strokeWidth={2}
+          stroke="var(--line-paper-subtle)"
+          strokeWidth={1.5}
           strokeDasharray="4 6"
         />
         <text
@@ -65,7 +64,7 @@ export default function RatingTrend({
   const x = (i: number) => (data.length <= 1 ? W / 2 : padX + ((W - padX * 2) * i) / (data.length - 1));
   const y = (r: number) => padTop + (1 - (r - min) / span) * plotH;
 
-  // 连续有点的周连成一段,空周断开
+  // 连续有点的周连成一段，空周断开
   const segments: { i: number; rating: number }[][] = [];
   let run: { i: number; rating: number }[] = [];
   data.forEach((p, i) => {
@@ -86,14 +85,13 @@ export default function RatingTrend({
       viewBox={`0 0 ${W} ${height}`}
       width="100%"
       role="img"
-      aria-label={`评分趋势:近 ${data.length} 周,最新 ${last.rating}`}
+      aria-label={`评分趋势：近 ${data.length} 周，最新 ${last.rating}`}
       className={styles.root}
     >
       <line
         x1={padX} x2={W - padX}
         y1={height - padBottom} y2={height - padBottom}
-        stroke="currentColor"
-        strokeOpacity={0.25}
+        stroke="var(--line-paper-subtle)"
         strokeWidth={1.5}
       />
 
@@ -106,7 +104,7 @@ export default function RatingTrend({
             pathLength={1}
             fill="none"
             stroke={lineColor}
-            strokeWidth={3}
+            strokeWidth={2.5}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -115,6 +113,7 @@ export default function RatingTrend({
 
       {valid.map((p, vi) => {
         const i = data.findIndex((d) => d.weekStart === p.weekStart);
+        const isLast = i === lastIndex;
         return (
           <circle
             key={p.weekStart}
@@ -122,9 +121,9 @@ export default function RatingTrend({
             style={{ '--i': vi } as CSSProperties}
             cx={x(i)}
             cy={y(p.rating)}
-            r={i === lastIndex ? 5 : 3}
-            fill={i === lastIndex ? 'var(--c-neon)' : 'var(--c-black)'}
-            stroke={i === lastIndex ? 'var(--c-black)' : lineColor}
+            r={isLast ? 5 : 3}
+            fill={isLast ? 'var(--accent)' : 'var(--surface-paper)'}
+            stroke={isLast ? 'var(--line-ink)' : lineColor}
             strokeWidth={2}
           />
         );

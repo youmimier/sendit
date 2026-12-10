@@ -1,130 +1,96 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-6);
-  padding: calc(var(--safe-t) + 22px) var(--page-pad) var(--sp-6);
+  gap: var(--sp-5);
+  padding: calc(var(--safe-t) + 20px) var(--page-pad) var(--sp-6);
   overflow-x: hidden;
-}
-
-/* ---------- 页头 ---------- */
-.hero {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.kicker {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: var(--c-mute-on-dark);
-}
-
-.title {
-  margin: 0;
-  font-family: var(--f-cn-display);
-  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
-  font-weight: 400;
-  font-size: var(--fs-page);
-  line-height: 0.95;
-  letter-spacing: 0.02em;
-  color: var(--c-paper);
-}
-
-.sub {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.65;
-  color: var(--c-mute-on-dark);
 }
 
 /* ---------- 进度卡 ---------- */
 .summary {
-  padding: 16px;
-  border-radius: var(--r-sm);
-  background: var(--c-graphite);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
 }
 
 .summaryTop {
   display: flex;
   align-items: baseline;
+  justify-content: space-between;
   gap: var(--sp-2);
-  margin-bottom: var(--sp-3);
 }
 
 .summaryNum {
   font-family: var(--f-display);
-  font-size: 40px;
+  font-size: var(--fs-num);
   line-height: 0.9;
-  color: var(--c-paper);
+  color: var(--text-1);
 }
 
 .summaryNum small {
   font-family: var(--f-mono);
-  font-size: 13px;
-  color: var(--c-mute-on-dark);
+  font-size: var(--fs-body);
+  color: var(--text-2);
 }
 
 .summaryLabel {
   font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  color: var(--c-mute-on-dark);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.08em;
+  color: var(--text-2);
 }
 
 .summaryBar {
   height: 8px;
   overflow: hidden;
   border-radius: var(--r-pill);
-  background: var(--c-black);
+  background: var(--surface-sunken);
 }
 
 .summaryBar i {
   display: block;
   height: 100%;
-  background: var(--c-bone);
-  transition: width 0.6s ease;
+  background: var(--surface-paper);
+  border-radius: var(--r-pill);
+  transition: width 0.5s var(--ease);
+}
+
+.summaryEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
 }
 
 .summaryHint {
-  margin: var(--sp-3) 0 0;
-  font-size: 12px;
-  line-height: 1.65;
-  color: var(--c-mute-on-dark);
+  font-size: var(--fs-meta);
+  color: var(--text-2);
 }
 
 .link {
-  margin-left: 4px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--sp-2);
+  margin-right: calc(var(--sp-2) * -1);
   font-family: var(--f-mono);
+  font-size: var(--fs-meta);
   font-weight: 700;
-  color: var(--c-paper);
+  color: var(--text-1);
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link:active {
+  opacity: 0.75;
 }
 
 /* ---------- 分区 ---------- */
-.sectionHead {
+.section {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: var(--sp-3);
-}
-
-.h2 {
-  margin: 0;
-  font-family: var(--f-cn-display);
-  /* 展示字体只有 400 一个字重,不写会被浏览器合成粗体糊掉 */
-  font-weight: 400;
-  font-size: 20px;
-  line-height: 1.1;
-  letter-spacing: 0.04em;
-  color: var(--c-paper);
-}
-
-.count {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  color: var(--c-mute-on-dark);
+  flex-direction: column;
+  gap: var(--sp-3);
 }
 
 .grid {
@@ -133,111 +99,128 @@
   gap: var(--sp-3);
 }
 
-/* 底色只有两种:已解锁 = 纸白,锁定 = 深灰;tier 只用右上角一个小色块 */
+/* 卡片语义：已解锁 = 纸白卡片（高亮度）+ 档位图标色；未解锁 = --surface-1（暗面）+ 进度条 */
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  min-height: 130px;
-  padding: 12px 8px 10px;
-  border-radius: 4px;
+  min-height: 132px;
+  padding: var(--sp-3) var(--sp-2) 10px;
+  border-radius: var(--r-card);
   text-align: center;
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.card:active {
+  transform: scale(0.97);
 }
 
 .unlocked {
-  background: var(--c-paper);
-  color: var(--c-black);
-  border: 1px solid rgba(17, 17, 17, 0.16);
+  background: var(--surface-paper);
+  color: var(--text-on-paper-1);
+  border: 1px solid var(--line-ink);
 }
 
 .locked {
-  background: var(--c-graphite);
-  color: var(--c-mute-on-dark);
-  border: 2px solid transparent;
+  background: var(--surface-1);
+  color: var(--text-2);
+  border: 1px solid var(--line);
 }
 
-/* V4:已解锁以暖米白为主,稀有/史诗只留一个小色块 */
-.tierBg_common { background: var(--c-paper); color: var(--c-black); }
-.tierBg_rare { background: var(--c-paper); color: var(--c-black); }
-.tierBg_epic { background: var(--c-paper); color: var(--c-black); }
+.locked:active {
+  background: var(--surface-2);
+}
 
-.unlocked .tierDot { display: none; }
+.tierBg_common,
+.tierBg_rare,
+.tierBg_epic {
+  background: var(--surface-paper);
+  color: var(--text-on-paper-1);
+}
 
-.tierBg_rare .cardIcon,
-.tierBg_epic .cardIcon {
+.cardIcon {
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  color: var(--c-white);
+  margin-bottom: 2px;
+  border-radius: var(--r-pill);
+  flex: none;
 }
-.tierBg_rare .cardIcon { background: var(--c-blue); }
-.tierBg_epic .cardIcon { background: var(--c-orange); color: var(--c-black); }
 
-.card:active {
-  transform: translate(2px, 2px);
-  box-shadow: none;
+.tierBg_common .cardIcon {
+  background: transparent;
+  color: var(--text-on-paper-1);
+}
+
+.tierBg_rare .cardIcon {
+  background: var(--data);
+  color: var(--on-data);
+}
+
+.tierBg_epic .cardIcon {
+  background: var(--flash);
+  color: var(--on-danger);
+}
+
+.locked .cardIcon {
+  color: var(--text-2);
 }
 
 .tierDot {
   position: absolute;
   top: 8px;
   right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--r-pill);
+}
+
+.tierDotInline {
+  display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 2px;
+  border-radius: var(--r-pill);
+  flex: none;
 }
 
-.tier_common { background: var(--c-neon); }
-.tier_rare { background: var(--c-blue); }
-.tier_epic { background: var(--c-orange); }
-
-.locked .tierDot {
-  opacity: 0.4;
-}
-
-.cardIcon {
-  display: grid;
-  place-items: center;
-  min-height: 34px;
-  margin-bottom: 2px;
-}
-
-.locked .cardIcon {
-  opacity: 0.55;
-  filter: grayscale(1);
-}
+.tier_common { background: var(--line-strong); }
+.tier_rare { background: var(--data); }
+.tier_epic { background: var(--flash); }
 
 .cardName {
   font-family: var(--f-cn-display);
   font-weight: 400;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.15;
+}
+
+.locked .cardName {
+  color: var(--text-1);
 }
 
 .cardEn {
   max-width: 100%;
   overflow: hidden;
   font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-label);
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .unlocked .cardEn,
-.unlocked .cardDate,
-.unlocked .cardProgress {
-  color: var(--c-mute-on-light);
+.unlocked .cardDate {
+  color: var(--text-on-paper-2);
 }
 
 .cardDate {
   margin-top: auto;
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: var(--fs-label);
 }
 
 .cardBar {
@@ -247,144 +230,107 @@
   margin-top: auto;
   overflow: hidden;
   border-radius: var(--r-pill);
-  background: var(--c-black);
+  background: var(--surface-sunken);
 }
 
 .cardBar i {
   display: block;
   height: 100%;
-  background: var(--c-bone);
+  background: var(--surface-paper);
+  border-radius: var(--r-pill);
 }
 
 .cardProgress {
   font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.02em;
+  font-size: var(--fs-label);
+  color: var(--text-2);
 }
 
 .placeholder {
   margin: 0;
   padding: var(--sp-4);
-  border: 1px dashed var(--c-graphite);
-  border-radius: var(--r-sm);
-  color: var(--c-mute-on-dark);
-  font-size: 13px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  color: var(--text-2);
+  font-size: var(--fs-body);
 }
 
 .footnote {
   margin: 0;
   font-family: var(--f-mono);
-  font-size: 10px;
-  color: var(--c-mute-on-dark);
+  font-size: var(--fs-label);
+  color: var(--text-2);
   text-align: center;
 }
 
-/* ---------- 详情 Sheet ---------- */
-.sheetOverlay {
-  position: fixed;
-  inset: 0;
-  /* 与 W1 的层级表对齐:BottomNav 500 / ui.Sheet 900 / Confirm 950 / Toast 1000 */
-  z-index: 900;
-  display: flex;
-  align-items: flex-end;
-  background: rgba(11, 11, 11, 0.72);
-  animation: fade 0.18s ease both;
-}
-
-.sheet {
-  position: relative;
-  width: 100%;
-  max-height: 82vh;
-  overflow-y: auto;
+/* ---------- 详情 Sheet 内容 ---------- */
+.detail {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: var(--sp-5) var(--sp-4) calc(var(--sp-5) + var(--safe-b));
-  background: var(--c-paper);
-  color: var(--c-black);
-  border-radius: 16px 16px 0 0;
-  animation: rise 0.25s cubic-bezier(0.2, 0.9, 0.3, 1) both;
-}
-
-.grip {
-  width: 44px;
-  height: 5px;
-  background: rgba(11, 11, 11, 0.25);
-  border-radius: var(--r-pill);
-  margin-bottom: var(--sp-2);
-}
-
-.sheetClose {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  background: transparent;
-  border: none;
-  font-family: var(--f-display);
-  font-size: 26px;
-  line-height: 1;
-  color: var(--c-black);
+  gap: var(--sp-3);
+  text-align: center;
 }
 
 .sheetIcon {
   display: grid;
   place-items: center;
-  width: 84px;
-  height: 84px;
+  width: 80px;
+  height: 80px;
   border-radius: var(--r-pill);
-  margin: var(--sp-2) 0;
-  background: var(--c-graphite);
-  color: var(--c-paper);
+  border: 1px solid var(--line-strong);
 }
 
-.sheetName {
-  margin: 0;
-  font-family: var(--f-cn-display);
-  font-weight: 400;
-  font-size: 30px;
-  line-height: 1.1;
+.sheetTier_common {
+  background: var(--surface-paper);
+  color: var(--text-on-paper-1);
+  border-color: var(--line-ink);
 }
 
-.sheetEn {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: var(--c-mute-on-light);
+.sheetTier_rare {
+  background: var(--data);
+  color: var(--on-data);
+  border-color: var(--data);
+}
+
+.sheetTier_epic {
+  background: var(--flash);
+  color: var(--on-danger);
+  border-color: var(--flash);
+}
+
+.sheetLocked {
+  background: var(--surface-1);
+  color: var(--text-2);
 }
 
 .tierTag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 2px;
-  padding: 2px 10px;
+  padding: 4px 12px;
   font-family: var(--f-mono);
-  font-size: 10px;
-  border: 2px solid var(--c-black);
+  font-size: var(--fs-meta);
+  color: var(--text-1);
+  background: var(--surface-1);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-pill);
 }
 
-.tierTag .tierDot {
-  position: static;
-}
-
 .sheetDesc {
-  margin: var(--sp-3) 0 var(--sp-2);
-  font-size: 14px;
-  line-height: 1.65;
-  text-align: center;
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--text-1);
+  max-width: 30ch;
 }
 
 .sheetProgress {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--sp-2);
   align-items: center;
 }
 
@@ -393,50 +339,33 @@
   height: 8px;
   overflow: hidden;
   border-radius: var(--r-pill);
-  background: rgba(11, 11, 11, 0.1);
+  background: var(--surface-sunken);
 }
 
 .sheetBar i {
   display: block;
   height: 100%;
-  background: var(--c-graphite);
+  background: var(--surface-paper);
+  border-radius: var(--r-pill);
+}
+
+.sheetBarDone {
+  background: var(--send);
 }
 
 .sheetProgressText {
   font-family: var(--f-mono);
-  font-size: 11px;
-  color: var(--c-mute-on-light);
+  font-size: var(--fs-meta);
+  color: var(--text-2);
 }
 
-.previewBtn {
-  margin-top: var(--sp-3);
-  min-height: 44px;
-  padding: 0 var(--sp-4);
-  background: transparent;
-  color: var(--c-black);
-  border: 2px solid var(--c-black);
-  border-radius: var(--r-sm);
-  font-family: var(--f-mono);
-  font-size: 12px;
-}
-
-.previewBtn:active {
-  transform: translate(2px, 2px);
-}
-
-@keyframes fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes rise {
-  from { transform: translateY(24px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+.previewWrap {
+  padding-top: var(--sp-2);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sheetOverlay,
-  .sheet {
-    animation: none;
+  .summaryBar i,
+  .card {
+    transition: none;
   }
 }

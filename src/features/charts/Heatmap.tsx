@@ -15,6 +15,8 @@ export interface HeatmapProps {
    */
   onPickDay?: (date: string) => void;
   maxDistancePx?: number;
+  /** 折叠态下设为 false，避免 aria-hidden 内出现可聚焦节点 */
+  interactive?: boolean;
 }
 
 const WD = ['一', '二', '三', '四', '五', '六', '日'];
@@ -32,7 +34,7 @@ function levelOf(count: number): number {
  * 热力日历:近 N 周,每格是一个"岩点",亮度 = 当天线路条数。
  * 列 = 周(周一起),行 = 星期。
  */
-export default function Heatmap({ cells, showWeekdays = true, onPickDay, maxDistancePx = 34 }: HeatmapProps) {
+export default function Heatmap({ cells, showWeekdays = true, onPickDay, maxDistancePx = 34, interactive = true }: HeatmapProps) {
   const gridRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -40,7 +42,7 @@ export default function Heatmap({ cells, showWeekdays = true, onPickDay, maxDist
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollLeft = el.scrollWidth;
-  }, [cells.length]);
+  }, [cells.length, interactive]);
 
   /** 手指坐标 → 最近的「有记录」格子的日期;太远则返回 null */
   const pickAt = (clientX: number, clientY: number): string | null => {
@@ -104,7 +106,7 @@ export default function Heatmap({ cells, showWeekdays = true, onPickDay, maxDist
               data-level={levelOf(c.count)}
               data-date={c.date}
               data-has={c.count > 0 ? '1' : '0'}
-              {...(onPickDay && c.count > 0
+              {...(onPickDay && interactive && c.count > 0
                 ? {
                     // 只有可点的格子才配 role/名字:纯 <span> 上的 aria-label 读屏不认(axe aria-prohibited-attr)。
                     // 没记录的日子不给名字 —— 网格本身有汇总标签,给 63 个空格子挨个起名只会更吵。

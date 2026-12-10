@@ -1,33 +1,28 @@
-import { useId, useState, type CSSProperties } from 'react';
-import type { Insight, InsightKind } from '@/lib/insights';
+import { useId, useState } from 'react';
+import type { Insight } from '@/lib/insights';
 import styles from './CoachNote.module.css';
 
 export interface CoachNoteProps {
   insight: Insight;
-  /** 第几张,用于入场错峰 */
+  /** 入场延迟序号（保留接口兼容） */
   index?: number;
 }
 
-const KIND_LABEL: Record<InsightKind, string> = {
+const KIND_LABEL: Record<Insight['kind'], string> = {
   watch: '留意',
   good: '不错',
-  info: '信息',
+  info: '观察',
 };
 
 /**
- * 教练便签。watch 橙、good 荧光绿、info 纸白。
- * 结论放正文,数字收进「依据」—— 先给判断,再给证据,别让人先读数字。
+ * 一条教练便签：--surface-1 普通卡 + 语义色条/标签 + 结论正文 + 可折叠「依据」。
  */
-export default function CoachNote({ insight, index = 0 }: CoachNoteProps) {
+export default function CoachNote({ insight }: CoachNoteProps) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
   return (
-    <article
-      className={`${styles.note} ${styles[insight.kind]}`}
-      style={{ '--i': index } as CSSProperties}
-    >
-      <span className={styles.tape} aria-hidden="true" />
+    <article className={`${styles.note} ${styles[insight.kind]}`}>
       <div className={styles.head}>
         <span className={styles.kind}>{KIND_LABEL[insight.kind]}</span>
         <h3 className={styles.title}>{insight.title}</h3>
@@ -42,20 +37,24 @@ export default function CoachNote({ insight, index = 0 }: CoachNoteProps) {
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className={styles.toggleText}>依据</span>
+        <span className={styles.toggleText}>{open ? '收起依据' : '查看依据'}</span>
         <span className={`${styles.chev} ${open ? styles.chevOpen : ''}`} aria-hidden="true">▾</span>
       </button>
 
-      <div id={panelId} className={styles.panel} hidden={!open}>
-        <dl className={styles.evidence}>
-          {insight.evidence.map((e) => (
-            <div key={e.label} className={styles.evidenceRow}>
-              <dt className={styles.evidenceLabel}>{e.label}</dt>
-              <dd className={styles.evidenceValue}>{e.value}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className={styles.minData}>能不能说这话:{insight.minData}</p>
+      <div id={panelId} className={styles.panel} data-open={open ? 'true' : undefined} aria-hidden={!open}>
+        <div className={styles.panelInner}>
+          <div className={styles.panelBody}>
+            <dl className={styles.evidence}>
+              {insight.evidence.map((e) => (
+                <div key={e.label} className={styles.evidenceRow}>
+                  <dt className={styles.evidenceLabel}>{e.label}</dt>
+                  <dd className={styles.evidenceValue}>{e.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className={styles.minData}>判断门槛：{insight.minData}</p>
+          </div>
+        </div>
       </div>
     </article>
   );
