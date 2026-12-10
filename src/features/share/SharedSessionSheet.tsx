@@ -74,7 +74,7 @@ export default function SharedSessionSheet({ session, onClose }: SharedSessionSh
       onClose={onClose}
       footer={
         <Button variant="primary" full onClick={onClose}>
-          进入我的香蕉岩记
+          进入我的岩记
         </Button>
       }
     >

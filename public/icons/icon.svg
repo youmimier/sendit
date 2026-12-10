@@ -1,1 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0B0B0B"/><path d="M256 70 400 190 360 400H150L110 190Z" fill="#C6FF00" stroke="#0B0B0B" stroke-width="14" stroke-linejoin="round"/><text x="256" y="320" text-anchor="middle" font-family="Impact,Anton,sans-serif" font-size="150" fill="#0B0B0B">IT.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE347"/>
+      <stop offset="100%" stop-color="#FFB800"/>
+    </linearGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DC883C"/>
+      <stop offset="100%" stop-color="#8C4315"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="110" cy="264" r="56" fill="url(#fur)" stroke="#1B1917" stroke-width="14"/>
+  <circle cx="114" cy="264" r="30" fill="#FFE7C2"/>
+  <circle cx="402" cy="264" r="56" fill="url(#fur)" stroke="#1B1917" stroke-width="14"/>
+  <circle cx="398" cy="264" r="30" fill="#FFE7C2"/>
+  <ellipse cx="256" cy="272" rx="146" ry="132" fill="url(#fur)" stroke="#1B1917" stroke-width="15"/>
+  <path d="M256 220 C222 194, 152 206, 146 268 C140 318, 174 374, 256 378 C338 374, 372 318, 366 268 C360 206, 290 194, 256 220 Z" fill="#FFE7C2"/>
+  <path d="M134 186 C142 106, 206 72, 256 72 C308 72, 370 106, 378 186 C306 164, 206 164, 134 186 Z" fill="#FF6B26" stroke="#1B1917" stroke-width="14" stroke-linejoin="round"/>
+  <circle cx="206" cy="274" r="20" fill="#1B1917"/>
+  <circle cx="200" cy="267" r="7" fill="#FFFFFF"/>
+  <circle cx="306" cy="274" r="20" fill="#1B1917"/>
+  <circle cx="300" cy="267" r="7" fill="#FFFFFF"/>
+  <ellipse cx="168" cy="308" rx="20" ry="11" fill="#FF785A" opacity="0.58"/>
+  <ellipse cx="344" cy="308" rx="20" ry="11" fill="#FF785A" opacity="0.58"/>
+  <ellipse cx="256" cy="302" rx="12" ry="8" fill="#6B3410"/>
+  <path d="M218 328 Q256 362 294 328" fill="none" stroke="#1B1917" stroke-width="13" stroke-linecap="round"/>
+</svg>

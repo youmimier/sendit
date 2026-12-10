@@ -42,7 +42,7 @@ export default function InsightsPage() {
   return (
     <div className={styles.page}>
       <PageHeader
-        kicker="BANANA CLIMB · AI INSIGHTS"
+        kicker="SEND IT. · AI INSIGHTS"
         title="AI 成长分析"
         subtitle="基于你的真实完攀记录，克制提炼成长节奏与岩馆体感。"
       />

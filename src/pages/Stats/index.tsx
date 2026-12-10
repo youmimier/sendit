@@ -103,7 +103,7 @@ export default function StatsPage() {
   return (
     <div className={styles.page}>
       <PageHeader
-        kicker="BANANA CLIMB · STATS"
+        kicker="SEND IT. · STATS"
         title="数据"
         subtitle="每一次完攀都在升级，岩壁记住你的成长。"
       />
@@ -111,7 +111,7 @@ export default function StatsPage() {
       {!hasData && (
         <EmptyState
           title="账本还是空的"
-          description="先去爬一条线，或者载入演示数据解锁你的香蕉成长等级。"
+          description="先去爬一条线，或者载入演示数据解锁你的岩猴成长等级。"
           actionLabel="去记录"
           actionTo="/log"
           secondaryLabel="载入演示数据"
@@ -122,7 +122,7 @@ export default function StatsPage() {
       {hasData && (
         <>
           {/* 顶部「香蕉成长等级」主英雄卡 */}
-          <section className={styles.overview} aria-label="香蕉成长等级与核心数据">
+          <section className={styles.overview} aria-label="岩猴成长等级与核心数据">
             <Card variant="banana" pad="lg" className={styles.heroCard}>
               <div className={styles.heroGlow} aria-hidden="true" />
 
@@ -165,7 +165,7 @@ export default function StatsPage() {
                   aria-valuenow={progressPct}
                   aria-valuemin={0}
                   aria-valuemax={100}
-                  aria-label="香蕉成长等级进阶进度"
+                  aria-label="岩猴成长等级进阶进度"
                 >
                   <i className={styles.progressFill} style={{ width: `${progressPct}%` }} />
                 </div>
@@ -173,7 +173,7 @@ export default function StatsPage() {
                 <p className={styles.nextHint}>{rank.nextHint}</p>
 
                 {/* 5 阶成长路径胶囊条 */}
-                <div className={styles.tierStrip} aria-label="香蕉成长 5 阶路径">
+                <div className={styles.tierStrip} aria-label="岩猴成长 5 阶路径">
                   {BANANA_RANK_TIERS.map((item, idx) => {
                     const isCurrent = item.id === rank.tier.id;
                     const isReached = item.level < rank.tier.level;
@@ -492,7 +492,7 @@ export default function StatsPage() {
         onConfirm={() => {
           setDemoAsk(false);
           loadDemo();
-          toast('演示数据已载入 · 解锁香蕉成长等级', { tone: 'orange' });
+          toast('演示数据已载入 · 解锁岩猴成长等级', { tone: 'orange' });
         }}
       />
 

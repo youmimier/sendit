@@ -288,10 +288,10 @@ export default function LogPage() {
             <Card variant="banana" pad="lg" className={s.heroCard}>
               <div className={s.heroTopRow}>
                 <div className={s.heroContent}>
-                  <span className={s.heroBadge}>{pastMode ? '补录模式' : 'BANANA SESSION'}</span>
+                  <span className={s.heroBadge}>{pastMode ? '补录模式' : 'SEND IT SESSION'}</span>
                   <h1 className={s.heroTitle}>{pastMode ? '补录一次攀岩' : '上墙打卡'}</h1>
                   <p className={s.heroSub}>
-                    {pastMode ? '把错过的突破补回香蕉日记' : '选好岩馆，把今天的突破都记下来'}
+                    {pastMode ? '把错过的突破补回攀岩日记' : '选好岩馆，把今天的突破都记下来'}
                   </p>
                 </div>
                 <div className={s.heroMascotWrap} aria-hidden="true">

@@ -105,7 +105,7 @@ export default function EndSummary({ open, session, stats, badges, now, onClose,
         <div className={s.heroTopRow}>
           <span className={s.kicker}>
             <BigBananaSpark size={11} className={s.kickerSpark} />
-            BANANA CLIMB · 完攀收工
+            SEND IT. · 完攀收工
           </span>
           <span
             className={s.rankPill}
