@@ -48,6 +48,7 @@ export default function BadgesPage() {
   const [selected, setSelected] = useState<BadgeState | null>(null);
   const [preview, setPreview] = useState<BadgeState | null>(null);
   const sheetCloseRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
 
   // 详情弹层:锁背景滚动、Esc 关闭、打开时把焦点移进弹层、关闭后还给原来的卡片
   useLockBodyScroll(selected !== null);
@@ -57,7 +58,26 @@ export default function BadgesPage() {
     const lastFocus = document.activeElement;
     const timer = window.setTimeout(() => sheetCloseRef.current?.focus(), 20);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelected(null);
+      if (e.key === 'Escape') {
+        setSelected(null);
+        return;
+      }
+      // 焦点圈在弹层里:Tab 到最后一个可聚焦元素后回到第一个
+      if (e.key !== 'Tab') return;
+      const root = sheetRef.current;
+      if (!root) return;
+      const items = [...root.querySelectorAll<HTMLElement>('button, [href], [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => !el.hasAttribute('disabled'));
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => {
@@ -133,6 +153,7 @@ export default function BadgesPage() {
       {selected && createPortal(
         <div className={styles.sheetOverlay} onClick={() => setSelected(null)} role="presentation">
           <div
+            ref={sheetRef}
             className={styles.sheet}
             role="dialog"
             aria-modal="true"

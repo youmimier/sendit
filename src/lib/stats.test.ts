@@ -228,6 +228,13 @@ describe('monthStats', () => {
     expect(monthStats(named, '2025-03').grindiest).toMatchObject({ name: '那条黄色的', attempts: 12 });
   });
 
+  it('grindiest 尝试次数并列时取更晚的日期,且与输入顺序无关', () => {
+    const early = session('2025-04-02', [climb('send', 5, 6)]);
+    const late = session('2025-04-20', [climb('send', 5, 6)]);
+    expect(monthStats([early, late], '2025-04').grindiest?.date).toBe('2025-04-20');
+    expect(monthStats([late, early], '2025-04').grindiest?.date).toBe('2025-04-20');
+  });
+
   it('gradeDist 只含当月', () => {
     const jan = monthStats(sessions, '2025-01');
     expect(jan.gradeDist.map((b) => b.grade)).toEqual([0, 1, 2, 3, 4, 5, 6]);
