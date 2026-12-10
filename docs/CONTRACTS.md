@@ -139,7 +139,7 @@ evaluate(sessions): {def:BadgeDef; progress:number; unlocked:boolean}[]
   --flash: var(--c-orange);           /* #FF5A1F FLASH、进行中 */
   --flash-on-paper: var(--c-orange-dark); /* #B03A00 浅底上的橙字（≥5.24:1） */
   --project: var(--c-grey);           /* #8A867B 未完成语义 */
-  --data: var(--c-blue);              /* #2B4BFF 图表数据、冷对比 */
+  --data: #3d5cff;                    /* 图表数据、冷对比；深底 ≥3:1，纸白大数字 4.35:1 */
   --on-data: var(--c-white);
   --danger: var(--c-orange);          /* 危险操作（深底） */
   --on-danger: var(--c-black);

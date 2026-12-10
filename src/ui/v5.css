@@ -121,7 +121,11 @@
 .si-row[data-surface='plain'][data-interactive='true']:active {
   background: var(--surface-2);
 }
-.si-row[data-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
+.si-row[data-disabled='true'] { cursor: not-allowed; }
+.si-row[data-disabled='true'] .si-row-title,
+.si-row[data-disabled='true'] .si-row-sub,
+.si-row[data-disabled='true'] .si-row-val,
+.si-row[data-disabled='true'] .si-row-chev { color: var(--text-2); }
 .si-row-lead { display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .si-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .si-row-title {
