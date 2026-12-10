@@ -19,6 +19,7 @@ const SettingsPage = lazy(() => import('@/pages/Settings'));
 const BadgesPage = lazy(() => import('@/pages/Badges'));
 const InsightsPage = lazy(() => import('@/pages/Insights'));
 const ReportPage = lazy(() => import('@/pages/Report'));
+const YearReportPage = lazy(() => import('@/pages/YearReport'));
 const CalendarPage = lazy(() => import('@/pages/Calendar'));
 const VideosPage = lazy(() => import('@/pages/Videos'));
 const CommunityPage = lazy(() => import('@/pages/Community'));
@@ -38,6 +39,7 @@ export const router = createBrowserRouter([
       { path: '/me', element: <Suspense fallback={null}><MePage /></Suspense> },
       { path: '/session/:id', element: <SessionDetailPage /> },
       { path: '/report/:ym', element: <Suspense fallback={null}><ReportPage /></Suspense> },
+      { path: '/year/:year', element: <Suspense fallback={null}><YearReportPage /></Suspense> },
       { path: '/calendar', element: <Suspense fallback={null}><CalendarPage /></Suspense> },
       { path: '/videos', element: <Suspense fallback={null}><VideosPage /></Suspense> },
       { path: '/insights', element: <Suspense fallback={null}><InsightsPage /></Suspense> },
