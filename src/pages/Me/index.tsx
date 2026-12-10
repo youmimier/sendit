@@ -1,15 +1,41 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '@/store';
 import { evaluate } from '@/lib/achievements';
 import { totals } from '@/lib/stats';
 import { describeBackupStatus, readBackupMeta } from '@/lib/backup';
-import { Card, ListRow, PageHeader, SectionHeader, StatTile } from '@/ui';
+import {
+  describePersistStatus,
+  getStoragePersistStatus,
+  requestPersistentStorage,
+  type PersistStatus,
+} from '@/lib/persist';
+import { Card, ListRow, PageHeader, SectionHeader, StatTile, useToast } from '@/ui';
 import s from './Me.module.css';
 
-/** V5 我的：顶部唯一焦点卡（总次数 / 最高完攀 / 徽章 + 一行备份状态）+ 清晰列表 + 合并一行即将上线。 */
+const PERSIST_BADGE: Record<PersistStatus, string> = {
+  granted: '已开启',
+  denied: '去申请',
+  unsupported: '不支持',
+  unknown: '去检查',
+};
+
+/** V5 我的：顶部唯一焦点卡（总次数 / 最高完攀 / 徽章 + 一行备份状态）+ 清晰列表 + 持久存储保护 + 合并一行即将上线。 */
 export default function MePage() {
   const sessions = useStore((st) => st.sessions);
   const videos = useStore((st) => st.videos);
+  const toast = useToast();
+
+  const [persistStatus, setPersistStatus] = useState<PersistStatus | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void getStoragePersistStatus().then((st) => {
+      if (alive) setPersistStatus(st);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const all = useMemo(() => totals(sessions), [sessions]);
   const badges = useMemo(() => evaluate(sessions), [sessions]);
@@ -21,6 +47,25 @@ export default function MePage() {
     all.climbs > 0
       ? describeBackupStatus(backupMeta, all.climbs)
       : '仅本机保存 · 还没有记录';
+
+  const persistDesc = persistStatus ? describePersistStatus(persistStatus) : null;
+  const persistSubtitle = persistDesc
+    ? persistDesc.suggestAddToHome
+      ? `${persistDesc.label} · 建议添加到主屏幕并定期备份`
+      : persistDesc.label
+    : '正在检查浏览器持久存储状态…';
+
+  const onPersistClick = async () => {
+    if (persistStatus === 'granted' || persistStatus === 'unsupported') {
+      const desc = describePersistStatus(persistStatus);
+      toast(desc.hint, { tone: 'neutral', duration: 4600 });
+      return;
+    }
+    const next = await requestPersistentStorage();
+    setPersistStatus(next);
+    const desc = describePersistStatus(next);
+    toast(desc.hint, { tone: next === 'granted' ? 'flash' : 'neutral', duration: 4600 });
+  };
 
   return (
     <div className={s.page}>
@@ -89,13 +134,19 @@ export default function MePage() {
         </div>
       </section>
 
-      {/* ---------- 数据（设置唯一入口） ---------- */}
+      {/* ---------- 数据（设置唯一入口 + 持久存储保护） ---------- */}
       <section className={s.group} aria-label="数据">
         <SectionHeader title="数据" />
         <div className={s.list}>
           <ListRow
+            title="本地存储保护"
+            subtitle={persistSubtitle}
+            value={persistStatus ? PERSIST_BADGE[persistStatus] : '…'}
+            onClick={() => void onPersistClick()}
+          />
+          <ListRow
             title="备份与恢复"
-            subtitle="导出 JSON 或从备份导入"
+            subtitle="导出 JSON 或合并导入备份"
             to="/settings#backup"
           />
           <ListRow

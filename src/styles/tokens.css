@@ -12,6 +12,7 @@
   --c-neon: #b5f51a;
   --c-orange: #ff5a1f;
   --c-blue: #2b4bff;
+  --c-blue-bright: #3d5cff; /* 深底上的数据蓝:在 --surface-1 上 3.36:1 */
   --c-neon-dark: #8db800;
   /* 浅底上的橙色文字：纸白 5.24:1、白底 6.09:1。深底上不要用它。 */
   --c-orange-dark: #b03a00;
@@ -46,7 +47,7 @@
   --flash: var(--c-orange);           /* FLASH、进行中 */
   --flash-on-paper: var(--c-orange-dark); /* 浅底上的橙字（≥5.24:1） */
   --project: var(--c-grey);           /* 未完成语义 */
-  --data: #3d5cff;                    /* 图表数据、冷对比；深底 ≥3:1，纸白大数字 4.35:1 */
+  --data: var(--c-blue-bright);                    /* 图表数据、冷对比；深底 ≥3:1，纸白大数字 4.35:1 */
   --on-data: var(--c-white);          /* 数据蓝底上的文字 */
   --danger: var(--c-orange);          /* 危险操作（深底） */
   --on-danger: var(--c-black);        /* 危险按钮上的文字 */
