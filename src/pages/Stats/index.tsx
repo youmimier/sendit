@@ -8,7 +8,7 @@ import {
   computeBananaRank, BANANA_RANK_TIERS, type BananaMascotKind,
 } from '@/lib/bananaRank';
 import { gradeLabel } from '@/lib/grades';
-import { currentYM, monthCn, weekdayCn } from '@/lib/date';
+import { currentYM, monthCn, toDateStr, weekdayCn } from '@/lib/date';
 import GradeBars from '@/features/charts/GradeBars';
 import TrendChart from '@/features/charts/TrendChart';
 import GrowthLine from '@/features/charts/GrowthLine';
@@ -46,6 +46,12 @@ function RankMascot({ kind, size = 110 }: { kind: BananaMascotKind; size?: numbe
   return <ClimberBanana size={size} floating />;
 }
 
+/** ms 时间戳 → 本地 'HH:MM',同一天多场时用来区分 */
+const timeOf = (ms: number) => {
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
 export default function StatsPage() {
   const sessions = useStore((s) => s.sessions);
   const [months, setMonths] = useState<'6' | '12'>('6');
@@ -63,7 +69,12 @@ export default function StatsPage() {
   const buckets = useMemo(() => monthlyBuckets(sessions, Number(months)), [sessions, months]);
   const growth = useMemo(() => progressSeries(sessions), [sessions]);
   // 对齐到周一，保证正好 12 整周（每列 = 一周）
-  const heat = useMemo(() => heatmap(sessions, 78 + ((new Date().getDay() + 6) % 7)), [sessions]);
+  // 对齐到周一,保证正好 12 整周(每列 = 一周);todayStr 进依赖,跨零点会自动重算
+  const todayStr = toDateStr();
+  const heat = useMemo(
+    () => heatmap(sessions, 78 + ((new Date().getDay() + 6) % 7)),
+    [sessions, todayStr],
+  );
   const st = useMemo(() => streaks(sessions), [sessions]);
   const [thisMonth, lastMonth] = useMemo(() => {
     const two = monthlyBuckets(sessions, 2);
@@ -451,7 +462,7 @@ export default function StatsPage() {
             return (
               <ListRow
                 key={x.id}
-                title={x.gym ?? '未命名岩馆'}
+                title={`${timeOf(x.startedAt)} · ${x.gym ?? '未命名岩馆'}`}
                 subtitle={`${x.climbs.length} 条线路 · 完攀 ${sends}${flashes > 0 ? ` · FLASH ${flashes}` : ''}`}
                 trailing={best >= 0 ? <span className={styles.dayBest}>{gradeLabel(best)}</span> : undefined}
                 chevron

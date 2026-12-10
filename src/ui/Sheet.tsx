@@ -40,6 +40,31 @@ export default function Sheet({ open, onClose, title, subtitle, children, footer
     return () => window.removeEventListener('keydown', onKey);
   }, [open, dismissible, onClose]);
 
+  // 焦点圈:aria-modal 的弹层里 Tab 不该跑到背后的页面上,首尾互跳
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const root = panelRef.current;
+      if (!root) return;
+      const items = [...root.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      )].filter((el) => el.getClientRects().length > 0);
+      if (items.length === 0) { e.preventDefault(); root.focus(); return; }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      const outside = !(active instanceof Node) || !root.contains(active) || active === root;
+      if (e.shiftKey) {
+        if (outside || active === first) { e.preventDefault(); last.focus(); }
+      } else if (outside || active === last) {
+        e.preventDefault(); first.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(

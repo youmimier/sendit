@@ -122,6 +122,13 @@ describe('totals', () => {
     expect(totals([session('2025-02-03', [climb('project', 3, NaN)])]).attempts).toBe(1);
     expect(totals([session('2025-02-03', [climb('project', 3, 2.7)])]).attempts).toBe(2);
   });
+
+  it('难度是 NaN 的脏数据不会把 hardestSend 变成 NaN', () => {
+    const t = totals([session('2025-02-04', [climb('send', NaN, 2), climb('send', 5, 2)])]);
+    expect(t.hardestSend).toBe(5);
+    expect(Number.isNaN(t.hardestSend)).toBe(false);
+    expect(totals([session('2025-02-04', [climb('send', NaN, 2)])]).hardestSend).toBe(0);
+  });
 });
 
 describe('gradeDistribution', () => {
@@ -150,6 +157,14 @@ describe('gradeDistribution', () => {
     const dist = gradeDistribution([session('2025-01-01', [climb('send', 20, 2)])]);
     expect(dist).toHaveLength(13);
     expect(dist[12]).toEqual({ grade: 12, total: 1, sends: 1, flashes: 0 });
+  });
+
+  it('难度是 NaN / null 的脏数据不抛错,并进 V0', () => {
+    const dist = gradeDistribution([
+      session('2025-01-01', [climb('send', NaN, 2), climb('flash', null as unknown as number, 1)]),
+    ]);
+    expect(dist).toHaveLength(1);
+    expect(dist[0]).toEqual({ grade: 0, total: 2, sends: 2, flashes: 1 });
   });
 });
 
@@ -226,6 +241,13 @@ describe('monthStats', () => {
   it('grindiest 带线路名', () => {
     const named = [session('2025-03-02', [climb('send', 5, 12, { name: '那条黄色的' })])];
     expect(monthStats(named, '2025-03').grindiest).toMatchObject({ name: '那条黄色的', attempts: 12 });
+  });
+
+  it('grindiest 尝试次数并列时取更晚的日期,且与输入顺序无关', () => {
+    const early = session('2025-04-02', [climb('send', 5, 6)]);
+    const late = session('2025-04-20', [climb('send', 5, 6)]);
+    expect(monthStats([early, late], '2025-04').grindiest?.date).toBe('2025-04-20');
+    expect(monthStats([late, early], '2025-04').grindiest?.date).toBe('2025-04-20');
   });
 
   it('gradeDist 只含当月', () => {

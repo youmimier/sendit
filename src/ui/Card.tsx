@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 import { cx } from './cx';
 
 export type CardVariant = 'base' | 'raised' | 'paper' | 'banana' | 'glass' | 'accent' | 'dark';
@@ -27,16 +27,34 @@ export default function Card({
   pad = 'md',
   clickable,
   className,
+  onClick,
+  onKeyDown,
   children,
   ...rest
 }: CardProps) {
   const v = resolveVariant(variant, tone);
+  const isClickable = Boolean(clickable || onClick);
   return (
     <div
       className={cx('si-card', className)}
       data-v={v}
       data-pad={pad}
-      data-click={clickable || Boolean(rest.onClick) ? 'true' : undefined}
+      data-click={isClickable ? 'true' : undefined}
+      onClick={onClick}
+      role={isClickable ? (rest.role ?? 'button') : rest.role}
+      tabIndex={isClickable ? (rest.tabIndex ?? 0) : rest.tabIndex}
+      onKeyDown={
+        isClickable
+          ? (e) => {
+              onKeyDown?.(e);
+              if (e.defaultPrevented) return;
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onClick?.(e as unknown as ReactMouseEvent<HTMLDivElement>);
+              }
+            }
+          : onKeyDown
+      }
       {...rest}
     >
       {children}

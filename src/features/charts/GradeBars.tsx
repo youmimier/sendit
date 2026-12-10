@@ -381,11 +381,11 @@ export default function GradeBars({
                 />
               )}
 
-              {/* 键盘焦点框：仅键盘导航时显示，pointerMode 下彻底隐藏 */}
+              {/* 键盘焦点框：仅键盘导航时显示，pointerMode 下彻底隐藏；宽度按列宽 slot 避免相邻重影 */}
               <rect
-                x={cx - hitW / 2 + 2}
+                x={cx - slot / 2 + 2}
                 y={3}
-                width={Math.max(0, hitW - 4)}
+                width={Math.max(0, slot - 4)}
                 height={height - 6}
                 rx={10}
                 fill="none"

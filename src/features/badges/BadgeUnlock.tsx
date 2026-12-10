@@ -46,7 +46,15 @@ export default function BadgeUnlock({ state, states, onClose, autoHideMs = 2800 
     const lastFocus = document.activeElement;
     const timer = window.setTimeout(() => btnRef.current?.focus(), 20);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeRef.current?.();
+      if (e.key === 'Escape') {
+        closeRef.current?.();
+        return;
+      }
+      // 弹层里只有一个「收下」按钮:Tab 不要跑到背后的页面上
+      if (e.key === 'Tab' && btnRef.current) {
+        e.preventDefault();
+        btnRef.current.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => {

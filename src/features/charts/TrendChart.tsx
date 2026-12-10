@@ -55,7 +55,10 @@ export default function TrendChart({
   const slot = (W - padX * 2) / data.length;
   const barW = Math.max(8, Math.min(slot * 0.48, 20));
   const maxClimbs = Math.max(1, ...data.map((d) => d.climbs));
-  const labelEvery = data.length > 8 ? 2 : 1;
+  // 月份标签按宽度稀释:最多 8 个;跨年时带年份
+  const labelEvery = Math.max(1, Math.ceil(data.length / 8));
+  const labelOf = (ym: string) =>
+    data.length > 12 ? `${ym.slice(2, 4)}年${Number(ym.slice(5))}月` : `${Number(ym.slice(5))}月`;
 
   const rateY = (rate: number) => top + (1 - Math.max(0, Math.min(1, rate))) * plotH;
   const cx = (i: number) => padX + slot * i + slot / 2;
@@ -165,7 +168,6 @@ export default function TrendChart({
 
       {/* 月份标签 */}
       {data.map((d, i) => {
-        const month = Number(d.ym.slice(5));
         const show = (data.length - 1 - i) % labelEvery === 0;
         return show ? (
           <text
@@ -175,7 +177,7 @@ export default function TrendChart({
             textAnchor="middle"
             style={{ fontFamily: 'var(--f-body)', fontSize: 10, fontWeight: 600, fill: 'var(--text-2)' }}
           >
-            {month}月
+            {labelOf(d.ym)}
           </text>
         ) : null;
       })}

@@ -16,11 +16,13 @@ const ImmersiveCtx = createContext<ImmersiveApi | null>(null);
 
 export function useImmersive(active = true): void {
   const ctx = useContext(ImmersiveCtx);
+  const enter = ctx?.enter;
+  const leave = ctx?.leave;
   useEffect(() => {
-    if (!ctx || !active) return;
-    ctx.enter();
-    return () => ctx.leave();
-  }, [ctx, active]);
+    if (!enter || !leave || !active) return;
+    enter();
+    return () => leave();
+  }, [active, enter, leave]);
 }
 
 export function useIsImmersive(): boolean {
