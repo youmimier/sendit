@@ -45,6 +45,8 @@
 | V5-0 基础层(方案 B) | 主控子代理(`7ec84bae`) | `feat/v5-foundation` @ `5ad9a8c` | **已独立复验并合入 `v2-dev`**。19 文件 392 用例全绿;主包 475.94 kB(+4.01 kB,0 warning);`token-lint` 0 违规且变异测试红→绿;`useImmersive` 往返与 9 路由 0 溢出;`visual-verify.py` 14/14 全 PASS。可并行开 Phase 1(`V5-A/B/C/D/V`)。 |
 | V5 Phase 1 + V5.1 数据可信 | 待派 | `feat/v5-home-me` / `log-history` / `data` / `moments` / `chore/v5-verify` / V5.1 | `V5-0` 已落地,待派 Phase 1 并行推进;V5.1 需主控先冻结 `updatedAt`/`deletedAt`/备份 v3 契约(仅动 `src/lib` + `src/store`,可与 Phase 1 并行)。 |
 | R4 岩馆名归一 | `sendit-6b`(实施)/ `sendit-21`(独立验收) | `fix/gym-normalize` @ `6424fca` | **已验收并合并**(`badd0e7`),已随 `main` `a12be56` 上线。主控独立复验:6 条验收点全过(岩时 3+岩时攀岩馆 2 → 一行 5 条;A/B 店不合并;「攀岩馆」不变空串;chips 去重;全角/大小写合并;未命名不参与),18 文件 379 用例,`visual-verify.py` 全 PASS。 |
+| V6 视觉判据重定 | `sendit-6b` | `chore/v6-verify` @ `487a683` | **已验收并合并**(`942a9a1`)。V6 主色换成香蕉金 `#FFD200`,旧绿色判据全页 0.00% 假通过;新增 `--profile v6` 按实测重定(内容区 10 页),修了虚线框块检测假阳性;触摸 0 个 <44px、0 溢出、0 控制台报错。 |
+| V6 对比度修复 | `sendit-6e` | `fix/v6-contrast` | **已派**。axe 违规 session 13 / badges 7 / stats 3 / log_start 2 / log_active 3;`--banana-deep #f0b900` 白底 1.8:1、`--text-3 #8c8c94` 3.33:1;要求 AA、axe 归零,不改判据/布局。 |
 
 **V4 验收门禁(2026-12-08 主控定)**:报门禁前先合最新 `origin/v2-dev` 再构建;主包 **< 500 kB 且无 chunk warning**;不许调 `chunkSizeWarningLimit` 糊过去。别只看执行窗口自述的「无 warning」。
 
