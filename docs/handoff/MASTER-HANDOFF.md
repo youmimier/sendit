@@ -41,7 +41,8 @@
 | 包体拆层 | `sendit-6e` | `perf/v4-split` @ `027f4db` | **已验收并合并**(`acd4225`),已随 `main` `ec24999` 上线。主包 488.62 → **470.93 kB**,`/badges` 6.03 kB、`/insights` 12.19 kB 独立 chunk;直达/`/me` 跳转/子路径均正常,`visual-verify.py` 全 PASS。 |
 | 数据质量诊断 | `sendit-6b` | `chore/data-quality` @ `a7d3404` | **已验收并合并**(`b316029`,只加 `docs/handoff/data-quality.md`)。方案已出,用户已拍板(见 §3)。 |
 | feel 过期修复 | 主控子代理(`d1360a95`) | `fix/feel-stale` @ `52d238c` | **已独立复验并合入 `v2-dev`**。19 文件 392 用例全绿(+13 含变异测试红→绿),主包 472.58 kB 无 warning;Playwright 375×812 实测改难度清空+提示、同次重选保存、未改难度保留全通过,0 溢出 / 0 报错。 |
-| V5 设计收敛重构(方案 B) | 主控子代理(`7ec84bae` 做 `V5-0`) | `feat/v5-foundation` 等 | **用户 2026-12-10 01:26 拍板方案 B**,任务书已入库 `docs/briefs/V5-redesign.md`。浅色重构 `46d3c41` 已归档至 `origin/archive/v5-light`(不合并)。`V5-0` 正在独立 worktree `sendit-v5-0` 执行中。 |
+| V5-0 基础层(方案 B) | 主控子代理(`7ec84bae`) | `feat/v5-foundation` @ `5ad9a8c` | **已独立复验并合入 `v2-dev`**。19 文件 392 用例全绿;主包 475.94 kB(+4.01 kB,0 warning);`token-lint` 0 违规且变异测试红→绿;`useImmersive` 往返与 9 路由 0 溢出;`visual-verify.py` 14/14 全 PASS。可并行开 Phase 1(`V5-A/B/C/D/V`)。 |
+| V5 Phase 1 + V5.1 数据可信 | 待派 | `feat/v5-home-me` / `log-history` / `data` / `moments` / `chore/v5-verify` / V5.1 | `V5-0` 已落地,待派 Phase 1 并行推进;V5.1 需主控先冻结 `updatedAt`/`deletedAt`/备份 v3 契约(仅动 `src/lib` + `src/store`,可与 Phase 1 并行)。 |
 | R4 岩馆名归一 | `sendit-6b`(实施)/ `sendit-21`(独立验收) | `fix/gym-normalize` @ `6424fca` | **已验收并合并**(`badd0e7`),已随 `main` `a12be56` 上线。主控独立复验:6 条验收点全过(岩时 3+岩时攀岩馆 2 → 一行 5 条;A/B 店不合并;「攀岩馆」不变空串;chips 去重;全角/大小写合并;未命名不参与),18 文件 379 用例,`visual-verify.py` 全 PASS。 |
 
 **V4 验收门禁(2026-12-08 主控定)**:报门禁前先合最新 `origin/v2-dev` 再构建;主包 **< 500 kB 且无 chunk warning**;不许调 `chunkSizeWarningLimit` 糊过去。别只看执行窗口自述的「无 warning」。
@@ -59,6 +60,7 @@ R3-D 要求(我已发给它):`autoHideMs` 改有限值 2800;一次解锁多个�
 - **没有用户明确同意不要推 `origin/main`**(这次已获同意并已推)。
 - **数据质量(2026-12-10 01:2x 用户拍板)**:①改难度后 `feel` 过期选 **A:改 grade 时清空 feel + 提示重标**(不动 types/备份格式);②评分校准需要真实备份,**用户现在从手机导出 3–5 份**;③`gradeBase` **等有数据再改**,不现在改成等比数列。方案见 `docs/handoff/data-quality.md`。
 - **V5 设计收敛重构(2026-12-10 01:26 用户拍板方案 B)**:走暗色精修 + 信息架构收敛(`docs/briefs/V5-redesign.md`),保留 V4 暗色色板 `#111111 / #F1EFDF / #B5F51A` 与黄油体 400;浅色版 `46d3c41` 仅归档至 `origin/archive/v5-light` 不合并。
+- **产品路线图 V5(2026-12-10 用户拍板,见 `docs/PRODUCT-V5.md` §7)**:① **2026 年报**要做,目标 12-28 前上线(作为 `V5-D` 续派);② **香蕉攀岩**大概率 V 级(待照片确认),岩馆难度体系暂不做,VB 缺口进 V6;③ **项目线**选手动标星(线路行加「☆ 在磨」,记录流与结束小结不加提问);④ **只读分享链接(无后端)**进 V7 第一步;⑤ **`workers.dev` 同步**走 Cloudflare 控制台接 Git 集成(不再依赖本机手动 `wrangler deploy`)。
 - **上线策略(2026-12-08 02:15 用户在主控窗口拍板):看着没问题就发**,不再等 iPhone 真机 16 项。真机清单 `docs/IPHONE-TEST.md` 仍建议测(尤其视频拍摄/分享/持久化、PWA 安全区),但**不再阻塞发布**;发现问题按线上 bug 修。此前「先等真机」的决定作废。
 - **长按复制最终结论:保持删掉**(用户在新主控窗口确认)。
 
