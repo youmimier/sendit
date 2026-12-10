@@ -1,46 +1,78 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
-  padding: var(--sp-4);
+  gap: 12px;
+  padding: 18px;
   background: var(--surface-1);
   color: var(--text-1);
   border: 1px solid var(--line);
   border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
 }
 
 .head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--sp-2);
+  gap: 10px;
+}
+
+.gymWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.rank {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: var(--r-pill);
+  background: var(--banana-soft);
+  color: var(--banana-ink-2);
+  font-family: var(--f-display);
+  font-size: 12px;
+  font-weight: 800;
 }
 
 .gym {
   margin: 0;
-  font-family: var(--f-cn-display);
-  font-weight: 400;
-  font-size: var(--fs-section);
-  line-height: 1.15;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.25;
   color: var(--text-1);
   overflow-wrap: anywhere;
 }
 
 .count {
   flex: none;
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--text-2);
 }
 
-/* 占比条：三段语义色块 */
+/* Apple Health 风格圆润分段对比条 */
 .bar {
   display: flex;
-  gap: 2px;
-  height: 12px;
+  gap: 3px;
+  height: 10px;
   border-radius: var(--r-pill);
-  background: var(--surface-sunken);
+  background: var(--surface-2);
   overflow: hidden;
+}
+
+.segSoft,
+.segFair,
+.segHard {
+  border-radius: var(--r-pill);
 }
 
 .segSoft { background: var(--data); }
@@ -50,7 +82,7 @@
 .legend {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-2);
+  gap: 8px;
   margin: 0;
 }
 
@@ -58,41 +90,47 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  padding: 10px 10px;
+  border-radius: 14px;
+  background: var(--surface-0);
 }
 
 .legendItem dt {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   margin: 0;
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
-  color: var(--text-1);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
 }
 
 .legendItem dd {
   margin: 0;
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  gap: 5px;
   font-family: var(--f-display);
-  font-size: 22px;
-  line-height: 1;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
   color: var(--text-1);
 }
 
 .legendItem dd em {
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-style: normal;
-  font-size: var(--fs-label);
-  color: var(--text-2);
-  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-3);
 }
 
 .dotSoft,
 .dotFair,
 .dotHard {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: var(--r-pill);
   flex: none;
 }
@@ -101,25 +139,29 @@
 .dotFair { background: var(--send); }
 .dotHard { background: var(--flash); }
 
+.thinBox {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-0);
+}
+
 .thin {
   margin: 0;
-  font-family: var(--f-body);
-  font-size: var(--fs-body);
-  line-height: 1.6;
-  color: var(--text-1);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-2);
 }
 
 .thin b {
   font-family: var(--f-display);
-  font-size: 20px;
-  font-weight: 400;
-  color: var(--accent);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-1);
   padding: 0 2px;
 }
 
 .unlabeled {
   margin: 0;
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
-  color: var(--text-2);
+  font-size: 12px;
+  color: var(--text-3);
 }

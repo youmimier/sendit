@@ -8,6 +8,7 @@ import GymFeelCard from '@/features/insights/GymFeelCard';
 import PageHeader from '@/ui/PageHeader';
 import SectionHeader from '@/ui/SectionHeader';
 import Card from '@/ui/Card';
+import Disclosure from '@/ui/Disclosure';
 import EmptyState from '@/ui/EmptyState';
 import ConfirmDialog from '@/ui/ConfirmDialog';
 import { useToast } from '@/ui/Toast';
@@ -26,7 +27,7 @@ export default function InsightsPage() {
   const [demoAsk, setDemoAsk] = useState(false);
 
   const report = useMemo(() => buildReport(sessions), [sessions]);
-  // 标过体感的岩馆（全量，用来报「共几家」），陈列时最多 5 家
+  // 标过体感的岩馆（全量，用来报「共几家」），陈列时最多 5 家；完整保留 R4 岩馆名归一聚合
   const allFeelStats = useMemo(
     () => gymFeelStats(sessions).filter((g) => g.labeled > 0),
     [sessions],
@@ -39,9 +40,9 @@ export default function InsightsPage() {
   return (
     <div className={styles.page}>
       <PageHeader
-        kicker="SEND IT. / COACH NOTES"
+        kicker="SEND IT. / INSIGHTS"
         title="分析"
-        subtitle="只看记录的数字，看不懂你的动作。"
+        subtitle="只看记录的数字，克制陈述真实趋势。"
       />
 
       {!hasData ? (
@@ -65,8 +66,8 @@ export default function InsightsPage() {
 
           <section className={styles.section} aria-labelledby="notes-title">
             <SectionHeader
-              title={<span id="notes-title">教练便签</span>}
-              meta={report.insights.length > 0 ? `${report.insights.length} 张` : undefined}
+              title={<span id="notes-title">洞察便签</span>}
+              meta={report.insights.length > 0 ? `${report.insights.length} 条` : undefined}
             />
 
             {report.insights.length === 0 ? (
@@ -74,8 +75,8 @@ export default function InsightsPage() {
                 <span className={styles.thinTitle}>还不够判断</span>
                 <p className={styles.thinText}>
                   {report.tooThin
-                    ? `再来 ${needDays} 次攀岩，趋势就有形了。现在下结论，说的多半是我自己的想象。`
-                    : '这段时间的数据里，没发现值得单独说一句的事。这本身也是好消息。'}
+                    ? `再来 ${needDays} 次攀岩，趋势就有形了。现在下结论，说的多半是猜测。`
+                    : '这段时间的数据里，没发现值得单独提醒的波动。这本身就是好消息。'}
                 </p>
                 {report.tooThin && (
                   <p className={styles.thinNote}>
@@ -94,41 +95,47 @@ export default function InsightsPage() {
 
           <section className={styles.section} aria-labelledby="feel-title">
             <SectionHeader
-              title={<span id="feel-title">岩馆体感</span>}
+              title={<span id="feel-title">岩馆体感排行</span>}
               meta={allFeelStats.length > 0 ? `${allFeelStats.length} 家` : undefined}
             />
 
             {feelStats.length === 0 ? (
               <Card variant="raised" pad="md" className={styles.thin}>
                 <p className={styles.thinText}>
-                  你还没标过体感。编辑任意一条线路，就能给它标「偏软 / 相当 / 偏硬」—— 攒够 10 条，这里会告诉你哪家馆的定级和你自己的感受对不上。
+                  你还没标过体感。编辑任意一条线路，就能给它标「偏软 / 相当 / 偏硬」—— 攒够 10 条，这里会清晰呈现每家馆的定级体感分布。
                 </p>
               </Card>
             ) : (
               <div className={styles.feelList}>
-                {feelStats.map((stat) => (
-                  <GymFeelCard key={stat.gym} stat={stat} />
+                {feelStats.map((stat, idx) => (
+                  <GymFeelCard key={stat.gym} stat={stat} rank={idx + 1} />
                 ))}
               </div>
             )}
 
             {allFeelStats.length > feelStats.length && (
               <p className={styles.footNote}>
-                这里只列标注最多的 {FEEL_DISPLAY_LIMIT} 家，你一共标过 {allFeelStats.length} 家岩馆。
+                这里展示标注最多的 {FEEL_DISPLAY_LIMIT} 家，你一共标过 {allFeelStats.length} 家岩馆。
               </p>
             )}
-
-            <p className={styles.footNote}>
-              体感只记录，不改难度，也不进表现评分。不同岩馆的 V 级本来就不可比，先把数据攒着。
-            </p>
           </section>
         </>
       )}
 
-      <footer className={styles.footer}>
-        <p className={styles.disclaimer}>这份分析只来自你记录的数字，看不到你的动作。</p>
-        <p className={styles.algo}>暂定算法 · 公式和阈值还会跟着真实数据调整</p>
-      </footer>
+      {/* 底部用优雅 Disclosure 收纳说明 */}
+      <Disclosure title="分析说明与算法边界" summary="只看记录数据">
+        <div className={styles.explainList}>
+          <p className={styles.explainItem}>
+            <strong>只看数字，不评动作：</strong>这份分析全部来自你本机记录的线路与体感，看不到你的发力与脚步。
+          </p>
+          <p className={styles.explainItem}>
+            <strong>岩馆体感独立统计：</strong>体感标注只做记录展示，不修改 V 级，也不计入表现评分；同馆别名会自动归一合并。
+          </p>
+          <p className={styles.explainItem}>
+            <strong>暂定算法：</strong>表现评分与洞察阈值会随着真实攀岩数据持续打磨优化。
+          </p>
+        </div>
+      </Disclosure>
 
       <ConfirmDialog
         open={demoAsk}

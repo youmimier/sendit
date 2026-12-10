@@ -2,336 +2,483 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-5);
-  padding: calc(var(--safe-t) + 20px) var(--page-pad) var(--sp-6);
+  padding: calc(var(--safe-t) + 18px) var(--page-pad) var(--sp-6);
   overflow-x: hidden;
 }
 
-/* ---------- 进度卡 ---------- */
-.summary {
+/* ---------- 顶部进度英雄卡 + 弧形香蕉金进度 ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.heroGlow {
+  position: absolute;
+  top: -40px;
+  right: -30px;
+  width: 180px;
+  height: 180px;
+  border-radius: var(--r-pill);
+  background: radial-gradient(circle, rgba(255, 210, 0, 0.22) 0%, rgba(255, 210, 0, 0) 70%);
+  pointer-events: none;
+}
+
+.heroRow {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.arcWrap {
+  position: relative;
+  width: 118px;
+  height: 98px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.arcSvg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.arcProgress {
+  transition: stroke-dashoffset 680ms var(--ease-apple);
+  filter: drop-shadow(0 3px 8px rgba(255, 195, 0, 0.42));
+}
+
+.arcCenter {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  align-items: center;
+  justify-content: center;
+  padding-top: 6px;
 }
 
-.summaryTop {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sp-2);
-}
-
-.summaryNum {
+.arcNum {
   font-family: var(--f-display);
-  font-size: var(--fs-num);
-  line-height: 0.9;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
   color: var(--text-1);
 }
 
-.summaryNum small {
+.arcTotal {
+  margin-top: 2px;
   font-family: var(--f-mono);
-  font-size: var(--fs-body);
-  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-3);
 }
 
-.summaryLabel {
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
-  letter-spacing: 0.08em;
-  color: var(--text-2);
-}
-
-.summaryBar {
-  height: 8px;
-  overflow: hidden;
-  border-radius: var(--r-pill);
-  background: var(--surface-sunken);
-}
-
-.summaryBar i {
-  display: block;
-  height: 100%;
-  background: var(--surface-paper);
-  border-radius: var(--r-pill);
-  transition: width 0.5s var(--ease);
-}
-
-.summaryEmpty {
+.heroInfo {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2);
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
 }
 
-.summaryHint {
-  font-size: var(--fs-meta);
+.heroTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--banana-soft);
+  color: var(--banana-ink-2);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.heroHeading {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+}
+
+.heroSub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
   color: var(--text-2);
 }
 
-.link {
+.heroLink {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 var(--sp-2);
-  margin-right: calc(var(--sp-2) * -1);
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
+  margin-top: 2px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  font-size: 13px;
   font-weight: 700;
-  color: var(--text-1);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(245, 185, 0, 0.28);
+  transition: transform var(--dur-press) var(--ease-spring);
 }
 
-.link:active {
-  opacity: 0.75;
+.heroLink:active {
+  transform: scale(0.95);
 }
 
-/* ---------- 分区 ---------- */
+/* ---------- 奖章墙网格 ---------- */
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-3);
+  gap: 12px;
 }
 
-/* 卡片语义：已解锁 = 纸白卡片（高亮度）+ 档位图标色；未解锁 = --surface-1（暗面）+ 进度条 */
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  min-height: 132px;
-  padding: var(--sp-3) var(--sp-2) 10px;
-  border-radius: var(--r-card);
+  gap: 8px;
+  min-height: 146px;
+  padding: 14px 8px 12px;
+  border-radius: 22px;
   text-align: center;
-  transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-apple);
 }
 
 .card:active {
-  transform: scale(0.97);
+  transform: scale(0.93);
 }
 
-.unlocked {
-  background: var(--surface-paper);
-  color: var(--text-on-paper-1);
-  border: 1px solid var(--line-ink);
-}
-
-.locked {
+.unlockedCard {
   background: var(--surface-1);
-  color: var(--text-2);
   border: 1px solid var(--line);
-}
-
-.locked:active {
-  background: var(--surface-2);
-}
-
-.tierBg_common,
-.tierBg_rare,
-.tierBg_epic {
-  background: var(--surface-paper);
-  color: var(--text-on-paper-1);
-}
-
-.cardIcon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 2px;
-  border-radius: var(--r-pill);
-  flex: none;
-}
-
-.tierBg_common .cardIcon {
-  background: transparent;
-  color: var(--text-on-paper-1);
-}
-
-.tierBg_rare .cardIcon {
-  background: var(--data);
-  color: var(--on-data);
-}
-
-.tierBg_epic .cardIcon {
-  background: var(--flash);
-  color: var(--on-danger);
-}
-
-.locked .cardIcon {
-  color: var(--text-2);
-}
-
-.tierDot {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 7px;
-  height: 7px;
-  border-radius: var(--r-pill);
-}
-
-.tierDotInline {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: var(--r-pill);
-  flex: none;
-}
-
-.tier_common { background: var(--line-strong); }
-.tier_rare { background: var(--data); }
-.tier_epic { background: var(--flash); }
-
-.cardName {
-  font-family: var(--f-cn-display);
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 1.15;
-}
-
-.locked .cardName {
+  box-shadow: var(--shadow-card);
   color: var(--text-1);
 }
 
-.cardEn {
-  max-width: 100%;
-  overflow: hidden;
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+.lockedCard {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid var(--line);
+  color: var(--text-2);
 }
 
-.unlocked .cardEn,
-.unlocked .cardDate {
-  color: var(--text-on-paper-2);
+/* ---------- 3D 珐琅 / 金属质感圆形奖章 ---------- */
+.medal,
+.sheetMedal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  flex: none;
+}
+
+.medal {
+  width: 68px;
+  height: 68px;
+}
+
+.sheetMedal {
+  width: 112px;
+  height: 112px;
+}
+
+/* 顶部柔和镜面高光弧 */
+.medalSpecular {
+  position: absolute;
+  top: 4%;
+  left: 12%;
+  right: 12%;
+  height: 44%;
+  border-radius: 50% 50% 42% 42% / 65% 65% 35% 35%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.08) 100%);
+  pointer-events: none;
+}
+
+.medalIcon,
+.sheetMedalIcon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+
+/* 香蕉金 3D 珐琅圆盘 */
+.medal_common {
+  background: radial-gradient(circle at 34% 26%, #FFF6A8 0%, #FFD200 48%, #E29B00 100%);
+  color: #2B1F00;
+  border: 2.5px solid #FFE878;
+  box-shadow:
+    0 8px 18px rgba(224, 154, 0, 0.34),
+    inset 0 2px 3px rgba(255, 255, 255, 0.78),
+    inset 0 -4px 7px rgba(138, 86, 0, 0.32);
+}
+
+/* 森林绿 3D 珐琅圆盘 */
+.medal_rare {
+  background: radial-gradient(circle at 34% 26%, #6AEBA4 0%, #14A85D 50%, #096838 100%);
+  color: #FFFFFF;
+  border: 2.5px solid #96F2BF;
+  box-shadow:
+    0 8px 18px rgba(20, 168, 93, 0.34),
+    inset 0 2px 3px rgba(255, 255, 255, 0.62),
+    inset 0 -4px 8px rgba(4, 62, 32, 0.36);
+}
+
+/* 蜜橘橙 3D 珐琅圆盘 */
+.medal_epic {
+  background: radial-gradient(circle at 34% 26%, #FFBE78 0%, #FF621F 50%, #BF3100 100%);
+  color: #FFFFFF;
+  border: 2.5px solid #FFD19E;
+  box-shadow:
+    0 8px 18px rgba(255, 98, 31, 0.36),
+    inset 0 2px 3px rgba(255, 255, 255, 0.65),
+    inset 0 -4px 8px rgba(118, 26, 0, 0.36);
+}
+
+/* 未解锁：温润磨砂暖灰圆盘 */
+.medalLocked {
+  background: radial-gradient(circle at 36% 28%, #F4F2EC 0%, #E7E4DC 60%, #DAD6CC 100%);
+  color: #9A978E;
+  border: 2px solid #EFECE4;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.85),
+    inset 0 -3px 5px rgba(24, 24, 27, 0.07);
+}
+
+.medalLocked .medalSpecular {
+  opacity: 0.45;
+}
+
+.cardName {
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-1);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lockedCard .cardName {
+  color: var(--text-2);
 }
 
 .cardDate {
   margin-top: auto;
   font-family: var(--f-mono);
-  font-size: var(--fs-label);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.cardProgressWrap {
+  margin-top: auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
 }
 
 .cardBar {
   display: block;
   width: 100%;
   height: 4px;
-  margin-top: auto;
   overflow: hidden;
   border-radius: var(--r-pill);
-  background: var(--surface-sunken);
+  background: var(--surface-2);
 }
 
 .cardBar i {
   display: block;
   height: 100%;
-  background: var(--surface-paper);
+  background: var(--banana-grad);
   border-radius: var(--r-pill);
 }
 
 .cardProgress {
   font-family: var(--f-mono);
-  font-size: var(--fs-label);
-  color: var(--text-2);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.placeholderCard {
+  text-align: center;
 }
 
 .placeholder {
   margin: 0;
-  padding: var(--sp-4);
-  background: var(--surface-1);
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
+  font-size: 14px;
   color: var(--text-2);
-  font-size: var(--fs-body);
 }
 
 .footnote {
   margin: 0;
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
-  color: var(--text-2);
+  font-size: 12px;
+  color: var(--text-3);
   text-align: center;
 }
 
-/* ---------- 详情 Sheet 内容 ---------- */
+/* ---------- 奖章详情明亮苹果风抽屉 ---------- */
+.appleSheet {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 30px 30px 0 0;
+  background: var(--surface-1);
+  color: var(--text-1);
+  box-shadow: 0 -10px 44px rgba(24, 24, 27, 0.16);
+  overflow: hidden;
+  animation: sheetUp 320ms var(--ease-apple);
+}
+
+.appleSheet :global(.si-sheet-close) {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  transition: transform var(--dur-press) var(--ease-spring), background var(--dur-fast);
+}
+
+.appleSheet :global(.si-sheet-close:active) {
+  transform: scale(0.92);
+  background: var(--surface-3);
+}
+
+.appleSheet :global(.si-sheet-sub) {
+  margin: 3px 0 0;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
 .detail {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--sp-3);
+  gap: 14px;
+  padding: 6px 0 8px;
   text-align: center;
 }
 
-.sheetIcon {
+.stageWrap {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 80px;
-  height: 80px;
+  width: 148px;
+  height: 148px;
+}
+
+.stageHalo {
+  position: absolute;
+  inset: 0;
   border-radius: var(--r-pill);
-  border: 1px solid var(--line-strong);
+  animation: haloPulse 2.8s ease-in-out infinite;
 }
 
-.sheetTier_common {
-  background: var(--surface-paper);
-  color: var(--text-on-paper-1);
-  border-color: var(--line-ink);
+.halo_common {
+  background: radial-gradient(circle, rgba(255, 210, 0, 0.34) 0%, transparent 70%);
 }
 
-.sheetTier_rare {
-  background: var(--data);
-  color: var(--on-data);
-  border-color: var(--data);
+.halo_rare {
+  background: radial-gradient(circle, rgba(20, 168, 93, 0.28) 0%, transparent 70%);
 }
 
-.sheetTier_epic {
-  background: var(--flash);
-  color: var(--on-danger);
-  border-color: var(--flash);
+.halo_epic {
+  background: radial-gradient(circle, rgba(255, 98, 31, 0.30) 0%, transparent 70%);
 }
 
-.sheetLocked {
-  background: var(--surface-1);
-  color: var(--text-2);
-}
-
-.tierTag {
+.tierPill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
+  padding: 5px 13px;
+  border-radius: var(--r-pill);
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--surface-2);
   color: var(--text-1);
-  background: var(--surface-1);
-  border: 1px solid var(--line-strong);
+}
+
+.tierPill_common { background: var(--banana-soft); color: var(--banana-ink-2); }
+.tierPill_rare { background: var(--send-soft); color: #0B6E3B; }
+.tierPill_epic { background: var(--flash-soft); color: var(--flash-on-paper); }
+
+.tierDot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
   border-radius: var(--r-pill);
 }
 
+.tier_common { background: var(--banana-deep); }
+.tier_rare { background: var(--send); }
+.tier_epic { background: var(--flash); }
+
 .sheetDesc {
   margin: 0;
-  font-size: var(--fs-body);
+  font-size: 15px;
   line-height: 1.6;
   color: var(--text-1);
-  max-width: 30ch;
+  max-width: 28ch;
 }
 
-.sheetProgress {
+.sheetProgressCard {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--surface-0);
+}
+
+.sheetProgressTop {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.sheetProgressTop strong {
+  font-family: var(--f-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-1);
 }
 
 .sheetBar {
@@ -339,33 +486,41 @@
   height: 8px;
   overflow: hidden;
   border-radius: var(--r-pill);
-  background: var(--surface-sunken);
+  background: var(--surface-2);
 }
 
 .sheetBar i {
   display: block;
   height: 100%;
-  background: var(--surface-paper);
+  background: var(--banana-grad);
   border-radius: var(--r-pill);
 }
 
 .sheetBarDone {
-  background: var(--send);
-}
-
-.sheetProgressText {
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
-  color: var(--text-2);
+  background: linear-gradient(90deg, #1ED476 0%, #14A85D 100%) !important;
 }
 
 .previewWrap {
-  padding-top: var(--sp-2);
+  padding-top: 4px;
+}
+
+@keyframes sheetUp {
+  from { transform: translate3d(0, 100%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes haloPulse {
+  0%, 100% { transform: scale(0.96); opacity: 0.85; }
+  50% { transform: scale(1.06); opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .summaryBar i,
-  .card {
+  .arcProgress,
+  .card,
+  .heroLink,
+  .appleSheet,
+  .stageHalo {
     transition: none;
+    animation: none;
   }
 }
