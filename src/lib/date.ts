@@ -74,6 +74,9 @@ export function daysInMonth(ym: string): number {
 
 /** mm:ss 或 h:mm:ss */
 export function formatDuration(ms: number): string {
+  // 脏数据兜底:导入的备份里 endedAt 可能是字符串或缺失,算出来是 NaN,
+  // 不挡的话详情页会显示「NaN:NaN」。负数仍然按 0 处理(时钟回拨)。
+  if (!Number.isFinite(ms)) return '--:--';
   const s = Math.max(0, Math.floor(ms / 1000));
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
