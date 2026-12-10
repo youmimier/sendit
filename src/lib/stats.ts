@@ -181,13 +181,18 @@ export function monthStats(sessions: Session[], ym: string): MonthStats {
     }
   }
 
-  // 钉子户:完攀线路里尝试次数最多的一条(并列取更晚的)
+  // 钉子户:完攀线路里尝试次数最多的一条。
+  // 并列时显式取更晚的日期 —— 不能靠输入顺序(store 是按 startedAt 降序的,顺序反了结果就反了)
   let grindiest: MonthStats['grindiest'] = null;
   for (const s of inMonth) {
     for (const c of s.climbs) {
       if (!isSend(c.result)) continue;
       const attempts = attemptsOf(c.attempts);
-      if (grindiest === null || attempts >= grindiest.attempts) {
+      const better =
+        grindiest === null ||
+        attempts > grindiest.attempts ||
+        (attempts === grindiest.attempts && s.date > grindiest.date);
+      if (better) {
         grindiest = { grade: c.grade, attempts, date: s.date, ...(c.name ? { name: c.name } : {}) };
       }
     }

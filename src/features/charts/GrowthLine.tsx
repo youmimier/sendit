@@ -31,7 +31,8 @@ export default function GrowthLine({
   }
 
   const padX = 14;
-  const top = 22;
+  // 顶部留够 PB 贴纸的高度(贴纸在最高点上方 30px),否则会画到画布外面
+  const top = 36;
   const bottom = 28;
   const plotH = height - top - bottom;
   const slot = (W - padX * 2) / Math.max(1, data.length - 1 || 1);
@@ -57,6 +58,8 @@ export default function GrowthLine({
   const pbIndex = data.indexOf(pb);
   const pbX = x(pbIndex);
   const pbY = y(pb.hardestSend as number);
+  // 贴纸 34px 宽:最高点在首/末月时往里收,别画到画布外面
+  const pbStickerX = Math.min(W - padX - 18, Math.max(padX + 18, pbX));
 
   return (
     <svg
@@ -125,7 +128,7 @@ export default function GrowthLine({
       {showPB && (
         <g className={styles.pb}>
           <rect
-            x={pbX - 18}
+            x={pbStickerX - 18}
             y={pbY - 28}
             width={36}
             height={18}
@@ -135,7 +138,7 @@ export default function GrowthLine({
             strokeWidth={1.5}
           />
           <text
-            x={pbX}
+            x={pbStickerX}
             y={pbY - 15}
             textAnchor="middle"
             style={{ fontFamily: 'var(--f-display)', fontSize: 11, fill: 'var(--on-accent)', letterSpacing: '0.04em' }}
