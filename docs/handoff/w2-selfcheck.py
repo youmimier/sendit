@@ -9,7 +9,7 @@
 只用 Playwright 断言(点击次数、落库字段、元素尺寸、横向溢出、控制台),不截图。
 """
 import re, sys, time, json, math
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:5102'
 fails = []
@@ -82,17 +82,48 @@ FX_SAMPLER = """() => {
 }"""
 
 
+def wait_overlay_gone(pg, timeout_ms=8000):
+    """等徽章解锁层消失。
+
+    它在上一次 submit 之后才姗姗来迟(实测 0.8–1.0s,机器忙时更晚),所以**每次交互前**
+    都要确认一次,不能只在 submit 之后等 —— 否则它会在 grade() 和 submit() 之间弹出来,
+    把点击吃掉,面板保持未选中,「记上去」一直 aria-disabled,最后以 30s 超时收场。
+    """
+    waited = 0
+    while waited < timeout_ms:
+        if pg.evaluate(f"() => document.querySelectorAll('{OVERLAY}').length") == 0:
+            return True
+        pg.wait_for_timeout(150)
+        waited += 150
+    return False
+
+
+def _click(pg, locator, tries=3):
+    """点一个元素;被徽章层盖住时等它消失再重试。
+
+    关键:被遮罩拦下的点击**不会派发 pointerdown**,所以重试不会把「连续 10 条真实点击数」
+    算多 —— 计数器只记真正落到页面上的点击。
+    """
+    for _ in range(tries):
+        try:
+            locator.click(timeout=3000)
+            return
+        except PlaywrightTimeoutError:
+            wait_overlay_gone(pg)
+    locator.click(timeout=15000)  # 还不行就让它带着真实错误失败,别吞掉
+
+
 def grade(pg, n):
-    pg.locator('button').filter(has_text=re.compile(rf'^V{n}$')).first.click()
+    _click(pg, pg.locator('button').filter(has_text=re.compile(rf'^V{n}$')).first)
 
 
 def result(pg, txt):
     # 必须限定在结果组里选:线路行的无障碍名字里也含「FLASH」,用全局 get_by_role 会点到行上
-    pg.locator('[role=group][aria-label="结果"] button').filter(has_text=re.compile(txt)).first.click()
+    _click(pg, pg.locator('[role=group][aria-label="结果"] button').filter(has_text=re.compile(txt)).first)
 
 
 def submit(pg):
-    pg.locator('button[aria-label^="记上去"]').click()
+    _click(pg, pg.locator('button[aria-label^="记上去"]'))
 
 
 OVERLAY = '[role=dialog][aria-label^="解锁"]'
@@ -117,7 +148,7 @@ def guard_overlay(pg, tag, when='记线路后'):
     return o
 
 
-def watch_overlay(pg, appear_by_ms=3500, timeout_ms=6000, step=100):
+def watch_overlay(pg, appear_by_ms=4500, timeout_ms=7000, step=100):
     """盯着徽章解锁层,记录「出现」和「自动消失」的时间点。
 
     R3-D 的徽章层:提交后约 1s 出现、2.8s 后自动关闭,期间是全屏遮罩(z=960)吃掉所有点击。
