@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '@/store';
 import { availableYears, yearStats, type YearStats } from '@/lib/yearStats';
@@ -340,6 +340,7 @@ export default function YearReportPage() {
 
   const [idx, setIdx] = useState(0);
   const [posterOpen, setPosterOpen] = useState(false);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
 
   const slides = useMemo(
     () => buildSlides(stat, rank, () => setPosterOpen(true)),
@@ -349,6 +350,41 @@ export default function YearReportPage() {
   useEffect(() => {
     setIdx(0);
   }, [year, slides.length]);
+
+  useEffect(() => {
+    if (stat.sessions === 0 || posterOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') {
+        setIdx((v) => Math.min(slides.length - 1, v + 1));
+      } else if (e.key === 'ArrowLeft') {
+        setIdx((v) => Math.max(0, v - 1));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [stat.sessions, posterOpen, slides.length]);
+
+  const onStagePointerDown = (e: ReactPointerEvent<HTMLElement>) => {
+    if ((e.target as HTMLElement | null)?.closest('button, a')) return;
+    swipeStart.current = { x: e.clientX, y: e.clientY };
+  };
+
+  const onStagePointerUp = (e: ReactPointerEvent<HTMLElement>) => {
+    const st = swipeStart.current;
+    swipeStart.current = null;
+    if (!st) return;
+    const dx = e.clientX - st.x;
+    const dy = e.clientY - st.y;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx < 0 && idx < slides.length - 1) {
+        haptic('light');
+        setIdx((v) => v + 1);
+      } else if (dx > 0 && idx > 0) {
+        haptic('light');
+        setIdx((v) => v - 1);
+      }
+    }
+  };
 
   const currentSlide = slides[Math.min(idx, slides.length - 1)];
   const yearIndex = years.indexOf(year);
@@ -444,8 +480,13 @@ export default function YearReportPage() {
             ))}
           </div>
 
-          <section className={s.stage} aria-live="polite">
-            <article className={`${s.card} ${themeClass}`}>
+          <section
+            className={s.stage}
+            aria-live="polite"
+            onPointerDown={onStagePointerDown}
+            onPointerUp={onStagePointerUp}
+          >
+            <article key={currentSlide.key} className={`${s.card} ${themeClass}`}>
               {currentSlide.render()}
             </article>
           </section>

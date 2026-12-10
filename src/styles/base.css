@@ -69,7 +69,7 @@ button, [role='button'], a { touch-action: manipulation; }
   background-size: 20px 20px;
 }
 
-/* ---- Apple 丝滑全局动效关键帧 ---- */
+/* ---- Apple iOS 18 丝滑全局动效关键帧 ---- */
 @keyframes banana-enter {
   from {
     opacity: 0;
@@ -78,6 +78,109 @@ button, [role='button'], a { touch-action: manipulation; }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ios-push {
+  from {
+    opacity: 0.4;
+    transform: translate3d(26px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ios-pop {
+  from {
+    opacity: 0.55;
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ios-tab-right {
+  from {
+    opacity: 0.55;
+    transform: translate3d(12px, 0, 0) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ios-tab-left {
+  from {
+    opacity: 0.55;
+    transform: translate3d(-12px, 0, 0) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ios-modal-up {
+  from {
+    opacity: 0.35;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ios-dock-pop {
+  0%   { transform: scale(0.84); }
+  58%  { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes ios-toast-in {
+  0%   { opacity: 0; transform: translate3d(0, -18px, 0) scale(0.88); }
+  65%  { opacity: 1; transform: translate3d(0, 2px, 0) scale(1.02); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes ios-toast-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to   { opacity: 0; transform: translate3d(0, -14px, 0) scale(0.92); }
+}
+
+@keyframes ios-dlg-in {
+  0%   { opacity: 0; transform: scale(1.07); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ios-dlg-out {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: scale(0.95); }
+}
+
+@keyframes ios-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes ios-sheet-down {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, 100%, 0); }
+}
+
+@keyframes ios-card-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
