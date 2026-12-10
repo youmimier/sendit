@@ -392,9 +392,9 @@ export default function HomePage() {
               </div>
               <div className={s.onboardingCopy}>
                 <span className={s.onboardingTag}>ROOKIE GUIDE</span>
-                <h3 className={s.onboardingTitle}>小香蕉新手引导</h3>
+                <h3 className={s.onboardingTitle}>小岩猴新手引导</h3>
                 <p className={s.onboardingText}>
-                  上墙记下第一条线，就能点亮你的 2×2 战绩拼贴与香蕉成长等级！
+                  上墙记下第一条线，就能点亮你的 2×2 战绩拼贴与岩猴成长等级！
                 </p>
               </div>
             </div>
@@ -538,7 +538,7 @@ export default function HomePage() {
             <BuddyBananas size={64} />
           </span>
           <div className={s.buddyCopy}>
-            <span className={s.buddyTitle}>香蕉搭子社区</span>
+            <span className={s.buddyTitle}>岩猴搭子社区</span>
             <span className={s.buddySub}>攀岩搭子 · 动态 / 岩馆榜 / 约攀</span>
           </div>
           <span className={s.buddyGo}>

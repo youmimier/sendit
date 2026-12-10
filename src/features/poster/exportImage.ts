@@ -61,7 +61,7 @@ export async function shareOrDownload(dataUrl: string, filename: string, text: s
   if (typeof nav.share === 'function' && typeof nav.canShare === 'function') {
     try {
       if (nav.canShare({ files: [file] })) {
-        await nav.share({ files: [file], title: '香蕉攀岩 · BANANA CLIMB', text });
+        await nav.share({ files: [file], title: '岩记 · SEND IT.', text });
         return 'shared';
       }
     } catch (err) {

@@ -128,7 +128,7 @@ export default function VideosPage() {
   return (
     <div className={s.page}>
       <PageHeader
-        kicker="BANANA CLIMB · ALBUM"
+        kicker="SEND IT. · ALBUM"
         title="爬过的那些段"
         subtitle="本地私密相册，只存在这台手机上。"
         action={total > 0 ? (

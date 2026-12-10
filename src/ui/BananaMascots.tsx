@@ -8,14 +8,15 @@ export interface MascotProps {
 }
 
 /**
- * 1. 主角：攀岩大香蕉 (ClimberBanana)
- * 辨识度拉满的真实弯弧大香蕉身形 + 潮流橙色攀岩头盔 + 蓝金攀岩鞋 + 白色粉袋 + 手抓绿岩点！
+ * 1. 主角：攀岩小猴 (ClimberBanana —— 保留导出名兼容全站引用)
+ * 灵动焦糖小岩猴 + 圆圆大耳与卷尾 + 潮流橙色攀岩头盔 + 蓝金攀岩鞋 + 白色粉袋 + 手抓绿岩点！
  */
 export function ClimberBanana({ size = 148, className, floating }: MascotProps) {
   const uid = useId().replace(/:/g, '');
-  const gBody = `cb-b-${uid}`;
-  const gHel = `cb-h-${uid}`;
-  const gShoe = `cb-s-${uid}`;
+  const gFur = `cm-f-${uid}`;
+  const gFace = `cm-fc-${uid}`;
+  const gHel = `cm-h-${uid}`;
+  const gShoe = `cm-s-${uid}`;
 
   return (
     <svg
@@ -27,13 +28,17 @@ export function ClimberBanana({ size = 148, className, floating }: MascotProps) 
       className={cx('si-mascot', floating && 'si-banana-float', className)}
     >
       <defs>
-        <linearGradient id={gBody} x1="42" y1="28" x2="144" y2="146" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFF275" />
-          <stop offset="50%" stopColor="#FFD200" />
-          <stop offset="100%" stopColor="#F2A400" />
+        <linearGradient id={gFur} x1="56" y1="30" x2="132" y2="144" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#D68238" />
+          <stop offset="52%" stopColor="#AE5C22" />
+          <stop offset="100%" stopColor="#843F13" />
         </linearGradient>
-        <linearGradient id={gHel} x1="68" y1="18" x2="128" y2="54" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FF7B38" />
+        <linearGradient id={gFace} x1="66" y1="54" x2="114" y2="136" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFF0D6" />
+          <stop offset="100%" stopColor="#F8D29C" />
+        </linearGradient>
+        <linearGradient id={gHel} x1="60" y1="18" x2="122" y2="54" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FF8242" />
           <stop offset="100%" stopColor="#E64810" />
         </linearGradient>
         <linearGradient id={gShoe} x1="0" y1="0" x2="1" y2="1">
@@ -42,109 +47,122 @@ export function ClimberBanana({ size = 148, className, floating }: MascotProps) 
         </linearGradient>
       </defs>
 
-      {/* 背景轻巧攀岩岩点与小星芒 */}
-      <path d="M142 38c6-5 15-2 17 5 2 8-4 14-12 14-7 0-11-14-5-19Z" fill="#007AFF" opacity="0.20" />
-      <circle cx="150" cy="46" r="2.2" fill="#007AFF" opacity="0.45" />
-      <path d="M148 120c5-4 13-1 14 6 1 6-5 11-12 9-6-1-7-11-2-15Z" fill="#FF621F" opacity="0.22" />
+      {/* 背景轻巧攀岩岩点 */}
+      <path d="M142 36c6-5 15-2 17 5 2 8-4 14-12 14-7 0-11-14-5-19Z" fill="#007AFF" opacity="0.18" />
+      <circle cx="150" cy="44" r="2.2" fill="#007AFF" opacity="0.42" />
+      <path d="M148 122c5-4 13-1 14 6 1 6-5 11-12 9-6-1-7-11-2-15Z" fill="#FF621F" opacity="0.20" />
 
       {/* 地面柔影 */}
-      <ellipse cx="88" cy="160" rx="48" ry="8" fill="rgba(27,25,23,0.13)" />
+      <ellipse cx="90" cy="161" rx="46" ry="7.5" fill="rgba(27,25,23,0.13)" />
 
-      {/* 左手：高举抓绿色大岩点 */}
-      <path d="M92 86 C64 86, 46 74, 38 60" stroke="#1B1917" strokeWidth="7" strokeLinecap="round" />
-      <circle cx="38" cy="58" r="8" fill="#FFD200" stroke="#1B1917" strokeWidth="3.2" />
-      <path d="M22 57c-2-7 5-14 14-13 8 1 12 7 11 13-2 7-22 7-25 0Z" fill="#14A85D" stroke="#1B1917" strokeWidth="2.8" />
-      <circle cx="34" cy="53" r="2.2" fill="#FFFFFF" opacity="0.72" />
+      {/* 灵动卷卷猴尾巴（向右上方优雅扬起） */}
+      <path
+        d="M116 124 C144 126, 158 106, 152 90 C148 80, 134 80, 134 90 C134 96, 141 97, 143 93"
+        stroke="#1B1917"
+        strokeWidth="9.5"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M116 124 C144 126, 158 106, 152 90 C148 80, 134 80, 134 90 C134 96, 141 97, 143 93"
+        stroke={`url(#${gFur})`}
+        strokeWidth="4.6"
+        strokeLinecap="round"
+        fill="none"
+      />
 
-      {/* 右手：活力上扬打招呼 */}
-      <path d="M126 94 C142 92, 152 82, 156 68" stroke="#1B1917" strokeWidth="7" strokeLinecap="round" />
-      <circle cx="157" cy="66" r="7.5" fill="#FFD200" stroke="#1B1917" strokeWidth="3.2" />
+      {/* 左臂：高举抓绿色大岩点 */}
+      <path d="M68 104 C48 94, 40 76, 36 58" stroke="#1B1917" strokeWidth="11" strokeLinecap="round" />
+      <path d="M68 104 C48 94, 40 76, 36 58" stroke={`url(#${gFur})`} strokeWidth="5.4" strokeLinecap="round" />
+      <path d="M20 55c-2-7 5-14 14-13 8 1 13 7 11 13-2 7-22 7-25 0Z" fill="#14A85D" stroke="#1B1917" strokeWidth="2.8" />
+      <circle cx="32" cy="51" r="2.2" fill="#FFFFFF" opacity="0.72" />
+      <circle cx="37" cy="58" r="7.5" fill={`url(#${gFace})`} stroke="#1B1917" strokeWidth="3" />
 
-      {/* 双腿 + 蓝金潮酷攀岩鞋 */}
-      <path d="M72 135 C66 144, 62 149, 58 152" stroke="#1B1917" strokeWidth="7" strokeLinecap="round" />
-      <g transform="translate(36, 145) rotate(-8)">
+      {/* 右臂：活力上扬打招呼 */}
+      <path d="M114 104 C132 96, 144 82, 148 66" stroke="#1B1917" strokeWidth="11" strokeLinecap="round" />
+      <path d="M114 104 C132 96, 144 82, 148 66" stroke={`url(#${gFur})`} strokeWidth="5.4" strokeLinecap="round" />
+      <circle cx="149" cy="64" r="7.5" fill={`url(#${gFace})`} stroke="#1B1917" strokeWidth="3" />
+
+      {/* 双腿 + 蓝金攀岩鞋 */}
+      <path d="M77 135 C72 143, 68 148, 64 152" stroke="#1B1917" strokeWidth="10" strokeLinecap="round" />
+      <path d="M77 135 C72 143, 68 148, 64 152" stroke={`url(#${gFur})`} strokeWidth="4.6" strokeLinecap="round" />
+      <g transform="translate(42, 145) rotate(-8)">
         <path d="M4 12 C4 5, 14 2, 26 4 L32 10 C33 14, 28 17, 18 17 L6 16 C3 16, 3 13, 4 12Z" fill={`url(#${gShoe})`} stroke="#1B1917" strokeWidth="2.8" />
         <path d="M4 13 L29 14" stroke="#1B1917" strokeWidth="3" strokeLinecap="round" />
         <path d="M13 6 L21 6" stroke="#FFD200" strokeWidth="2.4" strokeLinecap="round" />
       </g>
 
-      <path d="M104 134 C110 144, 114 149, 118 152" stroke="#1B1917" strokeWidth="7" strokeLinecap="round" />
-      <g transform="translate(106, 143) rotate(12)">
+      <path d="M105 135 C110 143, 114 148, 118 152" stroke="#1B1917" strokeWidth="10" strokeLinecap="round" />
+      <path d="M105 135 C110 143, 114 148, 118 152" stroke={`url(#${gFur})`} strokeWidth="4.6" strokeLinecap="round" />
+      <g transform="translate(106, 144) rotate(10)">
         <path d="M3 10 L9 4 C21 2, 31 5, 31 12 C32 13, 32 16, 29 16 L17 17 C7 17, 2 14, 3 10Z" fill={`url(#${gShoe})`} stroke="#1B1917" strokeWidth="2.8" />
         <path d="M6 14 L31 13" stroke="#1B1917" strokeWidth="3" strokeLinecap="round" />
         <path d="M15 6 L23 6" stroke="#FFD200" strokeWidth="2.4" strokeLinecap="round" />
       </g>
 
-      {/* 辨识度极高的真实弯弧大香蕉身形（左凹弧 + 右丰满外弯弧 + 左下自然香蕉尾尖！） */}
-      <path
-        d="M110 38 C132 54, 138 92, 120 120 C102 146, 62 150, 32 132 C26 128, 28 119, 36 118 C58 115, 76 104, 84 84 C91 66, 92 48, 92 38 C98 34, 106 35, 110 38 Z"
-        fill={`url(#${gBody})`}
-        stroke="#1B1917"
-        strokeWidth="3.8"
-        strokeLinejoin="round"
-      />
-      {/* 香蕉经典三棱高光弧 */}
-      <path
-        d="M99 56 C96 76, 86 98, 66 113 C56 120, 46 123, 39 124"
-        stroke="rgba(255,255,255,0.75)"
-        strokeWidth="4.8"
-        strokeLinecap="round"
-      />
-      {/* 香蕉下外弧暖琥珀立体阴影 */}
-      <path
-        d="M124 68 C130 92, 122 118, 102 132 C84 144, 62 144, 44 136"
-        stroke="rgba(218,124,0,0.34)"
-        strokeWidth="6.5"
-        strokeLinecap="round"
-      />
-      {/* 左下精致小香蕉尾尖 */}
-      <path d="M34 119 C27 120, 26 128, 32 132 C35 133, 37 130, 36 126 C35 123, 35 120, 34 119 Z" fill="#5A3D20" />
+      {/* 小猴身体 + 浅奶油肚皮 */}
+      <ellipse cx="91" cy="118" rx="28" ry="26" fill={`url(#${gFur})`} stroke="#1B1917" strokeWidth="3.6" />
+      <ellipse cx="91" cy="121" rx="17" ry="17" fill={`url(#${gFace})`} />
 
       {/* 攀岩腰带 + 白色粉袋 */}
-      <path d="M62 114 Q94 126 125 111" stroke="#1B1917" strokeWidth="3.6" strokeLinecap="round" />
-      <g transform="translate(111, 108) rotate(14)">
+      <path d="M65 123 Q91 132 117 123" stroke="#1B1917" strokeWidth="3.6" strokeLinecap="round" />
+      <g transform="translate(107, 116) rotate(12)">
         <rect x="0" y="0" width="17" height="19" rx="6" fill="#FFFFFF" stroke="#1B1917" strokeWidth="2.8" />
         <path d="M2 6 H15" stroke="#FF621F" strokeWidth="3" />
         <circle cx="8.5" cy="13" r="2.1" fill="#FFD200" />
       </g>
 
-      {/* 表情：长在饱满香蕉腹侧，元气大眼 + 腮红 + 开心笑 */}
-      <circle cx="94" cy="84" r="4.8" fill="#1B1917" />
-      <circle cx="92.5" cy="82.4" r="1.7" fill="#FFFFFF" />
-      <circle cx="114" cy="87" r="4.8" fill="#1B1917" />
-      <circle cx="112.5" cy="85.4" r="1.7" fill="#FFFFFF" />
-      <ellipse cx="85" cy="92" rx="5" ry="2.8" fill="#FF7B54" opacity="0.56" />
-      <ellipse cx="120" cy="96" rx="5" ry="2.8" fill="#FF7B54" opacity="0.56" />
-      <path d="M96 96 Q103 105 111 98" stroke="#1B1917" strokeWidth="3.3" strokeLinecap="round" fill="none" />
+      {/* 圆润大猴耳（左右） */}
+      <circle cx="52" cy="68" r="13.5" fill={`url(#${gFur})`} stroke="#1B1917" strokeWidth="3.4" />
+      <circle cx="53" cy="68" r="7.2" fill={`url(#${gFace})`} />
+      <circle cx="130" cy="68" r="13.5" fill={`url(#${gFur})`} stroke="#1B1917" strokeWidth="3.4" />
+      <circle cx="129" cy="68" r="7.2" fill={`url(#${gFace})`} />
 
-      {/* 潮酷攀岩头盔（贴合在香蕉顶部果颈，带出露出的香蕉木梗！） */}
-      <g transform="translate(102, 42) rotate(12)">
-        {/* 露出头盔顶的香蕉果蒂 */}
-        <path d="M-4 -20 C-2 -28, 4 -30, 7 -26 L5 -18" fill="#6E4E26" stroke="#1B1917" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-        {/* 橙色头盔 */}
+      {/* 小猴头部轮廓 */}
+      <ellipse cx="91" cy="69" rx="37" ry="33" fill={`url(#${gFur})`} stroke="#1B1917" strokeWidth="3.6" />
+
+      {/* 猴子经典心形浅奶油脸盘 */}
+      <path
+        d="M91 56 C83 49, 64 52, 62 68 C60 80, 68 95, 91 96 C114 95, 122 80, 120 68 C118 52, 99 49, 91 56 Z"
+        fill={`url(#${gFace})`}
+      />
+
+      {/* 元气大眼 + 腮红 + 小鼻点 + 开心笑 */}
+      <circle cx="78" cy="70" r="4.9" fill="#1B1917" />
+      <circle cx="76.5" cy="68.3" r="1.7" fill="#FFFFFF" />
+      <circle cx="104" cy="70" r="4.9" fill="#1B1917" />
+      <circle cx="102.5" cy="68.3" r="1.7" fill="#FFFFFF" />
+      <ellipse cx="69" cy="78" rx="5.2" ry="2.8" fill="#FF785A" opacity="0.54" />
+      <ellipse cx="113" cy="78" rx="5.2" ry="2.8" fill="#FF785A" opacity="0.54" />
+      <ellipse cx="91" cy="77" rx="3" ry="1.9" fill="#6B3410" />
+      <path d="M81 83 Q91 92 101 83" stroke="#1B1917" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+
+      {/* 潮流橙色攀岩头盔 */}
+      <g transform="translate(91, 42) rotate(-2)">
         <path
-          d="M-24 6 C-24 -12, -10 -22, 4 -21 C19 -20, 28 -8, 26 8 C12 4, -10 3, -24 6 Z"
+          d="M-32 6 C-31 -14, -14 -24, 0 -24 C15 -24, 31 -14, 32 6 C14 1, -14 1, -32 6 Z"
           fill={`url(#${gHel})`}
           stroke="#1B1917"
           strokeWidth="3.4"
           strokeLinejoin="round"
         />
-        <path d="M-14 -11 C-6 -16, 4 -17, 12 -14" stroke="rgba(255,255,255,0.65)" strokeWidth="3.2" strokeLinecap="round" />
-        <rect x="-8" y="-6" width="10" height="4.5" rx="2.2" fill="#1B1917" opacity="0.22" />
-        <rect x="6" y="-5" width="10" height="4.5" rx="2.2" fill="#1B1917" opacity="0.22" />
+        <path d="M-18 -13 C-8 -18, 6 -18, 16 -14" stroke="rgba(255,255,255,0.68)" strokeWidth="3.2" strokeLinecap="round" />
+        <rect x="-12" y="-7" width="10" height="4.5" rx="2.2" fill="#1B1917" opacity="0.22" />
+        <rect x="3" y="-7" width="10" height="4.5" rx="2.2" fill="#1B1917" opacity="0.22" />
       </g>
     </svg>
   );
 }
 
 /**
- * 2. 成就形象：香蕉战士 (WarriorBanana)
- * 标志性弯弧大香蕉 + 剥开半截香蕉皮化作超酷披风衣领 + 闪电头带 + 迷你金冠！
+ * 2. 成就形象：岩壁猴王战士 (WarriorBanana —— 保留导出名兼容全站引用)
+ * 燃系小猴王 + 飘扬橙红披风 + 闪电头带 + 迷你金冠 + 胸前闪电徽章！
  */
 export function WarriorBanana({ size = 136, className, floating }: MascotProps) {
   const uid = useId().replace(/:/g, '');
-  const gBody = `wb-b-${uid}`;
-  const gCape = `wb-c-${uid}`;
+  const gFur = `wm-f-${uid}`;
+  const gFace = `wm-fc-${uid}`;
+  const gCape = `wm-c-${uid}`;
 
   return (
     <svg
@@ -156,90 +174,116 @@ export function WarriorBanana({ size = 136, className, floating }: MascotProps) 
       className={cx('si-mascot', floating && 'si-banana-float', className)}
     >
       <defs>
-        <linearGradient id={gBody} x1="48" y1="28" x2="136" y2="148" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFF275" />
-          <stop offset="50%" stopColor="#FFD200" />
-          <stop offset="100%" stopColor="#F09E00" />
+        <linearGradient id={gFur} x1="56" y1="30" x2="132" y2="144" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#D68238" />
+          <stop offset="52%" stopColor="#AC5A20" />
+          <stop offset="100%" stopColor="#813D12" />
         </linearGradient>
-        <linearGradient id={gCape} x1="26" y1="64" x2="156" y2="144" gradientUnits="userSpaceOnUse">
+        <linearGradient id={gFace} x1="66" y1="54" x2="114" y2="136" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFF0D6" />
+          <stop offset="100%" stopColor="#F8D29C" />
+        </linearGradient>
+        <linearGradient id={gCape} x1="26" y1="74" x2="156" y2="144" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FF722E" />
           <stop offset="100%" stopColor="#D93800" />
         </linearGradient>
       </defs>
 
       {/* 荣誉星芒 */}
-      <path d="M26 40 L29 48 L37 51 L29 54 L26 62 L23 54 L15 51 L23 48 Z" fill="#FFD200" />
-      <path d="M154 32 L156.5 38.5 L163 41 L156.5 43.5 L154 50 L151.5 43.5 L145 41 L151.5 38.5 Z" fill="#FF621F" />
+      <path d="M25 40 L28 48 L36 51 L28 54 L25 62 L22 54 L14 51 L22 48 Z" fill="#FFD200" />
+      <path d="M155 32 L157.5 38.5 L164 41 L157.5 43.5 L155 50 L152.5 43.5 L146 41 L152.5 38.5 Z" fill="#FF621F" />
 
       {/* 地面柔影 */}
-      <ellipse cx="90" cy="160" rx="48" ry="8" fill="rgba(27,25,23,0.14)" />
+      <ellipse cx="90" cy="161" rx="48" ry="8" fill="rgba(27,25,23,0.14)" />
 
       {/* 飘扬超人披风 */}
       <path
-        d="M78 72 C48 84, 28 106, 22 132 C48 136, 74 134, 96 126 C122 136, 146 134, 160 120 C152 98, 136 78, 116 68 Z"
+        d="M66 94 C40 100, 24 118, 20 140 C48 144, 72 140, 92 134 C118 142, 144 140, 160 128 C152 108, 134 96, 114 92 Z"
         fill={`url(#${gCape})`}
         stroke="#1B1917"
         strokeWidth="3.6"
         strokeLinejoin="round"
       />
 
-      {/* 左手高举闪电冲锋 */}
-      <path d="M90 90 C62 86, 46 70, 42 56" stroke="#1B1917" strokeWidth="7" strokeLinecap="round" />
-      <circle cx="42" cy="54" r="8.5" fill="#FFD200" stroke="#1B1917" strokeWidth="3.2" />
-      <path d="M43 24 L34 39 H41.5 L39.5 49 L51 34 H43.5 L45.5 24 Z" fill="#FF621F" stroke="#1B1917" strokeWidth="2.2" strokeLinejoin="round" />
+      {/* 霸气卷尾 */}
+      <path
+        d="M116 126 C144 128, 159 108, 152 92 C148 82, 136 84, 136 92"
+        stroke="#1B1917"
+        strokeWidth="9.5"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M116 126 C144 128, 159 108, 152 92 C148 82, 136 84, 136 92"
+        stroke={`url(#${gFur})`}
+        strokeWidth="4.6"
+        strokeLinecap="round"
+        fill="none"
+      />
 
-      {/* 右手叉腰 */}
-      <path d="M124 98 C140 102, 142 118, 124 124" stroke="#1B1917" strokeWidth="7" strokeLinecap="round" />
+      {/* 左臂高举闪电冲锋 */}
+      <path d="M68 106 C48 96, 40 76, 38 58" stroke="#1B1917" strokeWidth="10.5" strokeLinecap="round" />
+      <path d="M68 106 C48 96, 40 76, 38 58" stroke={`url(#${gFur})`} strokeWidth="5.2" strokeLinecap="round" />
+      <circle cx="38" cy="56" r="7.8" fill={`url(#${gFace})`} stroke="#1B1917" strokeWidth="3" />
+      <path d="M40 24 L31 39 H38.5 L36.5 49 L48 34 H40.5 L42.5 24 Z" fill="#FF621F" stroke="#1B1917" strokeWidth="2.2" strokeLinejoin="round" />
+
+      {/* 右臂叉腰 */}
+      <path d="M114 108 C134 112, 134 128, 116 130" stroke="#1B1917" strokeWidth="10.5" strokeLinecap="round" fill="none" />
+      <path d="M114 108 C134 112, 134 128, 116 130" stroke={`url(#${gFur})`} strokeWidth="5.2" strokeLinecap="round" fill="none" />
 
       {/* 双腿与酷黑战靴 */}
-      <path d="M76 136 L70 153 M108 135 L114 153" stroke="#1B1917" strokeWidth="7" strokeLinecap="round" />
-      <rect x="54" y="148" width="24" height="11" rx="5.5" fill="#1B1917" />
-      <rect x="106" y="148" width="24" height="11" rx="5.5" fill="#1B1917" />
+      <path d="M77 136 L71 153 M105 136 L111 153" stroke="#1B1917" strokeWidth="8.5" strokeLinecap="round" />
+      <rect x="55" y="148" width="24" height="11" rx="5.5" fill="#1B1917" />
+      <rect x="103" y="148" width="24" height="11" rx="5.5" fill="#1B1917" />
 
-      {/* 经典弯弧香蕉主体 */}
+      {/* 身体 + 奶油胸腹 + 闪电星徽 */}
+      <ellipse cx="91" cy="120" rx="28" ry="25" fill={`url(#${gFur})`} stroke="#1B1917" strokeWidth="3.6" />
+      <ellipse cx="91" cy="122" rx="17" ry="16" fill={`url(#${gFace})`} />
+      <circle cx="91" cy="121" r="10.5" fill="#1B1917" />
+      <path d="M92 114 L87 121.5 H91.5 L90 128 L96 120.5 H91.5 L92 114 Z" fill="#FFD200" />
+
+      {/* 圆润猴耳 */}
+      <circle cx="52" cy="69" r="13.5" fill={`url(#${gFur})`} stroke="#1B1917" strokeWidth="3.4" />
+      <circle cx="53" cy="69" r="7.2" fill={`url(#${gFace})`} />
+      <circle cx="130" cy="69" r="13.5" fill={`url(#${gFur})`} stroke="#1B1917" strokeWidth="3.4" />
+      <circle cx="129" cy="69" r="7.2" fill={`url(#${gFace})`} />
+
+      {/* 猴王头部 */}
+      <ellipse cx="91" cy="70" rx="37" ry="33" fill={`url(#${gFur})`} stroke="#1B1917" strokeWidth="3.6" />
       <path
-        d="M108 32 C130 50, 136 90, 118 120 C102 145, 64 148, 36 132 C30 128, 32 120, 40 118 C60 115, 76 102, 84 82 C90 64, 92 44, 92 32 C98 28, 104 29, 108 32 Z"
-        fill={`url(#${gBody})`}
-        stroke="#1B1917"
-        strokeWidth="3.8"
-        strokeLinejoin="round"
+        d="M91 58 C83 51, 64 54, 62 69 C60 81, 68 96, 91 97 C114 96, 122 81, 120 69 C118 54, 99 51, 91 58 Z"
+        fill={`url(#${gFace})`}
       />
-      {/* 香蕉高光弧 + 小尾尖 */}
-      <path d="M98 52 C94 74, 84 98, 64 113" stroke="rgba(255,255,255,0.72)" strokeWidth="4.6" strokeLinecap="round" />
-      <path d="M38 119 C31 120, 30 128, 36 132 C39 133, 41 130, 40 126 Z" fill="#5A3D20" />
 
-      {/* 香蕉果蒂 + 战神金冠 */}
-      <path d="M98 30 L102 19 C104 17, 108 18, 108 21 L106 31" fill="#6E4E26" stroke="#1B1917" strokeWidth="2.8" />
-      <path d="M84 34 L88 20 L98 27 L107 17 L112 28 L121 22 L117 37 Z" fill="#FFD200" stroke="#1B1917" strokeWidth="2.8" strokeLinejoin="round" />
+      {/* 战神迷你金冠 */}
+      <path d="M74 40 L78 24 L87 32 L91 19 L96 32 L105 24 L108 40 Z" fill="#FFD200" stroke="#1B1917" strokeWidth="2.8" strokeLinejoin="round" />
 
-      {/* 热血头带 */}
-      <path d="M88 58 Q106 56 124 64 L125 73 Q106 65 86 67 Z" fill="#FF621F" stroke="#1B1917" strokeWidth="2.8" />
-      <path d="M124 66 C137 64, 148 69, 154 76 C144 78, 134 76, 124 73 Z" fill="#FF621F" stroke="#1B1917" strokeWidth="2.6" strokeLinejoin="round" />
-      <circle cx="105" cy="64" r="6.5" fill="#FFFFFF" stroke="#1B1917" strokeWidth="2.3" />
-      <path d="M106 59.5 L102.5 64.5 H105.5 L104.5 68.5 L108.5 63.5 H105.5 L106 59.5 Z" fill="#FF621F" />
+      {/* 热血闪电头带 */}
+      <path d="M56 53 Q91 45 126 53 L127 62 Q91 54 55 62 Z" fill="#FF621F" stroke="#1B1917" strokeWidth="2.8" />
+      <path d="M126 55 C140 53, 150 58, 156 66 C146 68, 136 66, 126 62 Z" fill="#FF621F" stroke="#1B1917" strokeWidth="2.6" strokeLinejoin="round" />
+      <circle cx="91" cy="54" r="6.5" fill="#FFFFFF" stroke="#1B1917" strokeWidth="2.3" />
+      <path d="M92 49.5 L88.5 54.5 H91.5 L90.5 58.5 L94.5 53.5 H91.5 L92 49.5 Z" fill="#FF621F" />
 
       {/* 自信战神表情 */}
-      <path d="M88 78 L97 82 M119 81 L110 83" stroke="#1B1917" strokeWidth="3.2" strokeLinecap="round" />
-      <circle cx="93" cy="87" r="4.5" fill="#1B1917" />
-      <circle cx="91.8" cy="85.5" r="1.5" fill="#FFFFFF" />
-      <circle cx="113" cy="89" r="4.5" fill="#1B1917" />
-      <circle cx="111.8" cy="87.5" r="1.5" fill="#FFFFFF" />
-      <path d="M94 98 Q103 107 113 100 Z" fill="#FFFFFF" stroke="#1B1917" strokeWidth="2.6" strokeLinejoin="round" />
-
-      {/* 胸口闪电星徽 */}
-      <circle cx="94" cy="121" r="10" fill="#1B1917" />
-      <path d="M95 114 L90 121.5 H94.5 L93 128 L99 120.5 H94.5 L95 114 Z" fill="#FFD200" />
+      <path d="M72 67 L83 70 M110 67 L99 70" stroke="#1B1917" strokeWidth="3.2" strokeLinecap="round" />
+      <circle cx="78" cy="75" r="4.5" fill="#1B1917" />
+      <circle cx="76.8" cy="73.5" r="1.5" fill="#FFFFFF" />
+      <circle cx="104" cy="75" r="4.5" fill="#1B1917" />
+      <circle cx="102.8" cy="73.5" r="1.5" fill="#FFFFFF" />
+      <ellipse cx="91" cy="80" rx="2.8" ry="1.8" fill="#6B3410" />
+      <path d="M81 86 Q91 95 101 86 Z" fill="#FFFFFF" stroke="#1B1917" strokeWidth="2.5" strokeLinejoin="round" />
     </svg>
   );
 }
 
 /**
- * 3. 新手形象：小香蕉 (BabyBanana)
- * 弯弯萌萌的迷你小香蕉宝宝，探出半剥开的可爱小果皮领子，好奇仰望绿色起步岩点！
+ * 3. 新手形象：萌新小岩猴 (BabyBanana —— 保留导出名兼容全站引用)
+ * 奶萌小猴宝宝，头顶翘起一撮呆毛，亮晶晶好奇大眼仰望绿色起步岩点！
  */
 export function BabyBanana({ size = 124, className, floating }: MascotProps) {
   const uid = useId().replace(/:/g, '');
-  const gBody = `bb-b-${uid}`;
+  const gFur = `bm-f-${uid}`;
+  const gFace = `bm-fc-${uid}`;
 
   return (
     <svg
@@ -251,155 +295,183 @@ export function BabyBanana({ size = 124, className, floating }: MascotProps) {
       className={cx('si-mascot', floating && 'si-banana-float', className)}
     >
       <defs>
-        <linearGradient id={gBody} x1="40" y1="36" x2="118" y2="132" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFF58C" />
-          <stop offset="52%" stopColor="#FFD824" />
-          <stop offset="100%" stopColor="#F5AE00" />
+        <linearGradient id={gFur} x1="48" y1="36" x2="116" y2="132" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#DC8A3E" />
+          <stop offset="58%" stopColor="#B56327" />
+          <stop offset="100%" stopColor="#8E4516" />
+        </linearGradient>
+        <linearGradient id={gFace} x1="56" y1="56" x2="104" y2="128" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFF2DA" />
+          <stop offset="100%" stopColor="#F9D5A2" />
         </linearGradient>
       </defs>
 
-      {/* 上方悬浮彩色起步岩点 */}
-      <g transform="translate(108, 18)">
-        <path d="M4 16 C2 7, 10 1, 20 2 C29 3, 34 11, 31 19 C28 26, 7 25, 4 16 Z" fill="#14A85D" stroke="#1B1917" strokeWidth="2.8" />
-        <circle cx="17" cy="12" r="2.4" fill="#FFFFFF" opacity="0.72" />
-      </g>
-      <circle cx="28" cy="54" r="4.5" fill="#FFD200" opacity="0.38" />
-      <circle cx="20" cy="64" r="2.8" fill="#FF621F" opacity="0.38" />
+      {/* 上方绿色新手起步岩点 + 小问号星芒 */}
+      <path d="M110 24c-4-7 4-14 14-12 9 2 14 9 11 16-3 7-21 3-25-4Z" fill="#14A85D" stroke="#1B1917" strokeWidth="2.6" />
+      <circle cx="122" cy="20" r="2.2" fill="#FFFFFF" opacity="0.72" />
+      <path d="M30 42 L32.5 48 L38.5 50.5 L32.5 53 L30 59 L27.5 53 L21.5 50.5 L27.5 48 Z" fill="#FFD200" />
 
       {/* 地面柔影 */}
-      <ellipse cx="78" cy="140" rx="38" ry="7" fill="rgba(27,25,23,0.11)" />
+      <ellipse cx="80" cy="142" rx="38" ry="6.5" fill="rgba(27,25,23,0.12)" />
 
-      {/* 迷你小手（右手伸向岩点！） */}
-      <path d="M76 92 C54 94, 40 86, 36 78" stroke="#1B1917" strokeWidth="5.8" strokeLinecap="round" />
-      <path d="M104 84 C114 78, 120 68, 120 58" stroke="#1B1917" strokeWidth="5.8" strokeLinecap="round" />
-      <circle cx="120" cy="56" r="5.8" fill="#FFD824" stroke="#1B1917" strokeWidth="2.6" />
-
-      {/* 迷你橘色小攀岩鞋 */}
-      <path d="M68 124 L65 134 M92 123 L95 134" stroke="#1B1917" strokeWidth="5.8" strokeLinecap="round" />
-      <ellipse cx="63" cy="136" rx="8.5" ry="4.6" fill="#FF621F" stroke="#1B1917" strokeWidth="2.6" />
-      <ellipse cx="97" cy="136" rx="8.5" ry="4.6" fill="#FF621F" stroke="#1B1917" strokeWidth="2.6" />
-
-      {/* 弯弯胖萌小香蕉身体（明显香蕉弧度 + 小尖尾！） */}
+      {/* 软萌小卷尾 */}
       <path
-        d="M96 40 C114 54, 118 88, 104 112 C90 132, 56 136, 34 120 C29 116, 31 108, 38 107 C54 105, 68 96, 74 78 C79 64, 80 48, 80 40 C85 37, 92 37, 96 40 Z"
-        fill={`url(#${gBody})`}
+        d="M104 120 C124 120, 134 106, 128 96 C124 90, 115 92, 117 98"
         stroke="#1B1917"
-        strokeWidth="3.5"
-        strokeLinejoin="round"
+        strokeWidth="8.5"
+        strokeLinecap="round"
+        fill="none"
       />
-      {/* 头顶嫩绿小果蒂 + 小芽叶 */}
-      <path d="M84 39 C86 32, 91 29, 94 31 L93 40" fill="#7D9E28" stroke="#1B1917" strokeWidth="2.8" strokeLinecap="round" />
-      <path d="M93 32 C100 25, 108 26, 107 33 C103 37, 96 36, 93 32 Z" fill="#14A85D" stroke="#1B1917" strokeWidth="2.3" />
-      {/* 小尾尖 + 高光弧 */}
-      <path d="M36 108 C30 109, 29 116, 34 120 C37 121, 38 118, 38 115 Z" fill="#5A3D20" />
-      <path d="M86 56 C82 74, 72 94, 54 105" stroke="rgba(255,255,255,0.78)" strokeWidth="4.2" strokeLinecap="round" />
+      <path
+        d="M104 120 C124 120, 134 106, 128 96 C124 90, 115 92, 117 98"
+        stroke={`url(#${gFur})`}
+        strokeWidth="4.2"
+        strokeLinecap="round"
+        fill="none"
+      />
 
-      {/* 超萌大眼睛（微微仰望岩点） */}
-      <circle cx="80" cy="80" r="5.5" fill="#1B1917" />
-      <circle cx="81.6" cy="77.8" r="2" fill="#FFFFFF" />
-      <circle cx="99" cy="82" r="5.5" fill="#1B1917" />
-      <circle cx="100.6" cy="79.8" r="2" fill="#FFFFFF" />
+      {/* 胖萌坐姿身体 + 奶油肚兜 */}
+      <ellipse cx="80" cy="114" rx="25" ry="22" fill={`url(#${gFur})`} stroke="#1B1917" strokeWidth="3.4" />
+      <ellipse cx="80" cy="117" rx="15" ry="14" fill={`url(#${gFace})`} />
 
-      {/* 粉嫩腮红 + 小“w”甜笑 */}
-      <ellipse cx="72" cy="88" rx="4.6" ry="2.7" fill="#FF7B54" opacity="0.58" />
-      <ellipse cx="105" cy="90" rx="4.6" ry="2.7" fill="#FF7B54" opacity="0.58" />
-      <path d="M85 90 Q89 95 93 91" stroke="#1B1917" strokeWidth="2.8" strokeLinecap="round" fill="none" />
+      {/* 小手好奇向上伸 */}
+      <path d="M98 102 C110 92, 116 82, 118 72" stroke="#1B1917" strokeWidth="9" strokeLinecap="round" />
+      <path d="M98 102 C110 92, 116 82, 118 72" stroke={`url(#${gFur})`} strokeWidth="4.4" strokeLinecap="round" />
+      <circle cx="119" cy="70" r="6.5" fill={`url(#${gFace})`} stroke="#1B1917" strokeWidth="2.8" />
+
+      <path d="M60 108 C50 112, 46 120, 50 126" stroke="#1B1917" strokeWidth="9" strokeLinecap="round" />
+      <path d="M60 108 C50 112, 46 120, 50 126" stroke={`url(#${gFur})`} strokeWidth="4.4" strokeLinecap="round" />
+
+      {/* 迷你蓝小鞋 */}
+      <ellipse cx="66" cy="136" rx="11" ry="6.5" fill="#2563EB" stroke="#1B1917" strokeWidth="2.8" />
+      <ellipse cx="94" cy="136" rx="11" ry="6.5" fill="#2563EB" stroke="#1B1917" strokeWidth="2.8" />
+
+      {/* 大圆猴耳 */}
+      <circle cx="44" cy="68" r="13" fill={`url(#${gFur})`} stroke="#1B1917" strokeWidth="3.2" />
+      <circle cx="45" cy="68" r="7" fill={`url(#${gFace})`} />
+      <circle cx="116" cy="68" r="13" fill={`url(#${gFur})`} stroke="#1B1917" strokeWidth="3.2" />
+      <circle cx="115" cy="68" r="7" fill={`url(#${gFace})`} />
+
+      {/* 头顶可爱小呆毛 */}
+      <path d="M77 38 C76 26, 86 24, 88 32 C92 27, 98 32, 92 39" fill={`url(#${gFur})`} stroke="#1B1917" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+
+      {/* 圆滚滚宝宝头 */}
+      <ellipse cx="80" cy="69" rx="34" ry="30" fill={`url(#${gFur})`} stroke="#1B1917" strokeWidth="3.4" />
+      <path
+        d="M80 57 C72 51, 55 54, 54 68 C52 79, 60 93, 80 94 C100 93, 108 79, 106 68 C105 54, 88 51, 80 57 Z"
+        fill={`url(#${gFace})`}
+      />
+
+      {/* 亮晶晶大眼睛（好奇微仰） */}
+      <circle cx="68" cy="69" r="5.4" fill="#1B1917" />
+      <circle cx="69.6" cy="67" r="2" fill="#FFFFFF" />
+      <circle cx="92" cy="69" r="5.4" fill="#1B1917" />
+      <circle cx="93.6" cy="67" r="2" fill="#FFFFFF" />
+      <ellipse cx="59" cy="77" rx="5.2" ry="2.8" fill="#FF785A" opacity="0.58" />
+      <ellipse cx="101" cy="77" rx="5.2" ry="2.8" fill="#FF785A" opacity="0.58" />
+      <ellipse cx="80" cy="76" rx="2.6" ry="1.6" fill="#6B3410" />
+      <path d="M74 82 Q80 88 86 82" stroke="#1B1917" strokeWidth="2.8" strokeLinecap="round" fill="none" />
     </svg>
   );
 }
 
 /**
- * 4. 社交形象：香蕉搭子 (BuddyBananas)
- * 左右对称弯弧的两只潮流香蕉搭子击掌欢呼（一只戴蓝反戴帽、一只戴绿头带）！
+ * 4. 社交形象：岩猴搭子双人组 (BuddyBananas —— 保留导出名兼容全站引用)
+ * 两只戴着反戴蓝帽和绿运动头带的活力小岩猴击掌欢呼！
  */
-export function BuddyBananas({ size = 148, className, floating }: MascotProps) {
+export function BuddyBananas({ size = 148, className }: MascotProps) {
   const uid = useId().replace(/:/g, '');
-  const gA = `bd-a-${uid}`;
-  const gB = `bd-b-${uid}`;
+  const gFur1 = `bm1-${uid}`;
+  const gFur2 = `bm2-${uid}`;
+  const gFace = `bmf-${uid}`;
 
   return (
     <svg
       width={size}
-      height={size}
-      viewBox="0 0 200 160"
+      height={size * 0.78}
+      viewBox="0 0 210 164"
       fill="none"
       aria-hidden="true"
-      className={cx('si-mascot', floating && 'si-banana-float', className)}
+      className={cx('si-mascot', className)}
     >
       <defs>
-        <linearGradient id={gA} x1="22" y1="32" x2="88" y2="132" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFF066" />
-          <stop offset="100%" stopColor="#F5AE00" />
+        <linearGradient id={gFur1} x1="28" y1="32" x2="92" y2="142" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#D68238" />
+          <stop offset="100%" stopColor="#944816" />
         </linearGradient>
-        <linearGradient id={gB} x1="112" y1="32" x2="178" y2="132" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFE85A" />
-          <stop offset="100%" stopColor="#FFA400" />
+        <linearGradient id={gFur2} x1="118" y1="32" x2="182" y2="142" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#C9732B" />
+          <stop offset="100%" stopColor="#7E3B10" />
+        </linearGradient>
+        <linearGradient id={gFace} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFF0D6" />
+          <stop offset="100%" stopColor="#F8D29C" />
         </linearGradient>
       </defs>
 
       {/* 地面柔影 */}
-      <ellipse cx="100" cy="145" rx="74" ry="8" fill="rgba(27,25,23,0.12)" />
+      <ellipse cx="64" cy="148" rx="34" ry="6" fill="rgba(27,25,23,0.12)" />
+      <ellipse cx="146" cy="148" rx="34" ry="6" fill="rgba(27,25,23,0.12)" />
 
-      {/* 击掌星芒 */}
-      <path d="M100 28 L103 38 L112 41 L103 44 L100 54 L97 44 L88 41 L97 38 Z" fill="#FF621F" />
-      <circle cx="86" cy="30" r="3" fill="#FFD200" />
-      <circle cx="115" cy="32" r="2.6" fill="#14A85D" />
+      {/* 击掌火花 */}
+      <path d="M105 34 L108 42 L116 45 L108 48 L105 56 L102 48 L94 45 L102 42 Z" fill="#FF621F" />
+      <circle cx="105" cy="24" r="3.4" fill="#FFD200" />
+      <circle cx="90" cy="30" r="2.6" fill="#14A85D" />
+      <circle cx="120" cy="30" r="2.6" fill="#007AFF" />
 
-      {/* 左香蕉搭子（向右弯弧 + 蓝反戴鸭舌帽） */}
-      <g>
-        <path d="M54 126 L50 140 M74 125 L78 140" stroke="#1B1917" strokeWidth="5.8" strokeLinecap="round" />
-        <path d="M62 86 C80 82, 92 70, 98 56" stroke="#1B1917" strokeWidth="6" strokeLinecap="round" />
-        <path d="M36 96 C26 92, 20 84, 22 76" stroke="#1B1917" strokeWidth="5.8" strokeLinecap="round" />
-        <circle cx="22" cy="74" r="5" fill="#FFD200" stroke="#1B1917" strokeWidth="2.4" />
-        <path
-          d="M52 44 C36 58, 32 90, 44 114 C56 134, 80 134, 92 120 C95 116, 93 110, 88 110 C74 108, 66 96, 66 78 C66 64, 66 50, 66 44 C62 41, 56 41, 52 44 Z"
-          fill={`url(#${gA})`}
-          stroke="#1B1917"
-          strokeWidth="3.4"
-          strokeLinejoin="round"
-        />
-        {/* 蓝色反戴帽 */}
-        <path d="M44 54 C46 39, 60 35, 72 42 C74 46, 74 50, 74 54 Z" fill="#007AFF" stroke="#1B1917" strokeWidth="2.8" />
-        <path d="M46 52 L32 54" stroke="#007AFF" strokeWidth="5.5" strokeLinecap="round" />
-        <path d="M46 52 L32 54" stroke="#1B1917" strokeWidth="2.5" strokeLinecap="round" />
-        {/* 开心眯眼 */}
-        <path d="M44 78 Q49 73 54 78 M59 77 Q64 72 68 77" stroke="#1B1917" strokeWidth="2.8" strokeLinecap="round" fill="none" />
-        <path d="M51 87 Q57 94 64 87" stroke="#1B1917" strokeWidth="2.8" strokeLinecap="round" fill="none" />
-      </g>
+      {/* 击掌手臂 */}
+      <path d="M78 102 C88 86, 96 72, 101 60" stroke="#1B1917" strokeWidth="9.5" strokeLinecap="round" />
+      <path d="M78 102 C88 86, 96 72, 101 60" stroke={`url(#${gFur1})`} strokeWidth="4.6" strokeLinecap="round" />
+      <path d="M132 102 C122 86, 114 72, 109 60" stroke="#1B1917" strokeWidth="9.5" strokeLinecap="round" />
+      <path d="M132 102 C122 86, 114 72, 109 60" stroke={`url(#${gFur2})`} strokeWidth="4.6" strokeLinecap="round" />
+      <circle cx="105" cy="59" r="7.5" fill={`url(#${gFace})`} stroke="#1B1917" strokeWidth="3" />
 
-      {/* 右香蕉搭子（向左弯弧 + 绿运动头带） */}
-      <g>
-        <path d="M126 125 L122 140 M146 126 L150 140" stroke="#1B1917" strokeWidth="5.8" strokeLinecap="round" />
-        <path d="M138 86 C120 82, 108 70, 102 56" stroke="#1B1917" strokeWidth="6" strokeLinecap="round" />
-        <path d="M164 96 C174 92, 180 84, 178 76" stroke="#1B1917" strokeWidth="5.8" strokeLinecap="round" />
-        <circle cx="178" cy="74" r="5" fill="#FFE85A" stroke="#1B1917" strokeWidth="2.4" />
-        <path
-          d="M148 44 C164 58, 168 90, 156 114 C144 134, 120 134, 108 120 C105 116, 107 110, 112 110 C126 108, 134 96, 134 78 C134 64, 134 50, 134 44 C138 41, 144 41, 148 44 Z"
-          fill={`url(#${gB})`}
-          stroke="#1B1917"
-          strokeWidth="3.4"
-          strokeLinejoin="round"
-        />
-        {/* 果蒂 */}
-        <path d="M138 42 L142 33 C144 32, 147 34, 146 37 L144 43" fill="#6E4E26" stroke="#1B1917" strokeWidth="2.6" />
-        {/* 森林绿头带 */}
-        <path d="M131 60 Q145 56 158 63 L159 70 Q145 64 130 67 Z" fill="#14A85D" stroke="#1B1917" strokeWidth="2.5" />
-        {/* 元气大眼 */}
-        <circle cx="136" cy="79" r="3.8" fill="#1B1917" />
-        <circle cx="135" cy="77.6" r="1.3" fill="#FFFFFF" />
-        <circle cx="151" cy="80" r="3.8" fill="#1B1917" />
-        <circle cx="150" cy="78.6" r="1.3" fill="#FFFFFF" />
-        <path d="M137 89 Q143 96 150 89" stroke="#1B1917" strokeWidth="2.8" strokeLinecap="round" fill="none" />
-      </g>
+      {/* 左搭子小猴（蓝反戴鸭舌帽） */}
+      <path d="M44 122 C24 122, 16 106, 22 96" stroke="#1B1917" strokeWidth="8" strokeLinecap="round" fill="none" />
+      <path d="M44 122 C24 122, 16 106, 22 96" stroke={`url(#${gFur1})`} strokeWidth="3.8" strokeLinecap="round" fill="none" />
+      <path d="M54 134 L50 146 M72 134 L76 146" stroke="#1B1917" strokeWidth="6.5" strokeLinecap="round" />
+      <ellipse cx="63" cy="117" rx="22" ry="20" fill={`url(#${gFur1})`} stroke="#1B1917" strokeWidth="3.2" />
+      <ellipse cx="63" cy="119" rx="13" ry="12" fill={`url(#${gFace})`} />
+      <circle cx="34" cy="74" r="10.5" fill={`url(#${gFur1})`} stroke="#1B1917" strokeWidth="3" />
+      <circle cx="35" cy="74" r="5.5" fill={`url(#${gFace})`} />
+      <circle cx="92" cy="74" r="10.5" fill={`url(#${gFur1})`} stroke="#1B1917" strokeWidth="3" />
+      <circle cx="91" cy="74" r="5.5" fill={`url(#${gFace})`} />
+      <ellipse cx="63" cy="75" rx="28" ry="25" fill={`url(#${gFur1})`} stroke="#1B1917" strokeWidth="3.2" />
+      <path d="M63 66 C56 61, 42 63, 41 75 C40 84, 47 95, 63 96 C79 95, 86 84, 85 75 C84 63, 70 61, 63 66 Z" fill={`url(#${gFace})`} />
+      {/* 蓝色反戴帽 */}
+      <path d="M39 58 C42 41, 82 41, 86 58 Z" fill="#007AFF" stroke="#1B1917" strokeWidth="2.8" strokeLinejoin="round" />
+      <path d="M27 57 L43 56" stroke="#007AFF" strokeWidth="6" strokeLinecap="round" />
+      <path d="M27 57 L43 56" stroke="#1B1917" strokeWidth="2.5" strokeLinecap="round" />
+      {/* 开心弯弯眼 */}
+      <path d="M51 76 Q55 72 59 76 M68 76 Q72 72 76 76" stroke="#1B1917" strokeWidth="2.8" strokeLinecap="round" fill="none" />
+      <path d="M56 84 Q63 91 70 84" stroke="#1B1917" strokeWidth="2.8" strokeLinecap="round" fill="none" />
 
-      {/* 击掌合手 */}
-      <circle cx="100" cy="54" r="8" fill="#FFD200" stroke="#1B1917" strokeWidth="3" />
+      {/* 右搭子小猴（绿运动头带） */}
+      <path d="M166 122 C186 122, 194 106, 188 96" stroke="#1B1917" strokeWidth="8" strokeLinecap="round" fill="none" />
+      <path d="M166 122 C186 122, 194 106, 188 96" stroke={`url(#${gFur2})`} strokeWidth="3.8" strokeLinecap="round" fill="none" />
+      <path d="M138 134 L134 146 M156 134 L160 146" stroke="#1B1917" strokeWidth="6.5" strokeLinecap="round" />
+      <ellipse cx="147" cy="117" rx="22" ry="20" fill={`url(#${gFur2})`} stroke="#1B1917" strokeWidth="3.2" />
+      <ellipse cx="147" cy="119" rx="13" ry="12" fill={`url(#${gFace})`} />
+      <circle cx="118" cy="74" r="10.5" fill={`url(#${gFur2})`} stroke="#1B1917" strokeWidth="3" />
+      <circle cx="119" cy="74" r="5.5" fill={`url(#${gFace})`} />
+      <circle cx="176" cy="74" r="10.5" fill={`url(#${gFur2})`} stroke="#1B1917" strokeWidth="3" />
+      <circle cx="175" cy="74" r="5.5" fill={`url(#${gFace})`} />
+      <ellipse cx="147" cy="75" rx="28" ry="25" fill={`url(#${gFur2})`} stroke="#1B1917" strokeWidth="3.2" />
+      <path d="M147 66 C140 61, 126 63, 125 75 C124 84, 131 95, 147 96 C163 95, 170 84, 169 75 C168 63, 154 61, 147 66 Z" fill={`url(#${gFace})`} />
+      {/* 绿色运动头带 */}
+      <path d="M121 60 Q147 54 173 60 L174 67 Q147 61 120 67 Z" fill="#14A85D" stroke="#1B1917" strokeWidth="2.5" />
+      {/* 元气眼睛 + 笑 */}
+      <circle cx="138" cy="76" r="3.8" fill="#1B1917" />
+      <circle cx="137" cy="74.8" r="1.3" fill="#FFFFFF" />
+      <circle cx="156" cy="76" r="3.8" fill="#1B1917" />
+      <circle cx="155" cy="74.8" r="1.3" fill="#FFFFFF" />
+      <path d="M140 84 Q147 91 154 84" stroke="#1B1917" strokeWidth="2.8" strokeLinecap="round" fill="none" />
     </svg>
   );
 }
 
 /**
- * 固定品牌 Logo：卡通大香蕉图形 + 香蕉攀岩中文名 + BANANA CLIMB 英文名
+ * 固定品牌 Logo：原创攀岩小猴图标 + 岩记中文名 + SEND IT. 英文标
  */
 export interface BananaClimbLogoProps {
   size?: 'sm' | 'md' | 'lg';
