@@ -113,6 +113,30 @@ def _click(pg, locator, tries=3):
     locator.click(timeout=15000)  # 还不行就让它带着真实错误失败,别吞掉
 
 
+def climb_count(pg):
+    st = pg.evaluate(STORE)
+    return len((st.get('active') or {}).get('climbs', []))
+
+
+def submit_until_landed(pg, tries=3):
+    """点「记上去」并确认真的落库。
+
+    Playwright 的 click 只保证「把事件发出去」,不保证 App 收到:徽章层如果在
+    actionability 检查和派发之间弹出来,点击会落在遮罩上,click 照样返回成功,
+    但业务层什么都没发生 —— 表现就是「撤销条压根没渲染」。这里按落库结果校验,
+    没落库就等遮罩消失再补一次。
+    """
+    before = climb_count(pg)
+    for _ in range(tries):
+        submit(pg)
+        for _ in range(6):
+            pg.wait_for_timeout(120)
+            if climb_count(pg) == before + 1:
+                return True
+        wait_overlay_gone(pg)
+    return False
+
+
 def grade(pg, n):
     _click(pg, pg.locator('button').filter(has_text=re.compile(rf'^V{n}$')).first)
 
@@ -134,13 +158,20 @@ class StopRun(Exception):
     报出来是一堆 Playwright 超时,结论会被堆栈淹没。"""
 
 
+# 见过一次徽章层之后,后续就不用每次等满 4.5s 了 —— 撤销条只活 5s,
+# 在循环末尾白等 4.5s 会把后面的撤销断言挤到只剩 0.5s 余量。
+_SEEN_OVERLAY = {'yes': False}
+
+
 def guard_overlay(pg, tag, when='记线路后'):
     """观测徽章层;如果它出现了却不自动关,记一条失败断言并中止本轮。
 
     R3-D 的徽章层:提交后约 1s 出现、2.8s 后自动关闭,期间是全屏遮罩(z=960)吃掉所有点击。
     这里**只观测、不点击**——点「收下」会多算一次点击,把「10 条 ≤30 击」的口径弄脏。
     """
-    o = watch_overlay(pg)
+    o = watch_overlay(pg, appear_by_ms=4500 if not _SEEN_OVERLAY['yes'] else 1500)
+    if o['appeared']:
+        _SEEN_OVERLAY['yes'] = True
     if o['appeared'] and not o['closed']:
         check(f'{tag} {when}徽章层自动关闭', False, '层一直没关(6s 内),后续点击不可信')
         print(f'{tag} 中止:徽章层未自动关闭,后面的断言跑不了')
@@ -281,15 +312,19 @@ def run(w, h):
 
         # ---- 连续 10 条 ≤30 击
         # 点击数由页面上真实的 pointerdown 事件统计,不是脚本自己 +=1(那样恒等于 30,等于没测)
+        # 只数落在录入面板上的点击:被徽章层吞掉的那一下落在遮罩上,不该算进「记一条线几击」
         pg.evaluate("""() => {
           window.__clicks = 0;
-          document.addEventListener('pointerdown', () => { window.__clicks += 1; }, true);
+          const panel = document.querySelector('section[aria-label="记录一条线路"]');
+          (panel || document).addEventListener('pointerdown', () => { window.__clicks += 1; }, true);
         }""")
         base_n = len(after['active']['climbs'])
         for i in range(10):
             grade(pg, i % 13)
             result(pg, '完攀' if i % 2 else 'FLASH')
-            submit(pg);
+            if not submit_until_landed(pg):
+                check(f'{tag} 连续录入第 {i + 1} 条落库', False, '点了三次都没落库')
+                raise StopRun()
             guard_overlay(pg, tag, '连续录入中')
         real_clicks = pg.evaluate('() => window.__clicks')
         pg.wait_for_timeout(400)
@@ -302,11 +337,21 @@ def run(w, h):
               f'clicks={real_clicks} climbs={base_n}->{n_now}')
 
         # ---- 撤销 + 5 秒自动消失
-        n1 = len(pg.evaluate(STORE)['active']['climbs'])
-        grade(pg, 4); result(pg, '完攀'); submit(pg); pg.wait_for_timeout(250)
+        n1 = climb_count(pg)
+        grade(pg, 4); result(pg, '完攀')
+        landed = submit_until_landed(pg)
+        # 先断言这一条真的落库,再去找撤销条 —— 否则「撤销条没渲染」会把排查方向带偏
+        check(f'{tag} 撤销前那条已落库', landed and climb_count(pg) == n1 + 1,
+              f'{n1} -> {climb_count(pg)}')
+        if not landed:
+            raise StopRun()
         pg.get_by_role('button', name='撤销').click(); pg.wait_for_timeout(250)
-        check(f'{tag} 撤销 5 秒内生效', len(pg.evaluate(STORE)['active']['climbs']) == n1)
-        grade(pg, 4); result(pg, '完攀'); submit(pg); pg.wait_for_timeout(5300)
+        check(f'{tag} 撤销 5 秒内生效', climb_count(pg) == n1)
+        grade(pg, 4); result(pg, '完攀')
+        if not submit_until_landed(pg):
+            check(f'{tag} 撤销条消失前那条已落库', False, '没落库')
+            raise StopRun()
+        pg.wait_for_timeout(5300)
         check(f'{tag} 撤销条 5 秒后消失且不误删',
               pg.get_by_role('button', name='撤销').count() == 0 and len(pg.evaluate(STORE)['active']['climbs']) == n1 + 1)
 
