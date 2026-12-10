@@ -173,8 +173,9 @@
 }
 
 .dash {
-  font-family: var(--f-display);
-  font-size: 34px;
+  /* 展示字里的 em dash 会渲染成一条粗横杠,像被涂掉;用等宽字才读得出「没有」 */
+  font-family: var(--f-mono);
+  font-size: 26px;
   line-height: 1;
   color: var(--c-mute-on-dark);
 }
@@ -388,8 +389,8 @@
   );
 }
 
-.swatchPaperRound {
-  background: var(--c-paper);
+.swatchNeonRound {
+  background: var(--c-neon);
   border-radius: 50%;
 }
 

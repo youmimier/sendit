@@ -143,7 +143,7 @@ export default function StatsPage() {
           data={dist}
           height={200}
           sendColor="var(--c-bone)"
-          selectedGrade={selGrade}
+          selectedGrade={selected?.grade ?? null}
           onSelect={(g) => setSelGrade(g)}
           onClear={() => setSelGrade(null)}
         />
@@ -188,10 +188,11 @@ export default function StatsPage() {
             ))}
           </div>
         </div>
-        <TrendChart data={buckets} height={190} barColor="var(--c-bone)" />
+        {/* 柱子是骨白,折线用荧光绿拉开对比(纸白和骨白太接近,线会糊在柱子里) */}
+        <TrendChart data={buckets} height={190} barColor="var(--c-bone)" lineColor="var(--c-neon)" />
         <div className={styles.legend}>
           <span className={styles.legendItem}><i className={styles.swatchSend} />线路数</span>
-          <span className={styles.legendItem}><i className={styles.swatchPaperRound} />完攀率</span>
+          <span className={styles.legendItem}><i className={styles.swatchNeonRound} />完攀率</span>
         </div>
       </section>
 

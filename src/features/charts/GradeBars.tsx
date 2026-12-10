@@ -71,6 +71,17 @@ export default function GradeBars({
   const hatchId = `hatch-${useId().replace(/:/g, '')}`;
   const svgRef = useRef<SVGSVGElement>(null);
   const gesture = useRef<Gesture | null>(null);
+  // 指针操作时不要显示键盘焦点框:SVG 的 <g> 在 Chrome 里永远匹配 :focus-visible,
+  // 手指点一下就会留一圈虚线,所以用「最近一次输入是不是指针」自己判断
+  const [pointerMode, setPointerMode] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Tab') setPointerMode(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   /** 1 个 viewBox 单位对应多少 CSS px;0 = 还没量到 */
   const [pxPerUnit, setPxPerUnit] = useState(0);
   /** 按下中的列。命中区外扩后相邻列会重叠,`:active` 会落到后绘制的邻居身上,
@@ -129,6 +140,7 @@ export default function GradeBars({
   const onPointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
     if (!onSelect) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    setPointerMode(true);
     const grade = gradeAt(e.clientX);
     if (grade === null) return;
     const wasSelected = grade === selectedGrade;
@@ -204,6 +216,7 @@ export default function GradeBars({
       role="group"
       aria-label="难度分布:每个 V 级的线路数量,可横向滑动或按方向键切换"
       className={styles.root}
+      data-pointer={pointerMode ? '1' : undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={endGesture}
@@ -266,6 +279,7 @@ export default function GradeBars({
             onKeyDown={
               onSelect
                 ? (e) => {
+                    setPointerMode(false);
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
                       onSelect(d.grade);
