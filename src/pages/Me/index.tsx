@@ -310,11 +310,11 @@ export default function MePage() {
               {ICONS.community}
             </span>
             <span className={s.rowBody}>
-              <span className={s.rowTitle}>攀岩搭子</span>
-              <span className={s.rowSub}>动态 · 岩馆榜 · 周末约攀</span>
+              <span className={s.rowTitle}>岩猴搭子社区</span>
+              <span className={s.rowSub}>动态 · 岩馆榜 · 约攀 · 战绩互导</span>
             </span>
             <span className={s.rowRight}>
-              <span className={s.previewPill}>互动预览</span>
+              <span className={s.previewPill}>搭子直连</span>
               <span className={s.rowChev}>{Chevron}</span>
             </span>
           </Link>

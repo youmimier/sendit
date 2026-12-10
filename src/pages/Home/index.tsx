@@ -528,7 +528,7 @@ export default function HomePage() {
           </Link>
         )}
 
-        {/* 香蕉搭子社区横向小横幅卡 */}
+        {/* 岩猴搭子社区横向小横幅卡 */}
         <Link
           to="/community"
           className={s.buddyBanner}
@@ -539,7 +539,7 @@ export default function HomePage() {
           </span>
           <div className={s.buddyCopy}>
             <span className={s.buddyTitle}>岩猴搭子社区</span>
-            <span className={s.buddySub}>攀岩搭子 · 动态 / 岩馆榜 / 约攀</span>
+            <span className={s.buddySub}>晒战绩 · 岩馆排行 · 约攀局 · 搭子互导</span>
           </div>
           <span className={s.buddyGo}>
             <span>逛逛</span>
