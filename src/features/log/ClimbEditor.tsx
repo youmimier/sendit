@@ -8,10 +8,13 @@ import Sheet from '@/ui/Sheet';
 import Stepper from '@/ui/Stepper';
 import {
   attemptsBounds,
-  chooseGrade,
+  changeEditorGrade,
   chooseResult,
-  draftFromClimb,
+  createClimbEditorState,
   normalizeAttempts,
+  toClimbEditPatch,
+  toggleEditorFeel,
+  type ClimbDraft,
 } from './logic';
 import { GradeChips, HoldColorPicker, formatClock } from './ui';
 import s from './ClimbEditor.module.css';
@@ -32,27 +35,21 @@ const FEEL_OPTIONS: { value: ClimbFeel; cn: string; hint: string }[] = [
 
 /** 编辑已有线路。保存前同样走 logic 的不变量修正,不可能写出 flash+多次尝试。 */
 export default function ClimbEditor({ climb, onClose, onSave, onDelete }: ClimbEditorProps) {
-  const [draft, setDraft] = useState(() => draftFromClimb(climb));
+  const [editor, setEditor] = useState(() => createClimbEditorState(climb));
   const [deleteOpen, setDeleteOpen] = useState(false);
-  /** 体感不放进 draft(logic.ts 归 W2),在这里独立承载;null = 没标 */
-  const [feel, setFeel] = useState<ClimbFeel | null>(climb.feel ?? null);
+
+  const { draft, feel, feelClearedByGrade } = editor;
+  const setDraft = (updater: (d: ClimbDraft) => ClimbDraft) =>
+    setEditor((prev) => ({ ...prev, draft: updater(prev.draft) }));
 
   const attempts = normalizeAttempts(draft.result, draft.attempts);
   const bounds = attemptsBounds(draft.result);
   const locked = draft.result === 'flash';
 
   const save = () => {
-    if (!draft.result) return;
-    onSave({
-      grade: draft.grade,
-      result: draft.result,
-      attempts: normalizeAttempts(draft.result, draft.attempts),
-      name: draft.name.trim() || undefined,
-      note: draft.note.trim() || undefined,
-      holdColor: draft.holdColor ?? undefined,
-      // 取消标注时传 undefined,由 store 的 normalizeClimb 删键
-      feel: feel ?? undefined,
-    });
+    const patch = toClimbEditPatch(editor);
+    if (!patch) return;
+    onSave(patch);
   };
 
   return (
@@ -75,7 +72,10 @@ export default function ClimbEditor({ climb, onClose, onSave, onDelete }: ClimbE
       >
         <div className={s.group}>
           <span className={s.groupLabel}>难度</span>
-          <GradeChips value={draft.grade} onChange={(g) => setDraft((d) => chooseGrade(d, g))} />
+          <GradeChips
+            value={draft.grade}
+            onChange={(g) => setEditor((prev) => changeEditorGrade(prev, g))}
+          />
         </div>
 
         <div className={s.group}>
@@ -107,7 +107,7 @@ export default function ClimbEditor({ climb, onClose, onSave, onDelete }: ClimbE
                   className={cx(s.feelOpt, on && s.feelOn)}
                   aria-pressed={on}
                   aria-label={on ? `${o.cn},再点一次取消` : `${o.cn},${o.hint}`}
-                  onClick={() => setFeel(on ? null : o.value)}
+                  onClick={() => setEditor((prev) => toggleEditorFeel(prev, o.value))}
                 >
                   <span className={s.feelCn}>{o.cn}</span>
                   <span className={s.feelHint}>{o.hint}</span>
@@ -115,6 +115,11 @@ export default function ClimbEditor({ climb, onClose, onSave, onDelete }: ClimbE
               );
             })}
           </div>
+          {feelClearedByGrade && (
+            <p className={s.feelClearedNote} role="status">
+              难度改了，原有体感已清空，如需保留请重新选择。
+            </p>
+          )}
           <p className={s.feelNote}>
             体感不改难度:选「偏硬」,这条线还是 V{draft.grade},评分也按 V{draft.grade} 算。
           </p>
