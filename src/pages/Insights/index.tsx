@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '@/store';
 import { buildReport, gymFeelStats } from '@/lib/insights';
+import { computeBananaRank } from '@/lib/bananaRank';
 import { SCORE_CONFIG } from '@/lib/score';
 import RatingBoard from '@/features/insights/RatingBoard';
 import CoachNote from '@/features/insights/CoachNote';
@@ -15,7 +16,7 @@ import { useToast } from '@/ui/Toast';
 import styles from './Insights.module.css';
 
 /**
- * 分析报告页。
+ * AI 成长分析页。
  * 三条红线：只看记录数据（看不出动作）、叫「表现评分」、数据不够就说不够。
  */
 const FEEL_DISPLAY_LIMIT = 5;
@@ -27,6 +28,7 @@ export default function InsightsPage() {
   const [demoAsk, setDemoAsk] = useState(false);
 
   const report = useMemo(() => buildReport(sessions), [sessions]);
+  const rank = useMemo(() => computeBananaRank(sessions), [sessions]);
   // 标过体感的岩馆（全量，用来报「共几家」），陈列时最多 5 家；完整保留 R4 岩馆名归一聚合
   const allFeelStats = useMemo(
     () => gymFeelStats(sessions).filter((g) => g.labeled > 0),
@@ -40,9 +42,9 @@ export default function InsightsPage() {
   return (
     <div className={styles.page}>
       <PageHeader
-        kicker="SEND IT. / INSIGHTS"
-        title="分析"
-        subtitle="只看记录的数字，克制陈述真实趋势。"
+        kicker="BANANA CLIMB · AI INSIGHTS"
+        title="AI 成长分析"
+        subtitle="基于你的真实完攀记录，克制提炼成长节奏与岩馆体感。"
       />
 
       {!hasData ? (
@@ -62,11 +64,12 @@ export default function InsightsPage() {
             days={report.days}
             series={report.series}
             watchCount={watchCount}
+            rank={rank}
           />
 
           <section className={styles.section} aria-labelledby="notes-title">
             <SectionHeader
-              title={<span id="notes-title">洞察便签</span>}
+              title={<span id="notes-title">AI 洞察便签</span>}
               meta={report.insights.length > 0 ? `${report.insights.length} 条` : undefined}
             />
 
@@ -113,26 +116,28 @@ export default function InsightsPage() {
               </div>
             )}
 
-            {allFeelStats.length > feelStats.length && (
+            {allFeelStats.length > FEEL_DISPLAY_LIMIT && (
               <p className={styles.footNote}>
-                这里展示标注最多的 {FEEL_DISPLAY_LIMIT} 家，你一共标过 {allFeelStats.length} 家岩馆。
+                共 {allFeelStats.length} 家有体感记录，按标注条数陈列前 {FEEL_DISPLAY_LIMIT} 家
               </p>
             )}
+            <p className={styles.footNote}>
+              仅基于你个人历史记录，只代表你的体感 · 每馆满 10 条才给方向判断
+            </p>
           </section>
         </>
       )}
 
-      {/* 底部用优雅 Disclosure 收纳说明 */}
-      <Disclosure title="分析说明与算法边界" summary="只看记录数据">
+      <Disclosure title="表现评分是怎么算的?" summary="只看记录，不靠玄学">
         <div className={styles.explainList}>
           <p className={styles.explainItem}>
-            <strong>只看数字，不评动作：</strong>这份分析全部来自你本机记录的线路与体感，看不到你的发力与脚步。
+            <strong>算法透明：</strong>按近 {SCORE_CONFIG.rollingWeeks} 周内每次攀岩完攀最高的前三条记日分，取最好的 {SCORE_CONFIG.ratingTopDays} 天均值；Flash 加分，纯尝试只计微弱出勤。
           </p>
           <p className={styles.explainItem}>
-            <strong>岩馆体感独立统计：</strong>体感标注只做记录展示，不修改 V 级，也不计入表现评分；同馆别名会自动归一合并。
+            <strong>不做动作猜测：</strong>AI 成长分析只看你的历史完攀、出勤频次、体感标记和成长等级变化，绝不编造动作指导。
           </p>
           <p className={styles.explainItem}>
-            <strong>暂定算法：</strong>表现评分与洞察阈值会随着真实攀岩数据持续打磨优化。
+            <strong>持续打磨：</strong>表现评分与洞察阈值会随着真实攀岩数据持续打磨优化。
           </p>
         </div>
       </Disclosure>
@@ -146,7 +151,7 @@ export default function InsightsPage() {
         onConfirm={() => {
           setDemoAsk(false);
           loadDemo();
-          toast('演示数据已载入 · 看看分析长什么样', { tone: 'orange' });
+          toast('演示数据已载入 · 看看 AI 成长分析', { tone: 'orange' });
         }}
       />
     </div>

@@ -1,94 +1,144 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '@/store';
-import { evaluate, type BadgeState } from '@/lib/achievements';
+import { BADGES, evaluate, type BadgeState } from '@/lib/achievements';
 import BadgeIcon from '@/features/badges/BadgeIcon';
 import BadgeUnlock from '@/features/badges/BadgeUnlock';
-import PageHeader from '@/ui/PageHeader';
-import SectionHeader from '@/ui/SectionHeader';
-import Card from '@/ui/Card';
-import Sheet from '@/ui/Sheet';
-import Button from '@/ui/Button';
-import { BigBananaSpark } from '@/ui/BananaArt';
-import { haptic } from '@/ui/haptic';
+import {
+  WarriorBanana,
+  BananaClimbLogo,
+  PageHeader,
+  SectionHeader,
+  Card,
+  Sheet,
+  Button,
+  haptic,
+  useToast,
+} from '@/ui';
 import styles from './Badges.module.css';
 
-const TIER_CN: Record<string, string> = {
-  common: '香蕉金 · 常规',
-  rare: '森林绿 · 稀有',
-  epic: '蜜橘橙 · 史诗',
+const TIER_LABEL: Record<string, string> = {
+  common: '常规',
+  rare: '进阶',
+  epic: '稀有',
 };
 
-/** 顶部英雄卡的弧形香蕉金进度仪表（240° 开口圆弧） */
-function ArcGauge({ unlocked, total }: { unlocked: number; total: number }) {
+const TILT_CLASSES = [
+  styles.tiltA,
+  styles.tiltB,
+  styles.tiltC,
+  styles.tiltD,
+];
+
+function badgeNumber(id: string): string {
+  const idx = BADGES.findIndex((b) => b.id === id);
+  return String((idx >= 0 ? idx : 0) + 1).padStart(2, '0');
+}
+
+function dataUrlToBlob(dataUrl: string): Blob {
+  const [head, body] = dataUrl.split(',');
+  const mime = /:(.*?);/.exec(head)?.[1] ?? 'image/png';
+  const bin = atob(body);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+}
+
+function triggerPngDownload(dataUrl: string, filename: string): boolean {
+  try {
+    const blob = dataUrlToBlob(dataUrl);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** 紧凑精致的圆形收集进度环 */
+function ProgressRing({ unlocked, total }: { unlocked: number; total: number }) {
   const uid = useId().replace(/:/g, '');
-  const ratio = total === 0 ? 0 : Math.max(0, Math.min(1, unlocked / total));
-  const r = 56;
-  const cx = 74;
-  const cy = 70;
-  // 240° 弧长：从 150° 顺时针扫到 390° (30°)
-  const startDeg = 150;
-  const sweepDeg = 240;
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const pt = (deg: number) => ({
-    x: cx + r * Math.cos(toRad(deg)),
-    y: cy + r * Math.sin(toRad(deg)),
-  });
-  const start = pt(startDeg);
-  const end = pt(startDeg + sweepDeg);
-  const arcPath = `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 1 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
-  const arcLen = (sweepDeg / 360) * 2 * Math.PI * r;
-  const dashOffset = arcLen * (1 - ratio);
+  const ratio = total === 0 ? 0 : Math.min(1, unlocked / total);
+  const pct = Math.round(ratio * 100);
+  const size = 64;
+  const r = 25;
+  const circ = 2 * Math.PI * r;
+  const offset = circ * (1 - ratio);
 
   return (
-    <div className={styles.arcWrap} aria-hidden="true">
-      <svg viewBox="0 0 148 122" className={styles.arcSvg}>
+    <div className={styles.ringWrap} aria-label={`收集进度 ${pct}%`}>
+      <svg viewBox={`0 0 ${size} ${size}`} className={styles.ringSvg} aria-hidden="true">
         <defs>
-          <linearGradient id={`arc-${uid}`} x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#FFE45C" />
-            <stop offset="55%" stopColor="#FFD200" />
-            <stop offset="100%" stopColor="#FF7A1A" />
+          <linearGradient id={`ring-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#1B1917" />
+            <stop offset="100%" stopColor="#FF621F" />
           </linearGradient>
         </defs>
-        <path
-          d={arcPath}
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
           fill="none"
-          stroke="var(--surface-2)"
-          strokeWidth={11}
-          strokeLinecap="round"
+          stroke="rgba(27, 25, 23, 0.14)"
+          strokeWidth={6}
         />
-        <path
-          d={arcPath}
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
           fill="none"
-          stroke={`url(#arc-${uid})`}
-          strokeWidth={11}
+          stroke={`url(#ring-${uid})`}
+          strokeWidth={6}
           strokeLinecap="round"
-          strokeDasharray={arcLen}
-          strokeDashoffset={dashOffset}
-          className={styles.arcProgress}
+          strokeDasharray={circ}
+          strokeDashoffset={offset}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          className={styles.ringArc}
         />
       </svg>
-      <div className={styles.arcCenter}>
-        <span className={styles.arcNum}>{unlocked}</span>
-        <span className={styles.arcTotal}>/ {total}</span>
-      </div>
+      <span className={styles.ringPct}>{pct}%</span>
     </div>
   );
 }
 
-function BadgeCard({ state, onClick }: { state: BadgeState; onClick: () => void }) {
+function StickerTile({
+  state,
+  index,
+  onClick,
+}: {
+  state: BadgeState;
+  index: number;
+  onClick: () => void;
+}) {
   const { def, unlocked, progress, unlockedOn } = state;
   const ratio = Math.max(0, Math.min(1, progress / def.target));
+  const num = badgeNumber(def.id);
+  const tiltClass = unlocked ? TILT_CLASSES[index % TILT_CLASSES.length] : '';
 
   return (
     <button
       type="button"
-      className={`${styles.card} ${unlocked ? styles.unlockedCard : styles.lockedCard}`}
+      className={`${styles.sticker} ${
+        unlocked ? `${styles.stickerUnlocked} ${styles[`stickerBg_${def.tier}`]} ${tiltClass}` : styles.stickerLocked
+      }`}
       onClick={() => {
         haptic('light');
         onClick();
       }}
     >
+      <span className={styles.stickerMetaRow}>
+        <span className={styles.stickerNo}>#{num}</span>
+        <span className={`${styles.rarityTag} ${styles[`rarity_${def.tier}`]}`}>
+          {TIER_LABEL[def.tier] ?? '常规'}
+        </span>
+      </span>
+
       <span
         className={`${styles.medal} ${
           unlocked ? styles[`medal_${def.tier}`] : styles.medalLocked
@@ -97,21 +147,21 @@ function BadgeCard({ state, onClick }: { state: BadgeState; onClick: () => void 
       >
         <span className={styles.medalSpecular} />
         <span className={styles.medalIcon}>
-          <BadgeIcon icon={def.icon} size={32} />
+          <BadgeIcon icon={def.icon} size={34} />
         </span>
       </span>
 
-      <span className={styles.cardName}>{def.name}</span>
+      <span className={styles.stickerName}>{def.name}</span>
 
       {unlocked ? (
-        <span className={styles.cardDate}>{unlockedOn ?? '已获得'}</span>
+        <span className={styles.stickerDate}>{unlockedOn ?? '已收集'}</span>
       ) : (
-        <span className={styles.cardProgressWrap}>
-          <span className={styles.cardBar} aria-hidden="true">
+        <span className={styles.stickerProgressWrap}>
+          <span className={styles.stickerBar} aria-hidden="true">
             <i style={{ width: `${ratio * 100}%` }} />
           </span>
-          <span className={styles.cardProgress}>
-            {Math.min(progress, def.target)}/{def.target}
+          <span className={styles.stickerProgress}>
+            {Math.min(progress, def.target)} / {def.target}
           </span>
         </span>
       )}
@@ -126,42 +176,111 @@ export default function BadgesPage() {
   const locked = states.filter((s) => !s.unlocked);
   const [selected, setSelected] = useState<BadgeState | null>(null);
   const [preview, setPreview] = useState<BadgeState | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const stickerCardRef = useRef<HTMLDivElement>(null);
+  const toast = useToast();
 
-  const pct = states.length === 0 ? 0 : Math.round((unlocked.length / states.length) * 100);
+  const totalCount = states.length;
+  const unlockedCount = unlocked.length;
+
+  const handleSaveSticker = async () => {
+    if (!selected || !selected.unlocked || exporting) return;
+    const node = stickerCardRef.current;
+    if (!node) return;
+
+    haptic('medium');
+    setExporting(true);
+    try {
+      if (document.fonts?.ready) {
+        await document.fonts.ready;
+      }
+      // 动态引入 html-to-image，保持独立懒加载 chunk 不进入主包
+      const { toPng } = await import('html-to-image');
+      const opts = {
+        pixelRatio: 2,
+        cacheBust: true,
+        backgroundColor: '#FAF7F0',
+        style: { transform: 'none' },
+      };
+      // 预热渲染一次，避免首次截图字体未落盘
+      await toPng(node, opts);
+      const dataUrl = await toPng(node, opts);
+
+      const filename = `banana-climb-sticker-${selected.def.id}.png`;
+      const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };
+      let shared = false;
+      if (typeof nav.share === 'function' && typeof nav.canShare === 'function') {
+        try {
+          const file = new File([dataUrlToBlob(dataUrl)], filename, { type: 'image/png' });
+          if (nav.canShare({ files: [file] })) {
+            await nav.share({
+              files: [file],
+              title: `香蕉成就贴纸 · ${selected.def.name}`,
+              text: `我在香蕉攀岩解锁了「${selected.def.name}」成就贴纸！`,
+            });
+            shared = true;
+            toast('贴纸已分享给好友！', { tone: 'send' });
+          }
+        } catch (err) {
+          if ((err as DOMException)?.name === 'AbortError') {
+            return;
+          }
+          // 非取消错误退回 PNG 下载
+        }
+      }
+
+      if (!shared) {
+        const ok = triggerPngDownload(dataUrl, filename);
+        if (ok) {
+          toast('贴纸 PNG 已保存，快发给岩友吧！', { tone: 'send' });
+        } else {
+          toast('下载未能启动，请直接截图保存这张贴纸', { tone: 'orange' });
+        }
+      }
+    } catch {
+      toast('生成贴纸失败，请稍后重试或直接截图保存', { tone: 'orange' });
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <div className={styles.page}>
       <PageHeader
-        kicker="SEND IT. / AWARDS"
-        title="徽章"
-        subtitle="每一枚奖章，都是在岩壁上留下的闪光证据。"
+        kicker="BANANA CLIMB · STICKERS"
+        title="香蕉成就馆"
+        subtitle="把每一次岩壁高光，收进你的专属潮玩贴纸册。"
       />
 
-      {/* 顶部进度英雄卡：弧形香蕉金进度条 + 解锁数 */}
-      <Card variant="raised" pad="lg" className={styles.hero} aria-label="徽章解锁进度">
+      {/* 成就战士英雄横幅卡：WarriorBanana + 收集贴纸数 + 进度环 */}
+      <Card variant="banana" pad="lg" className={styles.hero} aria-label="香蕉成就贴纸收集进度">
         <div className={styles.heroGlow} aria-hidden="true" />
         <div className={styles.heroRow}>
-          <ArcGauge unlocked={unlocked.length} total={states.length} />
-          <div className={styles.heroInfo}>
-            <span className={styles.heroTag}>
-              <BigBananaSpark size={13} />
-              <span>已收集 {pct}%</span>
-            </span>
-            <h2 className={styles.heroHeading}>
-              {unlocked.length === 0
-                ? '等待第一枚奖章'
-                : unlocked.length === states.length
-                  ? '全成就大满贯'
-                  : `已点亮 ${unlocked.length} 枚奖章`}
-            </h2>
+          <div className={styles.warriorStage} aria-hidden="true">
+            <WarriorBanana size={102} floating />
+          </div>
+
+          <div className={styles.heroBody}>
+            <div className={styles.heroTopRow}>
+              <div className={styles.heroCountWrap}>
+                <span className={styles.heroKicker}>STICKER VAULT</span>
+                <h2 className={styles.heroCount}>
+                  <span>{unlockedCount} / {totalCount}</span>
+                  <small>张贴纸</small>
+                </h2>
+              </div>
+              <ProgressRing unlocked={unlockedCount} total={totalCount} />
+            </div>
+
             <p className={styles.heroSub}>
-              {unlocked.length === 0
-                ? '完成第一条完攀，第一枚大香蕉奖章就会亮起来。'
+              {unlockedCount === 0
+                ? '完攀第一条线路，撕下你的第一张香蕉成就贴纸！'
                 : locked.length > 0
-                  ? `还有 ${locked.length} 枚奖章在墙上等你摘下。`
-                  : '你已经把目前所有岩壁成就全部收入囊中。'}
+                  ? `已收入 ${unlockedCount} 张潮玩贴纸，还有 ${locked.length} 张等你解锁。`
+                  : '全套香蕉贴纸大满贯，你是岩馆行走的传说！'}
             </p>
-            {unlocked.length === 0 && (
+
+            {unlockedCount === 0 && (
               <Link to="/log" className={styles.heroLink} onClick={() => haptic('light')}>
                 去爬第一条 →
               </Link>
@@ -170,101 +289,154 @@ export default function BadgesPage() {
         </div>
       </Card>
 
+      {/* 已解锁贴纸墙 */}
       <section className={styles.section} aria-labelledby="unlocked-title">
         <SectionHeader
-          title={<span id="unlocked-title">已解锁</span>}
-          meta={`${unlocked.length} 枚`}
+          title={<span id="unlocked-title">已收集贴纸</span>}
+          meta={`${unlockedCount} 张 · 点开可保存分享`}
         />
         {unlocked.length > 0 ? (
           <div className={styles.grid}>
-            {unlocked.map((s) => (
-              <BadgeCard key={s.def.id} state={s} onClick={() => setSelected(s)} />
+            {unlocked.map((s, idx) => (
+              <StickerTile
+                key={s.def.id}
+                state={s}
+                index={idx}
+                onClick={() => setSelected(s)}
+              />
             ))}
           </div>
         ) : (
           <Card variant="raised" pad="md" className={styles.placeholderCard}>
-            <p className={styles.placeholder}>奖章架还空着，完攀第一条线路就会点亮这里。</p>
+            <p className={styles.placeholder}>贴纸册还空着，完攀第一条线路就会点亮这里。</p>
           </Card>
         )}
       </section>
 
+      {/* 未解锁贴纸墙 */}
       <section className={styles.section} aria-labelledby="locked-title">
         <SectionHeader
-          title={<span id="locked-title">进行中</span>}
-          meta={`${locked.length} 枚`}
+          title={<span id="locked-title">待解锁贴纸</span>}
+          meta={`${locked.length} 张`}
         />
         {locked.length > 0 ? (
           <div className={styles.grid}>
-            {locked.map((s) => (
-              <BadgeCard key={s.def.id} state={s} onClick={() => setSelected(s)} />
+            {locked.map((s, idx) => (
+              <StickerTile
+                key={s.def.id}
+                state={s}
+                index={idx}
+                onClick={() => setSelected(s)}
+              />
             ))}
           </div>
         ) : (
           <Card variant="raised" pad="md" className={styles.placeholderCard}>
-            <p className={styles.placeholder}>全部拿完了，你是真的岩馆常驻。</p>
+            <p className={styles.placeholder}>全部贴纸已集齐，快挑一张分享给岩友！</p>
           </Card>
         )}
       </section>
 
-      <p className={styles.footnote}>徽章由本机数据实时计算 · 换设备请先导出备份</p>
+      <p className={styles.footnote}>贴纸成就由本机攀岩数据实时计算 · 换设备请先导出备份</p>
 
-      {/* 明亮苹果风奖章详情 Sheet（保留 Esc / 滚动锁 / 焦点归还） */}
+      {/* 「香蕉成就贴纸」详情 Sheet（保留 Esc / 滚动锁 / 焦点归还） */}
       <Sheet
         open={selected !== null}
-        onClose={() => setSelected(null)}
+        onClose={() => {
+          if (!exporting) setSelected(null);
+        }}
         surface="paper"
         className={styles.appleSheet}
-        title={selected?.def.name}
-        subtitle={selected?.def.en}
+        title="香蕉成就贴纸"
+        subtitle={selected ? `NO.${badgeNumber(selected.def.id)} / ${String(totalCount).padStart(2, '0')} · ${selected.def.en}` : undefined}
       >
         {selected && (
           <div className={styles.detail}>
-            <div className={styles.stageWrap}>
-              {selected.unlocked && (
-                <span
-                  className={`${styles.stageHalo} ${styles[`halo_${selected.def.tier}`]}`}
-                  aria-hidden="true"
-                />
-              )}
-              <span
-                className={`${styles.sheetMedal} ${
-                  selected.unlocked
-                    ? styles[`medal_${selected.def.tier}`]
-                    : styles.medalLocked
-                }`}
-              >
-                <span className={styles.medalSpecular} aria-hidden="true" />
-                <span className={styles.sheetMedalIcon}>
-                  <BadgeIcon icon={selected.def.icon} size={52} />
-                </span>
-              </span>
-            </div>
+            {selected.unlocked ? (
+              <>
+                {/* 可保存独立分享贴纸卡（无 color-mix，确保 html-to-image 100% 精准渲染） */}
+                <div className={styles.exportFrame} ref={stickerCardRef}>
+                  <div className={`${styles.shareSticker} ${styles[`shareSticker_${selected.def.tier}`]}`}>
+                    <div className={styles.shareStickerHeader}>
+                      <BananaClimbLogo size="sm" />
+                      <span className={`${styles.shareRarity} ${styles[`shareRarity_${selected.def.tier}`]}`}>
+                        {TIER_LABEL[selected.def.tier] ?? '常规'}
+                      </span>
+                    </div>
 
-            <span className={`${styles.tierPill} ${styles[`tierPill_${selected.def.tier}`]}`}>
-              <i className={`${styles.tierDot} ${styles[`tier_${selected.def.tier}`]}`} aria-hidden="true" />
-              {TIER_CN[selected.def.tier] ?? '香蕉金'}
-            </span>
+                    <div className={styles.shareMedalStage}>
+                      <span
+                        className={`${styles.shareHalo} ${styles[`halo_${selected.def.tier}`]}`}
+                        aria-hidden="true"
+                      />
+                      <span className={`${styles.sheetMedal} ${styles[`medal_${selected.def.tier}`]}`}>
+                        <span className={styles.medalSpecular} aria-hidden="true" />
+                        <span className={styles.sheetMedalIcon}>
+                          <BadgeIcon icon={selected.def.icon} size={54} />
+                        </span>
+                      </span>
+                    </div>
 
-            <p className={styles.sheetDesc}>{selected.def.desc}</p>
+                    <div className={styles.shareCopy}>
+                      <span className={styles.shareEn}>{selected.def.en}</span>
+                      <h3 className={styles.shareName}>{selected.def.name}</h3>
+                      <p className={styles.shareDesc}>{selected.def.desc}</p>
+                    </div>
 
-            <div className={styles.sheetProgressCard}>
-              <div className={styles.sheetProgressTop}>
-                <span>{selected.unlocked ? '解锁状态' : '达成进度'}</span>
-                <strong>
-                  {selected.unlocked
-                    ? selected.unlockedOn
-                      ? `${selected.unlockedOn} 获得`
-                      : '已解锁'
-                    : `${Math.min(selected.progress, selected.def.target)} / ${selected.def.target}`}
-                </strong>
-              </div>
-              <div className={styles.sheetBar} aria-hidden="true">
-                <i
-                  className={selected.unlocked ? styles.sheetBarDone : undefined}
-                  style={{ width: `${Math.min(1, selected.progress / selected.def.target) * 100}%` }}
-                />
-              </div>
-            </div>
+                    <div className={styles.shareFoot}>
+                      <span className={styles.shareNo}>
+                        NO.{badgeNumber(selected.def.id)} / {String(totalCount).padStart(2, '0')}
+                      </span>
+                      <span className={styles.shareDate}>
+                        {selected.unlockedOn ? `${selected.unlockedOn} 解锁` : '已解锁'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <Button
+                  variant="primary"
+                  size="lg"
+                  full
+                  disabled={exporting}
+                  onClick={() => void handleSaveSticker()}
+                >
+                  {exporting ? '正在生成高清贴纸…' : '保存分享贴纸'}
+                </Button>
+              </>
+            ) : (
+              <>
+                <div className={styles.lockedPreview}>
+                  <span className={`${styles.sheetMedal} ${styles.medalLocked}`}>
+                    <span className={styles.medalSpecular} aria-hidden="true" />
+                    <span className={styles.sheetMedalIcon}>
+                      <BadgeIcon icon={selected.def.icon} size={50} />
+                    </span>
+                  </span>
+                  <span className={`${styles.rarityTag} ${styles[`rarity_${selected.def.tier}`]}`}>
+                    {TIER_LABEL[selected.def.tier] ?? '常规'}
+                  </span>
+                  <h3 className={styles.lockedTitle}>{selected.def.name}</h3>
+                  <p className={styles.sheetDesc}>{selected.def.desc}</p>
+                </div>
+
+                <div className={styles.sheetProgressCard}>
+                  <div className={styles.sheetProgressTop}>
+                    <span>解锁进度</span>
+                    <strong>
+                      {Math.min(selected.progress, selected.def.target)} / {selected.def.target}
+                    </strong>
+                  </div>
+                  <div className={styles.sheetBar} aria-hidden="true">
+                    <i
+                      style={{
+                        width: `${Math.min(1, selected.progress / selected.def.target) * 100}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              </>
+            )}
 
             {import.meta.env.DEV && (
               <div className={styles.previewWrap}>

@@ -8,7 +8,7 @@ import PageHeader from '@/ui/PageHeader';
 import EmptyState from '@/ui/EmptyState';
 import Card from '@/ui/Card';
 import Button from '@/ui/Button';
-import { BigBananaMark } from '@/ui/BananaArt';
+import { BabyBanana, BigBananaMark } from '@/ui';
 import { haptic } from '@/ui/haptic';
 import AddVideoSheet from '@/features/video/AddVideoSheet';
 import VideoViewer from '@/features/video/VideoViewer';
@@ -118,7 +118,7 @@ export default function VideosPage() {
       setFlash(
         info.persisted
           ? '视频存好了，只在这台手机上。'
-          : '视频存好了 —— 但浏览器没给持久化存储。把「岩记」添加到主屏幕，系统更不容易清理它。',
+          : '视频存好了 —— 但浏览器没给持久化存储。把「香蕉攀岩」添加到主屏幕，系统更不容易清理它。',
       );
     }
   };
@@ -128,7 +128,7 @@ export default function VideosPage() {
   return (
     <div className={s.page}>
       <PageHeader
-        kicker="SEND IT. / CLIPS"
+        kicker="BANANA CLIMB · ALBUM"
         title="爬过的那些段"
         subtitle="本地私密相册，只存在这台手机上。"
         action={total > 0 ? (
@@ -178,12 +178,13 @@ export default function VideosPage() {
 
       {!videosReady ? (
         <Card variant="raised" pad="md" className={s.loading} role="status" aria-live="polite">
-          <BigBananaMark size={40} floating />
+          <BabyBanana size={72} floating />
           <p className={s.loadingText}>正在翻相册…</p>
           <p className={s.loadingHint}>视频记录存在本机存储，首次打开稍等片刻</p>
         </Card>
       ) : total === 0 ? (
         <EmptyState
+          icon={<BabyBanana size={104} floating />}
           title="相册还是空的"
           description="把那条磨了很久终于完攀的线路录下来，回看才发现自己多稳。"
           actionLabel="添加第一段视频"
