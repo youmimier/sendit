@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Climb } from '@/types';
 import type { NewClimb } from '@/store';
+import { activeProjectsForGym, deriveProjects, type ProjectLine } from '@/lib/projects';
+import { gradeLabel } from '@/lib/grades';
 import Button from '@/ui/Button';
 import Sheet from '@/ui/Sheet';
 import SegmentedResult from '@/ui/SegmentedResult';
@@ -38,14 +40,40 @@ export interface ClimbComposerProps {
  */
 export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComposerProps) {
   const routes = useStore((st) => st.routes);
+  const sessions = useStore((st) => st.sessions);
+  const routeSets = useStore((st) => st.routeSets);
   const [draft, setDraft] = useState<ClimbDraft>(() => createDraft(initialGrade));
   const [moreOpen, setMoreOpen] = useState(false);
   const [routeOpen, setRouteOpen] = useState(false);
+  const [projectsOpen, setProjectsOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [submitLock] = useState(() => createSyncLock());
   const noticeTimer = useRef<number | null>(null);
   const submitPulse = useRef<number | null>(null);
+
+  const gymProjects = useMemo(() => {
+    const { active } = deriveProjects(sessions, routeSets);
+    return activeProjectsForGym(active, gym);
+  }, [sessions, routeSets, gym]);
+
+  const pickProject = (project: ProjectLine) => {
+    haptic('light');
+    setDraft((d) => {
+      if (d.projectKey === project.key) {
+        return { ...d, projectKey: undefined, starred: undefined };
+      }
+      return {
+        ...d,
+        grade: project.grade,
+        holdColor: project.holdColor ?? d.holdColor,
+        name: project.title,
+        routeId: project.routeId ?? d.routeId,
+        projectKey: project.key,
+        starred: true,
+      };
+    });
+  };
 
   useEffect(() => {
     return () => {
@@ -78,6 +106,7 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
     if (!created) return;
     setDraft(createDraft(payload.grade));
     setMoreOpen(false);
+    setProjectsOpen(false);
     setNotice(null);
     setSubmitted(true);
     if (submitPulse.current) window.clearTimeout(submitPulse.current);
@@ -116,9 +145,43 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
           记一条
         </span>
         <span className={cx(s.panelHint, notice && s.notice)} aria-live="polite">
-          {hint}
+          {draft.projectKey ? `关联项目：${draft.name || gradeLabel(draft.grade)}` : hint}
         </span>
       </div>
+
+      {/* 可选在磨项目线入口：默认收起，不占常规记录流点击数 */}
+      {gymProjects.length > 0 && (
+        <div className={s.projectWrap}>
+          <button
+            type="button"
+            className={cx(s.projectToggle, (projectsOpen || draft.projectKey) && s.projectToggleOn)}
+            aria-expanded={projectsOpen}
+            onClick={() => {
+              haptic('light');
+              setProjectsOpen((v) => !v);
+            }}
+          >
+            <span>★ 在磨的线（{gymProjects.length}）</span>
+            <span>{projectsOpen ? '收起' : '点此关联'}</span>
+          </button>
+          {projectsOpen && (
+            <div className={s.projectChips} role="group" aria-label="选择正在磨的项目线">
+              {gymProjects.map((p) => (
+                <button
+                  key={p.key}
+                  type="button"
+                  className={cx(s.projectChip, draft.projectKey === p.key && s.projectChipOn)}
+                  aria-pressed={draft.projectKey === p.key}
+                  onClick={() => pickProject(p)}
+                >
+                  <span>{gradeLabel(p.grade)}</span>
+                  <span>{p.title}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 行 1：难度药丸横滑 */}
       <GradeChips value={draft.grade} onChange={(g) => setDraft((d) => chooseGrade(d, g))} />

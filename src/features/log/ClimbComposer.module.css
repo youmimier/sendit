@@ -58,6 +58,66 @@
   font-weight: 700;
 }
 
+.projectWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.projectToggle {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(240, 185, 0, 0.35);
+  background: var(--banana-tint);
+  color: var(--banana-ink);
+  font-family: var(--f-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.projectToggleOn {
+  background: var(--banana-soft);
+  border-color: var(--banana-deep);
+}
+
+.projectChips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.projectChips::-webkit-scrollbar { display: none; }
+
+.projectChip {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-family: var(--f-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.projectChipOn {
+  background: var(--banana-grad);
+  border-color: transparent;
+  color: var(--banana-ink);
+}
+
 /* 第二行：丝滑 3 选一结果条 */
 .resultRow {
   margin-top: 2px;

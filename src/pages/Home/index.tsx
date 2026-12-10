@@ -4,6 +4,8 @@ import { useStore } from '@/store';
 import { currentYM, splitYM, toDateStr, weekdayCn } from '@/lib/date';
 import { monthStats, totals } from '@/lib/stats';
 import { computeBananaRank } from '@/lib/bananaRank';
+import { deriveProjects } from '@/lib/projects';
+import { gradeLabel } from '@/lib/grades';
 import {
   describeBackupStatus,
   downloadBackup,
@@ -83,6 +85,7 @@ const VideoIcon = (
 /** 香蕉攀岩 (BANANA CLIMB) 四段式首页：品牌顶栏 · 攀岩主角任务卡 · 2×2 活力数据拼贴 · 最近一次冒险与搭子社区 */
 export default function HomePage() {
   const sessions = useStore((st) => st.sessions);
+  const routeSets = useStore((st) => st.routeSets);
   const videos = useStore((st) => st.videos);
   const activeId = useStore((st) => st.activeSessionId);
   const startSession = useStore((st) => st.startSession);
@@ -110,6 +113,10 @@ export default function HomePage() {
   const mStat = useMemo(() => monthStats(sessions, ym), [sessions, ym]);
   const allStat = useMemo(() => totals(sessions), [sessions]);
   const rank = useMemo(() => computeBananaRank(sessions), [sessions]);
+  const activeProjects = useMemo(
+    () => deriveProjects(sessions, routeSets).active.slice(0, 3),
+    [sessions, routeSets],
+  );
 
   const hasData = sessions.length > 0;
   const latestSession = sessions[0] ?? null;
@@ -264,6 +271,41 @@ export default function HomePage() {
           </button>
         </Card>
       </section>
+
+      {/* ========== V6 项目线 · 正在磨的线（最多 3 条，无标星时不占位） ========== */}
+      {activeProjects.length > 0 && (
+        <section className={s.section} aria-label="正在磨的项目线">
+          <div className={s.secHead}>
+            <div className={s.secLeft}>
+              <h2 className={s.secTitle}>★ 正在磨的线</h2>
+              <span className={s.monthPill}>{activeProjects.length} 条在磨</span>
+            </div>
+            <Link to="/log" className={s.secLink} onClick={() => haptic('light')}>
+              <span>去磨线</span>
+              {ChevronRight}
+            </Link>
+          </div>
+          <div className={s.projList}>
+            {activeProjects.map((p) => (
+              <Link
+                key={p.key}
+                to="/log"
+                className={s.projCard}
+                onClick={() => haptic('light')}
+              >
+                <span className={s.projGrade}>{gradeLabel(p.grade)}</span>
+                <span className={s.projBody}>
+                  <span className={s.projTitle}>{p.title}</span>
+                  <span className={s.projMeta}>
+                    {p.gym} · 已磨 {p.sessionCount} 场 · {p.totalAttempts} 把
+                  </span>
+                </span>
+                <span className={s.projArrow} aria-hidden="true">›</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* ========== 第三段 · 活泼但有秩序的数据拼贴 (Bento Collage) ========== */}
       <section className={s.section} aria-label="我的攀岩战绩">
