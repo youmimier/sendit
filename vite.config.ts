@@ -44,8 +44,20 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
-        globPatterns: ['**/*.{js,css,html,svg}'],
+        // 不把 index.html 放进 CacheFirst 预缓存：在线永远优先拉取最新 HTML（彻底解决手机/微信不更新与旧 chunk 404），离线再回退缓存
+        globPatterns: ['**/*.{js,css,svg}'],
+        globIgnores: ['**/index.html', '**/404.html'],
+        navigateFallback: null,
         runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'sendit-pages',
+              networkTimeoutSeconds: 3,
+              expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 7 },
+            },
+          },
           { urlPattern: /\/fonts\/.*\.woff2$/, handler: 'CacheFirst', options: { cacheName: 'fonts', expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 } } },
         ],
       },

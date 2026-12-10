@@ -44,6 +44,8 @@ export default function UpdatePrompt() {
       },
       onRegisteredSW(_swUrl, reg) {
         if (!reg) return;
+        // 打开页面立即检查一次新版本，切回前台再次检查，确保手机端实时拿到最新构建
+        void reg.update().catch(() => {});
         const check = () => {
           if (document.visibilityState === 'visible') {
             void reg.update().catch(() => {});
