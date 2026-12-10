@@ -244,7 +244,7 @@
   font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: rgba(27, 25, 23, 0.48);
+  color: var(--text-3);
 }
 
 .rarityTag {
