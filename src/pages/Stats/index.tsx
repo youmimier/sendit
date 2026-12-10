@@ -129,7 +129,7 @@ export default function StatsPage() {
                 height={200}
                 sendColor="var(--surface-paper)"
                 flashColor="var(--flash)"
-                selectedGrade={selGrade}
+                selectedGrade={selected?.grade ?? null}
                 onSelect={(g) => setSelGrade(g)}
                 onClear={() => setSelGrade(null)}
               />

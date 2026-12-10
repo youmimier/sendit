@@ -28,6 +28,11 @@
   opacity: 1;
 }
 
+/* 指针点选时不留键盘焦点框(见 GradeBars.tsx 的 pointerMode) */
+.root[data-pointer='1'] .slot:focus-visible .focusRing {
+  opacity: 0;
+}
+
 .slot:focus-visible .rock {
   stroke-width: 3.5;
 }
