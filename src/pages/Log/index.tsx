@@ -332,7 +332,7 @@ export default function LogPage() {
                   className={s.startInput}
                   value={gym}
                   maxLength={32}
-                  placeholder="输入岩馆名，或点下方选官方门店"
+                  placeholder="输入岩馆名，或点下方选全国热门岩馆"
                   onChange={(e) => setGym(e.target.value)}
                 />
               </label>
@@ -345,8 +345,8 @@ export default function LogPage() {
                   setStorePickerOpen(true);
                 }}
               >
-                <span className={s.storePickerTag}>官方 36 店</span>
-                <span className={s.storePickerLabel}>从香蕉攀岩门店目录速选</span>
+                <span className={s.storePickerTag}>热门 74 馆</span>
+                <span className={s.storePickerLabel}>从全国热门岩馆目录速选</span>
                 <span className={s.storePickerArrow} aria-hidden="true">›</span>
               </button>
 

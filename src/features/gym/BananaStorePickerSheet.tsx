@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import {
-  BANANA_CITIES,
-  BANANA_STORES,
-  searchBananaStores,
-  type BananaStore,
-} from '@/lib/bananaStores';
+  GYM_BRANDS,
+  GYM_CITIES,
+  GYM_DIRECTORY,
+  searchGyms,
+  type GymDirectoryItem,
+} from '@/lib/gymDirectory';
 import { Sheet, haptic } from '@/ui';
 import s from './BananaStorePickerSheet.module.css';
 
@@ -12,10 +13,10 @@ export interface BananaStorePickerSheetProps {
   open: boolean;
   selected?: string;
   onClose: () => void;
-  onSelect: (store: BananaStore) => void;
+  onSelect: (store: GymDirectoryItem) => void;
 }
 
-/** 香蕉攀岩全国 36 家官方门店速选抽屉（按城市分组 + 实时关键词筛选，纯离线） */
+/** 全国热门攀岩 / 抱石馆目录速选抽屉（按城市 + 品牌 + 关键词实时筛选，纯离线） */
 export default function BananaStorePickerSheet({
   open,
   selected,
@@ -23,11 +24,12 @@ export default function BananaStorePickerSheet({
   onSelect,
 }: BananaStorePickerSheetProps) {
   const [city, setCity] = useState<string>('all');
+  const [brand, setBrand] = useState<string>('all');
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(
-    () => searchBananaStores(query, city),
-    [query, city],
+    () => searchGyms(query, city, brand),
+    [query, city, brand],
   );
 
   return (
@@ -35,8 +37,8 @@ export default function BananaStorePickerSheet({
       open={open}
       onClose={onClose}
       surface="paper"
-      title="香蕉攀岩官方门店"
-      subtitle={`全国 ${BANANA_CITIES.length} 城 · ${BANANA_STORES.length} 家在营岩馆`}
+      title="全国热门岩馆目录"
+      subtitle={`覆盖 ${GYM_CITIES.length} 城 · ${GYM_DIRECTORY.length} 家知名岩馆 · 未收录可手输`}
     >
       <div className={s.body}>
         <div className={s.searchWrap}>
@@ -44,8 +46,8 @@ export default function BananaStorePickerSheet({
             type="search"
             className={s.searchInput}
             value={query}
-            placeholder="搜门店、城市、地址或标签（如 K板 / 高墙）"
-            aria-label="搜索香蕉攀岩门店"
+            placeholder="搜岩馆、品牌、城市或标签（如 岩舞 / K板）"
+            aria-label="搜索全国热门岩馆"
             onChange={(e) => setQuery(e.target.value)}
           />
           {query && (
@@ -60,7 +62,7 @@ export default function BananaStorePickerSheet({
           )}
         </div>
 
-        <div className={s.cityRow} role="tablist" aria-label="按城市筛选门店">
+        <div className={s.cityRow} role="tablist" aria-label="按城市筛选岩馆">
           <button
             type="button"
             role="tab"
@@ -71,9 +73,9 @@ export default function BananaStorePickerSheet({
               setCity('all');
             }}
           >
-            全部 {BANANA_STORES.length}
+            全部城市 {GYM_DIRECTORY.length}
           </button>
-          {BANANA_CITIES.map((c) => (
+          {GYM_CITIES.map((c) => (
             <button
               key={c.city}
               type="button"
@@ -90,9 +92,41 @@ export default function BananaStorePickerSheet({
           ))}
         </div>
 
+        <div className={s.brandRow} role="tablist" aria-label="按品牌筛选岩馆">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={brand === 'all'}
+            className={`${s.brandChip} ${brand === 'all' ? s.brandChipOn : ''}`}
+            onClick={() => {
+              haptic('light');
+              setBrand('all');
+            }}
+          >
+            全部品牌
+          </button>
+          {GYM_BRANDS.map((b) => (
+            <button
+              key={b.brand}
+              type="button"
+              role="tab"
+              aria-selected={brand === b.brand}
+              className={`${s.brandChip} ${brand === b.brand ? s.brandChipOn : ''}`}
+              onClick={() => {
+                haptic('light');
+                setBrand(b.brand);
+              }}
+            >
+              {b.brand}
+            </button>
+          ))}
+        </div>
+
         <div className={s.list} role="list">
           {filtered.length === 0 ? (
-            <p className={s.empty}>没有匹配「{query}」的香蕉攀岩门店，可以直接手动输入岩馆名。</p>
+            <p className={s.empty}>
+              没有匹配{query ? `「${query}」` : '当前筛选'}的岩馆，可以直接在输入框手动填写岩馆名。
+            </p>
           ) : (
             filtered.map((store) => {
               const isSelected = selected?.trim() === store.name;
@@ -111,15 +145,19 @@ export default function BananaStorePickerSheet({
                 >
                   <div className={s.storeHead}>
                     <span className={s.storeName}>
-                      {isPlus && <span className={s.plusBadge}>PLUS</span>}
-                      {store.name}
+                      {isPlus ? (
+                        <span className={s.plusBadge}>PLUS</span>
+                      ) : store.brand !== '特色名馆' ? (
+                        <span className={s.brandBadge}>{store.brand}</span>
+                      ) : null}
+                      <span className={s.storeTitle}>{store.name}</span>
                     </span>
                     <span className={s.cityTag}>{store.cityName}</span>
                   </div>
 
                   <div className={s.storeMeta}>
                     {store.area ? <span className={s.area}>{store.area}㎡</span> : null}
-                    {store.hours ? <span className={s.hours}>{store.hours}</span> : null}
+                    <span className={s.hours}>{store.hours || store.address}</span>
                   </div>
 
                   {store.labels.length > 0 && (
