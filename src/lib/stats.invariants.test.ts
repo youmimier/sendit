@@ -89,7 +89,8 @@ describe('stats 不变量(随机 + 脏数据)', () => {
       expect(st.currentWeeks).toBeLessThanOrEqual(st.bestWeeks);
 
       for (const s of sessions) {
-        const m = monthStats(sessions, s.date.slice(0, 7));
+        const ym = s.date.slice(0, 7);
+        const m = monthStats(sessions, ym);
         expect(m.climbs).toBeGreaterThanOrEqual(s.climbs.length);
         expect(m.sendRate).toBeGreaterThanOrEqual(0);
         expect(m.sendRate).toBeLessThanOrEqual(1);
@@ -97,7 +98,39 @@ describe('stats 不变量(随机 + 脏数据)', () => {
           expect(m.grindiest.grade).toBeGreaterThanOrEqual(0);
           expect(m.grindiest.grade).toBeLessThanOrEqual(12);
         }
+
+        // days 去重且升序,activeDays 与之一致
+        expect(m.activeDays).toBe(m.days.length);
+        expect(new Set(m.days).size).toBe(m.days.length);
+        expect([...m.days].sort()).toEqual(m.days);
+
+        // bestDay 必须是当月单日线路数的最大值
+        const perDay = new Map<string, number>();
+        for (const x of sessions.filter((y) => y.date.slice(0, 7) === ym)) {
+          perDay.set(x.date, (perDay.get(x.date) ?? 0) + x.climbs.length);
+        }
+        const maxPerDay = Math.max(0, ...perDay.values());
+        if (maxPerDay === 0) expect(m.bestDay).toBeNull();
+        else expect(m.bestDay?.climbs).toBe(maxPerDay);
+
+        // delta 与 prev 对得上
+        if (m.prev) {
+          expect(m.delta).not.toBeNull();
+          expect(m.delta!.climbs).toBe(m.climbs - m.prev.climbs);
+          expect(m.delta!.sessions).toBe(m.sessions - m.prev.sessions);
+        } else {
+          expect(m.delta).toBeNull();
+        }
       }
+
+      // 热力:窗口内每天的 count 必须等于当天线路数
+      const windowStart = cells[0].date;
+      const expected = new Map<string, number>();
+      for (const s of sessions) {
+        if (s.date < windowStart) continue;
+        expected.set(s.date, (expected.get(s.date) ?? 0) + s.climbs.length);
+      }
+      for (const c of cells) expect(c.count).toBe(expected.get(c.date) ?? 0);
     });
   }
 });
