@@ -36,6 +36,8 @@ export interface ClimbRowProps {
   videoCount?: number;
   videoThumb?: string | null;
   onPlayVideo?: () => void;
+  /** V6 项目线：手动标星「☆ 在磨」（仅在 project 或已标星线路展示） */
+  onToggleStar?: (climb: Climb) => void;
 }
 
 /** 线路行：必须保持 div[role=button] 且不加 aria-label；点开编辑，左滑露出删除。 */
@@ -47,7 +49,10 @@ export default function ClimbRow({
   videoCount = 0,
   videoThumb,
   onPlayVideo,
+  onToggleStar,
 }: ClimbRowProps) {
+  const showStar = Boolean(onToggleStar && (climb.result === 'project' || climb.starred));
+  const hasVideo = videoCount > 0 && Boolean(onPlayVideo);
   const [dx, setDx] = useState(0);
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{ x: number; y: number; base: number; active: boolean; moved: boolean } | null>(null);
@@ -130,7 +135,9 @@ export default function ClimbRow({
           s[`row_${climb.result}`],
           dragging && s.dragging,
           dx !== 0 && s.swiped,
-          videoCount > 0 && s.hasVideo,
+          hasVideo && !showStar && s.hasVideo,
+          !hasVideo && showStar && s.hasStar,
+          hasVideo && showStar && s.hasBoth,
         )}
         style={dx !== 0 ? { transform: `translateX(${dx}px)` } : undefined}
         onPointerDown={onPointerDown}
@@ -173,9 +180,29 @@ export default function ClimbRow({
             {climb.note ? <span className={s.note}>· {climb.note}</span> : null}
           </div>
         </div>
-        {videoCount === 0 ? <ChevronRightIcon size={18} className={s.chevron} /> : null}
+        {!hasVideo && !showStar ? <ChevronRightIcon size={18} className={s.chevron} /> : null}
         <span className="sr-only">,点击编辑</span>
       </div>
+
+      {showStar && onToggleStar ? (
+        <button
+          type="button"
+          className={cx(s.starBtn, climb.starred && s.starBtnOn, hasVideo && s.starBtnOffset)}
+          style={{ transform: `translate(${dx}px, -50%)` }}
+          aria-pressed={Boolean(climb.starred)}
+          aria-label={climb.starred ? '取消标星在磨项目线' : '标星为在磨项目线'}
+          onClick={() => {
+            if (dx !== 0) {
+              setDx(0);
+              return;
+            }
+            haptic('light');
+            onToggleStar(climb);
+          }}
+        >
+          <span aria-hidden="true">{climb.starred ? '★' : '☆'}</span>
+        </button>
+      ) : null}
 
       {videoCount > 0 && onPlayVideo ? (
         <button

@@ -172,8 +172,41 @@
   flex: 0 0 auto;
 }
 
-/* 视频缩略图入口：行的兄弟节点，44px 命中 */
+/* 视频缩略图与项目标星入口：行的兄弟节点，均 ≥44px 命中，避免 nested-interactive */
 .hasVideo { padding-right: 60px; }
+.hasStar { padding-right: 58px; }
+.hasBoth { padding-right: 110px; }
+
+.starBtn {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-0);
+  color: var(--text-2);
+  font-size: 19px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+
+.starBtnOn {
+  background: var(--banana-soft);
+  border-color: rgba(240, 185, 0, 0.55);
+  color: #b45309;
+}
+
+.starBtnOffset {
+  right: 60px;
+}
 
 .videoBtn {
   position: absolute;

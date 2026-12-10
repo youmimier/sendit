@@ -27,6 +27,7 @@ interface State {
   endSession(id: string): void;
   addClimb(sessionId: string, c: NewClimb): Climb;
   updateClimb(sessionId: string, climbId: string, patch: Partial<Climb>): void;
+  toggleClimbStar(sessionId: string, climbId: string): boolean;
   removeClimb(sessionId: string, climbId: string): void;
   updateSession(id: string, patch: Partial<Omit<Session, 'id' | 'climbs'>>): void;
   removeSession(id: string): void;
@@ -134,22 +135,117 @@ export const useStore = create<State>()(
 
       addClimb(sessionId, c) {
         const ts = now();
-        const climb: Climb = { ...normalizeClimb(c), id: uid('c'), sessionId, createdAt: ts, updatedAt: ts };
-        set((st) => ({
-          lastGrade: climb.grade,
-          sessions: mapById(st.sessions, sessionId, (s) => ({ ...s, updatedAt: ts, climbs: [...s.climbs, climb].sort(byCreatedAsc) })),
-        }));
+        const isSendResult = c.result === 'send' || c.result === 'flash';
+        const climb: Climb = {
+          ...normalizeClimb(c),
+          id: uid('c'),
+          sessionId,
+          // 送掉项目线时自动取消标星，保留 projectKey 进入「送掉的线」
+          starred: isSendResult && c.projectKey ? false : c.starred,
+          createdAt: ts,
+          updatedAt: ts,
+        };
+        set((st) => {
+          let sessions = mapById(st.sessions, sessionId, (s) => ({
+            ...s,
+            updatedAt: ts,
+            climbs: [...s.climbs, climb].sort(byCreatedAsc),
+          }));
+          if (isSendResult && climb.projectKey) {
+            const pKey = climb.projectKey;
+            sessions = sessions.map((s) =>
+              s.climbs.some((x) => x.id !== climb.id && (x.projectKey === pKey || x.id === pKey) && x.starred)
+                ? {
+                    ...s,
+                    updatedAt: ts,
+                    climbs: s.climbs.map((x) =>
+                      x.id !== climb.id && (x.projectKey === pKey || x.id === pKey) && x.starred
+                        ? { ...x, starred: false, updatedAt: ts }
+                        : x,
+                    ),
+                  }
+                : s,
+            );
+          }
+          return { lastGrade: climb.grade, sessions };
+        });
         return climb;
       },
 
       updateClimb(sessionId, climbId, patch) {
         const ts = now();
-        set((st) => ({
-          sessions: mapById(st.sessions, sessionId, (s) => ({
-            ...s, updatedAt: ts,
-            climbs: mapById(s.climbs, climbId, (c) => normalizeClimb({ ...c, ...patch, id: c.id, sessionId: c.sessionId, updatedAt: ts })).sort(byCreatedAsc),
-          })),
-        }));
+        set((st) => {
+          let resolvedKey: string | undefined;
+          let resolvedSent = false;
+          let sessions = mapById(st.sessions, sessionId, (s) => ({
+            ...s,
+            updatedAt: ts,
+            climbs: mapById(s.climbs, climbId, (c) => {
+              const merged = normalizeClimb({ ...c, ...patch, id: c.id, sessionId: c.sessionId, updatedAt: ts });
+              const isSendResult = merged.result === 'send' || merged.result === 'flash';
+              if (isSendResult && (merged.projectKey || merged.starred)) {
+                resolvedKey = merged.projectKey ?? merged.id;
+                resolvedSent = true;
+                return { ...merged, projectKey: resolvedKey, starred: false };
+              }
+              return merged;
+            }).sort(byCreatedAsc),
+          }));
+          if (resolvedSent && resolvedKey) {
+            const pKey = resolvedKey;
+            sessions = sessions.map((s) =>
+              s.climbs.some((x) => x.id !== climbId && (x.projectKey === pKey || x.id === pKey) && x.starred)
+                ? {
+                    ...s,
+                    updatedAt: ts,
+                    climbs: s.climbs.map((x) =>
+                      x.id !== climbId && (x.projectKey === pKey || x.id === pKey) && x.starred
+                        ? { ...x, starred: false, updatedAt: ts }
+                        : x,
+                    ),
+                  }
+                : s,
+            );
+          }
+          return { sessions };
+        });
+      },
+
+      toggleClimbStar(sessionId, climbId) {
+        const ts = now();
+        let nextStarred = false;
+        set((st) => {
+          const targetSession = st.sessions.find((s) => s.id === sessionId);
+          const targetClimb = targetSession?.climbs.find((c) => c.id === climbId);
+          if (!targetClimb) return st;
+          nextStarred = !targetClimb.starred;
+          const pKey = targetClimb.projectKey ?? targetClimb.id;
+          return {
+            sessions: st.sessions.map((s) => {
+              const touches = s.id === sessionId || s.climbs.some((x) => x.projectKey === pKey || x.id === pKey);
+              if (!touches) return s;
+              return {
+                ...s,
+                updatedAt: ts,
+                climbs: s.climbs.map((x) => {
+                  if (x.id === climbId) {
+                    return {
+                      ...x,
+                      starred: nextStarred,
+                      projectKey: nextStarred ? pKey : x.projectKey,
+                      updatedAt: ts,
+                    };
+                  }
+                  if (!nextStarred && (x.projectKey === pKey || x.id === pKey) && x.starred) {
+                    return { ...x, starred: false, updatedAt: ts };
+                  }
+                  return x;
+                }),
+              };
+            }),
+          };
+        });
+        return nextStarred;
       },
 
       removeClimb(sessionId, climbId) {

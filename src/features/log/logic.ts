@@ -21,6 +21,10 @@ export interface ClimbDraft {
   note: string;
   /** 挂到换线日历里的某条线路(可选) */
   routeId?: string;
+  /** 关联在磨项目线(可选) */
+  projectKey?: string;
+  /** 标星状态(可选) */
+  starred?: boolean;
 }
 
 export const RESULT_LABEL: Record<ClimbResult, string> = {
@@ -91,6 +95,8 @@ export function toNewClimb(draft: ClimbDraft): NewClimb | null {
   if (note) base.note = note;
   if (draft.holdColor) base.holdColor = draft.holdColor;
   if (draft.routeId) base.routeId = draft.routeId;
+  if (draft.projectKey) base.projectKey = draft.projectKey;
+  if (draft.starred !== undefined) base.starred = draft.starred;
   return base;
 }
 
@@ -104,6 +110,8 @@ export function draftFromClimb(c: Climb): ClimbDraft {
     holdColor: c.holdColor ?? null,
     note: c.note ?? '',
     routeId: c.routeId,
+    projectKey: c.projectKey,
+    starred: c.starred,
   };
 }
 

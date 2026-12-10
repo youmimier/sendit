@@ -547,6 +547,83 @@
   color: var(--banana);
 }
 
+.pyramidCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pyramidRows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pyrRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pyrGrade {
+  flex: none;
+  width: 40px;
+  font-family: var(--f-display);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.pyrGradeTarget {
+  color: var(--banana-deep);
+}
+
+.pyrTrackWrap {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.pyrTrack {
+  height: 16px;
+  border-radius: 999px;
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.pyrFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--banana-grad);
+  transition: width 320ms var(--ease-apple);
+}
+
+.pyrFillDone {
+  background: linear-gradient(90deg, #16A34A 0%, #22C55E 100%);
+}
+
+.pyrCount {
+  flex: none;
+  width: 44px;
+  text-align: right;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.pyrSummary {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
 /* ---------- 图表区块 ---------- */
 .section {
   display: flex;

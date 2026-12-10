@@ -4,6 +4,8 @@ import type { Climb, ClimbResult, VideoClip } from '@/types';
 import { STORAGE_ERROR_EVENT, useStore, type NewClimb } from '@/store';
 import { formatDuration, toDateStr, weekdayCn } from '@/lib/date';
 import { groupGymNames } from '@/lib/gym';
+import { deriveProjects } from '@/lib/projects';
+import { computeNextGoal } from '@/lib/nextGoal';
 import { useImmersive } from '@/layout/AppShell';
 import { BabyBanana, BananaClimbLogo, ClimberBanana } from '@/ui/BananaMascots';
 import Button from '@/ui/Button';
@@ -77,6 +79,7 @@ export default function LogPage() {
   const paramId = params.get('session');
 
   const sessions = useStore((st) => st.sessions);
+  const routeSets = useStore((st) => st.routeSets);
   const videos = useStore((st) => st.videos);
   const activeSessionId = useStore((st) => st.activeSessionId);
   const lastGrade = useStore((st) => st.lastGrade);
@@ -84,6 +87,7 @@ export default function LogPage() {
   const endSession = useStore((st) => st.endSession);
   const addClimb = useStore((st) => st.addClimb);
   const updateClimb = useStore((st) => st.updateClimb);
+  const toggleClimbStar = useStore((st) => st.toggleClimbStar);
   const removeClimb = useStore((st) => st.removeClimb);
   const updateSession = useStore((st) => st.updateSession);
   const createPastSession = useStore((st) => st.createPastSession);
@@ -110,6 +114,10 @@ export default function LogPage() {
     () => groupGymNames(sessions.map((x) => x.gym ?? '')).map((g) => g.display).slice(0, 5),
     [sessions],
   );
+  const nextGoal = useMemo(() => {
+    const { active } = deriveProjects(sessions, routeSets);
+    return computeNextGoal(sessions, active, gym);
+  }, [sessions, routeSets, gym]);
 
   const panelRef = useRef<HTMLDivElement>(null);
   const fxNonce = useRef(0);
@@ -195,6 +203,9 @@ export default function LogPage() {
       fxNonce.current += 1;
       setFx({ kind: payload.result, nonce: fxNonce.current });
       vibrate(payload.result);
+      if (payload.projectKey && (payload.result === 'send' || payload.result === 'flash')) {
+        toast(`🎉 终于送掉项目线「${payload.name || `V${created.grade}`}」！`, { tone: 'orange', duration: 3600 });
+      }
       setUndo({
         sessionId: target.id,
         climbId: created.id,
@@ -202,7 +213,7 @@ export default function LogPage() {
       });
       return created;
     },
-    [addClimb, target],
+    [addClimb, target, toast],
   );
 
   const undoAdd = () => {
@@ -294,6 +305,14 @@ export default function LogPage() {
                 </span>
               </div>
             </Card>
+
+            {!pastMode && nextGoal && (
+              <div className={s.goalCard} aria-label="今日训练建议">
+                <span className={s.goalKicker}>今日目标建议 · 可忽略</span>
+                <p className={s.goalHeadline}>{nextGoal.headline}</p>
+                <p className={s.goalReason}>{nextGoal.reason}</p>
+              </div>
+            )}
 
             <Card variant="raised" pad="md" className={s.formCard}>
               <label className={s.startField}>
@@ -549,6 +568,10 @@ export default function LogPage() {
                   isNew={c.id === lastAddedId}
                   onOpen={setEditing}
                   onDelete={(cl) => removeClimb(target.id, cl.id)}
+                  onToggleStar={(cl) => {
+                    const starred = toggleClimbStar(target.id, cl.id);
+                    toast(starred ? '★ 已标星为在磨项目线' : '已取消项目线标星');
+                  }}
                   videoCount={clips?.length ?? 0}
                   videoThumb={clips?.[0]?.thumbDataUrl}
                   onPlayVideo={clips && clips.length > 0 ? () => setViewingVideoId(clips[0].id) : undefined}
