@@ -135,7 +135,7 @@ export function GradeBars({
 }
 
 /** 海报里的迷你分布:竖条,无文字滚动 */
-export function MiniGradeBars({ dist, color = 'var(--c-black)' }: { dist: DistItem[]; color?: string }) {
+export function MiniGradeBars({ dist, color = 'var(--line-ink)' }: { dist: DistItem[]; color?: string }) {
   const rows = dist.filter((d) => d.total > 0);
   const max = Math.max(1, ...rows.map((d) => d.total));
   return (
@@ -175,11 +175,11 @@ export function GradeColumns({ dist, highlight = null }: { dist: DistItem[]; hig
               <span className={s.colCount}>{d.total}</span>
               {isTop && (
                 <svg className={s.flag} viewBox="0 0 40 44" aria-hidden="true">
-                  <path d="M7 42V5" stroke="var(--c-black)" strokeWidth="4" strokeLinecap="round" />
+                  <path d="M7 42V5" stroke="var(--line-ink)" strokeWidth="4" strokeLinecap="round" />
                   <path
                     d="M9 6h22l-6 8 6 8H9z"
-                    fill="var(--c-orange)"
-                    stroke="var(--c-black)"
+                    fill="var(--flash)"
+                    stroke="var(--line-ink)"
                     strokeWidth="3.5"
                     strokeLinejoin="round"
                   />

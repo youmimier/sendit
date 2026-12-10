@@ -212,13 +212,13 @@ export function MonthReport({ ymParam }: MonthReportProps) {
             <div className={s.emptyArt} aria-hidden="true">
               <span className={s.emptyZeroWrap}>
                 <span className={s.emptyZero}>0</span>
-                <Scribble kind="circle" color="var(--c-orange)" weight={7} className={s.emptyZeroCircle} />
+                <Scribble kind="circle" color="var(--flash)" weight={7} className={s.emptyZeroCircle} />
               </span>
               <span className={s.emptyHoldA}>
-                <HoldIcon shape="hive" color="var(--c-blue)" size={64} />
+                <HoldIcon shape="hive" color="var(--data)" size={64} />
               </span>
               <span className={s.emptyHoldB}>
-                <HoldIcon shape="sloper" color="var(--c-blue)" size={44} />
+                <HoldIcon shape="sloper" color="var(--data)" size={44} />
               </span>
               <span className={s.emptySticker}>
                 <Sticker tone="paper" rotate={-7}>

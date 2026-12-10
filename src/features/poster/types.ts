@@ -13,8 +13,8 @@ export interface PosterTemplateMeta {
 }
 
 export const POSTER_TEMPLATES: PosterTemplateMeta[] = [
-  { id: 'sticker', name: '街头贴纸', en: 'STREET STICKER', swatch: '#0B0B0B' },
-  { id: 'catalog', name: '复古目录', en: 'RETRO CATALOG', swatch: '#F2EEE3' },
+  { id: 'sticker', name: '街头贴纸', en: 'STREET STICKER', swatch: '#111111' },
+  { id: 'catalog', name: '复古目录', en: 'RETRO CATALOG', swatch: '#F1EFDF' },
   { id: 'ticket', name: '战绩票根', en: 'SCORE TICKET', swatch: '#FF5A1F' },
 ];
 

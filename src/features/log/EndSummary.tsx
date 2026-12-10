@@ -26,13 +26,14 @@ export default function EndSummary({ open, session, stats, badges, now, onClose,
       open={open}
       title="收工小结"
       subtitle={`${session.date}${session.gym ? ` · ${session.gym}` : ''} · ${formatDuration(sessionDuration(session, now))}`}
+      surface="paper"
       onClose={onClose}
       footer={
         <>
           <Button variant="ghost" onClick={onClose} className={s.footBtn}>
             继续爬
           </Button>
-          <Button variant="neon" onClick={onViewDetail} className={s.footBtn}>
+          <Button variant="primary" onClick={onViewDetail} className={s.footBtn}>
             去看战绩
           </Button>
         </>
