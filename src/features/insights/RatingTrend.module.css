@@ -6,9 +6,9 @@
 }
 
 .emptyText {
-  font-family: var(--f-hand);
-  font-size: 13px;
-  fill: rgba(11, 11, 11, 0.45);
+  font-family: var(--f-mono);
+  font-size: var(--fs-meta);
+  fill: var(--text-on-paper-2);
 }
 
 .line {

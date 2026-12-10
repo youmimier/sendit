@@ -172,11 +172,11 @@ export default function VideoViewer({ clip, onClose }: VideoViewerProps) {
             </p>
             <div className={s.missingActions}>
               {blob.status !== 'missing' && (
-                <Button variant="blue" shadow="none" onClick={downloadOnly} disabled={busy}>
+                <Button variant="secondary" onClick={downloadOnly} disabled={busy}>
                   下载文件
                 </Button>
               )}
-              <Button variant="orange" shadow="none" onClick={() => setConfirmDelete(true)} disabled={busy}>
+              <Button variant="danger" onClick={() => setConfirmDelete(true)} disabled={busy}>
                 删除这条记录
               </Button>
             </div>
@@ -204,10 +204,10 @@ export default function VideoViewer({ clip, onClose }: VideoViewerProps) {
         </button>
         {msg && <p className={s.msg}>{msg}</p>}
         <div className={s.actions}>
-          <Button variant="ghost" shadow="paper" onClick={() => setConfirmDelete(true)} disabled={busy}>
+          <Button variant="secondary" onClick={() => setConfirmDelete(true)} disabled={busy}>
             删除
           </Button>
-          <Button variant="neon" shadow="neon" onClick={share} disabled={busy || blob.status !== 'ready'}>
+          <Button variant="primary" onClick={share} disabled={busy || blob.status !== 'ready'}>
             分享
           </Button>
         </div>
@@ -216,8 +216,9 @@ export default function VideoViewer({ clip, onClose }: VideoViewerProps) {
       <Sheet
         open={analysisOpen}
         onClose={() => setAnalysisOpen(false)}
+        surface="dark"
         title="本场分析"
-        subtitle="基于记录数据,不是 AI 看动作"
+        subtitle="基于记录数据，不是 AI 看动作"
       >
         {analysis.length > 0 ? (
           <ul className={s.analysisList}>

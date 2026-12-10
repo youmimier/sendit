@@ -6,7 +6,7 @@ export interface ChartEmptyProps {
   height?: number;
 }
 
-/** 图表空态占位:纸白虚线框 + 手写提示,不破坏整体风格 */
+/** 图表空态占位：语义暗槽 + 虚线描边，无手写体与倾斜 */
 export default function ChartEmpty({ label, hint, height = 160 }: ChartEmptyProps) {
   return (
     <div className={styles.empty} style={{ minHeight: height }}>

@@ -1,70 +1,129 @@
-.root {
-  position: fixed;
-  inset: 0;
-  z-index: 900;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: var(--safe-b) 0 0;
-}
-.backdrop { position: absolute; inset: 0; background: rgba(11, 11, 11, 0.72); }
-.sheet {
-  position: relative;
-  width: 100%;
-  max-width: 520px;
-  max-height: 88vh;
-  overflow-y: auto;
-  background: var(--c-ink);
-  color: var(--c-paper);
-  border-top: var(--bd-light);
-  padding: 18px 16px calc(18px + var(--safe-b));
+.form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--sp-3);
 }
-.head { display: flex; flex-direction: column; gap: 4px; }
-.kicker { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.16em; color: var(--c-neon); }
-.title { margin: 0; font-family: var(--f-cn-display); font-size: 26px; line-height: 1.15; }
-.note { margin: 0; font-size: 12px; line-height: 1.5; opacity: 0.65; }
-.pickRow { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.pickRow {
+  display: flex;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.pickRow > * {
+  flex: 1;
+}
+
 .fileBox {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 2px solid var(--c-paper);
-  background: rgba(242, 238, 227, 0.05);
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-card);
+  background: var(--surface-1);
 }
-.fileBoxWarn { border-color: var(--c-orange); }
-.fileName { font-family: var(--f-mono); font-size: 13px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fileSize { font-family: var(--f-mono); font-size: 12px; opacity: 0.7; }
-.warn { flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; }
-.warn p { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
-.check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-family: var(--f-mono); font-size: 12px; }
-.check input { width: 20px; height: 20px; accent-color: var(--c-neon); }
-.field { display: flex; flex-direction: column; gap: 6px; }
-.field > span { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; opacity: 0.7; }
+
+.fileBoxWarn {
+  border-color: var(--danger);
+}
+
+.fileName {
+  font-family: var(--f-mono);
+  font-size: var(--fs-meta);
+  color: var(--text-1);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileSize {
+  font-family: var(--f-mono);
+  font-size: var(--fs-meta);
+  color: var(--text-2);
+}
+
+.warn {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.warn p {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  color: var(--text-1);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  font-family: var(--f-mono);
+  font-size: var(--fs-meta);
+  color: var(--text-1);
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field > span {
+  font-family: var(--f-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+}
+
 .field select {
   min-height: 44px;
-  padding: 0 10px;
-  background: var(--c-black);
-  color: var(--c-paper);
-  border: 2px solid var(--c-paper);
+  padding: 0 var(--sp-3);
+  background: var(--surface-sunken);
+  color: var(--text-1);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-sm);
   font-family: var(--f-mono);
-  font-size: 13px;
+  font-size: var(--fs-meta);
 }
-.error { margin: 0; font-size: 13px; color: var(--c-orange); }
+
+.error {
+  margin: 0;
+  font-size: var(--fs-meta);
+  color: var(--danger);
+}
+
 .actions {
   display: flex;
-  gap: 10px;
-  margin-top: 4px;
-  position: sticky;
-  bottom: 0;
-  padding: 10px 0 2px;
-  background: var(--c-ink);
+  gap: var(--sp-3);
 }
-.actions > * { flex: 1; }
-.noSession { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-.noSession p { margin: 0; font-size: 14px; opacity: 0.8; }
+
+.actions > * {
+  flex: 1;
+}
+
+.noSession {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  align-items: flex-start;
+}
+
+.noSession p {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--text-1);
+}

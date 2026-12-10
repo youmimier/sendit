@@ -21,7 +21,7 @@ const W = 360;
 export default function GrowthLine({
   data,
   height = 190,
-  lineColor = 'var(--c-blue)',
+  lineColor = 'var(--data)',
   showPB = true,
 }: GrowthLineProps) {
   const valid = data.filter((d) => d.hardestSend !== null);
@@ -70,7 +70,7 @@ export default function GrowthLine({
       <line
         x1={padX} x2={W - padX}
         y1={y(maxGrade)} y2={y(maxGrade)}
-        stroke="rgba(242,238,227,0.14)"
+        stroke="var(--line)"
         strokeWidth={1}
         strokeDasharray="3 5"
       />
@@ -78,14 +78,14 @@ export default function GrowthLine({
         x={W - padX}
         y={y(maxGrade) - 6}
         textAnchor="end"
-        style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fill: 'rgba(242,238,227,0.5)' }}
+        style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fill: 'var(--text-2)' }}
       >
         {gradeLabel(maxGrade)}
       </text>
       <line
         x1={padX} x2={W - padX}
         y1={height - bottom} y2={height - bottom}
-        stroke="rgba(242,238,227,0.35)"
+        stroke="var(--line-strong)"
         strokeWidth={1.5}
       />
 
@@ -115,7 +115,7 @@ export default function GrowthLine({
             cx={x(i)}
             cy={y(d.hardestSend as number)}
             r={4}
-            fill="var(--c-paper)"
+            fill="var(--surface-paper)"
             stroke={lineColor}
             strokeWidth={2.5}
           />
@@ -124,25 +124,24 @@ export default function GrowthLine({
 
       {showPB && (
         <g className={styles.pb}>
-          <g transform={`rotate(-6 ${pbX} ${pbY - 20})`}>
-            <rect
-              x={pbX - 17}
-              y={pbY - 30}
-              width={34}
-              height={18}
-              fill="var(--c-neon)"
-              stroke="var(--c-black)"
-              strokeWidth={2}
-            />
-            <text
-              x={pbX}
-              y={pbY - 17}
-              textAnchor="middle"
-              style={{ fontFamily: 'var(--f-display)', fontSize: 12, fill: 'var(--c-black)', letterSpacing: '0.04em' }}
-            >
-              PB!
-            </text>
-          </g>
+          <rect
+            x={pbX - 18}
+            y={pbY - 28}
+            width={36}
+            height={18}
+            rx={4}
+            fill="var(--accent)"
+            stroke="var(--line-ink)"
+            strokeWidth={1.5}
+          />
+          <text
+            x={pbX}
+            y={pbY - 15}
+            textAnchor="middle"
+            style={{ fontFamily: 'var(--f-display)', fontSize: 11, fill: 'var(--on-accent)', letterSpacing: '0.04em' }}
+          >
+            PB
+          </text>
         </g>
       )}
 
@@ -154,7 +153,7 @@ export default function GrowthLine({
             x={x(i)}
             y={height - 9}
             textAnchor="middle"
-            style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fill: 'rgba(242,238,227,0.6)' }}
+            style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fill: 'var(--text-2)' }}
           >
             {Number(d.ym.slice(5))}月
           </text>

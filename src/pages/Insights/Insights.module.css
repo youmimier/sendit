@@ -2,222 +2,84 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-5);
-  padding: calc(var(--safe-t) + 22px) var(--page-pad) var(--sp-6);
+  padding: calc(var(--safe-t) + 20px) var(--page-pad) var(--sp-6);
   overflow-x: hidden;
 }
 
-/* ---------- 页头 ---------- */
-.hero {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.heroKicker {
-  font-family: var(--f-mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  color: var(--c-mute-on-dark);
-}
-
-.title {
-  margin: 0;
-  font-family: var(--f-cn-display);
-  /* ZCOOL QingKe HuangYou 只有 400 一个字重,必须显式写 400,否则浏览器合成粗体会糊 */
-  font-weight: 400;
-  font-size: var(--fs-page);
-  line-height: 0.95;
-  letter-spacing: 0.02em;
-  color: var(--c-paper);
-}
-
-.sub {
-  margin: 0;
-  font-size: 13px;
-  color: var(--c-mute-on-dark);
-}
-
-/* ---------- 空状态 ---------- */
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sp-3);
-  padding: var(--sp-4);
-  border: 1px dashed var(--c-graphite);
-  border-radius: var(--r-sm);
-}
-
-.emptyTitle {
-  font-family: var(--f-cn-display);
-  font-size: 22px;
-  color: var(--c-paper);
-}
-
-.emptyText {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.6;
-  color: rgba(242, 238, 227, 0.7);
-}
-
-.emptyActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-3);
-}
-
-.btnPrimary,
-.btnGhost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 var(--sp-4);
-  border: 3px solid var(--c-black);
-  border-radius: var(--r-sm);
-  font-family: var(--f-mono);
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
-}
-
-.btnPrimary {
-  background: var(--c-neon);
-  color: var(--c-black);
-  box-shadow: var(--shadow-hard);
-}
-
-.btnGhost {
-  background: var(--c-paper);
-  color: var(--c-black);
-  box-shadow: var(--shadow-hard);
-}
-
-.btnPrimary:active,
-.btnGhost:active {
-  transform: translate(3px, 3px);
-  box-shadow: none;
-}
-
-/* ---------- 便签区 ---------- */
 .section {
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
-  padding-top: var(--sp-4);
-  border-top: 2px solid rgba(242, 238, 227, 0.14);
-}
-
-.sectionHead {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-3);
-}
-
-.kicker {
-  display: block;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  color: var(--c-neon);
-  margin-bottom: 2px;
-}
-
-.h2 {
-  margin: 0;
-  font-family: var(--f-cn-display);
-  font-weight: 400;
-  font-size: 30px;
-  line-height: 1.05;
-  color: var(--c-paper);
-}
-
-.sectionMeta {
-  font-family: var(--f-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: rgba(242, 238, 227, 0.55);
-  padding-bottom: 4px;
 }
 
 .notes {
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding-top: var(--sp-2);
+  gap: var(--sp-3);
 }
 
-/* 数据不够时的引导 */
+.feelList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+/* 数据不够时的老实说明卡 */
 .thin {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  padding: var(--sp-4);
-  border: 3px dashed rgba(198, 255, 0, 0.55);
-  border-radius: var(--r-sm);
-  background: rgba(198, 255, 0, 0.05);
 }
 
 .thinTitle {
   font-family: var(--f-cn-display);
-  font-size: 24px;
-  color: var(--c-neon);
+  font-weight: 400;
+  font-size: var(--fs-section);
+  line-height: 1.15;
+  color: var(--text-1);
 }
 
 .thinText {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-body);
   line-height: 1.6;
-  color: rgba(242, 238, 227, 0.78);
+  color: var(--text-1);
 }
 
 .thinNote {
   margin: 0;
-  font-family: var(--f-hand);
-  font-size: 12px;
-  /* .thin 在 .5 的纸白压 5% 荧光绿底上只有 4.41:1,略低于 AA 小字 */
-  color: var(--c-mute-on-dark);
+  font-family: var(--f-mono);
+  font-size: var(--fs-meta);
+  color: var(--text-2);
 }
 
-/* ---------- 页脚 ---------- */
+.footNote {
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: var(--fs-meta);
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+/* ---------- 页尾声明 ---------- */
 .footer {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   padding-top: var(--sp-4);
-  border-top: 2px solid rgba(242, 238, 227, 0.14);
+  border-top: 1px solid var(--line);
+  text-align: center;
 }
 
 .disclaimer {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.6;
-  color: rgba(242, 238, 227, 0.6);
+  font-size: var(--fs-meta);
+  color: var(--text-1);
 }
 
 .algo {
   margin: 0;
   font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  color: var(--c-mute-on-dark);
-}
-
-/* ---------- T5 岩馆体感 ---------- */
-.feelList {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  padding-top: var(--sp-2);
-}
-
-.footNote {
-  margin: 0;
-  font-family: var(--f-body);
-  font-size: 11.5px;
-  line-height: 1.6;
-  color: var(--c-mute-on-dark);
+  font-size: var(--fs-label);
+  color: var(--text-2);
 }

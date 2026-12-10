@@ -8,16 +8,14 @@ export interface GymFeelCardProps {
 const pct = (part: number, whole: number) => (whole === 0 ? '0%' : `${Math.round((part / whole) * 100)}%`);
 
 /**
- * 一家岩馆的体感分布。
- * 只陈述事实:**「你标了 12 条,其中 7 条觉得偏软」**,不说「所以这家馆软、你的分虚高」——
- * 因果判断要等评分公式用真实数据校准过再说。
+ * 一家岩馆的体感分布：--surface-1 普通卡 + 语义占比条。
+ * 只陈述事实，不做因果推断。
  */
 export default function GymFeelCard({ stat }: GymFeelCardProps) {
   const { gym, soft, fair, hard, labeled, unlabeled, conclusive, need } = stat;
 
   return (
     <article className={styles.card}>
-      <span className={styles.tape} aria-hidden="true" />
       <div className={styles.head}>
         <h3 className={styles.gym}>{gym}</h3>
         <span className={styles.count}>已标 {labeled} 条</span>
@@ -47,7 +45,7 @@ export default function GymFeelCard({ stat }: GymFeelCardProps) {
         </>
       ) : (
         <p className={styles.thin}>
-          再记 <b>{need}</b> 条就能看出这家馆的倾向。现在 {labeled} 条,样本太少,说什么都是猜。
+          再记 <b>{need}</b> 条就能看出这家馆的倾向。现在 {labeled} 条，样本太少，说什么都是猜。
         </p>
       )}
 

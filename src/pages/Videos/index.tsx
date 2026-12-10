@@ -4,8 +4,11 @@ import { gradeLabel } from '@/lib/grades';
 import { monthCn, monthEn, splitYM, weekdayCn } from '@/lib/date';
 import { cleanupOrphansWhenReady, estimateUsage, type StorageUsage } from '@/lib/videoStore';
 import { loadVideoMeta, saveVideoMeta } from '@/lib/videoMeta';
-import { HoldIcon, Marquee, Sticker } from '@/ui';
+import PageHeader from '@/ui/PageHeader';
+import EmptyState from '@/ui/EmptyState';
+import Card from '@/ui/Card';
 import Button from '@/ui/Button';
+import HoldIcon from '@/ui/HoldIcon';
 import AddVideoSheet from '@/features/video/AddVideoSheet';
 import VideoViewer from '@/features/video/VideoViewer';
 import { formatBytes, formatDuration, splitDate } from '@/features/video/format';
@@ -15,7 +18,7 @@ import s from './Videos.module.css';
 
 const PAGE_SIZE = 24;
 
-/** 相册:按月 → 按天/岩馆自动归档的攀岩视频。 */
+/** 相册：按月 → 按天/岩馆自动归档的攀岩视频。 */
 export default function VideosPage() {
   const videos = useStore((st) => st.videos);
   const videosReady = useStore((st) => st.videosReady);
@@ -35,29 +38,25 @@ export default function VideosPage() {
   }, []);
 
   useEffect(() => {
-    if (videosLoad === 'pending') return; // 元数据还没读回,此刻 store.videos 是空的
+    if (videosLoad === 'pending') return;
     refreshUsage();
-    // 清掉"有文件没记录"的过期孤儿(删过攀岩 / 导入过备份)。
-    // videosLoad !== 'ok' 时一律不清;有效集合为空(用户真删光了)时才允许清,
-    // 刚写入的文件由宽限期保护,不会误删另一个标签页正在导入的视频。
     const ids = useStore.getState().videos.map((v) => v.id);
     cleanupOrphansWhenReady(videosLoad, ids).catch(() => undefined);
   }, [refreshUsage, videosLoad]);
 
   useEffect(() => {
-    // 元数据没落盘的提示要一直留着(带「再试一次」),不能被自动消失的 flash 带走
     if (!flash || metaPendingId) return;
     const t = window.setTimeout(() => setFlash(null), 4200);
     return () => window.clearTimeout(t);
   }, [flash, metaPendingId]);
 
-  /** 元数据没写进 IndexedDB 时的补救:再写一次并读回校验 */
+  /** 元数据没写进 IndexedDB 时的补救：再写一次并读回校验 */
   const retryMeta = useCallback(async () => {
     if (!metaPendingId) return false;
     try {
       await saveVideoMeta(useStore.getState().videos);
     } catch {
-      // 写失败也继续读回校验,下面按结果给文案
+      // 写失败也继续读回校验
     }
     const list = await loadVideoMeta();
     const ok = !!list?.some((v) => v.id === metaPendingId);
@@ -65,12 +64,11 @@ export default function VideosPage() {
       setMetaPendingId(null);
       setFlash('记录补存成功了。');
     } else {
-      setFlash('记录还是没写进手机存储。先删几段旧的,再点「再试一次」。');
+      setFlash('记录还是没写进手机存储。先删几段旧的，再点「再试一次」。');
     }
     return ok;
   }, [metaPendingId]);
 
-  // 页面重新可见 / 回到前台时自动再试一次(用户可能刚去清理了空间)
   useEffect(() => {
     if (!metaPendingId) return;
     const onVisible = () => {
@@ -114,13 +112,13 @@ export default function VideosPage() {
     refreshUsage();
     if (!info.metaDurable) {
       setMetaPendingId(clip.id);
-      setFlash('视频进相册了,但记录没写进手机存储。先删几段旧的腾点空间,再点「再试一次」。');
+      setFlash('视频进相册了，但记录没写进手机存储。先删几段旧的腾点空间，再点「再试一次」。');
     } else {
       setMetaPendingId(null);
       setFlash(
         info.persisted
-          ? '视频存好了,只在这台手机上。'
-          : '视频存好了 —— 但浏览器没给持久化存储。把「岩记」添加到主屏幕,系统更不容易清理它。',
+          ? '视频存好了，只在这台手机上。'
+          : '视频存好了 —— 但浏览器没给持久化存储。把「岩记」添加到主屏幕，系统更不容易清理它。',
       );
     }
   };
@@ -129,75 +127,60 @@ export default function VideosPage() {
 
   return (
     <div className={s.page}>
-      <header className={s.head}>
-        <span className={s.kicker}>CLIP ROLL · 相册</span>
-        <h1 className={s.title}>爬过的那些段</h1>
-        <div className={s.headRow}>
-          <span className={s.count}>{videosReady ? `${total} 段视频` : '读取中…'}</span>
-          {videosReady && usage && usage.quota > 0 && (
-            <span className={s.usage} title="整个网站在这个浏览器里占用的空间,不只是视频">
-              本站已用 {formatBytes(usage.usage)} / {formatBytes(usage.quota)}
-            </span>
-          )}
-          <Button variant="neon" shadow="neon" size="md" onClick={() => setAdding(true)} disabled={!videosReady}>
+      <PageHeader
+        kicker="SEND IT. / CLIPS"
+        title="爬过的那些段"
+        subtitle="只存在这台手机上，备份不含视频。"
+        action={total > 0 ? (
+          <Button variant="primary" size="md" onClick={() => setAdding(true)} disabled={!videosReady}>
             添加视频
           </Button>
-        </div>
-        {videosReady && total > 0 && <p className={s.videoBytes}>视频文件共 {formatBytes(videoBytes)}</p>}
-        {videosReady && usedPct >= 0.8 && (
-          <div className={s.spaceWarn}>
-            <Sticker tone="orange" rotate={-4} size="sm">
-              空间快满了
-            </Sticker>
-            <span>删几段旧的,或者先把它们分享/下载到系统相册。</span>
-          </div>
-        )}
-        <p className={s.disclaimer}>视频只存在这台手机上;备份 JSON 不含视频文件。</p>
-      </header>
+        ) : undefined}
+      />
 
-      {flash && (
-        <div className={s.flash} role="status">
-          {flash}
-          {metaPendingId && (
-            <button type="button" className={s.retryBtn} onClick={() => void retryMeta()}>
-              再试一次
-            </button>
+      {videosReady && (total > 0 || (usage && usage.quota > 0)) && (
+        <div className={s.metaBar}>
+          <span className={s.count}>{total} 段视频</span>
+          {total > 0 && <span className={s.usage}>视频共 {formatBytes(videoBytes)}</span>}
+          {usage && usage.quota > 0 && (
+            <span className={s.usage} title="整个网站在这个浏览器里占用的空间，不只是视频">
+              本站已用 {formatBytes(usage.usage)} / {formatBytes(usage.quota)}
+            </span>
           )}
         </div>
       )}
 
+      {videosReady && usedPct >= 0.8 && (
+        <Card variant="raised" pad="sm" className={s.spaceWarn} role="status">
+          <span className={s.warnTag}>空间快满了</span>
+          <span className={s.warnText}>删几段旧的，或者先把它们分享/下载到系统相册。</span>
+        </Card>
+      )}
+
+      {flash && (
+        <Card variant="raised" pad="sm" className={s.flash} role="status">
+          <p className={s.flashText}>{flash}</p>
+          {metaPendingId && (
+            <Button variant="secondary" size="md" onClick={() => void retryMeta()}>
+              再试一次
+            </Button>
+          )}
+        </Card>
+      )}
+
       {!videosReady ? (
-        <div className={s.loading} role="status" aria-live="polite">
+        <Card variant="raised" pad="md" className={s.loading} role="status" aria-live="polite">
           <span className={s.loadingDot} aria-hidden="true" />
           <p className={s.loadingText}>正在翻相册…</p>
-          <p className={s.loadingHint}>视频记录存在手机本地,第一次打开要读一会儿</p>
-        </div>
+          <p className={s.loadingHint}>视频记录存在手机本地，第一次打开要读一会儿</p>
+        </Card>
       ) : total === 0 ? (
-        <div className={s.empty}>
-          <div className={s.emptyArt} aria-hidden="true">
-            <span className={s.emptySticker}>
-              <Sticker tone="paper" rotate={-6}>
-                还没录
-              </Sticker>
-            </span>
-            <span className={s.emptyHoldA}>
-              <HoldIcon shape="round" color="var(--c-neon)" size={72} />
-            </span>
-            <span className={s.emptyHoldB}>
-              <HoldIcon shape="hive" color="var(--c-blue)" size={48} />
-            </span>
-          </div>
-          <h2 className={s.emptyTitle}>一段视频都没有</h2>
-          <p className={s.emptyText}>
-            下次爬完别急着走 —— 把那条磨了很久的线录下来,回看的时候你会发现自己是真慢。
-          </p>
-          <Button variant="neon" shadow="neon" onClick={() => setAdding(true)}>
-            添加第一段
-          </Button>
-          <div className={s.emptyTape}>
-            <Marquee tone="neon" rotate={-2} speed={20} items={['NO CLIPS', 'SEND IT. 岩记', '先录一段']} />
-          </div>
-        </div>
+        <EmptyState
+          title="一段视频都没有"
+          description="下次爬完把那条磨了很久的线录下来，回看才发现自己多稳。"
+          actionLabel="添加第一段"
+          onAction={() => setAdding(true)}
+        />
       ) : (
         <div className={s.list}>
           {months.map((m) => (
@@ -223,23 +206,20 @@ export default function VideosPage() {
                       </span>
                     </div>
                     <div className={s.grid}>
-                      {items.map((it, i) => (
+                      {items.map((it) => (
                         <button
                           key={it.clip.id}
                           type="button"
                           className={s.card}
-                          style={{ transform: `rotate(${i % 2 ? 1.4 : -1.8}deg)` }}
                           onClick={() => setViewingId(it.clip.id)}
                         >
-                          {/* 卡片上只看得到时长/大小,日期和岩馆得补一句,否则同一天几段分不清 */}
-                          <span className="sr-only">{`${label}${day.gym ? ` ${day.gym}` : ''}的视频:`}</span>
-                          <span className={s.tape} aria-hidden="true" />
+                          <span className="sr-only">{`${label}${day.gym ? ` ${day.gym}` : ''}的视频：`}</span>
                           <span className={s.thumb}>
                             {it.clip.thumbDataUrl ? (
                               <img src={it.clip.thumbDataUrl} alt="" loading="lazy" className={s.thumbImg} />
                             ) : (
                               <span className={s.thumbFallback} aria-hidden="true">
-                                <HoldIcon shape="jug" color="rgba(242, 238, 227, 0.35)" size={40} />
+                                <HoldIcon shape="jug" color="var(--text-2)" size={36} />
                               </span>
                             )}
                             {it.clip.durationSec ? (
@@ -248,10 +228,10 @@ export default function VideosPage() {
                             {it.grade !== undefined && <em className={s.grade}>{gradeLabel(it.grade)}</em>}
                           </span>
                           <span className={s.meta}>
-                            <span className={s.size}>{formatBytes(it.clip.sizeBytes)}</span>
                             <span className={s.cardTag}>
                               {it.climbName ?? (it.grade !== undefined ? '线路视频' : '整场')}
                             </span>
+                            <span className={s.size}>{formatBytes(it.clip.sizeBytes)}</span>
                           </span>
                         </button>
                       ))}
@@ -263,13 +243,14 @@ export default function VideosPage() {
           ))}
           {more && <div ref={sentinelRef} className={s.sentinel} aria-hidden="true" />}
           {more && (
-            <button
-              type="button"
-              className={s.moreBtn}
+            <Button
+              variant="secondary"
+              size="md"
+              full
               onClick={() => setVisible((v) => Math.min(total, v + PAGE_SIZE))}
             >
               再看 {Math.min(PAGE_SIZE, total - shown)} 段
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -279,7 +260,7 @@ export default function VideosPage() {
         clip={viewing}
         onClose={() => {
           setViewingId(null);
-          refreshUsage(); // 删了视频之后已用空间要重算
+          refreshUsage();
         }}
       />
     </div>

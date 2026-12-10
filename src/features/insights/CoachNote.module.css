@@ -3,41 +3,36 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  padding: 20px 14px 12px;
-  border: 3px solid var(--c-black);
-  border-radius: 2px;
-  color: var(--c-black);
-  box-shadow: var(--shadow-hard);
-  animation: drop 0.4s cubic-bezier(0.3, 1.25, 0.5, 1) both;
-  animation-delay: calc(var(--i, 0) * 60ms);
+  padding: var(--sp-4);
+  padding-left: calc(var(--sp-4) + 4px);
+  background: var(--surface-1);
+  color: var(--text-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  overflow: hidden;
 }
 
-/* 三色便签:watch 橙 / good 荧光绿 / info 纸白 */
-.watch {
-  background: var(--c-orange);
-  transform: rotate(-0.6deg);
-}
-
-.good {
-  background: var(--c-neon);
-  transform: rotate(0.7deg);
-}
-
-.info {
-  background: var(--c-paper);
-  transform: rotate(-0.4deg);
-}
-
-/* 胶带 */
-.tape {
+/* 左侧语义色条 */
+.note::before {
+  content: '';
   position: absolute;
-  top: -10px;
-  left: 18px;
-  width: 58px;
-  height: 18px;
-  background: rgba(255, 255, 255, 0.45);
-  border: 1px solid rgba(11, 11, 11, 0.15);
-  transform: rotate(-5deg);
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--line-strong);
+}
+
+.watch::before {
+  background: var(--flash);
+}
+
+.good::before {
+  background: var(--send);
+}
+
+.info::before {
+  background: var(--line-strong);
 }
 
 .head {
@@ -49,31 +44,45 @@
 
 .kind {
   flex: none;
-  padding: 2px 7px;
-  border: 2px solid var(--c-black);
+  padding: 2px 8px;
   border-radius: var(--r-pill);
   font-family: var(--f-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  background: var(--c-black);
-  color: var(--c-paper);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  background: var(--surface-2);
+  color: var(--text-1);
+  border: 1px solid var(--line-strong);
+}
+
+.watch .kind {
+  background: var(--flash);
+  color: var(--on-danger);
+  border-color: var(--flash);
+}
+
+.good .kind {
+  background: var(--send);
+  color: var(--on-accent);
+  border-color: var(--send);
 }
 
 .title {
   margin: 0;
   font-family: var(--f-cn-display);
   font-weight: 400;
-  font-size: 22px;
-  line-height: 1.15;
+  font-size: var(--fs-section);
+  line-height: 1.2;
   letter-spacing: 0.01em;
+  color: var(--text-1);
 }
 
 .body {
   margin: 0;
   font-family: var(--f-body);
-  font-size: 13.5px;
+  font-size: var(--fs-body);
   line-height: 1.6;
-  font-weight: 500;
+  color: var(--text-1);
 }
 
 .toggle {
@@ -83,26 +92,25 @@
   gap: var(--sp-2);
   align-self: flex-start;
   min-height: 44px;
-  min-width: 96px;
-  margin-top: 2px;
-  padding: 0 12px;
-  border: 2px solid var(--c-black);
+  min-width: 108px;
+  margin-top: var(--sp-1);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-sm);
-  background: rgba(255, 255, 255, 0.55);
-  color: var(--c-black);
+  background: var(--surface-2);
+  color: var(--text-1);
   font-family: var(--f-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  font-size: var(--fs-meta);
+  transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 
 .toggle:active {
-  transform: translate(2px, 2px);
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--surface-sunken);
+  transform: scale(0.98);
 }
 
 .toggle:focus-visible {
-  outline: 3px solid var(--c-blue);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -112,7 +120,8 @@
 
 .chev {
   display: inline-block;
-  transition: transform 0.18s ease;
+  color: var(--text-2);
+  transition: transform var(--dur) var(--ease);
 }
 
 .chevOpen {
@@ -120,14 +129,28 @@
 }
 
 .panel {
-  border-top: 2px dashed rgba(11, 11, 11, 0.25);
-  padding-top: var(--sp-2);
-  animation: unfold 0.22s ease both;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur) var(--ease);
+}
+
+.panel[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+.panelInner {
+  overflow: hidden;
+}
+
+.panelBody {
+  margin-top: var(--sp-2);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
 }
 
 .evidence {
   display: grid;
-  gap: 6px;
+  gap: var(--sp-2);
   margin: 0;
 }
 
@@ -141,57 +164,33 @@
 .evidenceLabel {
   margin: 0;
   font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  opacity: 0.7;
+  font-size: var(--fs-meta);
+  color: var(--text-2);
   flex: none;
 }
 
 .evidenceValue {
   margin: 0;
   font-family: var(--f-mono);
-  font-size: 12px;
+  font-size: var(--fs-meta);
   font-weight: 700;
+  color: var(--text-1);
   text-align: right;
   overflow-wrap: anywhere;
 }
 
 .minData {
-  margin: var(--sp-2) 0 0;
-  font-family: var(--f-hand);
-  font-size: 11px;
-  line-height: 1.45;
-  opacity: 0.72;
-}
-
-@keyframes drop {
-  from {
-    opacity: 0;
-    transform: translateY(-8px) rotate(-1.5deg);
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes unfold {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  margin: var(--sp-3) 0 0;
+  font-family: var(--f-mono);
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  color: var(--text-2);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .note,
+  .toggle,
+  .chev,
   .panel {
-    animation: none;
-  }
-
-  .chev {
     transition: none;
   }
 }
