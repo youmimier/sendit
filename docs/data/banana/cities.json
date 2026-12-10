@@ -1,0 +1,55 @@
+{
+  "success": true,
+  "count": 9,
+  "data": [
+    {
+      "id": "shenzhen",
+      "locationCount": 9,
+      "hasBananaPlus": true
+    },
+    {
+      "id": "guangzhou",
+      "locationCount": 1,
+      "hasBananaPlus": false
+    },
+    {
+      "id": "shanghai",
+      "locationCount": 4,
+      "hasBananaPlus": true
+    },
+    {
+      "id": "hangzhou",
+      "locationCount": 5,
+      "hasBananaPlus": true
+    },
+    {
+      "id": "chengdu",
+      "locationCount": 4,
+      "hasBananaPlus": true
+    },
+    {
+      "id": "beijing",
+      "locationCount": 2,
+      "hasBananaPlus": false
+    },
+    {
+      "id": "wuhan",
+      "locationCount": 4,
+      "hasBananaPlus": true
+    },
+    {
+      "id": "changsha",
+      "locationCount": 2,
+      "hasBananaPlus": false
+    },
+    {
+      "id": "zhuhai",
+      "locationCount": 2,
+      "hasBananaPlus": false
+    }
+  ],
+  "meta": {
+    "api_version": "v1",
+    "timestamp": "2026-11-24T11:02:27.176Z"
+  }
+}

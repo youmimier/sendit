@@ -1,0 +1,1525 @@
+{
+  "stores": [
+    {
+      "id": "129f6d85-af9e-4333-b05e-e1a2730e9140",
+      "code": "Cosmo",
+      "name": "BANANA+ COSMO店",
+      "cover": "https://i.mx5.cn/store-cover/129f6d85-af9e-4333-b05e-e1a2730e9140/37bf4f9c-a11c-4e6e-bee8-7a3043d5059d.jpg",
+      "city": "chengdu",
+      "address": "四川省成都市锦江区大业路6号 COSMO商场 5F",
+      "lat": 30.652506,
+      "lng": 104.070331,
+      "phone": "18200160970",
+      "hours": "10:00-22:00",
+      "area": 1000,
+      "facilities": "BANANA+成都首店来袭！",
+      "gallery": [
+        "https://i.mx5.cn/store-images/129f6d85-af9e-4333-b05e-e1a2730e9140/b64d21a0-9128-47f5-bd86-50282c049de4.jpg",
+        "https://i.mx5.cn/store-images/129f6d85-af9e-4333-b05e-e1a2730e9140/820b9990-ecbb-4825-95fa-ff88d0e6e046.jpg",
+        "https://i.mx5.cn/store-images/129f6d85-af9e-4333-b05e-e1a2730e9140/ee6f3b3c-1a2c-4301-90d2-03c9530dfa8b.jpg",
+        "https://i.mx5.cn/store-images/129f6d85-af9e-4333-b05e-e1a2730e9140/1de47e63-0362-4b1c-8eb1-e24ec7ab63bd.jpg"
+      ],
+      "opening_date": "2025-12-28",
+      "status": "active",
+      "description": null,
+      "city_name": "成都",
+      "labels": [
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        },
+        {
+          "style": "T板",
+          "description": "T板"
+        }
+      ]
+    },
+    {
+      "id": "2a412a08-3ead-4e1d-993e-5c410e016f9d",
+      "code": "HF",
+      "name": "BANANA+ 华发中城商都店",
+      "cover": "https://i.mx5.cn/store-cover/2a412a08-3ead-4e1d-993e-5c410e016f9d/43732aff-9624-473e-b6ac-832a51f1cb76.jpg",
+      "city": "wuhan",
+      "address": "武汉市江汉区中央商务区青年路299号华发中城商都B1栋1F层B1-L1-1号",
+      "lat": 30.602346,
+      "lng": 114.261477,
+      "phone": "18086655694",
+      "hours": "10:00-22:00",
+      "area": 650,
+      "facilities": "香蕉攀岩武汉三店·BANANA+精酿抱石馆",
+      "gallery": [
+        "https://i.mx5.cn/store-images/2a412a08-3ead-4e1d-993e-5c410e016f9d/73d8b3c7-a262-4d10-bb17-e73ae52b4500.jpg",
+        "https://i.mx5.cn/store-images/2a412a08-3ead-4e1d-993e-5c410e016f9d/5240f7a3-d90a-4048-8999-bd0b7cd30e8e.jpg",
+        "https://i.mx5.cn/store-images/2a412a08-3ead-4e1d-993e-5c410e016f9d/829ebbfc-5d70-4e91-8f62-8bb3e7d82308.jpg"
+      ],
+      "opening_date": "2025-10-12",
+      "status": "active",
+      "description": null,
+      "city_name": "武汉",
+      "labels": [
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        }
+      ]
+    },
+    {
+      "id": "7b235266-16a5-4045-a109-ffad4a480b65",
+      "code": "KA",
+      "name": "BANANA+ 嘉乐道店",
+      "cover": "https://i.mx5.cn/store-cover/7b235266-16a5-4045-a109-ffad4a480b65/552c0167-0c04-4c12-8b03-a36ea89ae9a9.jpg",
+      "city": "shenzhen",
+      "address": "深圳市南山区文心六路保利文化广场KALEDO嘉乐道商场四层BANANA+",
+      "lat": 22.516568,
+      "lng": 113.93764,
+      "phone": "18098957827",
+      "hours": "周一到周日 8:00-23:00",
+      "area": 1200,
+      "facilities": "攀岩墙、健身区、K板、大沙发、办公区",
+      "gallery": [
+        "https://i.mx5.cn/store-images/7b235266-16a5-4045-a109-ffad4a480b65/2bcca598-a750-4ce9-ba76-9d2bbe57d3fc.JPG",
+        "https://i.mx5.cn/store-images/7b235266-16a5-4045-a109-ffad4a480b65/c14daf5e-b047-4798-85eb-9f9d38c042f6.JPG",
+        "https://i.mx5.cn/store-images/7b235266-16a5-4045-a109-ffad4a480b65/fbe25828-8795-4f9b-b3f0-ff61bd81fb4d.JPG",
+        "https://i.mx5.cn/store-images/7b235266-16a5-4045-a109-ffad4a480b65/5fd360f9-6c99-4725-8540-8adef95d61a1.JPG",
+        "https://i.mx5.cn/store-images/7b235266-16a5-4045-a109-ffad4a480b65/2e501b93-ac64-4ead-8ad2-dc8a372a6262.JPG"
+      ],
+      "opening_date": "2025-08-02",
+      "status": "active",
+      "description": null,
+      "city_name": "深圳",
+      "labels": [
+        {
+          "style": "七天内换线",
+          "description": "七天内换线"
+        },
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        },
+        {
+          "style": "K 板",
+          "description": "K 板"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        }
+      ]
+    },
+    {
+      "id": "59d94c16-8b3a-49b1-b221-d8a222a0a533",
+      "code": "I",
+      "name": "BANANA+ 嘉里合集店",
+      "cover": "https://i.mx5.cn/store-cover/59d94c16-8b3a-49b1-b221-d8a222a0a533/0a9acdad-1208-490f-8290-8c3ff6688a82.jpg",
+      "city": "shanghai",
+      "address": "上海市 静安区 天目西路218号嘉里合集B1层B103-104",
+      "lat": 31.244599,
+      "lng": 121.457101,
+      "phone": "13120709609",
+      "hours": "周一至周日 09:00-23:00",
+      "area": 2500,
+      "facilities": null,
+      "gallery": [
+        "https://i.mx5.cn/store-images/59d94c16-8b3a-49b1-b221-d8a222a0a533/437568df-d3fb-470c-a9e9-a8dcf8230780.jpg",
+        "https://i.mx5.cn/store-images/59d94c16-8b3a-49b1-b221-d8a222a0a533/ca52ab25-4bc1-488f-bd2f-979b86868c7e.jpg",
+        "https://i.mx5.cn/store-images/59d94c16-8b3a-49b1-b221-d8a222a0a533/9a74d107-c43e-4d1f-8de8-29b3d68ce4bb.jpg",
+        "https://i.mx5.cn/store-images/59d94c16-8b3a-49b1-b221-d8a222a0a533/c859b58c-8bce-4a22-bd12-6e98ad3e767e.jpg",
+        "https://i.mx5.cn/store-images/59d94c16-8b3a-49b1-b221-d8a222a0a533/703e0282-3dbf-477b-8882-f843a9882a3f.jpg"
+      ],
+      "opening_date": "2025-12-01",
+      "status": "active",
+      "description": null,
+      "city_name": "上海",
+      "labels": [
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "23 点闭馆",
+          "description": "23 点闭馆"
+        },
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        },
+        {
+          "style": "停车免费",
+          "description": "停车免费"
+        },
+        {
+          "style": "T板",
+          "description": "T板"
+        },
+        {
+          "style": "月亮板",
+          "description": "月亮板"
+        },
+        {
+          "style": "23点闭馆",
+          "description": "23点闭馆"
+        }
+      ]
+    },
+    {
+      "id": "68a93665-eb2e-4ea7-b198-4db859daaa8f",
+      "code": "",
+      "name": "BANANA+ 杭州中心店",
+      "cover": "https://i.mx5.cn/store-cover/68a93665-eb2e-4ea7-b198-4db859daaa8f/e1cde0a3-a631-4e89-949c-2f563e1dc3fb.jpg",
+      "city": "hangzhou",
+      "address": "浙江省杭州市拱墅区天水街道展览东路150号杭州中心L321B ",
+      "lat": 30.272612,
+      "lng": 120.165628,
+      "phone": "19357159335",
+      "hours": "10:00-22:00",
+      "area": 850,
+      "facilities": null,
+      "gallery": [
+        "https://i.mx5.cn/store-images/68a93665-eb2e-4ea7-b198-4db859daaa8f/db73d3f3-547d-4e97-92bc-372ee829842f.jpg",
+        "https://i.mx5.cn/store-images/68a93665-eb2e-4ea7-b198-4db859daaa8f/93ac7ee3-0036-4c22-a929-474a0cbcbd77.jpg",
+        "https://i.mx5.cn/store-images/68a93665-eb2e-4ea7-b198-4db859daaa8f/82c60d82-7755-417d-8f84-9669ab511209.jpg",
+        "https://i.mx5.cn/store-images/68a93665-eb2e-4ea7-b198-4db859daaa8f/ece73ef9-fcaf-4268-bb9a-bcb180e0ef48.jpg"
+      ],
+      "opening_date": "2026-10-28",
+      "status": "active",
+      "description": null,
+      "city_name": "杭州",
+      "labels": null
+    },
+    {
+      "id": "263069ef-99db-43c5-8f8d-255469ddff11",
+      "code": "",
+      "name": "总部门店",
+      "cover": null,
+      "city": "shenzhen",
+      "address": "深圳市（仅用于百胜订单归集）",
+      "lat": null,
+      "lng": null,
+      "phone": null,
+      "hours": null,
+      "area": null,
+      "facilities": null,
+      "gallery": null,
+      "opening_date": null,
+      "status": "active",
+      "description": null,
+      "city_name": "深圳",
+      "labels": null
+    },
+    {
+      "id": "159d4daf-b72a-40d6-b5cf-8b3f1d0f8fa4",
+      "code": "",
+      "name": "香蕉攀岩  南丰汇店",
+      "cover": "https://i.mx5.cn/store-cover/new/53e4d697-1e97-4dca-8f3d-cbf6381c5cfa.jpg",
+      "city": "guangzhou",
+      "address": "海珠区新港东南丰汇(新港东路南)",
+      "lat": 23.09784604,
+      "lng": 113.35717272,
+      "phone": "",
+      "hours": null,
+      "area": null,
+      "facilities": null,
+      "gallery": [],
+      "opening_date": null,
+      "status": "active",
+      "description": null,
+      "city_name": "广州",
+      "labels": null
+    },
+    {
+      "id": "e661ce73-1ae3-40c6-a808-bc5881542b79",
+      "code": "City",
+      "name": "香蕉攀岩 iN城市广场店",
+      "cover": "https://i.mx5.cn/store-cover/new/4c776b05-f6b4-4a90-8113-35ddbab66c3b.jpg",
+      "city": "shenzhen",
+      "address": "深圳市福田区深南大道1095号iN城市广场L5层01/02号",
+      "lat": 22.539419,
+      "lng": 114.097802,
+      "phone": "18680324452",
+      "hours": "营业时间周一至周日10：00 - 23：00",
+      "area": 1200,
+      "facilities": "抱石区、难度区、K板、拉伸区、洗脚池、换衣间",
+      "gallery": [],
+      "opening_date": "2025-04-29",
+      "status": "active",
+      "description": null,
+      "city_name": "深圳",
+      "labels": [
+        {
+          "style": "七天内换线",
+          "description": "七天内换线"
+        },
+        {
+          "style": "23 点闭馆",
+          "description": "23 点闭馆"
+        },
+        {
+          "style": "有高墙",
+          "description": "有高墙"
+        },
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "K 板",
+          "description": "K 板"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        }
+      ]
+    },
+    {
+      "id": "e6b6c6cb-88f2-4a44-8516-d78d5a8e9921",
+      "code": "B",
+      "name": "香蕉攀岩 上地店",
+      "cover": "https://i.mx5.cn/store-cover/new/752b6741-5291-43a8-a38f-9ab9bcf12e46.jpg",
+      "city": "beijing",
+      "address": "北京市海淀区东北旺西路58号尚科办公社区西门1号",
+      "lat": 40.036962,
+      "lng": 116.287471,
+      "phone": "15701507052",
+      "hours": "周一至周日 10:00-23:00",
+      "area": 600,
+      "facilities": "",
+      "gallery": [],
+      "opening_date": "2020-03-15",
+      "status": "active",
+      "description": null,
+      "city_name": "北京",
+      "labels": [
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        },
+        {
+          "style": "K 板",
+          "description": "K 板"
+        },
+        {
+          "style": "23 点闭馆",
+          "description": "23 点闭馆"
+        }
+      ]
+    },
+    {
+      "id": "e15aa6e3-0e70-4fb9-a587-46bf62c9efa4",
+      "code": "LS",
+      "name": "香蕉攀岩 乐士店",
+      "cover": "https://i.mx5.cn/store-cover/e15aa6e3-0e70-4fb9-a587-46bf62c9efa4/032f9b51-300d-4bbe-bfa6-8c11baf61eac.jpg",
+      "city": "zhuhai",
+      "address": "珠海市香洲区前山街道乐士文化区",
+      "lat": 22.24034,
+      "lng": 113.517495,
+      "phone": "17607563203",
+      "hours": "周一-周五：14:00-22:00 周末&节假日：10:00-22:00",
+      "area": 220,
+      "facilities": null,
+      "gallery": [
+        "https://i.mx5.cn/store-images/e15aa6e3-0e70-4fb9-a587-46bf62c9efa4/08088e86-7550-4756-a23f-3a0ec47f8a4c.jpg",
+        "https://i.mx5.cn/store-images/e15aa6e3-0e70-4fb9-a587-46bf62c9efa4/868cf0c7-ef43-4ba2-9ada-cd19a162aa63.jpg",
+        "https://i.mx5.cn/store-images/e15aa6e3-0e70-4fb9-a587-46bf62c9efa4/490304f9-acc5-4f86-bbb2-ab3625e64985.jpg",
+        "https://i.mx5.cn/store-images/e15aa6e3-0e70-4fb9-a587-46bf62c9efa4/4249b85f-e56f-40d6-9ea7-19c95975a716.jpg"
+      ],
+      "opening_date": "2020-12-11",
+      "status": "active",
+      "description": null,
+      "city_name": "珠海",
+      "labels": null
+    },
+    {
+      "id": "858b7f66-0123-4836-b7db-03c23ede1a9f",
+      "code": "W",
+      "name": "香蕉攀岩 亲橙万象汇店",
+      "cover": "https://i.mx5.cn/store-cover/858b7f66-0123-4836-b7db-03c23ede1a9f/9b14ce98-4150-440f-9b2f-959ae277f50f.jpg",
+      "city": "wuhan",
+      "address": "武汉市武昌区徐东大街66号武汉亲橙万象汇5层L501",
+      "lat": 30.589959,
+      "lng": 114.341725,
+      "phone": "19986900660",
+      "hours": "周一至周日 10:00-22:00",
+      "area": 1350,
+      "facilities": "香蕉攀岩武汉旗舰店·全室内综合攀岩馆",
+      "gallery": [
+        "https://i.mx5.cn/store-images/858b7f66-0123-4836-b7db-03c23ede1a9f/8c0e31d5-85ce-4ed0-bba4-e003506aebf9.jpg",
+        "https://i.mx5.cn/store-images/858b7f66-0123-4836-b7db-03c23ede1a9f/f9f7abd9-b843-44f3-a2e0-a76b14ba8987.jpg",
+        "https://i.mx5.cn/store-images/858b7f66-0123-4836-b7db-03c23ede1a9f/7fcb752e-0d63-4ba6-ae99-a547e59c6379.jpg"
+      ],
+      "opening_date": "2024-11-28",
+      "status": "active",
+      "description": null,
+      "city_name": "武汉",
+      "labels": [
+        {
+          "style": "有高墙",
+          "description": "有高墙"
+        },
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "停车免费",
+          "description": "停车免费"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        }
+      ]
+    },
+    {
+      "id": "2335dc8a-111e-492f-a3ce-7bf2bdf78302",
+      "code": "光谷K11",
+      "name": "香蕉攀岩 光谷K11店",
+      "cover": "https://i.mx5.cn/store-cover/2335dc8a-111e-492f-a3ce-7bf2bdf78302/8b679c79-f3c4-4e31-bef7-08c6e716cae8.jpg",
+      "city": "wuhan",
+      "address": "武汉市东湖新技术开发区关山大道355号武汉光谷K11购物艺术中心香蕉攀岩",
+      "lat": 30.493326,
+      "lng": 114.413031,
+      "phone": "18108664075",
+      "hours": "10:00-22:00",
+      "area": 1919,
+      "facilities": null,
+      "gallery": [
+        "https://i.mx5.cn/store-images/2335dc8a-111e-492f-a3ce-7bf2bdf78302/1aa6fc20-5cf9-447b-b663-c848ccfd0b8e.jpg",
+        "https://i.mx5.cn/store-images/2335dc8a-111e-492f-a3ce-7bf2bdf78302/55e38513-e016-4942-b9a3-4c2776098276.jpg",
+        "https://i.mx5.cn/store-images/2335dc8a-111e-492f-a3ce-7bf2bdf78302/787c1a57-7d23-4f93-a296-a81b016e558d.jpg",
+        "https://i.mx5.cn/store-images/2335dc8a-111e-492f-a3ce-7bf2bdf78302/d0d16155-3588-4315-bb0a-0c7e202db6d5.jpg"
+      ],
+      "opening_date": "2026-05-20",
+      "status": "active",
+      "description": null,
+      "city_name": "武汉",
+      "labels": [
+        {
+          "style": "有高墙",
+          "description": "有高墙"
+        },
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        },
+        {
+          "style": "T板",
+          "description": "T板"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        }
+      ]
+    },
+    {
+      "id": "755a58f5-5a96-42ff-ab54-45f734797d96",
+      "code": "CD",
+      "name": "香蕉攀岩 凯德天府店",
+      "cover": "https://i.mx5.cn/store-cover/755a58f5-5a96-42ff-ab54-45f734797d96/50be7def-06b1-4600-ba33-8501e96e4606.jpg",
+      "city": "chengdu",
+      "address": "成都市武侯区天仁路388号凯德天府L5-15铺",
+      "lat": 30.602869,
+      "lng": 104.069028,
+      "phone": "19388799249",
+      "hours": "10:00-22:00",
+      "area": 1500,
+      "facilities": "综合馆",
+      "gallery": [
+        "https://i.mx5.cn/store-images/755a58f5-5a96-42ff-ab54-45f734797d96/e74bc2b2-112f-49a6-b134-4f22713d0733.jpg"
+      ],
+      "opening_date": "2025-08-09",
+      "status": "active",
+      "description": null,
+      "city_name": "成都",
+      "labels": [
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "有高墙",
+          "description": "有高墙"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        }
+      ]
+    },
+    {
+      "id": "d7726b54-0624-4b81-bf51-43458e0d25a3",
+      "code": "YFH",
+      "name": "香蕉攀岩 前海壹方汇店",
+      "cover": "https://i.mx5.cn/store-cover/d7726b54-0624-4b81-bf51-43458e0d25a3/5798d05d-f897-4d64-8fa9-9e42b0f79581.jpg",
+      "city": "shenzhen",
+      "address": "广东省深圳市南山区听海大道5059号前海壹方汇L1-001",
+      "lat": 22.529213,
+      "lng": 113.896243,
+      "phone": "18814359925",
+      "hours": "10:00-22:00",
+      "area": 400,
+      "facilities": null,
+      "gallery": [
+        "https://i.mx5.cn/store-images/d7726b54-0624-4b81-bf51-43458e0d25a3/954d7205-8e49-40cb-a3fa-d79dac0a1651.jpg",
+        "https://i.mx5.cn/store-images/d7726b54-0624-4b81-bf51-43458e0d25a3/cb4eec30-8ace-4e00-95d3-902316d5b562.jpg",
+        "https://i.mx5.cn/store-images/d7726b54-0624-4b81-bf51-43458e0d25a3/f230cc8c-1587-492b-b8a0-ecde2b419443.jpg"
+      ],
+      "opening_date": "2026-08-27",
+      "status": "active",
+      "description": null,
+      "city_name": "深圳",
+      "labels": [
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        },
+        {
+          "style": "T板",
+          "description": "T板"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        }
+      ]
+    },
+    {
+      "id": "86559aec-a93d-405c-9ada-cfebf577e4ae",
+      "code": "HQC",
+      "name": "香蕉攀岩 华侨城欢乐时光店",
+      "cover": "https://i.mx5.cn/store-cover/86559aec-a93d-405c-9ada-cfebf577e4ae/1fc091f2-6ba2-4088-8efc-40969ff97f25.jpg",
+      "city": "shenzhen",
+      "address": "深圳市南山区华侨城欢乐时光L1-19/20/21/22及b1层中庭攀岩场地",
+      "lat": 22.543579,
+      "lng": 113.987347,
+      "phone": "14737422064",
+      "hours": "10:00-23:00",
+      "area": 1100,
+      "facilities": null,
+      "gallery": [
+        "https://i.mx5.cn/store-images/86559aec-a93d-405c-9ada-cfebf577e4ae/e0f9b307-724c-435d-a23c-1ea5170365a7.jpg",
+        "https://i.mx5.cn/store-images/86559aec-a93d-405c-9ada-cfebf577e4ae/5dfa8c1f-df20-4708-b527-452f0e05a8f3.png",
+        "https://i.mx5.cn/store-images/86559aec-a93d-405c-9ada-cfebf577e4ae/6344b732-2195-4c5a-a681-08842bfd38c2.jpg",
+        "https://i.mx5.cn/store-images/86559aec-a93d-405c-9ada-cfebf577e4ae/88cf4123-8b76-4f37-9d6c-1b0a4b59d974.jpg"
+      ],
+      "opening_date": "2026-06-18",
+      "status": "active",
+      "description": null,
+      "city_name": "深圳",
+      "labels": [
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        },
+        {
+          "style": "23点闭馆",
+          "description": "23点闭馆"
+        },
+        {
+          "style": "有高墙",
+          "description": "有高墙"
+        }
+      ]
+    },
+    {
+      "id": "ce28cc15-30ac-40e8-b4f1-e2e1bb82b137",
+      "code": "ZYH",
+      "name": "香蕉攀岩 卓悦汇店",
+      "cover": "https://i.mx5.cn/store-cover/ce28cc15-30ac-40e8-b4f1-e2e1bb82b137/1ec12891-fb24-4bf1-b63c-b50b5b2ef640.jpg",
+      "city": "shenzhen",
+      "address": "广东省深圳市福田区上梅林卓悦汇2F（海底捞正对面）",
+      "lat": 22.569695,
+      "lng": 114.060679,
+      "phone": "13027971134",
+      "hours": "10:00 - 23:00",
+      "area": 400,
+      "facilities": null,
+      "gallery": [
+        "https://i.mx5.cn/store-images/ce28cc15-30ac-40e8-b4f1-e2e1bb82b137/dfa63138-8bae-478f-adba-2a5207661460.jpg",
+        "https://i.mx5.cn/store-images/ce28cc15-30ac-40e8-b4f1-e2e1bb82b137/180b8d39-3968-4226-bff9-9f84d76fb56b.jpg",
+        "https://i.mx5.cn/store-images/ce28cc15-30ac-40e8-b4f1-e2e1bb82b137/fefe8615-fdd0-4385-b3d1-4d68e0869ed7.jpg",
+        "https://i.mx5.cn/store-images/ce28cc15-30ac-40e8-b4f1-e2e1bb82b137/a89ef3ef-bca5-4ae9-81c1-befce18665de.jpg"
+      ],
+      "opening_date": "2026-03-15",
+      "status": "active",
+      "description": null,
+      "city_name": "深圳",
+      "labels": [
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "23点闭馆",
+          "description": "23点闭馆"
+        }
+      ]
+    },
+    {
+      "id": "23b9298b-5dbe-426f-94d2-5905bb41558f",
+      "code": "D",
+      "name": "香蕉攀岩 后海汇店",
+      "cover": "https://i.mx5.cn/store-cover/23b9298b-5dbe-426f-94d2-5905bb41558f/848ba7cd-666a-449d-ad6e-a53a3c17d6c6.jpg",
+      "city": "shenzhen",
+      "address": "深圳市南山区后海滨路后海汇B2-01 及下沉广场",
+      "lat": 22.515459,
+      "lng": 113.940255,
+      "phone": "18682267205",
+      "hours": "抱石区营业时间：10:00-23:00，室外高墙：工作日 17:00-22:00，周末及节假日 13:00-22:00（雨天不开放）",
+      "area": 1000,
+      "facilities": "抱石区、难度区、可调节板、拉伸区、洗脚池、换衣间",
+      "gallery": [
+        "https://i.mx5.cn/store-images/23b9298b-5dbe-426f-94d2-5905bb41558f/1747226504591-WechatIMG80.jpg",
+        "https://i.mx5.cn/store-images/23b9298b-5dbe-426f-94d2-5905bb41558f/1747226504592-WechatIMG79.jpg",
+        "https://i.mx5.cn/store-images/23b9298b-5dbe-426f-94d2-5905bb41558f/1747226504592-WechatIMG78.jpg",
+        "https://i.mx5.cn/store-images/23b9298b-5dbe-426f-94d2-5905bb41558f/1747226504593-WechatIMG77.jpg",
+        "https://i.mx5.cn/store-images/23b9298b-5dbe-426f-94d2-5905bb41558f/d8b621f5-9954-40d6-add9-25d3f71d311d.jpg"
+      ],
+      "opening_date": "2022-10-22",
+      "status": "active",
+      "description": "2",
+      "city_name": "深圳",
+      "labels": [
+        {
+          "style": "七天内换线",
+          "description": "七天内换线"
+        },
+        {
+          "style": "23 点闭馆",
+          "description": "23 点闭馆"
+        },
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "有高墙",
+          "description": "有高墙"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        },
+        {
+          "style": "A板",
+          "description": "A板"
+        }
+      ]
+    },
+    {
+      "id": "6f65d811-e225-467f-9748-efdccb3710e5",
+      "code": "JC",
+      "name": "香蕉攀岩 君超店",
+      "cover": "https://i.mx5.cn/store-cover/6f65d811-e225-467f-9748-efdccb3710e5/466e2066-fb89-4ca3-a655-bcf91b19d673.jpg",
+      "city": "guangzhou",
+      "address": "广东省广州市天河区黄埔大道中652号(地铁科韵路站B出口旁)",
+      "lat": 23.117983,
+      "lng": 113.376669,
+      "phone": "18122118594",
+      "hours": "10:00-22:00",
+      "area": 1400,
+      "facilities": "香蕉攀岩广州首店 · 全新1400平综合场馆",
+      "gallery": [
+        "https://i.mx5.cn/store-images/6f65d811-e225-467f-9748-efdccb3710e5/9af5cb95-142b-4c04-9102-e0f882451879.jpg",
+        "https://i.mx5.cn/store-images/6f65d811-e225-467f-9748-efdccb3710e5/668a3adc-8a98-444c-9358-047a9e0f6c1a.jpg",
+        "https://i.mx5.cn/store-images/6f65d811-e225-467f-9748-efdccb3710e5/217444be-d2d2-4cd8-af45-e62ff7a8cde3.jpg"
+      ],
+      "opening_date": "2026-07-17",
+      "status": "active",
+      "description": null,
+      "city_name": "广州",
+      "labels": [
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "有高墙",
+          "description": "有高墙"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        },
+        {
+          "style": "T板",
+          "description": "T板"
+        }
+      ]
+    },
+    {
+      "id": "3c76bc49-2a57-47d0-9434-f62be115c5a6",
+      "code": "AT",
+      "name": "香蕉攀岩 奥体印象城店",
+      "cover": "https://i.mx5.cn/store-cover/3c76bc49-2a57-47d0-9434-f62be115c5a6/4cc37b59-d5b3-422d-a725-e916026cf6dd.jpg",
+      "city": "hangzhou",
+      "address": "浙江省杭州市萧山区盈丰街道汇德隆印象城L6-01a",
+      "lat": 30.223684,
+      "lng": 120.251895,
+      "phone": "19357187798",
+      "hours": "10:00-22:00",
+      "area": 1200,
+      "facilities": null,
+      "gallery": [
+        "https://i.mx5.cn/store-images/3c76bc49-2a57-47d0-9434-f62be115c5a6/3c0dc3d1-eb6b-4035-a4ba-11add90c4f60.jpg",
+        "https://i.mx5.cn/store-images/3c76bc49-2a57-47d0-9434-f62be115c5a6/5b8f7263-7204-43b2-940b-85755e356498.jpg",
+        "https://i.mx5.cn/store-images/3c76bc49-2a57-47d0-9434-f62be115c5a6/3fb594a8-76dc-4687-833c-d5a619e738f8.jpg",
+        "https://i.mx5.cn/store-images/3c76bc49-2a57-47d0-9434-f62be115c5a6/e0357d5a-7aa6-40ae-93ca-ecbb04839a7d.jpg",
+        "https://i.mx5.cn/store-images/3c76bc49-2a57-47d0-9434-f62be115c5a6/431fa53b-9f92-4d2d-9e28-fd7307250f91.jpg"
+      ],
+      "opening_date": "2026-05-30",
+      "status": "active",
+      "description": null,
+      "city_name": "杭州",
+      "labels": [
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        }
+      ]
+    },
+    {
+      "id": "1ff8756e-cc41-499d-b5af-4c5265d5540f",
+      "code": "J",
+      "name": "香蕉攀岩 宝安中心店",
+      "cover": "https://i.mx5.cn/store-cover/1ff8756e-cc41-499d-b5af-4c5265d5540f/87997488-bc35-481f-9d47-91d5158f259c.jpg",
+      "city": "shenzhen",
+      "address": "深圳市宝安区新安街道创业一路1006号丽晶国际B栋3层304",
+      "lat": 22.556224,
+      "lng": 113.889929,
+      "phone": "19166250779，0755-23319418",
+      "hours": "营业时间:10:00-22:00(每周三、周五营业至24:00)",
+      "area": 400,
+      "facilities": "抱石区、洗手池、换衣间",
+      "gallery": [
+        "https://i.mx5.cn/store-images/1ff8756e-cc41-499d-b5af-4c5265d5540f/c368a9e8-ffdc-445c-ab2a-2f41f6d194f6.jpg",
+        "https://i.mx5.cn/store-images/1ff8756e-cc41-499d-b5af-4c5265d5540f/7a5c75e6-8195-4a59-a467-b97ae87515a7.jpg",
+        "https://i.mx5.cn/store-images/1ff8756e-cc41-499d-b5af-4c5265d5540f/7e0393fd-22ec-42a3-8a29-8cf5d113e7fa.jpg",
+        "https://i.mx5.cn/store-images/1ff8756e-cc41-499d-b5af-4c5265d5540f/2073898e-c77c-4978-8c51-9c943ab132c0.jpg",
+        "https://i.mx5.cn/store-images/1ff8756e-cc41-499d-b5af-4c5265d5540f/8751780d-bec0-4109-b860-5026729a8fd3.jpg"
+      ],
+      "opening_date": "2024-01-01",
+      "status": "active",
+      "description": null,
+      "city_name": "深圳",
+      "labels": [
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        }
+      ]
+    },
+    {
+      "id": "b3dcb06c-a40a-4ffb-a66b-5b5857fa663f",
+      "code": "XYH",
+      "name": "香蕉攀岩 小月河店",
+      "cover": "https://i.mx5.cn/store-cover/b3dcb06c-a40a-4ffb-a66b-5b5857fa663f/a4a35376-f18b-4c37-ae23-1cec5adf8dd3.jpg",
+      "city": "beijing",
+      "address": "中关村东升科技园三期东畔科创中心(北沙滩桥西南)",
+      "lat": 40.00333735,
+      "lng": 116.36517531,
+      "phone": "15711182003",
+      "hours": "10:00-22:00",
+      "area": 1080,
+      "facilities": null,
+      "gallery": [
+        "https://i.mx5.cn/store-images/b3dcb06c-a40a-4ffb-a66b-5b5857fa663f/96cf0d80-306d-44b8-af7b-322f965bc2e5.jpg",
+        "https://i.mx5.cn/store-images/b3dcb06c-a40a-4ffb-a66b-5b5857fa663f/34aa3876-6c0f-4aad-b388-4451b7d39d75.jpg",
+        "https://i.mx5.cn/store-images/b3dcb06c-a40a-4ffb-a66b-5b5857fa663f/a30223fb-237a-4ab4-9def-b9790b5c9e6a.jpg",
+        "https://i.mx5.cn/store-images/b3dcb06c-a40a-4ffb-a66b-5b5857fa663f/8779400d-ebcc-43c5-8d72-ff82dcfa51e5.jpg",
+        "https://i.mx5.cn/store-images/b3dcb06c-a40a-4ffb-a66b-5b5857fa663f/6be0ed65-d872-48dc-b475-f958745bea54.jpg"
+      ],
+      "opening_date": "2026-08-14",
+      "status": "active",
+      "description": null,
+      "city_name": "北京",
+      "labels": [
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        },
+        {
+          "style": "T板",
+          "description": "T板"
+        }
+      ]
+    },
+    {
+      "id": "3ab60d23-815f-47f3-8b8f-20d0e9d56370",
+      "code": "YA",
+      "name": "香蕉攀岩 延安西路店",
+      "cover": null,
+      "city": "shanghai",
+      "address": "上海市长宁区华阳路街道海粟文化广场",
+      "lat": 31.210033,
+      "lng": 121.418647,
+      "phone": "15201920100",
+      "hours": "07:00-23:00",
+      "area": 1000,
+      "facilities": "",
+      "gallery": [
+        "https://i.mx5.cn/store-images/3ab60d23-815f-47f3-8b8f-20d0e9d56370/1d9b292b-ba3c-47ac-87c6-2a1b688db1fe.jpg",
+        "https://i.mx5.cn/store-images/3ab60d23-815f-47f3-8b8f-20d0e9d56370/a3b5106e-f2e9-4297-bfb8-42e54bfaeb00.jpg",
+        "https://i.mx5.cn/store-images/3ab60d23-815f-47f3-8b8f-20d0e9d56370/3eceb858-5708-418b-a809-43dba2defeeb.jpg"
+      ],
+      "opening_date": "2025-07-12",
+      "status": "active",
+      "description": null,
+      "city_name": "上海",
+      "labels": [
+        {
+          "style": "K 板",
+          "description": "K 板"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        },
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        },
+        {
+          "style": "23点闭馆",
+          "description": "23点闭馆"
+        },
+        {
+          "style": "K板",
+          "description": "K板"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        }
+      ]
+    },
+    {
+      "id": "36f14997-074d-4df6-98b4-bdb4ba041927",
+      "code": "HL",
+      "name": "香蕉攀岩 恒隆广场店",
+      "cover": "https://i.mx5.cn/store-cover/36f14997-074d-4df6-98b4-bdb4ba041927/89f65562-c9ca-4b10-be69-1b5f2ddc2183.jpg",
+      "city": "wuhan",
+      "address": "武汉市硚口区京汉大道668号恒隆广场（西区）5楼L501B",
+      "lat": 30.57736,
+      "lng": 114.272496,
+      "phone": "17702790108",
+      "hours": "周一至周日 10:00-22:00",
+      "area": 865,
+      "facilities": "香蕉攀岩武汉二店·全室内综合攀岩馆",
+      "gallery": [
+        "https://i.mx5.cn/store-images/36f14997-074d-4df6-98b4-bdb4ba041927/3c545ef9-4a04-4022-953d-18c4d4838bbf.jpg",
+        "https://i.mx5.cn/store-images/36f14997-074d-4df6-98b4-bdb4ba041927/879171ae-d7b4-44e6-a4d0-d5f5812f4892.jpg",
+        "https://i.mx5.cn/store-images/36f14997-074d-4df6-98b4-bdb4ba041927/3961f0a8-49b2-422d-b132-077f549f3ea7.jpg"
+      ],
+      "opening_date": "2025-05-21",
+      "status": "active",
+      "description": null,
+      "city_name": "武汉",
+      "labels": [
+        {
+          "style": "有高墙",
+          "description": "有高墙"
+        },
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "K 板",
+          "description": "K 板"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        }
+      ]
+    },
+    {
+      "id": "64ae4fc8-22c6-4ca1-be45-c3520ccc450b",
+      "code": "",
+      "name": "香蕉攀岩 悠方店",
+      "cover": "https://i.mx5.cn/store-cover/64ae4fc8-22c6-4ca1-be45-c3520ccc450b/ea36005a-6d4f-4c2f-9cca-ffc896e525d2.jpg",
+      "city": "chengdu",
+      "address": "四川省成都市武侯区交子大道悠方购物中心L3",
+      "lat": 30.583082,
+      "lng": 104.057865,
+      "phone": "19381983970",
+      "hours": "10:00-22:00",
+      "area": 1500,
+      "facilities": null,
+      "gallery": [
+        "https://i.mx5.cn/store-images/64ae4fc8-22c6-4ca1-be45-c3520ccc450b/156506e5-2d93-4eef-95ba-cdeb65dda888.jpg",
+        "https://i.mx5.cn/store-images/64ae4fc8-22c6-4ca1-be45-c3520ccc450b/49496bd2-1353-4500-87ba-426d5a8deb60.jpg",
+        "https://i.mx5.cn/store-images/64ae4fc8-22c6-4ca1-be45-c3520ccc450b/a21f1bfb-b7fb-4242-b7ab-291de0b4ccf5.jpg",
+        "https://i.mx5.cn/store-images/64ae4fc8-22c6-4ca1-be45-c3520ccc450b/ee0898e6-c926-4f76-bdb7-30d951916fa8.jpg"
+      ],
+      "opening_date": "2026-10-01",
+      "status": "active",
+      "description": null,
+      "city_name": "成都",
+      "labels": [
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "有高墙",
+          "description": "有高墙"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        }
+      ]
+    },
+    {
+      "id": "231f090d-350c-44ca-8914-d0f10ab85206",
+      "code": "YF",
+      "name": "香蕉攀岩 悦方ID MALL店",
+      "cover": "https://i.mx5.cn/store-cover/231f090d-350c-44ca-8914-d0f10ab85206/3c58c480-ac1d-4cf8-b40d-1e7ac64cb2a9.jpg",
+      "city": "changsha",
+      "address": "湖南省长沙市天心区坡子街216号悦方购物中心L4层L455香蕉攀岩",
+      "lat": 28.189647,
+      "lng": 112.974944,
+      "phone": "19083390088",
+      "hours": "10:00-22:00",
+      "area": 900,
+      "facilities": "长沙三店·全室内综合攀岩馆",
+      "gallery": [
+        "https://i.mx5.cn/store-images/231f090d-350c-44ca-8914-d0f10ab85206/de247c0a-266e-4fc2-8765-2733d39ee581.jpg",
+        "https://i.mx5.cn/store-images/231f090d-350c-44ca-8914-d0f10ab85206/fa1ceb62-90ef-4a49-abd6-10a19e2f6d18.jpg",
+        "https://i.mx5.cn/store-images/231f090d-350c-44ca-8914-d0f10ab85206/dadb04eb-8b8e-4a1e-b4b9-016ecc3bfb11.jpg"
+      ],
+      "opening_date": "2025-11-11",
+      "status": "active",
+      "description": null,
+      "city_name": "长沙",
+      "labels": [
+        {
+          "style": "有高墙",
+          "description": "有高墙"
+        },
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        },
+        {
+          "style": "七天内换线",
+          "description": "七天内换线"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        }
+      ]
+    },
+    {
+      "id": "605d8a48-1198-4bd7-a923-93d099115081",
+      "code": "LFS",
+      "name": "香蕉攀岩 来福士店",
+      "cover": "https://i.mx5.cn/store-cover/605d8a48-1198-4bd7-a923-93d099115081/b1d89475-0160-441a-8d68-12198795c168.jpg",
+      "city": "hangzhou",
+      "address": "浙江省杭州市上城区新业路228号来福士广场 4F-01/38/39",
+      "lat": 30.248728,
+      "lng": 120.213118,
+      "phone": "19057176883",
+      "hours": "10:00-22:00",
+      "area": 700,
+      "facilities": null,
+      "gallery": [
+        "https://i.mx5.cn/store-images/605d8a48-1198-4bd7-a923-93d099115081/375a39d7-1241-4906-ad1b-87a4970682a6.jpg",
+        "https://i.mx5.cn/store-images/605d8a48-1198-4bd7-a923-93d099115081/fb12278e-2f81-42f1-b6f3-c48f3fad1b1f.jpg",
+        "https://i.mx5.cn/store-images/605d8a48-1198-4bd7-a923-93d099115081/005cb63e-01a3-4713-b373-08d00984135c.jpg",
+        "https://i.mx5.cn/store-images/605d8a48-1198-4bd7-a923-93d099115081/0abc2e10-a15e-4103-8850-9da7ff9cf246.jpg"
+      ],
+      "opening_date": "2026-08-06",
+      "status": "active",
+      "description": null,
+      "city_name": "杭州",
+      "labels": null
+    },
+    {
+      "id": "09912f30-4d46-451e-a03b-489b4a10ad8a",
+      "code": "",
+      "name": "香蕉攀岩 杭州大厦店",
+      "cover": null,
+      "city": "hangzhou",
+      "address": "浙江省杭州市拱墅区展览西路",
+      "lat": 30.272168,
+      "lng": 120.161503,
+      "phone": "17280761223",
+      "hours": null,
+      "area": 2800,
+      "facilities": null,
+      "gallery": [],
+      "opening_date": "2026-12-21",
+      "status": "active",
+      "description": null,
+      "city_name": "杭州",
+      "labels": [
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        }
+      ]
+    },
+    {
+      "id": "247f9d8b-4146-4c0c-84a0-7fd820429ebc",
+      "code": "PRSCO",
+      "name": "香蕉攀岩 淮海龙凤PRSCO店",
+      "cover": "https://i.mx5.cn/store-cover/247f9d8b-4146-4c0c-84a0-7fd820429ebc/b8b29669-d9fe-4625-b289-7e8e5e28b8c0.png",
+      "city": "shanghai",
+      "address": "上海市黄浦区瑞金二路街道淮海中路728号龙凤PRSCO 4楼01-03室",
+      "lat": 31.219594,
+      "lng": 121.464364,
+      "phone": "19117103162",
+      "hours": "07:00-23:00",
+      "area": 875,
+      "facilities": null,
+      "gallery": [
+        "https://i.mx5.cn/store-images/247f9d8b-4146-4c0c-84a0-7fd820429ebc/cee33236-a964-40f0-8e93-3ca8e3d7c493.jpg",
+        "https://i.mx5.cn/store-images/247f9d8b-4146-4c0c-84a0-7fd820429ebc/b67f6884-9aff-419d-95d8-bb492241e3cf.jpg",
+        "https://i.mx5.cn/store-images/247f9d8b-4146-4c0c-84a0-7fd820429ebc/1abd3453-4eb2-4a38-9954-6e912ca3cc9d.jpg",
+        "https://i.mx5.cn/store-images/247f9d8b-4146-4c0c-84a0-7fd820429ebc/650cffd5-b5e2-41cc-bc03-4eb740a934f3.png"
+      ],
+      "opening_date": "2026-09-28",
+      "status": "active",
+      "description": null,
+      "city_name": "上海",
+      "labels": [
+        {
+          "style": "23点闭馆",
+          "description": "23点闭馆"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        },
+        {
+          "style": "Spraywall",
+          "description": "Spraywall"
+        },
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        }
+      ]
+    },
+    {
+      "id": "fff3d615-66b4-410a-9eb9-c7c228631d99",
+      "code": "",
+      "name": "香蕉攀岩 滨江天街",
+      "cover": "https://i.mx5.cn/store-cover/fff3d615-66b4-410a-9eb9-c7c228631d99/e0554a79-3aa5-4a31-9737-4c1b5f770b35.jpg",
+      "city": "hangzhou",
+      "address": "浙江省杭州市滨江区江汉路1515号滨江龙湖天街7楼",
+      "lat": 30.201574,
+      "lng": 120.204511,
+      "phone": "18058799101",
+      "hours": "10:00-22:00",
+      "area": 1200,
+      "facilities": null,
+      "gallery": [
+        "https://i.mx5.cn/store-images/fff3d615-66b4-410a-9eb9-c7c228631d99/ada2a1b6-f61b-4453-9da9-0b67af3d719f.jpg",
+        "https://i.mx5.cn/store-images/fff3d615-66b4-410a-9eb9-c7c228631d99/ff8d50e4-f46d-4a97-a3cb-fea092f06fbf.jpg",
+        "https://i.mx5.cn/store-images/fff3d615-66b4-410a-9eb9-c7c228631d99/81f521dd-0f53-4f36-9093-9b135105c3dd.jpg",
+        "https://i.mx5.cn/store-images/fff3d615-66b4-410a-9eb9-c7c228631d99/3126efed-9904-435e-a797-268f0bc9b1db.jpg"
+      ],
+      "opening_date": "2026-10-31",
+      "status": "active",
+      "description": null,
+      "city_name": "杭州",
+      "labels": null
+    },
+    {
+      "id": "eb28021f-4c61-4c1e-9ae7-8b29c35eb4d9",
+      "code": "ICD",
+      "name": "香蕉攀岩 环贸ICD店",
+      "cover": "https://i.mx5.cn/store-cover/eb28021f-4c61-4c1e-9ae7-8b29c35eb4d9/64bf81be-9110-48f3-a7fe-9a2e5f4d0e97.jpg",
+      "city": "chengdu",
+      "address": "成都市锦江区环贸ICD二层L201 香蕉攀岩",
+      "lat": 30.633916,
+      "lng": 104.112971,
+      "phone": "18502136957",
+      "hours": "10:00-22:00",
+      "area": 1096,
+      "facilities": "攀岩墙、自由训练区、K板、更衣室、储物柜、休息区",
+      "gallery": [
+        "https://i.mx5.cn/store-images/eb28021f-4c61-4c1e-9ae7-8b29c35eb4d9/b1c97fa3-1533-4218-83b4-5e9f8473a220.jpg",
+        "https://i.mx5.cn/store-images/eb28021f-4c61-4c1e-9ae7-8b29c35eb4d9/31a8add1-efa3-4aa2-854b-b38197e0e82a.jpg"
+      ],
+      "opening_date": "2025-07-01",
+      "status": "active",
+      "description": null,
+      "city_name": "成都",
+      "labels": [
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "K 板",
+          "description": "K 板"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        }
+      ]
+    },
+    {
+      "id": "f6f417cf-e835-4447-9ef1-00a8e779f530",
+      "code": "G",
+      "name": "香蕉攀岩 珠江星环店",
+      "cover": "https://i.mx5.cn/store-cover/f6f417cf-e835-4447-9ef1-00a8e779f530/c24e8d36-df9a-40b7-b241-fa0989cc3987.jpg",
+      "city": "changsha",
+      "address": "长沙市开福区福元西路109号珠江星环购物中心L3层25A",
+      "lat": 28.252427,
+      "lng": 112.995485,
+      "phone": "15388975881",
+      "hours": "周一至周四&周日 10:00-22:00 周五&周六 10:00-23:00",
+      "area": 1150,
+      "facilities": "香蕉攀岩长沙旗舰店·全室内16米综合攀岩馆",
+      "gallery": [
+        "https://i.mx5.cn/store-images/f6f417cf-e835-4447-9ef1-00a8e779f530/9e3f031a-1122-441a-a259-348841481949.jpg",
+        "https://i.mx5.cn/store-images/f6f417cf-e835-4447-9ef1-00a8e779f530/4cff4c11-9dfa-4705-9da0-90d47db76c76.jpg",
+        "https://i.mx5.cn/store-images/f6f417cf-e835-4447-9ef1-00a8e779f530/7236e06b-bdc3-46ac-9beb-e3a2092fab9a.jpg"
+      ],
+      "opening_date": "2023-11-18",
+      "status": "active",
+      "description": null,
+      "city_name": "长沙",
+      "labels": [
+        {
+          "style": "有高墙",
+          "description": "有高墙"
+        },
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "K 板",
+          "description": "K 板"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        }
+      ]
+    },
+    {
+      "id": "9522bffb-6c8b-4689-b24d-210183cdbb3f",
+      "code": "XX",
+      "name": "香蕉攀岩 西溪天街店",
+      "cover": "https://i.mx5.cn/store-cover/9522bffb-6c8b-4689-b24d-210183cdbb3f/f60afc2b-3624-4e24-99f2-ccf333e0ab30.jpg",
+      "city": "hangzhou",
+      "address": "杭州市西湖区余杭塘路杭州龙湖西溪天街4层46、47号",
+      "lat": 30.293127,
+      "lng": 120.068378,
+      "phone": "15669022217",
+      "hours": "10:00-22:00",
+      "area": 800,
+      "facilities": null,
+      "gallery": [
+        "https://i.mx5.cn/store-images/9522bffb-6c8b-4689-b24d-210183cdbb3f/b31458e6-8e40-42fe-bc82-71d3c95230db.jpg",
+        "https://i.mx5.cn/store-images/9522bffb-6c8b-4689-b24d-210183cdbb3f/5f4971e8-c41e-4c2b-bc4f-23922f6ec313.jpg",
+        "https://i.mx5.cn/store-images/9522bffb-6c8b-4689-b24d-210183cdbb3f/a6f52607-91a0-49fd-90a7-0f9bafd0e2bb.jpg",
+        "https://i.mx5.cn/store-images/9522bffb-6c8b-4689-b24d-210183cdbb3f/a23a8f24-05e2-4a13-9dd4-f465e51d191e.jpg"
+      ],
+      "opening_date": "2026-04-14",
+      "status": "active",
+      "description": null,
+      "city_name": "杭州",
+      "labels": [
+        {
+          "style": "杭州首店",
+          "description": "杭州首店"
+        },
+        {
+          "style": "K 板",
+          "description": "K 板"
+        },
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        }
+      ]
+    },
+    {
+      "id": "80989d5a-dc96-4054-a0b9-31b9f35a728b",
+      "code": "JQ",
+      "name": "香蕉攀岩 金虹桥店",
+      "cover": "https://i.mx5.cn/store-cover/80989d5a-dc96-4054-a0b9-31b9f35a728b/98065991-529e-47e5-b76b-6245c2da90c6.jpg",
+      "city": "shanghai",
+      "address": "上海市长宁区茅台路179号金虹桥国际中心商场L2 楼香蕉攀岩",
+      "lat": 31.209195,
+      "lng": 121.402036,
+      "phone": "18721185727",
+      "hours": "7:00-23:00",
+      "area": 660,
+      "facilities": null,
+      "gallery": [
+        "https://i.mx5.cn/store-images/80989d5a-dc96-4054-a0b9-31b9f35a728b/03c83136-d842-45cd-9def-2676d1383b0e.jpg",
+        "https://i.mx5.cn/store-images/80989d5a-dc96-4054-a0b9-31b9f35a728b/cb369e34-ffa1-4943-8867-278302249c3e.jpg",
+        "https://i.mx5.cn/store-images/80989d5a-dc96-4054-a0b9-31b9f35a728b/f1a8dcee-e567-4ee4-bfe3-72fe8b37358e.jpg",
+        "https://i.mx5.cn/store-images/80989d5a-dc96-4054-a0b9-31b9f35a728b/f35d5f6b-3015-465f-a0b4-7b473c58d401.jpg"
+      ],
+      "opening_date": "2026-04-21",
+      "status": "active",
+      "description": "",
+      "city_name": "上海",
+      "labels": [
+        {
+          "style": "上海三店",
+          "description": "上海三店"
+        },
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "洗脚池",
+          "description": "洗脚池"
+        },
+        {
+          "style": "23 点闭馆",
+          "description": "23 点闭馆"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "停车免费",
+          "description": "停车免费"
+        }
+      ]
+    },
+    {
+      "id": "f819ec08-f297-410e-9c32-db5603cbf36c",
+      "code": "K",
+      "name": "香蕉攀岩 金蝶店",
+      "cover": "https://i.mx5.cn/store-cover/f819ec08-f297-410e-9c32-db5603cbf36c/e1043eb7-5dc7-40d9-8446-7939048d880a.jpg",
+      "city": "shenzhen",
+      "address": "深圳市南山区粤海街道高新区社区科技南十二路2号金蝶云大厦5层",
+      "lat": 22.53345,
+      "lng": 113.954862,
+      "phone": "18682267103",
+      "hours": "营业时间:工作日周一14：00-22:00周二至周五11:00-22:00，周末及节假日10:00-22:00",
+      "area": 200,
+      "facilities": "难度区、卫生间",
+      "gallery": [
+        "https://i.mx5.cn/store-images/new/20c63910-cae7-4cf8-b50f-4a03f4997ef3.jpg",
+        "https://i.mx5.cn/store-images/new/f2a8d387-974a-42fd-bded-2dc8e279dd93.jpg",
+        "https://i.mx5.cn/store-images/f819ec08-f297-410e-9c32-db5603cbf36c/931d394e-88e8-4941-a8f2-239d56916437.jpg",
+        "https://i.mx5.cn/store-images/f819ec08-f297-410e-9c32-db5603cbf36c/80e80d36-aba0-414a-b7a5-e3f8e911a269.jpg"
+      ],
+      "opening_date": "2024-08-01",
+      "status": "active",
+      "description": null,
+      "city_name": "深圳",
+      "labels": [
+        {
+          "style": "有高墙",
+          "description": "有高墙"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        }
+      ]
+    },
+    {
+      "id": "995f1bff-8878-4836-b603-22774b707ea5",
+      "code": "ZS",
+      "name": "香蕉攀岩 长宁来福士店",
+      "cover": null,
+      "city": "shanghai",
+      "address": "上海市长宁区长宁路1139号",
+      "lat": 31.216412,
+      "lng": 121.414895,
+      "phone": null,
+      "hours": null,
+      "area": 707,
+      "facilities": null,
+      "gallery": [],
+      "opening_date": null,
+      "status": "active",
+      "description": null,
+      "city_name": "上海",
+      "labels": null
+    },
+    {
+      "id": "6004a9dd-b774-48a6-8a0e-995a128d8224",
+      "code": "F",
+      "name": "香蕉攀岩 领展中心城店",
+      "cover": "https://i.mx5.cn/store-cover/new/c15333ff-3e90-4035-905a-209874a663ca.jpg",
+      "city": "shenzhen",
+      "address": "深圳市福田区福田街道领展中心城1层1017号(近南大门)及东广场高墙",
+      "lat": 22.53519,
+      "lng": 114.059537,
+      "phone": "18682106836",
+      "hours": "室外攀岩墙： 周末及节假日13:00-22:00（雨天不开放）       室内攀石区： 10:00-22:00",
+      "area": 300,
+      "facilities": "抱石区、难度区、洗手池、换衣间",
+      "gallery": [
+        "https://i.mx5.cn/store-images/new/3e2ba156-1ea3-487d-a389-7a326ad5ec8f.jpg"
+      ],
+      "opening_date": "2023-05-22",
+      "status": "active",
+      "description": "",
+      "city_name": "深圳",
+      "labels": [
+        {
+          "style": "有抱石",
+          "description": "有抱石"
+        },
+        {
+          "style": "有高墙",
+          "description": "有高墙"
+        },
+        {
+          "style": "停车方便",
+          "description": "停车方便"
+        },
+        {
+          "style": "攀岩鞋试穿购买",
+          "description": "攀岩鞋试穿购买"
+        }
+      ]
+    },
+    {
+      "id": "90160993-acdd-4087-b404-3b61d6e014aa",
+      "code": "",
+      "name": "香蕉攀岩 香洲旺角荟店",
+      "cover": "https://i.mx5.cn/store-cover/90160993-acdd-4087-b404-3b61d6e014aa/72caac2b-e752-4ed1-9ec3-abd28028dc01.jpg",
+      "city": "zhuhai",
+      "address": "广东省珠海市香洲区敬业路88号旺角荟A202",
+      "lat": 22.270791,
+      "lng": 113.525553,
+      "phone": "18998161147",
+      "hours": "10:00-23:00",
+      "area": 1000,
+      "facilities": null,
+      "gallery": [
+        "https://i.mx5.cn/store-images/90160993-acdd-4087-b404-3b61d6e014aa/7165d4f1-f2f4-46a4-880c-89e5de490296.jpg",
+        "https://i.mx5.cn/store-images/90160993-acdd-4087-b404-3b61d6e014aa/fa04eb33-c98c-4530-aa22-fa10225b96f2.jpg",
+        "https://i.mx5.cn/store-images/90160993-acdd-4087-b404-3b61d6e014aa/db09e177-b12c-46dd-a40c-323ef398b215.jpg",
+        "https://i.mx5.cn/store-images/90160993-acdd-4087-b404-3b61d6e014aa/5a1ae857-809d-4401-b6e2-13ce133ac9e3.jpg",
+        "https://i.mx5.cn/store-images/90160993-acdd-4087-b404-3b61d6e014aa/63e5bdb5-584e-4d46-a6bd-0f8a77c3f663.jpg",
+        "https://i.mx5.cn/store-images/90160993-acdd-4087-b404-3b61d6e014aa/cfb795e6-b745-4311-adda-bd0776fc7e4f.jpg"
+      ],
+      "opening_date": null,
+      "status": "active",
+      "description": null,
+      "city_name": "珠海",
+      "labels": null
+    }
+  ],
+  "count": 37
+}

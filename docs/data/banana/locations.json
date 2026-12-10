@@ -1,0 +1,1302 @@
+{
+  "success": true,
+  "count": 35,
+  "active_count": 33,
+  "data": [
+    {
+      "id": "sz-qianhai",
+      "city": "shenzhen",
+      "name": {
+        "zh-CN": "香蕉攀岩 前海壹方汇店",
+        "zh-TW": "香蕉攀岩 前海壹方匯店",
+        "en": "Banana Climbing (Qianhai Yifanghui)",
+        "fr": "Banana Climbing (Qianhai Yifanghui)",
+        "de": "Banana Climbing (Qianhai Yifanghui)"
+      },
+      "address": {
+        "zh-CN": "广东省深圳市南山区听海大道5059号前海壹方汇L1",
+        "zh-TW": "廣東省深圳市南山區聽海大道5059號前海壹方匯L1",
+        "en": "L1, Qianhai Yifanghui, No.5059 Tinghai Avenue, Nanshan District, Shenzhen",
+        "fr": "L1, Qianhai Yifanghui, n° 5059 Tinghai Avenue, district de Nanshan, Shenzhen",
+        "de": "L1, Qianhai Yifanghui, Nr. 5059 Tinghai Avenue, Bezirk Nanshan, Shenzhen"
+      },
+      "coordinates": {
+        "lat": 22.529213,
+        "lng": 113.896243
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=22.529213,113.896243",
+      "isBananaPlus": false,
+      "isNew": true,
+      "isClosed": false,
+      "features": [],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "400㎡",
+      "openingHours": "10:00-22:00",
+      "hasLooseChalk": false
+    },
+    {
+      "id": "sh-longfeng",
+      "city": "shanghai",
+      "name": {
+        "zh-CN": "香蕉攀岩 淮海龙凤PRSCO店",
+        "zh-TW": "香蕉攀岩 淮海龍鳳PRSCO店",
+        "en": "Banana Climbing (Huaihai Longfeng PRSCO)",
+        "fr": "Banana Climbing (Huaihai Longfeng PRSCO)",
+        "de": "Banana Climbing (Huaihai Longfeng PRSCO)"
+      },
+      "address": {
+        "zh-CN": "上海市黄浦区瑞金二路街道淮海中路728号龙凤PRSCO 4楼01-03室",
+        "zh-TW": "上海市黃浦區瑞金二路街道淮海中路728號龍鳳PRSCO 4樓01-03室",
+        "en": "4F, Units 01–03, Longfeng PRSCO, No.728 Huaihai Middle Road, Huangpu District, Shanghai",
+        "fr": "niveau 4, locaux 01–03, Longfeng PRSCO, n° 728 Huaihai Middle Road, district de Huangpu, Shanghai",
+        "de": "4. Etage, Räume 01–03, Longfeng PRSCO, Nr. 728 Huaihai Middle Road, Bezirk Huangpu, Shanghai"
+      },
+      "coordinates": {
+        "lat": 31.219594,
+        "lng": 121.464364
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=31.219594,121.464364",
+      "isBananaPlus": false,
+      "isNew": true,
+      "isClosed": false,
+      "features": [],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "875㎡",
+      "openingHours": "07:00-23:00",
+      "hasLooseChalk": false,
+      "vrTourUrl": "https://app.insta360.com/3dspace/detail/GS3DCa3195a01a88e49bc9abadd2a6394ecdf?showTitle=0&useImmersive=1&isDark=1&source=3d_timeline"
+    },
+    {
+      "id": "cd-youfang",
+      "city": "chengdu",
+      "name": {
+        "zh-CN": "香蕉攀岩 悠方店",
+        "zh-TW": "香蕉攀岩 悠方店",
+        "en": "Banana Climbing (Youfang)",
+        "fr": "Banana Climbing (Youfang)",
+        "de": "Banana Climbing (Youfang)"
+      },
+      "address": {
+        "zh-CN": "四川省成都市武侯区交子大道悠方购物中心L3",
+        "zh-TW": "四川省成都市武侯區交子大道悠方購物中心L3",
+        "en": "L3, Youfang Shopping Centre, Jiaozi Avenue, Wuhou District, Chengdu",
+        "fr": "L3, Youfang Shopping Centre, Jiaozi Avenue, district de Wuhou, Chengdu",
+        "de": "L3, Youfang Shopping Centre, Jiaozi Avenue, Bezirk Wuhou, Chengdu"
+      },
+      "coordinates": {
+        "lat": 30.583082,
+        "lng": 104.057865
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=30.583082,104.057865",
+      "isBananaPlus": false,
+      "isNew": true,
+      "isClosed": false,
+      "features": [],
+      "facilities": [],
+      "area": "1500㎡",
+      "openingHours": "10:00-22:00",
+      "hasLooseChalk": false
+    },
+    {
+      "id": "zh-wangjiaohui",
+      "city": "zhuhai",
+      "name": {
+        "zh-CN": "香蕉攀岩 香洲旺角荟店",
+        "zh-TW": "香蕉攀岩 香洲旺角薈店",
+        "en": "Banana Climbing (Xiangzhou Wangjiaohui)",
+        "fr": "Banana Climbing (Xiangzhou Wangjiaohui)",
+        "de": "Banana Climbing (Xiangzhou Wangjiaohui)"
+      },
+      "address": {
+        "zh-CN": "广东省珠海市香洲区敬业路88号旺角荟A202",
+        "zh-TW": "廣東省珠海市香洲區敬业路88號旺角荟A202",
+        "en": "A202, Wangjiaohui, No.88 Jingye Road, Xiangzhou District, Zhuhai",
+        "fr": "A202, Wangjiaohui, n° 88 Jingye Road, district de Xiangzhou, Zhuhai",
+        "de": "A202, Wangjiaohui, Nr. 88 Jingye Road, Bezirk Xiangzhou, Zhuhai"
+      },
+      "coordinates": {
+        "lat": 22.270791,
+        "lng": 113.525553
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=22.270791,113.525553",
+      "isBananaPlus": false,
+      "isNew": true,
+      "isClosed": false,
+      "features": [],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "1000㎡",
+      "openingHours": "10:00-23:00",
+      "hasLooseChalk": false
+    },
+    {
+      "id": "sz-oct-park",
+      "city": "shenzhen",
+      "name": {
+        "zh-CN": "香蕉攀岩 华侨城欢乐时光店",
+        "zh-TW": "香蕉攀岩（華僑城歡樂時光店）",
+        "en": "Banana Climbing (OCT PARK Happy Time)",
+        "fr": "Banana Climbing (OCT PARK Happy Time)",
+        "de": "Banana Climbing (OCT PARK Happy Time)"
+      },
+      "address": {
+        "zh-CN": "深圳市南山区华侨城欢乐时光L1-19/20/21/22",
+        "zh-TW": "深圳市南山區香山東街14號OCT PARK歡樂時光",
+        "en": "OCT PARK Happy Time, No.14 Xiangshan East Street, Nanshan District, Shenzhen",
+        "fr": "OCT PARK Happy Time, n° 14 Xiangshan East Street, district de Nanshan, Shenzhen",
+        "de": "OCT PARK Happy Time, Nr. 14 Xiangshan East Street, Bezirk Nanshan, Shenzhen"
+      },
+      "coordinates": {
+        "lat": 22.543579,
+        "lng": 113.987347
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=22.543579,113.987347",
+      "isBananaPlus": false,
+      "isNew": true,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "1100㎡",
+      "openingHours": "10:00-23:00",
+      "hasLooseChalk": false
+    },
+    {
+      "id": "sz-zhuoyuehui",
+      "city": "shenzhen",
+      "name": {
+        "zh-CN": "香蕉攀岩 卓悦汇店",
+        "zh-TW": "香蕉攀岩（上梅林卓悅匯店）",
+        "en": "Banana Climbing (Shangmeilin Zhuoyuehui)",
+        "fr": "Banana Climbing (Shangmeilin Zhuoyuehui)",
+        "de": "Banana Climbing (Shangmeilin Zhuoyuehui)"
+      },
+      "address": {
+        "zh-CN": "广东省深圳市福田区上梅林卓悦汇2F（海底捞正对面）",
+        "zh-TW": "深圳市福田區上梅林卓悥匯2F",
+        "en": "Zhuoyuehui Mall 2F, Shangmeilin, Futian District, Shenzhen",
+        "fr": "Zhuoyuehui Mall niveau 2, Shangmeilin, district de Futian, Shenzhen",
+        "de": "Zhuoyuehui Mall 2. Etage, Shangmeilin, Bezirk Futian, Shenzhen"
+      },
+      "coordinates": {
+        "lat": 22.569695,
+        "lng": 114.060679
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=22.569695,114.060679",
+      "isBananaPlus": false,
+      "isNew": true,
+      "isClosed": false,
+      "features": [
+        "alipayHK",
+        "cantonese",
+        "english"
+      ],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "400㎡",
+      "openingHours": "10:00 - 23:00",
+      "hasLooseChalk": false
+    },
+    {
+      "id": "sz-jiale",
+      "city": "shenzhen",
+      "name": {
+        "zh-CN": "BANANA+ 嘉乐道店",
+        "zh-TW": "BANANA+ 香蕉攀岩（嘉樂道店）",
+        "en": "BANANA+ Banana Climbing (Joyful Ave)",
+        "fr": "BANANA+ Banana Climbing (Joyful Ave)",
+        "de": "BANANA+ Banana Climbing (Joyful Ave)"
+      },
+      "address": {
+        "zh-CN": "深圳市南山区文心六路保利文化广场KALEDO嘉乐道商场四层BANANA+",
+        "zh-TW": "深圳市南山區文心六路保利文化廣場KALEDO嘉樂道商場四層",
+        "en": "4F, KALEDO Mall, Poly Cultural Plaza, Wenxin 6th Road, Nanshan District, Shenzhen",
+        "fr": "niveau 4, KALEDO Mall, Poly Cultural Plaza, Wenxin 6th Road, district de Nanshan, Shenzhen",
+        "de": "4. Etage, KALEDO Mall, Poly Cultural Plaza, Wenxin 6th Road, Bezirk Nanshan, Shenzhen"
+      },
+      "coordinates": {
+        "lat": 22.516568,
+        "lng": 113.93764
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=22.516568,113.93764",
+      "isBananaPlus": true,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "alipayHK",
+        "cantonese",
+        "english"
+      ],
+      "facilities": [
+        "bouldering",
+        "fitness"
+      ],
+      "area": "1200㎡",
+      "openingHours": "周一到周日 8:00-23:00",
+      "hasLooseChalk": false,
+      "videoUrl": "http://xhslink.com/o/7HFx3QHfBJT"
+    },
+    {
+      "id": "sz-houhai",
+      "city": "shenzhen",
+      "name": {
+        "zh-CN": "香蕉攀岩 后海汇店",
+        "zh-TW": "香蕉攀岩（南山後海匯店）",
+        "en": "Banana Climbing (Nanshan Houhai)",
+        "fr": "Banana Climbing (Nanshan Houhai)",
+        "de": "Banana Climbing (Nanshan Houhai)"
+      },
+      "address": {
+        "zh-CN": "深圳市南山区后海滨路后海汇B2-01 及下沉广场",
+        "zh-TW": "深圳市南山區後海濱路3288號深圳灣後海匯B2-01商鋪及山系廣場",
+        "en": "B2-01, Shenzhen Bay Houhai Hui, No.3288 Houhaibin Road, Nanshan District, Shenzhen",
+        "fr": "B2-01, Shenzhen Bay Houhai Hui, n° 3288 Houhaibin Road, district de Nanshan, Shenzhen",
+        "de": "B2-01, Shenzhen Bay Houhai Hui, Nr. 3288 Houhaibin Road, Bezirk Nanshan, Shenzhen"
+      },
+      "coordinates": {
+        "lat": 22.515459,
+        "lng": 113.940255
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=22.515459,113.940255",
+      "isBananaPlus": false,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "alipayHK",
+        "cantonese",
+        "english"
+      ],
+      "facilities": [
+        "bouldering",
+        "autobelay"
+      ],
+      "facilityNote": {
+        "zh-CN": "室外12米自动保护器",
+        "zh-TW": "室外12米自動保護器",
+        "en": "Outdoor 12m Auto-Belay",
+        "fr": "Mur extérieur de 12 m avec auto-assurage",
+        "de": "12 m hohe Außenwand mit Selbstsicherungsautomat"
+      },
+      "area": "1000㎡",
+      "openingHours": "抱石区营业时间：10:00-23:00，室外高墙：工作日 17:00-22:00，周末及节假日 13:00-22:00（雨天不开放）",
+      "hasLooseChalk": false,
+      "videoUrl": "https://weixin.qq.com/sph/Azz0SQEdW"
+    },
+    {
+      "id": "sz-incity",
+      "city": "shenzhen",
+      "name": {
+        "zh-CN": "香蕉攀岩 iN城市广场店",
+        "zh-TW": "香蕉攀岩（iN城市廣場店）",
+        "en": "Banana Climbing (iN City Plaza)",
+        "fr": "Banana Climbing (iN City Plaza)",
+        "de": "Banana Climbing (iN City Plaza)"
+      },
+      "address": {
+        "zh-CN": "深圳市福田区深南大道1095号iN城市广场L5层01/02号",
+        "zh-TW": "深圳市福田區深南大道1095號iN城市廣場L5層01/02號",
+        "en": "L5-01/02, iN City Plaza, No.1095 Shennan Avenue, Futian District, Shenzhen",
+        "fr": "L5-01/02, iN City Plaza, n° 1095 Shennan Avenue, district de Futian, Shenzhen",
+        "de": "L5-01/02, iN City Plaza, Nr. 1095 Shennan Avenue, Bezirk Futian, Shenzhen"
+      },
+      "coordinates": {
+        "lat": 22.539419,
+        "lng": 114.097802
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=22.539419,114.097802",
+      "isBananaPlus": false,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "alipayHK",
+        "cantonese",
+        "english"
+      ],
+      "facilities": [
+        "bouldering",
+        "lead",
+        "autobelay"
+      ],
+      "area": "1200㎡",
+      "openingHours": "营业时间周一至周日10：00 - 23：00",
+      "hasLooseChalk": false,
+      "videoUrl": "http://xhslink.com/o/7gCd4dP1EUt"
+    },
+    {
+      "id": "sz-linkplaza",
+      "city": "shenzhen",
+      "name": {
+        "zh-CN": "香蕉攀岩 领展中心城店",
+        "zh-TW": "香蕉攀岩（領展中心店）",
+        "en": "Banana Climbing (Link Plaza)",
+        "fr": "Banana Climbing (Link Plaza)",
+        "de": "Banana Climbing (Link Plaza)"
+      },
+      "address": {
+        "zh-CN": "深圳市福田区福田街道领展中心城1层1017号(近南大门)及东广场高墙",
+        "zh-TW": "深圳市福田區福華一路3號領展中心城",
+        "en": "Link CentralWalk, No.3 Fuhua 1st Road, Futian District, Shenzhen",
+        "fr": "Link CentralWalk, n° 3 Fuhua 1st Road, district de Futian, Shenzhen",
+        "de": "Link CentralWalk, Nr. 3 Fuhua 1st Road, Bezirk Futian, Shenzhen"
+      },
+      "coordinates": {
+        "lat": 22.53519,
+        "lng": 114.059537
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=22.53519,114.059537",
+      "isBananaPlus": false,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "alipayHK",
+        "cantonese",
+        "english"
+      ],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "300㎡",
+      "openingHours": "室外攀岩墙： 周末及节假日13:00-22:00（雨天不开放）       室内攀石区： 10:00-22:00",
+      "hasLooseChalk": false,
+      "videoUrl": "http://xhslink.com/o/7GFM3cqUfw9"
+    },
+    {
+      "id": "sz-kingdee",
+      "city": "shenzhen",
+      "name": {
+        "zh-CN": "香蕉攀岩 金蝶店",
+        "zh-TW": "香蕉攀岩（金蝶店）",
+        "en": "Banana Climbing (Kingdee)",
+        "fr": "Banana Climbing (Kingdee)",
+        "de": "Banana Climbing (Kingdee)"
+      },
+      "address": {
+        "zh-CN": "深圳市南山区粤海街道高新区社区科技南十二路2号金蝶云大厦5层",
+        "zh-TW": "深圳市南山區科技南十二路2號金蝶雲大廈F5層",
+        "en": "F5, Kingdee Tower, No.2 Keji South 12th Road, Nanshan District, Shenzhen",
+        "fr": "niveau 5, Kingdee Tower, n° 2 Keji South 12th Road, district de Nanshan, Shenzhen",
+        "de": "5. Etage, Kingdee Tower, Nr. 2 Keji South 12th Road, Bezirk Nanshan, Shenzhen"
+      },
+      "coordinates": {
+        "lat": 22.53345,
+        "lng": 113.954862
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=22.53345,113.954862",
+      "isBananaPlus": false,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "alipayHK",
+        "cantonese",
+        "english"
+      ],
+      "facilities": [
+        "bouldering",
+        "lead",
+        "toprope",
+        "autobelay"
+      ],
+      "facilityNote": {
+        "zh-CN": "18米先锋攀/顶绳/自动保护器，需店内考核测试",
+        "zh-TW": "18米先鋒攀/頂繩/自動保護器，需店內考核測試",
+        "en": "18m Lead/Top Rope/Auto-Belay — in-store certification test required",
+        "fr": "Mur de 18 m : tête, moulinette et auto-assurage — validation sur place requise",
+        "de": "18 m hohe Wand: Vorstieg, Toprope und Selbstsicherungsautomat — Prüfung in der Halle erforderlich"
+      },
+      "area": "200㎡",
+      "openingHours": "营业时间:工作日周一14：00-22:00周二至周五11:00-22:00，周末及节假日10:00-22:00",
+      "hasLooseChalk": false
+    },
+    {
+      "id": "sz-baoan",
+      "city": "shenzhen",
+      "name": {
+        "zh-CN": "香蕉攀岩 宝安中心店",
+        "zh-TW": "香蕉攀岩（寶安中心店）",
+        "en": "Banana Climbing (Bao'an Center)",
+        "fr": "Banana Climbing (Bao'an Center)",
+        "de": "Banana Climbing (Bao'an Center)"
+      },
+      "address": {
+        "zh-CN": "深圳市宝安区新安街道创业一路1006号丽晶国际B栋3层304",
+        "zh-TW": "深圳市寶安區新安街道創業一路1006號麗晶國際B區3樓3楼04號",
+        "en": "Room 304, Block B, Lijing International, No.1006 Chuangye 1st Road, Xin'an, Bao'an District, Shenzhen",
+        "fr": "local 304, bâtiment B, Lijing International, n° 1006 Chuangye 1st Road, Xin'an, district de Bao'an, Shenzhen",
+        "de": "Raum 304, Gebäude B, Lijing International, Nr. 1006 Chuangye 1st Road, Xin'an, Bezirk Bao'an, Shenzhen"
+      },
+      "coordinates": {
+        "lat": 22.556224,
+        "lng": 113.889929
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=22.556224,113.889929",
+      "isBananaPlus": false,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "alipayHK",
+        "cantonese",
+        "english"
+      ],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "400㎡",
+      "openingHours": "营业时间:10:00-22:00(每周三、周五营业至24:00)",
+      "hasLooseChalk": false,
+      "videoUrl": "http://xhslink.com/o/9uZdZGvBWwE"
+    },
+    {
+      "id": "sh-kerry",
+      "city": "shanghai",
+      "name": {
+        "zh-CN": "BANANA+ 嘉里合集店",
+        "zh-TW": "BANANA+ 香蕉攀岩（嘉里合集店）",
+        "en": "BANANA+ Banana Climbing (Kerry Centre)",
+        "fr": "BANANA+ Banana Climbing (Kerry Centre)",
+        "de": "BANANA+ Banana Climbing (Kerry Centre)"
+      },
+      "address": {
+        "zh-CN": "上海市静安区天目西路218号嘉里合集B1层B103-B104",
+        "zh-TW": "上海市靜安區天目西路218號嘉里合集B1層B103-B104",
+        "en": "Units B103-B104, B1, The Lightbox, 218 Tianmu West Road, Jing'an District, Shanghai",
+        "fr": "Kerry Centre, district de Jing'an, Shanghai",
+        "de": "Kerry Centre, Bezirk Jing'an, Shanghai"
+      },
+      "coordinates": {
+        "lat": 31.244599,
+        "lng": 121.457101
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=31.244599,121.457101",
+      "isBananaPlus": true,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "2500㎡",
+      "openingHours": "周一至周日 09:00-23:00",
+      "hasLooseChalk": false,
+      "videoUrl": "http://xhslink.com/o/2ZA97WPfwLz"
+    },
+    {
+      "id": "sh-yananxi",
+      "city": "shanghai",
+      "name": {
+        "zh-CN": "香蕉攀岩 延安西路店",
+        "zh-TW": "香蕉攀岩（延安西路店）",
+        "en": "Banana Climbing (West Yan'an Road)",
+        "fr": "Banana Climbing (West Yan'an Road)",
+        "de": "Banana Climbing (West Yan'an Road)"
+      },
+      "address": {
+        "zh-CN": "上海市长宁区华阳路街道海粟文化广场",
+        "zh-TW": "上海市長寧區延安西路",
+        "en": "West Yan'an Road, Changning District, Shanghai",
+        "fr": "West Yan'an Road, district de Changning, Shanghai",
+        "de": "West Yan'an Road, Bezirk Changning, Shanghai"
+      },
+      "coordinates": {
+        "lat": 31.210033,
+        "lng": 121.418647
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=31.210033,121.418647",
+      "isBananaPlus": false,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "1000㎡",
+      "openingHours": "07:00-23:00",
+      "hasLooseChalk": true,
+      "videoUrl": "http://xhslink.com/o/11JEtqbAaWB"
+    },
+    {
+      "id": "sh-jinhongqiao",
+      "city": "shanghai",
+      "name": {
+        "zh-CN": "香蕉攀岩 金虹桥店",
+        "zh-TW": "香蕉攀岩（金虹橋店）",
+        "en": "Banana Climbing (Jinhongqiao)",
+        "fr": "Banana Climbing (Jinhongqiao)",
+        "de": "Banana Climbing (Jinhongqiao)"
+      },
+      "address": {
+        "zh-CN": "上海市长宁区茅台路179号金虹桥国际中心商场L2 楼香蕉攀岩",
+        "zh-TW": "上海市長寧區茅台路179號金虹橋國際中心商場L2樓香蕉攀岩",
+        "en": "Banana Climbing, Jinhongqiao International Center L2, 179 Maotai Road, Changning District, Shanghai",
+        "fr": "Banana Climbing, Jinhongqiao International Center L2, 179 Maotai Road, Changning District, Shanghai",
+        "de": "Banana Climbing, Jinhongqiao International Center L2, 179 Maotai Road, Changning District, Shanghai"
+      },
+      "coordinates": {
+        "lat": 31.209195,
+        "lng": 121.402036
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=31.209195,121.402036",
+      "isBananaPlus": false,
+      "isNew": true,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "660㎡",
+      "openingHours": "7:00-23:00",
+      "hasLooseChalk": false
+    },
+    {
+      "id": "cd-cosmo",
+      "city": "chengdu",
+      "name": {
+        "zh-CN": "BANANA+ COSMO店",
+        "zh-TW": "BANANA+ 香蕉攀岩（COSMO店）",
+        "en": "BANANA+ Banana Climbing (COSMO)",
+        "fr": "BANANA+ Banana Climbing (COSMO)",
+        "de": "BANANA+ Banana Climbing (COSMO)"
+      },
+      "address": {
+        "zh-CN": "四川省成都市锦江区大业路6号 COSMO商场 5F",
+        "zh-TW": "成都市錦江區COSMO",
+        "en": "COSMO, Jinjiang District, Chengdu",
+        "fr": "COSMO, district de Jinjiang, Chengdu",
+        "de": "COSMO, Bezirk Jinjiang, Chengdu"
+      },
+      "coordinates": {
+        "lat": 30.652506,
+        "lng": 104.070331
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=30.652506,104.070331",
+      "isBananaPlus": true,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "1000㎡",
+      "openingHours": "10:00-22:00",
+      "hasLooseChalk": true
+    },
+    {
+      "id": "cd-icd",
+      "city": "chengdu",
+      "name": {
+        "zh-CN": "香蕉攀岩 环贸ICD店",
+        "zh-TW": "香蕉攀岩（環貿ICD店）",
+        "en": "Banana Climbing (ICD)",
+        "fr": "Banana Climbing (ICD)",
+        "de": "Banana Climbing (ICD)"
+      },
+      "address": {
+        "zh-CN": "成都市锦江区环贸ICD二层L201 香蕉攀岩",
+        "zh-TW": "成都市武侯區環貿ICD",
+        "en": "ICD, Wuhou District, Chengdu",
+        "fr": "ICD, district de Wuhou, Chengdu",
+        "de": "ICD, Bezirk Wuhou, Chengdu"
+      },
+      "coordinates": {
+        "lat": 30.633916,
+        "lng": 104.112971
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=30.633916,104.112971",
+      "isBananaPlus": false,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "1096㎡",
+      "openingHours": "10:00-22:00",
+      "hasLooseChalk": false,
+      "videoUrl": "http://xhslink.com/o/N4kXVZqYS7"
+    },
+    {
+      "id": "cd-capitaland",
+      "city": "chengdu",
+      "name": {
+        "zh-CN": "香蕉攀岩 凯德天府店",
+        "zh-TW": "香蕉攀岩（凱德天府店）",
+        "en": "Banana Climbing (CapitaLand Tianfu)",
+        "fr": "Banana Climbing (CapitaLand Tianfu)",
+        "de": "Banana Climbing (CapitaLand Tianfu)"
+      },
+      "address": {
+        "zh-CN": "成都市武侯区天仁路388号凯德天府L5-15铺",
+        "zh-TW": "成都市高新區凱德天府",
+        "en": "CapitaLand Tianfu, Hi-Tech Zone, Chengdu",
+        "fr": "CapitaLand Tianfu, zone High-Tech, Chengdu",
+        "de": "CapitaLand Tianfu, Hightech-Zone, Chengdu"
+      },
+      "coordinates": {
+        "lat": 30.602869,
+        "lng": 104.069028
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=30.602869,104.069028",
+      "isBananaPlus": false,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering",
+        "lead",
+        "autobelay"
+      ],
+      "area": "1500㎡",
+      "openingHours": "10:00-22:00",
+      "hasLooseChalk": false,
+      "videoUrl": "http://xhslink.com/o/9MJiehgetF6"
+    },
+    {
+      "id": "bj-xiaoyuehe",
+      "city": "beijing",
+      "name": {
+        "zh-CN": "香蕉攀岩 小月河店",
+        "zh-TW": "香蕉攀岩（東升小月河店）",
+        "en": "Banana Climbing (Dongsheng Xiaoyuehe)",
+        "fr": "Banana Climbing (Dongsheng Xiaoyuehe)",
+        "de": "Banana Climbing (Dongsheng Xiaoyuehe)"
+      },
+      "address": {
+        "zh-CN": "中关村东升科技园三期东畔科创中心(北沙滩桥西南)",
+        "zh-TW": "北京市海淀區小月河路聚晟智能產業園",
+        "en": "Jusheng Smart Industry Park, Xiaoyuehe Road, Haidian District, Beijing",
+        "fr": "Jusheng Smart Industry Park, Xiaoyuehe Road, district de Haidian, Pékin",
+        "de": "Jusheng Smart Industry Park, Xiaoyuehe Road, Bezirk Haidian, Peking"
+      },
+      "coordinates": {
+        "lat": 40.00333735,
+        "lng": 116.36517531
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=40.00333735,116.36517531",
+      "isBananaPlus": false,
+      "isNew": true,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering",
+        "lead",
+        "autobelay"
+      ],
+      "area": "1080㎡",
+      "openingHours": "10:00-22:00",
+      "hasLooseChalk": false
+    },
+    {
+      "id": "bj-768",
+      "city": "beijing",
+      "name": {
+        "zh-CN": "香蕉攀岩（768店）",
+        "zh-TW": "香蕉攀岩（768店）",
+        "en": "Banana Climbing (768 Creative Park)",
+        "fr": "Banana Climbing (768 Creative Park)",
+        "de": "Banana Climbing (768 Creative Park)"
+      },
+      "address": {
+        "zh-CN": "北京市海淀区768创意产业园",
+        "zh-TW": "北京市海淀區768創意產業園",
+        "en": "768 Creative Park, Haidian District, Beijing",
+        "fr": "768 Creative Park, district de Haidian, Pékin",
+        "de": "768 Creative Park, Bezirk Haidian, Peking"
+      },
+      "coordinates": {
+        "lat": 40.014,
+        "lng": 116.325
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=40.014,116.325",
+      "isBananaPlus": false,
+      "isNew": false,
+      "isClosed": true,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering",
+        "autobelay"
+      ],
+      "openingHours": "12:00 - 22:00",
+      "hasLooseChalk": false,
+      "videoUrl": "http://xhslink.com/o/AfI8Im5Y7Ld"
+    },
+    {
+      "id": "bj-shangdi",
+      "city": "beijing",
+      "name": {
+        "zh-CN": "香蕉攀岩 上地店",
+        "zh-TW": "香蕉攀岩（上地店）",
+        "en": "Banana Climbing (Shangdi)",
+        "fr": "Banana Climbing (Shangdi)",
+        "de": "Banana Climbing (Shangdi)"
+      },
+      "address": {
+        "zh-CN": "北京市海淀区东北旺西路58号尚科办公社区西门1号",
+        "zh-TW": "北京市海淀區上地",
+        "en": "Shangdi, Haidian District, Beijing",
+        "fr": "Shangdi, district de Haidian, Pékin",
+        "de": "Shangdi, Bezirk Haidian, Peking"
+      },
+      "coordinates": {
+        "lat": 40.036962,
+        "lng": 116.287471
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=40.036962,116.287471",
+      "isBananaPlus": false,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "600㎡",
+      "openingHours": "周一至周日 10:00-23:00",
+      "hasLooseChalk": false,
+      "videoUrl": "http://xhslink.com/o/2B90MZeLgMj"
+    },
+    {
+      "id": "wh-huafa",
+      "city": "wuhan",
+      "name": {
+        "zh-CN": "BANANA+ 华发中城商都店",
+        "zh-TW": "BANANA+ 香蕉攀岩（華發中城商都店）",
+        "en": "BANANA+ Banana Climbing (Huafa Midtown)",
+        "fr": "BANANA+ Banana Climbing (Huafa Midtown)",
+        "de": "BANANA+ Banana Climbing (Huafa Midtown)"
+      },
+      "address": {
+        "zh-CN": "武汉市江汉区中央商务区青年路299号华发中城商都B1栋1F层B1-L1-1号",
+        "zh-TW": "武漢市江漢區華發中城商都",
+        "en": "Huafa Midtown Mall, Jianghan District, Wuhan",
+        "fr": "Huafa Midtown Mall, district de Jianghan, Wuhan",
+        "de": "Huafa Midtown Mall, Bezirk Jianghan, Wuhan"
+      },
+      "coordinates": {
+        "lat": 30.602346,
+        "lng": 114.261477
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=30.602346,114.261477",
+      "isBananaPlus": true,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering",
+        "cafe"
+      ],
+      "area": "650㎡",
+      "openingHours": "10:00-22:00",
+      "hasLooseChalk": false,
+      "videoUrl": "http://xhslink.com/o/7B1U0PBZP9j"
+    },
+    {
+      "id": "wh-qincheng",
+      "city": "wuhan",
+      "name": {
+        "zh-CN": "香蕉攀岩 亲橙万象汇店",
+        "zh-TW": "香蕉攀岩（親橙萬象匯店）",
+        "en": "Banana Climbing (Qincheng MixC World)",
+        "fr": "Banana Climbing (Qincheng MixC World)",
+        "de": "Banana Climbing (Qincheng MixC World)"
+      },
+      "address": {
+        "zh-CN": "武汉市武昌区徐东大街66号武汉亲橙万象汇5层L501",
+        "zh-TW": "武漢市東西湖區親橙萬象匯",
+        "en": "Qincheng MixC World, Dongxihu District, Wuhan",
+        "fr": "Qincheng MixC World, district de Dongxihu, Wuhan",
+        "de": "Qincheng MixC World, Bezirk Dongxihu, Wuhan"
+      },
+      "coordinates": {
+        "lat": 30.589959,
+        "lng": 114.341725
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=30.589959,114.341725",
+      "isBananaPlus": false,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering",
+        "autobelay"
+      ],
+      "area": "1350㎡",
+      "openingHours": "周一至周日 10:00-22:00",
+      "hasLooseChalk": false,
+      "videoUrl": "http://xhslink.com/o/2YoiPVEIyuG"
+    },
+    {
+      "id": "wh-hanglung",
+      "city": "wuhan",
+      "name": {
+        "zh-CN": "香蕉攀岩 恒隆广场店",
+        "zh-TW": "香蕉攀岩（恒隆廣場店）",
+        "en": "Banana Climbing (Hang Lung Plaza)",
+        "fr": "Banana Climbing (Hang Lung Plaza)",
+        "de": "Banana Climbing (Hang Lung Plaza)"
+      },
+      "address": {
+        "zh-CN": "武汉市硚口区京汉大道668号恒隆广场（西区）5楼L501B",
+        "zh-TW": "武漢市武昌區恒隆廣場",
+        "en": "Hang Lung Plaza, Wuchang District, Wuhan",
+        "fr": "Hang Lung Plaza, district de Wuchang, Wuhan",
+        "de": "Hang Lung Plaza, Bezirk Wuchang, Wuhan"
+      },
+      "coordinates": {
+        "lat": 30.57736,
+        "lng": 114.272496
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=30.57736,114.272496",
+      "isBananaPlus": false,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering",
+        "autobelay"
+      ],
+      "area": "865㎡",
+      "openingHours": "周一至周日 10:00-22:00",
+      "hasLooseChalk": false,
+      "videoUrl": "http://xhslink.com/o/2uwE4nzTmBq"
+    },
+    {
+      "id": "wh-guanggu-k11",
+      "city": "wuhan",
+      "name": {
+        "zh-CN": "香蕉攀岩 光谷K11店",
+        "zh-TW": "香蕉攀岩（光谷K11店）",
+        "en": "Banana Climbing (Optics Valley K11)",
+        "fr": "Banana Climbing (Optics Valley K11)",
+        "de": "Banana Climbing (Optics Valley K11)"
+      },
+      "address": {
+        "zh-CN": "武汉市东湖新技术开发区关山大道355号武汉光谷K11购物艺术中心香蕉攀岩",
+        "zh-TW": "武漢市洪山區關山大道355號光谷K11購物藝術中心",
+        "en": "Optics Valley K11 Art Mall, No.355 Guanshan Avenue, Hongshan District, Wuhan",
+        "fr": "Optics Valley K11 Art Mall, n° 355 Guanshan Avenue, district de Hongshan, Wuhan",
+        "de": "Optics Valley K11 Art Mall, Nr. 355 Guanshan Avenue, Bezirk Hongshan, Wuhan"
+      },
+      "coordinates": {
+        "lat": 30.493326,
+        "lng": 114.413031
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=30.493326,114.413031",
+      "isBananaPlus": false,
+      "isNew": true,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering",
+        "lead",
+        "autobelay"
+      ],
+      "area": "1919㎡",
+      "openingHours": "10:00-22:00",
+      "hasLooseChalk": false
+    },
+    {
+      "id": "cs-zhujiang",
+      "city": "changsha",
+      "name": {
+        "zh-CN": "香蕉攀岩 珠江星环店",
+        "zh-TW": "香蕉攀岩（珠江星環店）",
+        "en": "Banana Climbing (Zhujiang Star Ring)",
+        "fr": "Banana Climbing (Zhujiang Star Ring)",
+        "de": "Banana Climbing (Zhujiang Star Ring)"
+      },
+      "address": {
+        "zh-CN": "长沙市开福区福元西路109号珠江星环购物中心L3层25A",
+        "zh-TW": "長沙市開福區珠江星環",
+        "en": "Zhujiang Star Ring, Kaifu District, Changsha",
+        "fr": "Zhujiang Star Ring, district de Kaifu, Changsha",
+        "de": "Zhujiang Star Ring, Bezirk Kaifu, Changsha"
+      },
+      "coordinates": {
+        "lat": 28.252427,
+        "lng": 112.995485
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=28.252427,112.995485",
+      "isBananaPlus": false,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering",
+        "lead",
+        "autobelay",
+        "kids"
+      ],
+      "area": "1150㎡",
+      "openingHours": "周一至周四&周日 10:00-22:00 周五&周六 10:00-23:00",
+      "hasLooseChalk": false,
+      "videoUrl": "http://xhslink.com/o/4MzqZtnO7XK"
+    },
+    {
+      "id": "cs-yuefang",
+      "city": "changsha",
+      "name": {
+        "zh-CN": "香蕉攀岩 悦方ID MALL店",
+        "zh-TW": "香蕉攀岩（悅方ID MALL店）",
+        "en": "Banana Climbing (Yuefang ID Mall)",
+        "fr": "Banana Climbing (Yuefang ID Mall)",
+        "de": "Banana Climbing (Yuefang ID Mall)"
+      },
+      "address": {
+        "zh-CN": "湖南省长沙市天心区坡子街216号悦方购物中心L4层L455香蕉攀岩",
+        "zh-TW": "長沙市天心區悅方ID MALL",
+        "en": "Yuefang ID Mall, Tianxin District, Changsha",
+        "fr": "Yuefang ID Mall, district de Tianxin, Changsha",
+        "de": "Yuefang ID Mall, Bezirk Tianxin, Changsha"
+      },
+      "coordinates": {
+        "lat": 28.189647,
+        "lng": 112.974944
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=28.189647,112.974944",
+      "isBananaPlus": false,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering",
+        "autobelay"
+      ],
+      "area": "900㎡",
+      "openingHours": "10:00-22:00",
+      "hasLooseChalk": false,
+      "videoUrl": "http://xhslink.com/o/7DfU9DjDkHV"
+    },
+    {
+      "id": "cs-capitaland",
+      "city": "changsha",
+      "name": {
+        "zh-CN": "香蕉攀岩（凯德壹中心店）",
+        "zh-TW": "香蕉攀岩（凱德壹中心店）",
+        "en": "Banana Climbing (CapitaLand One)",
+        "fr": "Banana Climbing (CapitaLand One)",
+        "de": "Banana Climbing (CapitaLand One)"
+      },
+      "address": {
+        "zh-CN": "长沙市芙蓉区凯德壹中心",
+        "zh-TW": "長沙市芙蓉區凱德壹中心",
+        "en": "CapitaLand One, Furong District, Changsha",
+        "fr": "CapitaLand One, district de Furong, Changsha",
+        "de": "CapitaLand One, Bezirk Furong, Changsha"
+      },
+      "coordinates": {
+        "lat": 28.196,
+        "lng": 112.985
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=28.196,112.985",
+      "isBananaPlus": false,
+      "isNew": false,
+      "isClosed": true,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering"
+      ],
+      "openingHours": "10:00 - 22:00",
+      "hasLooseChalk": false
+    },
+    {
+      "id": "hz-raffles",
+      "city": "hangzhou",
+      "name": {
+        "zh-CN": "香蕉攀岩 来福士店",
+        "zh-TW": "香蕉攀岩（來福士店）",
+        "en": "Banana Climbing (Raffles City)",
+        "fr": "Banana Climbing (Raffles City)",
+        "de": "Banana Climbing (Raffles City)"
+      },
+      "address": {
+        "zh-CN": "浙江省杭州市上城区新业路228号来福士广场 4F-01/38/39",
+        "zh-TW": "杭州市上城區新業路228號杭州來福士中心",
+        "en": "Raffles City Hangzhou, No.228 Xinye Road, Shangcheng District, Hangzhou",
+        "fr": "Raffles City Hangzhou, n° 228 Xinye Road, district de Shangcheng, Hangzhou",
+        "de": "Raffles City Hangzhou, Nr. 228 Xinye Road, Bezirk Shangcheng, Hangzhou"
+      },
+      "coordinates": {
+        "lat": 30.248728,
+        "lng": 120.213118
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=30.248728,120.213118",
+      "isBananaPlus": false,
+      "isNew": true,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering"
+      ],
+      "openingHours": "10:00-22:00",
+      "hasLooseChalk": false
+    },
+    {
+      "id": "hz-xixi",
+      "city": "hangzhou",
+      "name": {
+        "zh-CN": "香蕉攀岩 西溪天街店",
+        "zh-TW": "香蕉攀岩（西溪天街店）",
+        "en": "Banana Climbing (Xixi Tianjie)",
+        "fr": "Banana Climbing (Xixi Tianjie)",
+        "de": "Banana Climbing (Xixi Tianjie)"
+      },
+      "address": {
+        "zh-CN": "杭州市西湖区余杭塘路杭州龙湖西溪天街4层46、47号",
+        "zh-TW": "杭州市西湖區余杭塘路龍湖西溪天街4层46、47號",
+        "en": "Longfor Xixi Tianjie 4F No.46-47, Yuhangtang Road, Xihu District, Hangzhou",
+        "fr": "Longfor Xixi Tianjie niveau 4 n° 46-47, Yuhangtang Road, district de Xihu, Hangzhou",
+        "de": "Longfor Xixi Tianjie 4. Etage Nr. 46-47, Yuhangtang Road, Bezirk Xihu, Hangzhou"
+      },
+      "coordinates": {
+        "lat": 30.293127,
+        "lng": 120.068378
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=30.293127,120.068378",
+      "isBananaPlus": false,
+      "isNew": true,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "800㎡",
+      "openingHours": "10:00-22:00",
+      "hasLooseChalk": false
+    },
+    {
+      "id": "hz-aoti",
+      "city": "hangzhou",
+      "name": {
+        "zh-CN": "香蕉攀岩 奥体印象城店",
+        "zh-TW": "香蕉攀岩（奧體印象城店）",
+        "en": "Banana Climbing (Impression City Olympic)",
+        "fr": "Banana Climbing (Impression City Olympic)",
+        "de": "Banana Climbing (Impression City Olympic)"
+      },
+      "address": {
+        "zh-CN": "浙江省杭州市萧山区盈丰街道汇德隆印象城L6-01a",
+        "zh-TW": "杭州市蕭山區盈豐街道匯德隆印象城L6-01a",
+        "en": "Huidelong Impression City L6-01a, Yingfeng Street, Xiaoshan District, Hangzhou",
+        "fr": "Huidelong Impression City L6-01a, Yingfeng Street, district de Xiaoshan, Hangzhou",
+        "de": "Huidelong Impression City L6-01a, Yingfeng Street, Bezirk Xiaoshan, Hangzhou"
+      },
+      "coordinates": {
+        "lat": 30.223684,
+        "lng": 120.251895
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=30.223684,120.251895",
+      "isBananaPlus": false,
+      "isNew": true,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "1100㎡",
+      "openingHours": "10:00-22:00",
+      "hasLooseChalk": false
+    },
+    {
+      "id": "hz-center",
+      "city": "hangzhou",
+      "name": {
+        "zh-CN": "BANANA+ 杭州中心店",
+        "zh-TW": "BANANA+ 杭州中心店",
+        "en": "BANANA+ Banana Climbing (Hangzhou Center)",
+        "fr": "BANANA+ Banana Climbing (Hangzhou Center)",
+        "de": "BANANA+ Banana Climbing (Hangzhou Center)"
+      },
+      "address": {
+        "zh-CN": "浙江省杭州市拱墅区天水街道展览东路150号杭州中心L321B",
+        "zh-TW": "浙江省杭州市拱墅區天水街道展覽東路150號杭州中心L321B",
+        "en": "Unit L321B, Hangzhou Center, 150 Zhanlan East Road, Tianshui, Gongshu District, Hangzhou, Zhejiang",
+        "fr": "Local L321B, Hangzhou Center, 150 Zhanlan East Road, Tianshui, district de Gongshu, Hangzhou, Zhejiang",
+        "de": "Einheit L321B, Hangzhou Center, 150 Zhanlan East Road, Tianshui, Bezirk Gongshu, Hangzhou, Zhejiang"
+      },
+      "coordinates": {
+        "lat": 30.272612,
+        "lng": 120.165628
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=30.272612,120.165628",
+      "isBananaPlus": true,
+      "isNew": true,
+      "isClosed": false,
+      "features": [],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "850㎡",
+      "openingHours": "10:00-22:00",
+      "hasLooseChalk": false
+    },
+    {
+      "id": "hz-binjiang",
+      "city": "hangzhou",
+      "name": {
+        "zh-CN": "香蕉攀岩 滨江天街",
+        "zh-TW": "香蕉攀岩 濱江天街店",
+        "en": "Banana Climbing (Binjiang Paradise Walk)",
+        "fr": "Banana Climbing (Binjiang Paradise Walk)",
+        "de": "Banana Climbing (Binjiang Paradise Walk)"
+      },
+      "address": {
+        "zh-CN": "浙江省杭州市滨江区江汉路1515号滨江龙湖天街7楼",
+        "zh-TW": "浙江省杭州市濱江區江漢路1515號濱江龍湖天街7樓",
+        "en": "7F, Longfor Binjiang Paradise Walk, 1515 Jianghan Road, Binjiang District, Hangzhou, Zhejiang",
+        "fr": "7e étage, Longfor Binjiang Paradise Walk, 1515 Jianghan Road, district de Binjiang, Hangzhou, Zhejiang",
+        "de": "7. Etage, Longfor Binjiang Paradise Walk, 1515 Jianghan Road, Bezirk Binjiang, Hangzhou, Zhejiang"
+      },
+      "coordinates": {
+        "lat": 30.201574,
+        "lng": 120.204511
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=30.201574,120.204511",
+      "isBananaPlus": false,
+      "isNew": true,
+      "isClosed": false,
+      "features": [],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "1200㎡",
+      "openingHours": "10:00-22:00",
+      "hasLooseChalk": false
+    },
+    {
+      "id": "gz-junchao",
+      "city": "guangzhou",
+      "name": {
+        "zh-CN": "香蕉攀岩 君超店",
+        "zh-TW": "香蕉攀岩（君超中心店）",
+        "en": "Banana Climbing (Grantral Centre)",
+        "fr": "Banana Climbing (Grantral Centre)",
+        "de": "Banana Climbing (Grantral Centre)"
+      },
+      "address": {
+        "zh-CN": "广东省广州市天河区黄埔大道中652号(地铁科韵路站B出口旁)",
+        "zh-TW": "廣州市天河區廣州國際金融城君超中心GRANTRAL ONE",
+        "en": "Grantral Centre, Guangzhou International Finance City, Tianhe District, Guangzhou",
+        "fr": "Grantral Centre, Guangzhou International Finance City, district de Tianhe, Guangzhou",
+        "de": "Grantral Centre, Guangzhou International Finance City, Bezirk Tianhe, Guangzhou"
+      },
+      "coordinates": {
+        "lat": 23.117983,
+        "lng": 113.376669
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=23.117983,113.376669",
+      "isBananaPlus": false,
+      "isNew": true,
+      "isClosed": false,
+      "features": [
+        "english"
+      ],
+      "facilities": [
+        "bouldering",
+        "lead",
+        "autobelay"
+      ],
+      "area": "1400㎡",
+      "openingHours": "10:00-22:00",
+      "hasLooseChalk": false
+    },
+    {
+      "id": "zh-leshi",
+      "city": "zhuhai",
+      "name": {
+        "zh-CN": "香蕉攀岩 乐士店",
+        "zh-TW": "香蕉攀岩（樂士店）",
+        "en": "Banana Climbing (Le Shi)",
+        "fr": "Banana Climbing (Le Shi)",
+        "de": "Banana Climbing (Le Shi)"
+      },
+      "address": {
+        "zh-CN": "珠海市香洲区前山街道乐士文化区",
+        "zh-TW": "珠海市香洲區樂士文化區",
+        "en": "Le Shi Cultural District, Xiangzhou District, Zhuhai",
+        "fr": "Le Shi district de Cultural, district de Xiangzhou, Zhuhai",
+        "de": "Le Shi Bezirk Cultural, Bezirk Xiangzhou, Zhuhai"
+      },
+      "coordinates": {
+        "lat": 22.24034,
+        "lng": 113.517495
+      },
+      "googleMapsUrl": "https://maps.google.com/?q=22.24034,113.517495",
+      "isBananaPlus": false,
+      "isNew": false,
+      "isClosed": false,
+      "features": [
+        "english",
+        "cantonese"
+      ],
+      "facilities": [
+        "bouldering"
+      ],
+      "area": "220㎡",
+      "openingHours": "周一-周五：14:00-22:00 周末&节假日：10:00-22:00",
+      "hasLooseChalk": false,
+      "videoUrl": "http://xhslink.com/o/9Guo06Pv8ig"
+    }
+  ],
+  "meta": {
+    "api_version": "v1",
+    "total_locations": 35,
+    "active_locations": 33,
+    "available_cities": [
+      "shenzhen",
+      "guangzhou",
+      "shanghai",
+      "hangzhou",
+      "chengdu",
+      "beijing",
+      "wuhan",
+      "changsha",
+      "zhuhai"
+    ],
+    "timestamp": "2026-11-24T11:02:27.176Z"
+  }
+}
