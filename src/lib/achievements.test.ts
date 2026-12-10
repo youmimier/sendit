@@ -83,6 +83,11 @@ describe('解锁判定', () => {
     expect(byId(yes, 'never-quit')).toMatchObject({ unlocked: true, progress: 12, unlockedOn: '2025-02-01' });
   });
 
+  it('脏数据(NaN 尝试次数)不会把钉子户进度清零', () => {
+    const list = evaluate([session('2025-05-01', [climb('send', 5, NaN), climb('send', 6, 12)])]);
+    expect(byId(list, 'never-quit')).toMatchObject({ unlocked: true, progress: 12 });
+  });
+
   it('STREAK-4 连续四周解锁,断档不算', () => {
     const four = evaluate([0, 1, 2, 3].map((n) => session(weekAgo(n), [climb('flash', 2, 1)])));
     expect(byId(four, 'streak-4')).toMatchObject({ unlocked: true, progress: 4 });

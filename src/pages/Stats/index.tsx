@@ -5,7 +5,7 @@ import {
   totals, gradeDistribution, monthlyBuckets, progressSeries, heatmap, streaks,
 } from '@/lib/stats';
 import { gradeLabel } from '@/lib/grades';
-import { currentYM, monthCn, weekdayCn } from '@/lib/date';
+import { currentYM, monthCn, toDateStr, weekdayCn } from '@/lib/date';
 import GradeBars from '@/features/charts/GradeBars';
 import TrendChart from '@/features/charts/TrendChart';
 import GrowthLine from '@/features/charts/GrowthLine';
@@ -18,6 +18,12 @@ import { useToast } from '@/ui/Toast';
 import styles from './Stats.module.css';
 
 const pct = (r: number) => `${Math.round(r * 100)}%`;
+
+/** ms 时间戳 → 本地 'HH:MM',同一天多场时用来区分 */
+const timeOf = (ms: number) => {
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
 
 export default function StatsPage() {
   const sessions = useStore((s) => s.sessions);
@@ -36,8 +42,12 @@ export default function StatsPage() {
   const dist = useMemo(() => gradeDistribution(sessions), [sessions]);
   const buckets = useMemo(() => monthlyBuckets(sessions, months), [sessions, months]);
   const growth = useMemo(() => progressSeries(sessions), [sessions]);
-  // 对齐到周一,保证正好 12 整周(每列 = 一周)
-  const heat = useMemo(() => heatmap(sessions, 78 + ((new Date().getDay() + 6) % 7)), [sessions]);
+  // 对齐到周一,保证正好 12 整周(每列 = 一周);todayStr 进依赖,跨零点会自动重算
+  const todayStr = toDateStr();
+  const heat = useMemo(
+    () => heatmap(sessions, 78 + ((new Date().getDay() + 6) % 7)),
+    [sessions, todayStr],
+  );
   const st = useMemo(() => streaks(sessions), [sessions]);
   const [thisMonth, lastMonth] = useMemo(() => {
     const two = monthlyBuckets(sessions, 2);
@@ -297,7 +307,7 @@ export default function StatsPage() {
                   className={styles.dayItem}
                   onClick={() => { setPickedDay(null); navigate(`/session/${x.id}`); }}
                 >
-                  {x.gym ?? '未命名岩馆'} · {x.climbs.length} 条 · 完攀 {sends}
+                  {timeOf(x.startedAt)} · {x.gym ?? '未命名岩馆'} · {x.climbs.length} 条 · 完攀 {sends}
                 </button>
               </li>
             );
