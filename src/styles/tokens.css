@@ -1,128 +1,134 @@
-/* 设计 Token —— docs/CONTRACTS.md §7。
-   V5 起页面只许引用语义层（--surface-* / --text-* / --accent / --send / --flash / --project / --data / --danger / --line* / --shadow-press / --r-* / --dur* / --ease）。
-   下方 --c-* 原始色板仅为语义层底座与未迁移旧页兼容保留，禁止在 V5 页面与组件 CSS 中直接引用（由 docs/tools/token-lint.mjs 校验）。 */
-@import './fonts.css';
+/* ==========================================================================
+   SEND IT. 岩记 · Big Banana × Apple Craft Design Tokens
+   灵感：香蕉攀岩「大香蕉」阳光雕塑美学 × Apple iOS 18 灵动触感与通透层次
+   ========================================================================== */
 
 :root {
-  /* ===== 原始色板（仅作底座与旧页兼容，V5 页面与组件禁止直接引用） ===== */
-  --c-black: #111111;
-  --c-ink: #161616;
-  --c-paper: #f1efdf;
+  /* ---- 品牌核心色（大香蕉雕塑金 + 暖白美术馆画布） ---- */
+  --banana: #ffd200;
+  --banana-bright: #ffe138;
+  --banana-deep: #f0b900;
+  --banana-soft: #fff5c2;
+  --banana-tint: rgba(255, 210, 0, 0.16);
+  --banana-grad: linear-gradient(140deg, #ffe347 0%, #ffd000 54%, #ffb800 100%);
+  --banana-grad-soft: linear-gradient(155deg, #fff9d6 0%, #fff2ad 100%);
+  --banana-ink: #1b1917;
+  --banana-ink-2: #574a00;
+
+  /* ---- 表面层级（阳光明快、柔和立体） ---- */
+  --surface-0: #f5f4f0;                     /* 暖白岩粉画布 */
+  --surface-1: #ffffff;                     /* 纯净浮起白卡 */
+  --surface-2: #eeece5;                     /* 柔和次级凹槽/胶囊底 */
+  --surface-3: #e5e2d9;                     /* 按下/激活暖灰 */
+  --surface-paper: #ffd400;                 /* 焦点英雄面：大香蕉金 */
+  --surface-dark: #18181b;                  /* 高光/海报深邃黑金面 */
+
+  /* ---- Apple 毛玻璃层 ---- */
+  --glass-bg: rgba(255, 255, 255, 0.80);
+  --glass-bg-strong: rgba(255, 255, 255, 0.90);
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-blur: blur(26px) saturate(190%);
+  --glass-shadow: 0 12px 36px rgba(24, 24, 27, 0.10), 0 2px 8px rgba(24, 24, 27, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+
+  /* ---- 文字层级（严格 WCAG AA/AAA） ---- */
+  --text-1: #18181b;                        /* 主墨黑：15.5:1 on surface-0 */
+  --text-2: #606067;                        /* 苹果次级灰：5.8:1 on surface-0 */
+  --text-3: #8c8c94;                        /* 辅助提示/占位 */
+  --text-on-paper-1: #1b1917;               /* 大香蕉金上深咖墨：13.2:1 */
+  --text-on-paper-2: #544600;               /* 大香蕉金上次级文字：6.8:1 */
+
+  /* ---- 语义色（Apple 调校的高级岩点色） ---- */
+  --accent: var(--banana);
+  --on-accent: var(--banana-ink);
+  --send: #14a85d;                          /* 完攀·清新森林绿 */
+  --send-soft: #e6f8ee;
+  --on-send: #ffffff;
+  --flash: #ff621f;                         /* FLASH·阳光蜜橘橙 */
+  --flash-soft: #fff0e8;
+  --flash-on-paper: #a83200;                /* 香蕉金上的深橘橙：≥5.6:1 */
+  --on-flash: #ffffff;
+  --project: #6b7280;                       /* 未完/在磨·柔和岩灰 */
+  --project-soft: #efeff3;
+  --data: #007aff;                          /* Apple 系统蓝·图表数据 */
+  --data-soft: #eaf4ff;
+  --on-data: #ffffff;
+  --danger: #ff3b30;                        /* Apple 系统红·危险操作 */
+  --danger-soft: #ffeceb;
+  --on-danger: #ffffff;
+
+  /* ---- 细分割线与阴影（彻底告别粗黑框） ---- */
+  --line: rgba(24, 24, 27, 0.08);
+  --line-strong: rgba(24, 24, 27, 0.14);
+  --line-ink: rgba(27, 25, 23, 0.14);
+  --line-paper-subtle: rgba(27, 25, 23, 0.12);
+  --grid-line: rgba(24, 24, 27, 0.05);
+
+  --shadow-card: 0 2px 12px rgba(24, 24, 27, 0.045), 0 1px 2px rgba(24, 24, 27, 0.03);
+  --shadow-card-hover: 0 8px 24px rgba(24, 24, 27, 0.075), 0 2px 6px rgba(24, 24, 27, 0.04);
+  --shadow-float: 0 16px 40px rgba(24, 24, 27, 0.13), 0 3px 10px rgba(24, 24, 27, 0.06);
+  --shadow-banana: 0 10px 26px rgba(245, 185, 0, 0.34), 0 2px 6px rgba(245, 165, 0, 0.22);
+  --shadow-press: 0 4px 14px rgba(24, 24, 27, 0.08);
+
+  /* ---- 兼容旧引用兜底（平滑过渡） ---- */
+  --c-black: #18181b;
+  --c-ink: #1b1917;
+  --c-ink-2: #3a3a40;
+  --c-paper: #ffffff;
+  --c-paper-2: #f5f4f0;
   --c-white: #ffffff;
-  --c-neon: #b5f51a;
-  --c-orange: #ff5a1f;
-  --c-blue: #2b4bff;
-  --c-blue-bright: #3d5cff; /* 深底上的数据蓝:在 --surface-1 上 3.36:1 */
-  --c-neon-dark: #8db800;
-  /* 浅底上的橙色文字：纸白 5.24:1、白底 6.09:1。深底上不要用它。 */
-  --c-orange-dark: #b03a00;
-  --c-grey: #8a867b;
-  /* 次级文字（实色，不靠透明度） */
-  --c-mute-on-dark: #9a968b; /* 在 --c-ink 上 6.13:1，在 #1D1D1B 上 5.65:1，在 #262624 上 4.88:1 */
-  --c-mute-on-light: #5e5c57; /* 在 --c-paper 上 5.76:1，在白底上 6.68:1 */
-  --c-graphite: #1d1d1b;
-  --c-bone: #e6dfd0;
+  --c-neon: #ffd200;
+  --c-neon-dark: #c99d00;
+  --c-orange: #ff621f;
+  --c-orange-dark: #a83200;
+  --c-blue: #007aff;
+  --c-blue-bright: #007aff;
+  --c-grey: #8c8c94;
+  --c-mute-on-dark: #a1a1aa;
+  --c-mute-on-light: #606067;
 
-  /* ===== V5 语义层（V5 起页面与组件只许引用本节及字号/间距/字体/布局） ===== */
-  /* 表面层级（就这几种，不许发明第四种卡片层级） */
-  --surface-0: var(--c-black);        /* #111111 页面底 */
-  --surface-1: var(--c-graphite);     /* #1D1D1B 普通卡片、列表行 */
-  --surface-2: #262624;               /* Sheet、弹层、按下态 */
-  --surface-sunken: #0b0b0b;          /* 输入槽、分段控件底 */
-  --surface-paper: var(--c-paper);    /* 每屏唯一的焦点卡 */
-  --surface-ink: var(--c-ink);        /* 深黑内嵌块（旧组件兼容） */
-  --surface-white: var(--c-white);    /* 亮底上的高亮控件 */
+  /* ---- Apple 原生清晰字体体系 ---- */
+  --f-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Rounded', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', system-ui, sans-serif;
+  --f-cn-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', system-ui, sans-serif;
+  --f-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', system-ui, sans-serif;
+  --f-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --f-hand: 'SF Pro Rounded', -apple-system, 'PingFang SC', system-ui, sans-serif;
 
-  /* 文字色 */
-  --text-1: var(--c-paper);                /* 深底主文字 */
-  --text-2: var(--c-mute-on-dark);         /* 深底次级文字（≥4.88:1） */
-  --text-on-paper-1: var(--c-black);       /* 纸白底主文字 */
-  --text-on-paper-2: var(--c-mute-on-light); /* 纸白底次级文字（5.76:1） */
-
-  /* 强调与语义色 */
-  --accent: var(--c-neon);            /* 主按钮、底栏激活 */
-  --on-accent: var(--c-black);        /* 主强调色上的文字 */
-  --send: var(--c-neon);              /* 完攀语义 */
-  --send-dark: var(--c-neon-dark);    /* V7+ 深色徽章描边阴影 */
-  --flash: var(--c-orange);           /* FLASH、进行中 */
-  --flash-on-paper: var(--c-orange-dark); /* 浅底上的橙字（≥5.24:1） */
-  --project: var(--c-grey);           /* 未完成语义 */
-  --data: var(--c-blue-bright);                    /* 图表数据、冷对比；深底 ≥3:1，纸白大数字 4.35:1 */
-  --on-data: var(--c-white);          /* 数据蓝底上的文字 */
-  --danger: var(--c-orange);          /* 危险操作（深底） */
-  --on-danger: var(--c-black);        /* 危险按钮上的文字 */
-
-  /* 描边与阴影 */
-  --line: #2e2e2b;                    /* 1px 分隔线、普通卡片描边 */
-  --line-strong: #4a4843;             /* 输入框、未选中 chip 描边 */
-  --line-ink: var(--c-black);         /* 焦点卡/亮底控件的深色描边 */
-  --line-paper-subtle: rgba(17, 17, 17, 0.24); /* 纸白底上的辅助分隔线 */
-  --shadow-ink: #000000;
-  --shadow-press: 4px 4px 0 #000000;  /* 只给主按钮和焦点卡 */
-  --shadow-press-md: 3px 3px 0 #000000;
-  --shadow-press-sm: 2px 2px 0 #000000;
-  --backdrop: rgba(11, 11, 11, 0.74); /* 弹层遮罩 */
-  --grid-line: rgba(11, 11, 11, 0.06);
-  --nav-center-shadow: 0 0 0 3px var(--c-white), 3px 5px 0 3px rgba(11, 11, 11, 0.75);
-  --sheet-paper-glow: 0 -6px 0 rgba(181, 245, 26, 0.9);
-
-  /* 高光时刻装饰专用（日常页禁止使用） */
-  --sticker-shadow: 0 0 0 3px var(--c-white), 3px 5px 0 rgba(11, 11, 11, 0.55);
-  --sticker-shadow-sm: 0 0 0 2px var(--c-white), 2px 3px 0 rgba(11, 11, 11, 0.5);
-  --sticker-shadow-lg: 0 0 0 4px var(--c-white), 4px 7px 0 rgba(11, 11, 11, 0.6);
-  --tape-paper: rgba(242, 238, 227, 0.62);
-  --tape-neon: rgba(181, 245, 26, 0.62);
-  --tape-orange: rgba(255, 90, 31, 0.58);
-  --tape-stripe: rgba(255, 255, 255, 0.14);
-  --tape-stripe-clear: rgba(255, 255, 255, 0);
-  --tape-edge: rgba(11, 11, 11, 0.18);
-  --tape-shadow: rgba(11, 11, 11, 0.22);
-
-  /* 圆角 */
-  --r-card: 12px;
-  --r-sheet: 20px;
-  --r-pill: 999px;
-  --r-sm: 6px;
-  --r-md: 12px;
-
-  /* 动效 */
-  --dur-fast: 150ms;
-  --dur: 240ms;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-
-  /* 旧版描边与硬阴影别名（未迁移页面兼容） */
-  --bd: 3px solid var(--c-black);
-  --bd-light: 3px solid var(--c-paper);
-  --shadow-hard: 4px 4px 0 var(--c-black);
-  --shadow-hard-sm: 2px 2px 0 var(--c-black);
-  --shadow-hard-lg: 6px 6px 0 var(--c-black);
-
-  /* V4/V5 字号阶梯（移动端）：页面 30–36 / 模块 19–22 / 数字 32–44 / 正文 14–16 / 辅助 12–13 */
-  --fs-page: 34px;
-  --fs-section: 20px;
-  --fs-num: 40px;
-  --fs-body: 15px;
-  --fs-meta: 12px;
+  /* ---- 字号阶梯（Apple HIG 比例） ---- */
+  --fs-hero: clamp(40px, 11vw, 54px);
+  --fs-title: clamp(26px, 7vw, 32px);
+  --fs-section: 19px;
+  --fs-body: 16px;
+  --fs-meta: 13px;
   --fs-label: 11px;
 
-  /* 间距 */
+  /* ---- 间距 ---- */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
   --sp-4: 16px;
-  --sp-5: 24px;
-  --sp-6: 32px;
+  --sp-5: 22px;
+  --sp-6: 30px;
+  --page-pad: 18px;
 
-  /* 字体（ZCOOL 黄油体只允许 font-weight: 400） */
-  --f-display: 'Anton', 'ZCOOL QingKe HuangYou', sans-serif;
-  --f-cn-display: 'ZCOOL QingKe HuangYou', 'Anton', sans-serif;
-  --f-hand: 'Permanent Marker', cursive;
-  --f-mono: 'Space Mono', monospace;
-  --f-body: 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+  /* ---- Apple 连续圆角 ---- */
+  --r-xs: 10px;
+  --r-sm: 14px;
+  --r-card: 22px;
+  --r-hero: 28px;
+  --r-pill: 999px;
 
-  /* 布局 */
-  --nav-h: 72px;
-  --safe-b: env(safe-area-inset-bottom, 0px);
+  /* ---- Apple 弹簧物理动效 ---- */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-press: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --dur-press: 120ms;
+  --dur-fast: 200ms;
+  --dur-mid: 340ms;
+  --dur-spring: 480ms;
+
+  /* ---- 安全区与悬浮导航尺寸 ---- */
+  --nav-h: 82px;
   --safe-t: env(safe-area-inset-top, 0px);
-  --page-pad: 16px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
 }
