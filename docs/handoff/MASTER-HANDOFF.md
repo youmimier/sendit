@@ -40,8 +40,8 @@
 | 首页 44px 触摸目标 | `sendit-6e` | `fix/v4-touch` @ `327d8c3` | **已验收并合并**(`ae74abf`),已随 `main` `6483873` 上线。首页两个行内链接 160×44 / 60×44,徽章 `FLASH ×3` 无 ellipsis;`visual-verify.py` 全 PASS。 |
 | 包体拆层 | `sendit-6e` | `perf/v4-split` @ `027f4db` | **已验收并合并**(`acd4225`),已随 `main` `ec24999` 上线。主包 488.62 → **470.93 kB**,`/badges` 6.03 kB、`/insights` 12.19 kB 独立 chunk;直达/`/me` 跳转/子路径均正常,`visual-verify.py` 全 PASS。 |
 | 数据质量诊断 | `sendit-6b` | `chore/data-quality` @ `a7d3404` | **已验收并合并**(`b316029`,只加 `docs/handoff/data-quality.md`)。方案已出,用户已拍板(见 §3)。 |
-| feel 过期修复 | 待派(建议 `sendit-6b`) | `fix/feel-stale` | **待派单(主控已核查代码)**。按拍板 A:在 `ClimbEditor` 的 `GradeChips` `onChange` 里检测难度变更时清空 `feel` 并提示重标(**不要**在 render/effect 中写死 `draft.grade !== climb.grade` 阻止同次编辑重新选体感);`store.updateClimb` 经 `normalizeClimb` 会清理 `undefined`;不动 types/备份格式;补测试。 |
-| V5 设计收敛重构(方案 B) | 待派(`V5-0` 建议 `sendit-6e`) | `feat/v5-foundation` 等 | **用户 2026-12-10 01:26 拍板方案 B**,任务书已入库 `docs/briefs/V5-redesign.md`。浅色重构 `46d3c41` 已归档至 `origin/archive/v5-light`(不合并)。待用户提供执行窗口 ID 后派 `V5-0`。 |
+| feel 过期修复 | 主控子代理(`d1360a95`) | `fix/feel-stale` @ `52d238c` | **已独立复验并合入 `v2-dev`**。19 文件 392 用例全绿(+13 含变异测试红→绿),主包 472.58 kB 无 warning;Playwright 375×812 实测改难度清空+提示、同次重选保存、未改难度保留全通过,0 溢出 / 0 报错。 |
+| V5 设计收敛重构(方案 B) | 主控子代理(`7ec84bae` 做 `V5-0`) | `feat/v5-foundation` 等 | **用户 2026-12-10 01:26 拍板方案 B**,任务书已入库 `docs/briefs/V5-redesign.md`。浅色重构 `46d3c41` 已归档至 `origin/archive/v5-light`(不合并)。`V5-0` 正在独立 worktree `sendit-v5-0` 执行中。 |
 | R4 岩馆名归一 | `sendit-6b`(实施)/ `sendit-21`(独立验收) | `fix/gym-normalize` @ `6424fca` | **已验收并合并**(`badd0e7`),已随 `main` `a12be56` 上线。主控独立复验:6 条验收点全过(岩时 3+岩时攀岩馆 2 → 一行 5 条;A/B 店不合并;「攀岩馆」不变空串;chips 去重;全角/大小写合并;未命名不参与),18 文件 379 用例,`visual-verify.py` 全 PASS。 |
 
 **V4 验收门禁(2026-12-08 主控定)**:报门禁前先合最新 `origin/v2-dev` 再构建;主包 **< 500 kB 且无 chunk warning**;不许调 `chunkSizeWarningLimit` 糊过去。别只看执行窗口自述的「无 warning」。
