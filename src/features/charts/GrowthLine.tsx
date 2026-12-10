@@ -39,7 +39,13 @@ export default function GrowthLine({
   const maxGrade = Math.max(1, ...valid.map((d) => d.hardestSend as number));
   const x = (i: number) => (data.length === 1 ? W / 2 : padX + slot * i);
   const y = (grade: number) => top + (1 - grade / maxGrade) * plotH;
-  const labelEvery = data.length > 8 ? 2 : 1;
+  // 月份标签按宽度稀释:最多 6 个,否则长历史(几年)会糊成一片
+  const labelEvery = Math.max(1, Math.ceil(data.length / 6));
+  // 点太多时只画线不画点:132 个月的点会连成一串珠子
+  const showDots = data.length <= 24;
+  // 跨年时标签带上年份,否则「1月」出现好几次,分不清是哪一年
+  const labelOf = (ym: string) =>
+    data.length > 12 ? `${ym.slice(2, 4)}年${Number(ym.slice(5))}月` : `${Number(ym.slice(5))}月`;
 
   // 连续的点连成段,空月断开
   const segments: { i: number; grade: number }[][] = [];
@@ -108,7 +114,7 @@ export default function GrowthLine({
         ) : null,
       )}
 
-      {valid.map((d) => {
+      {showDots && valid.map((d) => {
         const i = data.indexOf(d);
         return (
           <circle
@@ -158,7 +164,7 @@ export default function GrowthLine({
             textAnchor="middle"
             style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fill: 'var(--text-2)' }}
           >
-            {Number(d.ym.slice(5))}月
+            {labelOf(d.ym)}
           </text>
         ) : null;
       })}
