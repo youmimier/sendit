@@ -1,13 +1,13 @@
 .wrap {
-  --dur: 18s;
+  --marquee-dur: 18s;
   --rot: 0deg;
   position: relative;
   width: 100%;
   overflow: hidden;
-  border-top: 3px solid var(--c-black);
-  border-bottom: 3px solid var(--c-black);
-  background: var(--c-neon);
-  color: var(--c-black);
+  border-top: 3px solid var(--line-ink);
+  border-bottom: 3px solid var(--line-ink);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .tilt {
@@ -19,7 +19,7 @@
 .track {
   display: flex;
   width: max-content;
-  animation: sendit-marquee var(--dur) linear infinite;
+  animation: sendit-marquee var(--marquee-dur) linear infinite;
   will-change: transform;
 }
 
@@ -31,6 +31,7 @@
   gap: var(--sp-4);
   padding: 8px var(--sp-4) 7px var(--sp-2);
   font-family: var(--f-display);
+  font-weight: 400;
   font-size: 18px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -40,11 +41,11 @@
 .item { display: inline-flex; align-items: center; gap: var(--sp-4); }
 .dot { font-family: var(--f-body); font-size: 11px; line-height: 1; opacity: 0.7; }
 
-.neon { background: var(--c-neon); color: var(--c-black); }
-.orange { background: var(--c-orange); color: var(--c-black); }
-.blue { background: var(--c-blue); color: var(--c-white); }
-.paper { background: var(--c-paper); color: var(--c-black); }
-.black { background: var(--c-black); color: var(--c-neon); border-color: var(--c-neon); }
+.neon { background: var(--accent); color: var(--on-accent); }
+.orange { background: var(--flash); color: var(--on-danger); }
+.blue { background: var(--data); color: var(--on-data); }
+.paper { background: var(--surface-paper); color: var(--text-on-paper-1); }
+.black { background: var(--surface-0); color: var(--accent); border-color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
   .track { animation: none; }

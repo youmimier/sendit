@@ -1,6 +1,5 @@
 import type { ClimbResult } from '@/types';
 import { cx } from './cx';
-import s from './SegmentedResult.module.css';
 
 export interface SegmentedResultProps {
   value: ClimbResult | null;
@@ -42,24 +41,24 @@ const OPTIONS: { value: ClimbResult; cn: string; en: string; icon: JSX.Element }
   },
 ];
 
-/** 三选一大按钮:完攀 / FLASH / 未完成。记录流(W2)主输入控件。 */
 export default function SegmentedResult({ value, onChange, disabled, className }: SegmentedResultProps) {
   return (
-    <div className={cx(s.group, className)} role="group" aria-label="结果">
+    <div className={cx('si-res', className)} role="group" aria-label="结果">
       {OPTIONS.map((o) => {
         const on = value === o.value;
         return (
           <button
             key={o.value}
             type="button"
-            className={cx(s.opt, s[o.value], on && s.on)}
+            className="si-res-opt"
+            data-k={o.value}
             aria-pressed={on}
             disabled={disabled}
             onClick={() => onChange(o.value)}
           >
-            <span className={s.icon}>{o.icon}</span>
-            <span className={s.cn}>{o.cn}</span>
-            <span className={s.en}>{o.en}</span>
+            <span className="si-res-ico">{o.icon}</span>
+            <span className="si-res-cn">{o.cn}</span>
+            <span className="si-res-en">{o.en}</span>
           </button>
         );
       })}

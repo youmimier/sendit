@@ -1,8 +1,8 @@
 .shell {
   position: relative;
   min-height: 100dvh;
-  background: var(--c-black);
-  color: var(--c-paper);
+  background: var(--surface-0);
+  color: var(--text-1);
 }
 
 .main {
@@ -14,6 +14,11 @@
   padding-top: var(--safe-t);
   /* 给凸起的「＋」按钮留位置 */
   padding-bottom: calc(var(--nav-h) + var(--safe-b) + 22px);
+}
+
+/* 专注模式：隐藏底栏并去掉底部导航留白 */
+.immersive {
+  padding-bottom: var(--safe-b);
 }
 
 /* 全屏轻噪点,让纯色块有印刷质感 */

@@ -1,11 +1,6 @@
-import { Link } from 'react-router-dom';
-import { cx } from './cx';
-import s from './TabBar.module.css';
+import SegmentedControl, { type SegmentedLinkItem } from './SegmentedControl';
 
-export interface TabItem {
-  to: string;
-  label: string;
-}
+export type TabItem = SegmentedLinkItem;
 
 export interface TabBarProps {
   items: TabItem[];
@@ -15,23 +10,7 @@ export interface TabBarProps {
   className?: string;
 }
 
-/** 页面内的分段切换:用于把二级页面(日历等)挂在所属页下面,保持同一套导航观感。 */
+/** 兼容入口：内部转发至 V5 SegmentedControl。新页面请直接使用 SegmentedControl。 */
 export default function TabBar({ items, active, label, className }: TabBarProps) {
-  return (
-    <nav className={cx(s.bar, className)} aria-label={label}>
-      {items.map((it) => {
-        const on = it.to === active;
-        return (
-          <Link
-            key={it.to}
-            to={it.to}
-            className={cx(s.item, on && s.on)}
-            aria-current={on ? 'page' : undefined}
-          >
-            {it.label}
-          </Link>
-        );
-      })}
-    </nav>
-  );
+  return <SegmentedControl items={items} active={active} label={label} className={className} />;
 }

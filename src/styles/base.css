@@ -1,5 +1,6 @@
-/* 全局基础样式。W1 可在末尾"扩展"(噪点纹理、半调网点工具类等),不要改上面的 reset。 */
+/* 全局基础样式。V5 使用语义 token。 */
 @import './tokens.css';
+@import '../ui/v5.css';
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -7,8 +8,8 @@ html, body, #root { height: 100%; }
 
 body {
   margin: 0;
-  background: var(--c-black);
-  color: var(--c-paper);
+  background: var(--surface-0);
+  color: var(--text-1);
   font-family: var(--f-body);
   font-size: 16px;
   line-height: 1.4;
@@ -32,14 +33,14 @@ button, [role='button'], a { touch-action: manipulation; }
   }
 }
 
-/* ===== W1 扩展区(以下由 W1 维护) ===== */
+/* ===== 扩展区 ===== */
 
 /* 选中文字:荧光绿块 */
-::selection { background: var(--c-neon); color: var(--c-black); }
+::selection { background: var(--accent); color: var(--on-accent); }
 
 /* 键盘可达性:只在键盘导航时出现,不影响触屏 */
 :focus-visible {
-  outline: 3px solid var(--c-neon);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -71,8 +72,8 @@ button, [role='button'], a { touch-action: manipulation; }
 /* 细网格:纸面/海报底纹 */
 .grid-paper {
   background-image:
-    linear-gradient(to right, rgba(11, 11, 11, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(11, 11, 11, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 
@@ -111,7 +112,7 @@ button, [role='button'], a { touch-action: manipulation; }
   to   { opacity: 1; }
 }
 
-/* ===== 主控:标题字重全局重置 =====
+/* ===== 标题字重全局重置 =====
    Anton / ZCOOL QingKe HuangYou / Permanent Marker / Bebas Neue 都只有 400 一个字重。
    h1–h6、b、strong 默认 bold,浏览器会"合成粗体"把笔画拉糊(如「分布」糊成「分析」)。
    统一归 400;确实需要加粗的正文,在自己的选择器里显式写 700(Noto Sans SC / Space Mono 有 700)。 */

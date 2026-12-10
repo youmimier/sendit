@@ -38,7 +38,7 @@ const paths: Record<ScribbleKind, { viewBox: string; d: string; extra?: string }
 };
 
 /** 涂鸦:圈、下划线、箭头、星星、爆裂线。绝对定位铺满父容器,父容器需 position:relative。 */
-export default function Scribble({ kind = 'circle', color = 'var(--c-orange)', weight = 5, className, style }: ScribbleProps) {
+export default function Scribble({ kind = 'circle', color = 'var(--flash)', weight = 5, className, style }: ScribbleProps) {
   const p = paths[kind];
   return (
     <svg

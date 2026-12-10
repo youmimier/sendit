@@ -32,7 +32,7 @@ export default function Marquee({ items, children, speed = 18, tone = 'neon', ro
   return (
     <div
       className={cx(s.wrap, s[tone], rotate !== 0 && s.tilt, className)}
-      style={{ '--dur': `${speed}s`, '--rot': `${rotate}deg` } as CSSProperties}
+      style={{ '--marquee-dur': `${speed}s`, '--rot': `${rotate}deg` } as CSSProperties}
     >
       <div className={cx(s.track, reverse && s.reverse)}>
         <div className={s.group}>{content}</div>
