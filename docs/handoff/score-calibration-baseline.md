@@ -53,7 +53,13 @@
 
 ## 4. 合成数据压力测试(补做)
 
-真实备份没到,先用三档合成数据验证公式的**排序和区分度**(不是校准绝对值):
+真实备份没到,先用三档合成数据验证公式的**排序和区分度**(不是校准绝对值)。生成脚本已入库:
+
+```bash
+export PATH=$HOME/.local/node/bin:$PATH
+node docs/tools/score-synth.mjs /tmp          # 生成 synth-{beginner,intermediate,advanced}.json
+node docs/tools/score-calibrate.mjs /tmp/synth-advanced.json
+```
 
 | 档位 | 难度范围 | 当前评分 | flat(×1.2) | steep(×1.4) |
 |---|---|---|---|---|
