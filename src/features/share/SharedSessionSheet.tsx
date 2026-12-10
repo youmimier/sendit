@@ -81,7 +81,7 @@ export default function SharedSessionSheet({ session, onClose }: SharedSessionSh
       <div className={s.hero}>
         <div className={s.heroTop}>
           <span className={s.brandPill}>
-            <span className={s.brandCn}>香蕉攀岩</span>
+            <span className={s.brandCn}>岩记</span>
             <span className={s.brandEn}>SHARED CARD</span>
           </span>
           <span className={s.datePill}>

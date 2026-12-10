@@ -421,8 +421,8 @@ export function BananaClimbLogo({ size = 'md', kicker, className, onDark }: Bana
       </span>
       <span className="si-brand-copy">
         <span className="si-brand-row">
-          <span className="si-brand-cn">香蕉攀岩</span>
-          <span className="si-brand-en">BANANA CLIMB</span>
+          <span className="si-brand-cn">岩记</span>
+          <span className="si-brand-en">SEND IT.</span>
         </span>
         {kicker && <span className="si-brand-kicker">{kicker}</span>}
       </span>
