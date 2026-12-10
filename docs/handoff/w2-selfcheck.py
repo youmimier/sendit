@@ -227,7 +227,7 @@ def run(w, h):
         check(f'{tag} 开始页无横向溢出', o['docOver'] == 0 and not o['wide'])
 
         # ---- 开始 + 主路径
-        pg.get_by_role('button', name=re.compile('开始攀岩')).click(); pg.wait_for_timeout(350)
+        _click(pg, pg.get_by_role('button', name=re.compile('开始攀岩'))); pg.wait_for_timeout(350)
         check(f'{tag} 开始攀岩后进入进行中', pg.evaluate(STORE)['active'] is not None)
 
         # ---- 专注模式(V5-B):进会话后底栏隐藏;「收起」回首页后底栏恢复、中键显示「记录中」
@@ -242,7 +242,7 @@ def run(w, h):
         }"""
         nav = pg.evaluate(NAV)
         check(f'{tag} 进会话后底栏隐藏(专注模式)', nav['h'] == 0, f"nav 高 {nav['h']}px")
-        pg.get_by_role('button', name=re.compile('收起')).first.click()
+        _click(pg, pg.get_by_role('button', name=re.compile('收起')).first)
         pg.wait_for_timeout(700)
         back = pg.evaluate(NAV)
         check(f'{tag} 「收起」回首页后底栏恢复且中键显示「记录中」',
@@ -345,7 +345,7 @@ def run(w, h):
               f'{n1} -> {climb_count(pg)}')
         if not landed:
             raise StopRun()
-        pg.get_by_role('button', name='撤销').click(); pg.wait_for_timeout(250)
+        _click(pg, pg.get_by_role('button', name='撤销')); pg.wait_for_timeout(250)
         check(f'{tag} 撤销 5 秒内生效', climb_count(pg) == n1)
         grade(pg, 4); result(pg, '完攀')
         if not submit_until_landed(pg):
@@ -357,16 +357,16 @@ def run(w, h):
 
         # ---- 编辑 / 删除线路
         # 注:长按「记上去」复制上一条已于 R3-B 删除,这里不再断言(用户 2026-12 拍板:删掉)
-        pg.get_by_role('button', name=re.compile(r'^V\d+')).first.click(); pg.wait_for_timeout(350)
+        _click(pg, pg.get_by_role('button', name=re.compile(r'^V\d+')).first); pg.wait_for_timeout(350)
         dlg = pg.get_by_role('dialog')
-        dlg.locator('button').filter(has_text=re.compile(r'^V12$')).first.click()
-        dlg.get_by_role('button', name='保存').first.click(); pg.wait_for_timeout(400)
+        _click(pg, dlg.locator('button').filter(has_text=re.compile(r'^V12$')).first)
+        _click(pg, dlg.get_by_role('button', name='保存').first); pg.wait_for_timeout(400)
         check(f'{tag} 编辑线路落库(V12)', pg.evaluate(STORE)['active']['climbs'][-1]['g'] == 12)
         n3 = len(pg.evaluate(STORE)['active']['climbs'])
-        pg.get_by_role('button', name=re.compile(r'^V\d+')).first.click(); pg.wait_for_timeout(300)
-        pg.get_by_role('dialog').get_by_role('button', name='删除').first.click(); pg.wait_for_timeout(300)
+        _click(pg, pg.get_by_role('button', name=re.compile(r'^V\d+')).first); pg.wait_for_timeout(300)
+        _click(pg, pg.get_by_role('dialog').get_by_role('button', name='删除').first); pg.wait_for_timeout(300)
         check(f'{tag} 删除线路需二次确认', pg.get_by_role('alertdialog').count() == 1)
-        pg.get_by_role('alertdialog').get_by_role('button', name='删除').click(); pg.wait_for_timeout(400)
+        _click(pg, pg.get_by_role('alertdialog').get_by_role('button', name='删除')); pg.wait_for_timeout(400)
         check(f'{tag} 确认后线路被删', len(pg.evaluate(STORE)['active']['climbs']) == n3 - 1)
 
         # ---- 进行中页面:无溢出 + 录入面板不被导航遮挡
@@ -389,7 +389,7 @@ def run(w, h):
           };
         }""")
         exp_rate = math.floor(sess['sends'] / sess['climbs'] * 100 + 0.5) if sess['climbs'] else 0
-        pg.get_by_role('button', name='结束').first.click(); pg.wait_for_timeout(500)
+        _click(pg, pg.get_by_role('button', name='结束').first); pg.wait_for_timeout(500)
         dlg = pg.get_by_role('dialog')
         ui = dlg.evaluate("""() => {
           const d = document.querySelector('[role=dialog]');
@@ -433,7 +433,7 @@ def run(w, h):
                   f"{len(ui['badges'])} 条 " + json.dumps(ui['badges'], ensure_ascii=False))
         exits = all(dlg.get_by_role('button', name=re.compile(n)).count() > 0 for n in ('继续爬', '去看战绩', '结束并回首页'))
         check(f'{tag} 小结三个出口都在', exits)
-        pg.get_by_role('dialog').get_by_role('button', name='去看战绩').click(); pg.wait_for_timeout(700)
+        _click(pg, pg.get_by_role('dialog').get_by_role('button', name='去看战绩')); pg.wait_for_timeout(700)
         st = pg.evaluate(STORE)
         check(f'{tag} 「去看战绩」结束会话并跳详情', st['active'] is None and f"/session/{st['first']['id']}" in pg.url)
 
@@ -472,7 +472,7 @@ def run(w, h):
         }
         got = {}
         for label in ('本月', '含 FLASH', '含 V4+', '全部'):
-            pg.get_by_role('button', name=label).first.click(); pg.wait_for_timeout(350)
+            _click(pg, pg.get_by_role('button', name=label).first); pg.wait_for_timeout(350)
             hrefs = pg.eval_on_selector_all('a[href^="/session/"]', 'els => els.map(e => e.getAttribute("href"))')
             got[label] = {h.rsplit('/', 1)[-1] for h in hrefs}
             check(f'{tag} 筛选「{label}」渲染出应有的 {len(expect[label])} 场',
@@ -522,16 +522,16 @@ def run(w, h):
         pg.goto(f'{BASE}/session/{sid}', wait_until='load'); pg.wait_for_timeout(600)
         o = pg.evaluate(OVERFLOW)
         check(f'{tag} 详情页无横向溢出', o['docOver'] == 0 and not o['wide'])
-        pg.get_by_role('button', name=re.compile('编辑日期')).first.click(); pg.wait_for_timeout(350)
+        _click(pg, pg.get_by_role('button', name=re.compile('编辑日期')).first); pg.wait_for_timeout(350)
         d = pg.get_by_role('dialog')
         d.locator('input').nth(1).fill('新岩馆名')
-        d.get_by_role('button', name='保存').click(); pg.wait_for_timeout(450)
+        _click(pg, d.get_by_role('button', name='保存')); pg.wait_for_timeout(450)
         check(f'{tag} 详情页编辑岩馆落库',
               pg.evaluate("window.__store.getState().sessions.find(s => s.id === '%s').gym" % sid) == '新岩馆名')
         n4 = pg.evaluate('window.__store.getState().sessions.length')
-        pg.get_by_role('button', name=re.compile('删除这次攀岩')).first.click(); pg.wait_for_timeout(350)
+        _click(pg, pg.get_by_role('button', name=re.compile('删除这次攀岩')).first); pg.wait_for_timeout(350)
         check(f'{tag} 删除整场需二次确认', pg.get_by_role('alertdialog').count() == 1)
-        pg.get_by_role('alertdialog').get_by_role('button', name='删除').click(); pg.wait_for_timeout(800)
+        _click(pg, pg.get_by_role('alertdialog').get_by_role('button', name='删除')); pg.wait_for_timeout(800)
         check(f'{tag} 确认后整场被删并回历史',
               pg.evaluate('window.__store.getState().sessions.length') == n4 - 1 and '/history' in pg.url)
 
