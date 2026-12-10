@@ -1,20 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import type { Climb, Session } from '@/types';
-import { filterSessions, groupByMonth } from './filters';
+import { extractGymFilters, filterSessions, filterSessionsByGym, groupByMonth } from './filters';
 
 const climb = (over: Partial<Climb> = {}): Climb => ({
   id: 'c', sessionId: 's', grade: 3, attempts: 2, result: 'send', createdAt: 0, ...over,
 });
 
-const session = (id: string, date: string, startedAt: number, climbs: Climb[] = []): Session => ({
-  id, date, startedAt, endedAt: startedAt + 1000, climbs,
+const session = (
+  id: string,
+  date: string,
+  startedAt: number,
+  climbs: Climb[] = [],
+  gym?: string,
+): Session => ({
+  id, date, startedAt, endedAt: startedAt + 1000, climbs, gym,
 });
 
 describe('历史筛选', () => {
   const sessions = [
-    session('a', '2025-03-10', 300, [climb({ id: 'c1', result: 'flash', grade: 2 })]),
-    session('b', '2025-03-01', 200, [climb({ id: 'c2', grade: 5 })]),
-    session('c', '2025-02-20', 100, [climb({ id: 'c3', grade: 1 })]),
+    session('a', '2025-03-10', 300, [climb({ id: 'c1', result: 'flash', grade: 2 })], '岩时攀岩馆'),
+    session('b', '2025-03-01', 200, [climb({ id: 'c2', grade: 5 })], '香蕉攀岩'),
+    session('c', '2025-02-20', 100, [climb({ id: 'c3', grade: 1 })], '岩时'),
   ];
   const now = new Date(2025, 2, 15);
 
@@ -32,6 +38,18 @@ describe('历史筛选', () => {
 
   it('含 V4+', () => {
     expect(filterSessions(sessions, 'v4', now).map((s) => s.id)).toEqual(['b']);
+  });
+
+  it('按岩馆归一提取筛选芯片并按频次排序', () => {
+    const gyms = extractGymFilters(sessions);
+    expect(gyms).toHaveLength(2);
+    expect(gyms[0]).toMatchObject({ key: '岩时', count: 2 });
+    expect(gyms[1]).toMatchObject({ key: '香蕉', count: 1 });
+  });
+
+  it('按岩馆归一筛选匹配同一家馆的不同写法', () => {
+    expect(filterSessionsByGym(sessions, '岩时').map((s) => s.id)).toEqual(['a', 'c']);
+    expect(filterSessionsByGym(sessions, null)).toHaveLength(3);
   });
 });
 

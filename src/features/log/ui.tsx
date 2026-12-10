@@ -102,6 +102,13 @@ export const TrashIcon = icon(
     <path d="M6 7l1 13h10l1-13" />
   </>,
 );
+export const VideoIcon = icon(
+  <>
+    <rect x="3" y="6.5" width="13" height="11" rx="2.5" />
+    <path d="M16 10.2 21 7.5v9l-5-2.7" />
+  </>,
+);
+export const PlayIcon = icon(<polygon points="8 5.5 19 12 8 18.5" fill="currentColor" stroke="none" />);
 
 /* ===== 领域组合 ===== */
 

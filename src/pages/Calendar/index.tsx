@@ -15,6 +15,7 @@ import {
   wallStatus,
   type WallGroup,
 } from '@/features/routes/logic';
+import { BabyBanana, ClimberBanana } from '@/ui/BananaMascots';
 import Button from '@/ui/Button';
 import ConfirmDialog from '@/ui/ConfirmDialog';
 import EmptyState from '@/ui/EmptyState';
@@ -73,18 +74,23 @@ export default function CalendarPage() {
   return (
     <div className={s.page}>
       <PageHeader
-        kicker="ROUTE SETTING / 换线"
+        leading={
+          <span className={s.headerMascot} aria-hidden="true">
+            <ClimberBanana size={40} />
+          </span>
+        }
+        kicker="BANANA CALENDAR · 换线日历"
         title="换线日历"
-        subtitle="记下换线日期与在墙进度"
+        subtitle="记下每次换线日期与在墙完攀进度"
       />
 
       <SegmentedControl
-        label="记录与日历"
+        label="历史与换线日历"
         active="/calendar"
         className={s.seg}
         items={[
-          { to: '/history', label: '记录' },
-          { to: '/calendar', label: '日历' },
+          { to: '/history', label: '历史' },
+          { to: '/calendar', label: '换线日历' },
         ]}
       />
 
@@ -131,9 +137,12 @@ export default function CalendarPage() {
         </div>
 
         {!monthLive && (
-          <p className={s.monthEmpty}>
-            这个月风平浪静 —— 墙没换，你也没去。{ym === currentYM() ? '要不要记第一批?' : ''}
-          </p>
+          <div className={s.monthEmptyBox}>
+            <BabyBanana size={52} floating />
+            <p className={s.monthEmpty}>
+              这个月风平浪静 —— 墙没换，你也没去。{ym === currentYM() ? '要不要记第一批？' : ''}
+            </p>
+          </div>
         )}
       </section>
 
@@ -143,6 +152,7 @@ export default function CalendarPage() {
 
         {liveWalls.length === 0 ? (
           <EmptyState
+            icon={<BabyBanana size={108} floating />}
             title="墙上还是空的"
             description="记下第一批换线，追踪每批还剩几条没完攀。"
             actionLabel="记第一批换线"

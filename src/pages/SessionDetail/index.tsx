@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { Climb, Session } from '@/types';
 import { useStore } from '@/store';
-import { formatDuration, toYM, weekdayCn } from '@/lib/date';
+import { formatDuration, weekdayCn } from '@/lib/date';
 import { gradeColor, gradeLabel } from '@/lib/grades';
-import { BigBananaMark } from '@/ui/BananaArt';
+import { BabyBanana, ClimberBanana } from '@/ui/BananaMascots';
 import Button from '@/ui/Button';
 import Card from '@/ui/Card';
 import ConfirmDialog from '@/ui/ConfirmDialog';
@@ -28,6 +28,8 @@ import SessionFilmStrip from '@/features/video/SessionFilmStrip';
 import VideoViewer from '@/features/video/VideoViewer';
 import s from './SessionDetailPage.module.css';
 
+const SessionPosterSheet = lazy(() => import('@/features/poster/SessionPosterSheet'));
+
 export default function SessionDetailPage() {
   useDemoPreview();
   const { id } = useParams<{ id: string }>();
@@ -42,19 +44,26 @@ export default function SessionDetailPage() {
 
   const [editing, setEditing] = useState<Climb | null>(null);
   const [viewingVideoId, setViewingVideoId] = useState<string | null>(null);
+  const [posterOpen, setPosterOpen] = useState(false);
   const [metaOpen, setMetaOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [dateDraft, setDateDraft] = useState('');
   const [gymDraft, setGymDraft] = useState('');
   const [noteDraft, setNoteDraft] = useState('');
 
+  const sessionVideos = useMemo(
+    () => (session ? videos.filter((v) => v.sessionId === session.id) : []),
+    [videos, session],
+  );
+
   if (!session) {
     return (
       <div className={s.notFound}>
         <EmptyState
+          icon={<BabyBanana size={108} floating />}
           title="这次攀岩找不到了"
           description="可能已经被删掉了，或者链接不完整。"
-          actionLabel="回历史看看"
+          actionLabel="回攀岩日记"
           onAction={() => navigate('/history')}
         />
       </div>
@@ -106,7 +115,7 @@ export default function SessionDetailPage() {
         >
           <ArrowLeftIcon size={20} />
         </button>
-        <span className={s.topLabel}>SESSION</span>
+        <span className={s.topLabel}>攀岩日记 · 详情</span>
         <div className={s.topActions}>
           <button type="button" className={s.iconBtn} onClick={openMeta} aria-label="编辑日期、岩馆和备注">
             <PencilIcon size={18} />
@@ -125,27 +134,37 @@ export default function SessionDetailPage() {
         </div>
       </div>
 
-      {/* 大香蕉阳光总结英雄卡 */}
+      {/* 香蕉攀岩阳光总结英雄卡 */}
       <Card variant="banana" pad="lg" className={s.heroCard}>
-        <BigBananaMark size={120} subtle className={s.heroMark} />
-
-        <div className={s.heroTop}>
-          <div className={s.dateRow}>
-            <span className={s.bigDate}>{monthDay}</span>
-            <span className={s.dateMeta}>
-              {dateParts[0]} · {weekdayCn(session.date)}
-              <br />
-              {active ? '进行中' : formatDuration(duration)}
-            </span>
-          </div>
+        <div className={s.heroBrandRow}>
+          <span className={s.brandPill}>
+            <span className={s.brandCn}>香蕉攀岩</span>
+            <span className={s.brandEn}>BANANA CLIMB</span>
+          </span>
           <span className={active ? s.liveTag : s.doneTag}>
             {active ? 'LIVE · 进行中' : '已完结'}
           </span>
         </div>
 
-        <div className={s.heroIdentity}>
-          <h1 className={s.gym}>{session.gym || '未命名岩馆'}</h1>
-          {session.note ? <p className={s.note}>{session.note}</p> : null}
+        <div className={s.heroHeader}>
+          <div className={s.heroLeft}>
+            <div className={s.dateRow}>
+              <span className={s.bigDate}>{monthDay}</span>
+              <span className={s.dateMeta}>
+                {dateParts[0]} · {weekdayCn(session.date)}
+                <br />
+                {active ? '进行中' : formatDuration(duration)}
+              </span>
+            </div>
+            <div className={s.heroIdentity}>
+              <h1 className={s.gym}>{session.gym || '未命名岩馆'}</h1>
+              {session.note ? <p className={s.note}>{session.note}</p> : null}
+            </div>
+          </div>
+
+          <div className={s.heroMascotWrap} aria-hidden="true">
+            <ClimberBanana size={76} className={s.heroMascot} />
+          </div>
         </div>
 
         <div className={s.heroMetrics} aria-label="本次核心指标">
@@ -166,7 +185,7 @@ export default function SessionDetailPage() {
         </div>
       </Card>
 
-      <section className={s.stats} aria-label="本次战绩">
+      <section className={s.stats} aria-label="详细数据">
         <StatGrid
           columns={3}
           items={[
@@ -181,7 +200,9 @@ export default function SessionDetailPage() {
         <div className={s.gradeBarWrap}>
           <div className={s.gradeBarHead}>
             <span>难度分布</span>
-            <span>{stats.gradeCounts.map((x) => `${gradeLabel(x.grade)}×${x.total}`).join(' · ')}</span>
+            <span className={s.gradeBarSummary}>
+              {stats.gradeCounts.map((x) => `${gradeLabel(x.grade)}×${x.total}`).join(' · ')}
+            </span>
           </div>
           <div className={s.gradeBar} aria-label="难度分布" role="img">
             {stats.gradeCounts.map(({ grade, total }) => (
@@ -203,30 +224,45 @@ export default function SessionDetailPage() {
           trailing={<span aria-hidden="true">→</span>}
           onClick={() => navigate(active ? '/log' : `/log?session=${session.id}`)}
         >
-          {active ? '继续记录' : '补录线路'}
+          {active ? '继续打卡' : '补录线路'}
         </Button>
         <Button
           variant="paper"
           size="lg"
           className={s.actionBtn}
           leading={<ShareIcon size={18} />}
-          onClick={() => navigate(`/report/${toYM(session.date)}`)}
+          onClick={() => {
+            haptic('light');
+            setPosterOpen(true);
+          }}
         >
-          分享战绩
+          分享海报
         </Button>
+      </div>
+
+      {/* 强化视频画廊区：独立立体白卡呈现本场视频与快捷录制 */}
+      <div className={s.videoGallery}>
+        <div className={s.videoGalleryBar}>
+          <span className={s.videoGalleryTag}>VIDEO GALLERY</span>
+          <span className={s.videoGalleryCount}>
+            {sessionVideos.length > 0 ? `已存 ${sessionVideos.length} 段高光` : '拍下你的完攀瞬间'}
+          </span>
+        </div>
+        <SessionFilmStrip session={session} />
       </div>
 
       <SectionHeader title="线路" meta="点开编辑 · 左滑删除" className={s.listHead} />
 
       {session.climbs.length === 0 ? (
         <EmptyState
+          icon={<BabyBanana size={100} floating />}
           title="这次还没记线路"
-          description={active ? '点上面「继续记录」，三步记一条。' : '点上面「补录线路」把线补上。'}
+          description={active ? '点上面「继续打卡」，三步记一条。' : '点上面「补录线路」把线补上。'}
         />
       ) : (
         <div className={s.list}>
           {session.climbs.map((c) => {
-            const clips = videos.filter((v) => v.sessionId === session.id && v.climbId === c.id);
+            const clips = sessionVideos.filter((v) => v.climbId === c.id);
             return (
               <ClimbRow
                 key={c.id}
@@ -242,11 +278,20 @@ export default function SessionDetailPage() {
         </div>
       )}
 
-      <SessionFilmStrip session={session} />
       <VideoViewer
-        clip={videos.find((v) => v.id === viewingVideoId) ?? null}
+        clip={sessionVideos.find((v) => v.id === viewingVideoId) ?? null}
         onClose={() => setViewingVideoId(null)}
       />
+
+      {posterOpen ? (
+        <Suspense fallback={null}>
+          <SessionPosterSheet
+            open={posterOpen}
+            onClose={() => setPosterOpen(false)}
+            session={session}
+          />
+        </Suspense>
+      ) : null}
 
       {editing ? (
         <ClimbEditor

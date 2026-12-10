@@ -1,4 +1,4 @@
-/* Big Banana × Apple Craft · 记录页（开始页 + 专注记录页） */
+/* 香蕉攀岩 BANANA CLIMB · 上墙打卡（开始页 + 专注记录页） */
 
 /* ===== 进行中专注页 ===== */
 .page {
@@ -175,11 +175,21 @@
   padding: 0 16px;
 }
 
+/* 记录区顶部状态栏 + 快捷传视频胶囊 */
 .dateStrip {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 4px 8px;
+  gap: 8px;
+  padding: 2px 2px 8px;
+}
+
+.dateLeft {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex-wrap: wrap;
 }
 
 .dateText {
@@ -188,6 +198,7 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-2);
+  white-space: nowrap;
 }
 
 .liveTag,
@@ -196,8 +207,9 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  padding: 3px 10px;
+  padding: 3px 9px;
   border-radius: var(--r-pill);
+  flex: 0 0 auto;
 }
 
 .liveTag {
@@ -210,100 +222,159 @@
   color: #c44108;
 }
 
+.videoQuickBtn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 13px;
+  border: 1px solid rgba(240, 185, 0, 0.45);
+  border-radius: var(--r-pill);
+  background: var(--banana-soft);
+  color: var(--banana-ink);
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(245, 185, 0, 0.16);
+  transition: transform var(--dur-press) var(--ease-spring), background var(--dur-fast);
+}
+
+.videoQuickBtn:active {
+  transform: scale(0.94);
+  background: #ffec99;
+}
+
+.videoCountBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--banana-ink);
+  color: var(--banana-bright);
+  font-family: var(--f-display);
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
 .statWrap { margin: 2px 0 10px; }
 
 .listHead { margin: 16px 0 8px; }
-.list { display: block; }
 
-.pastNote {
-  margin: 10px 0 0;
-  text-align: center;
-  font-family: var(--f-body);
-  font-size: 12px;
-  font-weight: 600;
-  color: #c44108;
-}
+.list { display: block; }
 
 .emptyList {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  padding: 28px 18px;
   text-align: center;
-  margin-bottom: 12px;
+  gap: 8px;
+  padding: 26px 20px;
+  border-radius: 22px;
   background: var(--surface-1);
+  border: 1px solid var(--line);
   box-shadow: var(--shadow-card);
 }
 
 .emptyTitle {
   margin: 4px 0 0;
   font-family: var(--f-display);
-  font-weight: 700;
-  font-size: 18px;
+  font-size: 17px;
+  font-weight: 800;
   color: var(--text-1);
+  letter-spacing: -0.015em;
 }
 
 .emptySub {
   margin: 0;
-  font-family: var(--f-body);
-  font-size: 14px;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--text-2);
-  line-height: 1.55;
 }
 
-/* 专注模式贴底停靠 */
+.pastNote {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+/* 贴底毛玻璃录入面板（专注模式下无底部导航遮挡） */
 .panelDock {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 50;
-  max-width: 520px;
-  margin: 0 auto;
-  max-height: calc(100dvh - 64px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
 }
 
-/* ===== 开始页：阳光大香蕉英雄卡 + 柔和胶囊岩馆选择 ===== */
+.panelDock > div {
+  width: 100%;
+  max-width: 520px;
+  pointer-events: auto;
+}
+
+/* ===== 开始页（未开爬） ===== */
 .startPage {
-  min-height: 100dvh;
   max-width: 520px;
   margin: 0 auto;
-  padding: calc(var(--safe-t) + 18px) var(--page-pad) calc(var(--nav-h) + 28px);
+  padding: calc(var(--safe-t) + 16px) var(--page-pad) calc(var(--nav-h) + 28px);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
+.brandTop {
+  padding: 0 2px;
+}
+
+/* 香蕉攀岩主角大香蕉英雄卡 */
 .heroCard {
   position: relative;
-  min-height: 164px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   gap: 14px;
   overflow: hidden;
   animation: banana-enter 380ms var(--ease-apple) both;
 }
 
-.heroArt {
-  position: absolute;
-  right: -18px;
-  top: -14px;
-  opacity: 0.94;
+.heroTopRow {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .heroContent {
-  position: relative;
-  z-index: 2;
-  max-width: 68%;
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.heroMascotWrap {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  margin: -8px -10px -8px 0;
+  pointer-events: none;
+}
+
+.heroMascot {
+  display: block;
 }
 
 .heroBadge {
@@ -313,7 +384,7 @@
   gap: 5px;
   padding: 4px 10px;
   border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.68);
   color: var(--banana-ink);
   font-size: 11px;
   font-weight: 700;
@@ -323,7 +394,7 @@
 .heroTitle {
   margin: 2px 0 0;
   font-family: var(--f-display);
-  font-size: clamp(26px, 7vw, 32px);
+  font-size: clamp(26px, 7.2vw, 32px);
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.025em;
@@ -332,10 +403,10 @@
 
 .heroSub {
   margin: 0;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--banana-ink-2);
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .heroGymPill {
@@ -348,7 +419,7 @@
   max-width: 100%;
   padding: 7px 14px;
   border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.80);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   color: var(--banana-ink);

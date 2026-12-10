@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import type { Climb, ClimbResult } from '@/types';
+import type { Climb, ClimbResult, VideoClip } from '@/types';
 import { STORAGE_ERROR_EVENT, useStore, type NewClimb } from '@/store';
 import { formatDuration, toDateStr, weekdayCn } from '@/lib/date';
 import { groupGymNames } from '@/lib/gym';
 import { useImmersive } from '@/layout/AppShell';
-import { BigBananaHeroArt, BigBananaMark } from '@/ui/BananaArt';
+import { BabyBanana, BananaClimbLogo, ClimberBanana } from '@/ui/BananaMascots';
 import Button from '@/ui/Button';
 import Card from '@/ui/Card';
 import EmptyState from '@/ui/EmptyState';
 import GradeBadge from '@/ui/GradeBadge';
-import PageHeader from '@/ui/PageHeader';
 import SectionHeader from '@/ui/SectionHeader';
 import Sheet from '@/ui/Sheet';
 import { useToast } from '@/ui/Toast';
@@ -27,6 +26,7 @@ import {
   RESULT_LABEL,
   StatGrid,
   UndoToast,
+  VideoIcon,
   badgesUnlockedBySession,
   newlyUnlockedBadges,
   sessionStats,
@@ -35,6 +35,7 @@ import {
 } from '@/features/log';
 import BadgeUnlock from '@/features/badges/BadgeUnlock';
 import AddVideoSheet from '@/features/video/AddVideoSheet';
+import VideoViewer from '@/features/video/VideoViewer';
 import type { BadgeState } from '@/lib/achievements';
 import s from './LogPage.module.css';
 
@@ -74,6 +75,7 @@ export default function LogPage() {
   const paramId = params.get('session');
 
   const sessions = useStore((st) => st.sessions);
+  const videos = useStore((st) => st.videos);
   const activeSessionId = useStore((st) => st.activeSessionId);
   const lastGrade = useStore((st) => st.lastGrade);
   const startSession = useStore((st) => st.startSession);
@@ -91,7 +93,8 @@ export default function LogPage() {
   const [storageFailed, setStorageFailed] = useState(false);
   const [badgeBatches, setBadgeBatches] = useState<BadgeState[][]>([]);
   const [endOpen, setEndOpen] = useState(false);
-  const [videoFor, setVideoFor] = useState<{ sessionId: string; climbId: string } | null>(null);
+  const [videoFor, setVideoFor] = useState<{ sessionId: string; climbId?: string } | null>(null);
+  const [viewingVideoId, setViewingVideoId] = useState<string | null>(null);
   const [infoOpen, setInfoOpen] = useState(false);
   const [gymDraft, setGymDraft] = useState('');
   const [noteDraft, setNoteDraft] = useState('');
@@ -125,6 +128,21 @@ export default function LogPage() {
     () => (endOpen && target ? badgesUnlockedBySession(sessions, target.id) : []),
     [endOpen, sessions, target],
   );
+
+  const sessionVideos = useMemo(
+    () => (target ? videos.filter((v) => v.sessionId === target.id) : []),
+    [videos, target],
+  );
+  const videosByClimb = useMemo(() => {
+    const map = new Map<string, VideoClip[]>();
+    for (const v of sessionVideos) {
+      if (!v.climbId) continue;
+      const list = map.get(v.climbId);
+      if (list) list.push(v);
+      else map.set(v.climbId, [v]);
+    }
+    return map;
+  }, [sessionVideos]);
 
   // 面板高度变化时给列表留出空间（含撤销条净空，不挡最后一条线路）
   useEffect(() => {
@@ -231,29 +249,40 @@ export default function LogPage() {
 
   const onFxDone = useCallback(() => setFx(null), []);
 
-  /* ---------- 没有进行中的场次：阳光大香蕉开始页 / 补录 ---------- */
+  /* ---------- 没有进行中的场次：香蕉攀岩上墙打卡开始页 / 补录 ---------- */
   if (!target) {
     return (
       <div className={s.startPage}>
         {notFound ? (
           <div className={s.notFound}>
             <EmptyState
+              icon={<BabyBanana size={108} floating />}
               title="这次攀岩没找到"
               description="可能已经被删掉了，或者链接不完整。"
-              actionLabel="回到记录"
+              actionLabel="回到打卡"
               onAction={() => navigate('/log')}
             />
           </div>
         ) : (
           <>
-            <PageHeader kicker="LOG / 记录" title="记录" />
+            <BananaClimbLogo
+              size="sm"
+              kicker={pastMode ? 'BACKFILL · 补录出勤' : 'CHECK-IN · 上墙打卡'}
+              className={s.brandTop}
+            />
 
             <Card variant="banana" pad="lg" className={s.heroCard}>
-              <BigBananaHeroArt className={s.heroArt} />
-              <div className={s.heroContent}>
-                <span className={s.heroBadge}>{pastMode ? '补录模式' : 'BANANA SESSION'}</span>
-                <h2 className={s.heroTitle}>{pastMode ? '补录一次攀岩' : '准备上墙'}</h2>
-                <p className={s.heroSub}>记一条线，最多三下。</p>
+              <div className={s.heroTopRow}>
+                <div className={s.heroContent}>
+                  <span className={s.heroBadge}>{pastMode ? '补录模式' : 'BANANA SESSION'}</span>
+                  <h1 className={s.heroTitle}>{pastMode ? '补录一次攀岩' : '上墙打卡'}</h1>
+                  <p className={s.heroSub}>
+                    {pastMode ? '把错过的突破补回香蕉日记' : '选好岩馆，把今天的突破都记下来'}
+                  </p>
+                </div>
+                <div className={s.heroMascotWrap} aria-hidden="true">
+                  <ClimberBanana size={136} floating className={s.heroMascot} />
+                </div>
               </div>
               <div className={s.heroGymPill}>
                 <span className={s.heroGymDot} aria-hidden="true" />
@@ -362,7 +391,7 @@ export default function LogPage() {
       className={s.page}
       style={{ paddingBottom: `calc(${panelH}px + 88px)` }}
     >
-      <h1 className="sr-only">{isPast ? '补录攀岩' : '记录攀岩'}</h1>
+      <h1 className="sr-only">{isPast ? '补录攀岩' : '上墙打卡'}</h1>
 
       <header className={s.topBar}>
         {isPast ? (
@@ -427,14 +456,34 @@ export default function LogPage() {
 
       <div className={s.body}>
         <div className={s.dateStrip}>
-          <span className={s.dateText}>
-            {target.date.slice(5).replace('-', '.')} · {weekdayCn(target.date)}
-          </span>
-          {isPast ? <span className={s.pastTag}>补录模式</span> : <span className={s.liveTag}>进行中</span>}
+          <div className={s.dateLeft}>
+            <span className={s.dateText}>
+              {target.date} · {weekdayCn(target.date)}
+            </span>
+            <span className={isPast ? s.pastTag : s.liveTag}>
+              {isPast ? '补录' : '进行中'}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            className={s.videoQuickBtn}
+            onClick={() => {
+              haptic('light');
+              setVideoFor({ sessionId: target.id });
+            }}
+          >
+            <VideoIcon size={15} />
+            <span>+ 传视频</span>
+            {sessionVideos.length > 0 ? (
+              <span className={s.videoCountBadge}>{sessionVideos.length}</span>
+            ) : null}
+          </button>
         </div>
 
-        <section className={s.statWrap} aria-label="本次实时战绩">
+        <section className={s.statWrap} aria-label="本次实时统计">
           <StatGrid
+            columns={4}
             items={[
               { label: '条数', value: stats.climbs, accent: 'paper' },
               { label: '完攀', value: stats.sends, accent: 'neon' },
@@ -456,21 +505,27 @@ export default function LogPage() {
 
         {reversed.length === 0 ? (
           <div className={s.emptyList}>
-            <BigBananaMark size={44} floating />
-            <p className={s.emptyTitle}>墙在上面，记录在下面</p>
-            <p className={s.emptySub}>选难度 → 选结果 → 记上去，三步搞定。</p>
+            <BabyBanana size={92} floating />
+            <p className={s.emptyTitle}>第一条线准备好了吗？</p>
+            <p className={s.emptySub}>在下方点一下就记上</p>
           </div>
         ) : (
           <div className={s.list}>
-            {reversed.map((c) => (
-              <ClimbRow
-                key={c.id}
-                climb={c}
-                isNew={c.id === lastAddedId}
-                onOpen={setEditing}
-                onDelete={(cl) => removeClimb(target.id, cl.id)}
-              />
-            ))}
+            {reversed.map((c) => {
+              const clips = videosByClimb.get(c.id);
+              return (
+                <ClimbRow
+                  key={c.id}
+                  climb={c}
+                  isNew={c.id === lastAddedId}
+                  onOpen={setEditing}
+                  onDelete={(cl) => removeClimb(target.id, cl.id)}
+                  videoCount={clips?.length ?? 0}
+                  videoThumb={clips?.[0]?.thumbDataUrl}
+                  onPlayVideo={clips && clips.length > 0 ? () => setViewingVideoId(clips[0].id) : undefined}
+                />
+              );
+            })}
           </div>
         )}
 
@@ -515,9 +570,14 @@ export default function LogPage() {
       <AddVideoSheet
         open={videoFor !== null}
         onClose={() => setVideoFor(null)}
-        onImported={() => toast('视频存好了，在「相册」里看', { tone: 'paper' })}
+        onImported={() => toast('视频存好了，在「相册」与日记里看', { tone: 'paper' })}
         defaultSessionId={videoFor?.sessionId}
         defaultClimbId={videoFor?.climbId}
+      />
+
+      <VideoViewer
+        clip={sessionVideos.find((v) => v.id === viewingVideoId) ?? null}
+        onClose={() => setViewingVideoId(null)}
       />
 
       <Feedback fx={fx} onDone={onFxDone} />
