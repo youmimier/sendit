@@ -128,6 +128,10 @@ export default function GradeBars({
 
   const selectedIndex = selectedGrade === null ? -1 : data.findIndex((d) => d.grade === selectedGrade);
   const selectedBucket = selectedIndex >= 0 ? data[selectedIndex] : null;
+  // 选中态以「数据里真的还有这一级」为准,不是以 selectedGrade 为准。
+  // 删掉/导入后那一级可能没了,selectedGrade 还停在旧值 —— 那时若按 selectedGrade 判 dimmed,
+  // 会变成「没有一列高亮、所有列都压到 0.36」,整张图灰掉。
+  const hasSelection = selectedBucket !== null;
 
   /** 把 DOM 焦点挪到某一列(不滚动页面),保证键盘操作跟着当前选中列 */
   const focusGrade = (grade: number) => {
@@ -315,8 +319,8 @@ export default function GradeBars({
           const sendOnly = d.sends - d.flashes;
           const sendH = d.total === 0 ? 0 : (sendOnly / d.total) * h;
           const projH = Math.max(0, h - flashH - sendH);
-          const active = selectedGrade === d.grade;
-          const dimmed = selectedGrade !== null && !active;
+          const active = hasSelection && selectedBucket.grade === d.grade;
+          const dimmed = hasSelection && !active;
 
           return (
             <g
