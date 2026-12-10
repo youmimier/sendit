@@ -727,9 +727,9 @@
 .si-empty-icon {
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  border-radius: 24px;
+  width: 118px;
+  height: 118px;
+  border-radius: 30px;
   background: var(--banana-grad-soft);
   margin-bottom: 4px;
 }
@@ -985,3 +985,68 @@
 .si-ns-num[data-tone='blue'] { color: var(--data); }
 .si-ns-suf { font-size: 14px; font-weight: 700; color: var(--text-2); }
 .si-ns-lbl { font-size: 12px; font-weight: 600; color: var(--text-2); }
+
+/* ---- 品牌固定 Logo（卡通大香蕉 + 香蕉攀岩 + BANANA CLIMB） ---- */
+.si-mascot {
+  flex: none;
+  filter: drop-shadow(0 8px 16px rgba(27, 25, 23, 0.12));
+}
+.si-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.si-brand-badge {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--banana-grad);
+  box-shadow: 0 4px 12px rgba(245, 185, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  overflow: hidden;
+  flex: none;
+}
+.si-brand-logo[data-size='sm'] .si-brand-badge { width: 34px; height: 34px; border-radius: 11px; }
+.si-brand-logo[data-size='lg'] .si-brand-badge { width: 52px; height: 52px; border-radius: 16px; }
+.si-brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.si-brand-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.si-brand-cn {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+}
+.si-brand-en {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--banana-ink-2);
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--banana-soft);
+}
+.si-brand-kicker {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-2);
+}
+.si-brand-logo[data-dark='true'] .si-brand-cn { color: #ffffff; }
+.si-brand-logo[data-dark='true'] .si-brand-en { background: rgba(255, 210, 0, 0.18); color: #ffe347; }
+.si-brand-logo[data-dark='true'] .si-brand-kicker { color: rgba(255, 255, 255, 0.68); }
