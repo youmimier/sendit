@@ -81,29 +81,18 @@ export default function TrendChart({
         </linearGradient>
       </defs>
 
-      {/* 极轻水平参考线：0 / 50 / 100% */}
+      {/* 极轻水平参考线：0 / 50 / 100%（刻度文字在最后单独画，见下方） */}
       {[0, 0.5, 1].map((r) => (
-        <g key={r}>
-          <line
-            x1={padX}
-            x2={W - padX}
-            y1={rateY(r)}
-            y2={rateY(r)}
-            stroke={r === 0 ? 'var(--line-strong)' : 'var(--grid-line)'}
-            strokeWidth={1}
-            strokeDasharray={r === 0 ? undefined : '3 4'}
-          />
-          {r > 0 && (
-            <text
-              x={W - padX}
-              y={rateY(r) - 4}
-              textAnchor="end"
-              style={{ fontFamily: 'var(--f-mono)', fontSize: 8.5, fill: 'var(--text-3)' }}
-            >
-              {Math.round(r * 100)}%
-            </text>
-          )}
-        </g>
+        <line
+          key={r}
+          x1={padX}
+          x2={W - padX}
+          y1={rateY(r)}
+          y2={rateY(r)}
+          stroke={r === 0 ? 'var(--line-strong)' : 'var(--grid-line)'}
+          strokeWidth={1}
+          strokeDasharray={r === 0 ? undefined : '3 4'}
+        />
       ))}
 
       {/* 圆顶线路数柱 */}
@@ -165,6 +154,29 @@ export default function TrendChart({
           />
         )),
       )}
+
+      {/* 完攀率刻度：必须画在柱子和折线之后。
+          原来跟参考线一起画在前面，最后一根柱子会把「50%」的 5 盖掉，只剩「)%」。 */}
+      {[0.5, 1].map((r) => (
+        <text
+          key={`axis${r}`}
+          x={W - padX}
+          y={rateY(r) - 4}
+          textAnchor="end"
+          style={{
+            fontFamily: 'var(--f-mono)',
+            fontSize: 8.5,
+            fill: 'var(--text-3)',
+            // 描一圈底色，压在柱子上也读得清
+            paintOrder: 'stroke',
+            stroke: 'var(--surface-1)',
+            strokeWidth: 3,
+            strokeLinejoin: 'round',
+          }}
+        >
+          {Math.round(r * 100)}%
+        </text>
+      ))}
 
       {/* 月份标签 */}
       {data.map((d, i) => {

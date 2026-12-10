@@ -56,10 +56,11 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  flex-wrap: nowrap;
-  gap: 10px;
+  /* 数字大了(三位数)一行放不下:允许换行,别用 nowrap + overflow:hidden 硬裁 ——
+     那样会把最左边的「总计」裁成「计」。 */
+  flex-wrap: wrap;
+  gap: 4px 10px;
   min-width: 0;
-  overflow: hidden;
 }
 
 .popStat {
@@ -68,6 +69,8 @@
   gap: 3px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  /* 不压缩:放不下就换行,而不是把字挤掉 */
+  flex: none;
 }
 
 .popStat i {

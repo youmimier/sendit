@@ -94,14 +94,6 @@ export default function GrowthLine({
         strokeWidth={1}
         strokeDasharray="3 4"
       />
-      <text
-        x={W - padX}
-        y={y(maxGrade) - 6}
-        textAnchor="end"
-        style={{ fontFamily: 'var(--f-mono)', fontSize: 9.5, fontWeight: 700, fill: 'var(--text-2)' }}
-      >
-        {gradeLabel(maxGrade)}
-      </text>
       <line
         x1={padX}
         x2={W - padX}
@@ -186,6 +178,26 @@ export default function GrowthLine({
           </text>
         </g>
       )}
+
+      {/* 最高难度刻度：必须画在 PB 胶囊之后。
+          PB 落在最后几个月时胶囊正好压在这个角上，原来先画就被盖成半截「V11」。 */}
+      <text
+        x={W - padX}
+        y={y(maxGrade) - 6}
+        textAnchor="end"
+        style={{
+          fontFamily: 'var(--f-mono)',
+          fontSize: 9.5,
+          fontWeight: 700,
+          fill: 'var(--text-2)',
+          paintOrder: 'stroke',
+          stroke: 'var(--surface-1)',
+          strokeWidth: 3,
+          strokeLinejoin: 'round',
+        }}
+      >
+        {gradeLabel(maxGrade)}
+      </text>
 
       {data.map((d, i) => {
         const show = (data.length - 1 - i) % labelEvery === 0;
