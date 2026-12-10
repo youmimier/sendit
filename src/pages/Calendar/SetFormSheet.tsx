@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { RouteSet } from '@/types';
 import { useStore } from '@/store';
 import { checkRouteSet, isValidDateStr, todayStr } from '@/features/routes/logic';
@@ -8,6 +8,8 @@ import Button from '@/ui/Button';
 import Chip from '@/ui/Chip';
 import { useToast } from '@/ui/Toast';
 import s from './SetFormSheet.module.css';
+
+const BananaStorePickerSheet = lazy(() => import('@/features/gym/BananaStorePickerSheet'));
 
 const WALL_PRESETS = ['A 面', 'B 面', 'C 面', 'D 面', '主墙', '抱石区', '速度墙'];
 
@@ -31,6 +33,7 @@ export default function SetFormSheet({ open, editing, focusField, onClose, onSav
   const today = todayStr();
 
   const [gym, setGym] = useState('');
+  const [storePickerOpen, setStorePickerOpen] = useState(false);
   const [wall, setWall] = useState('');
   const [setDate, setSetDate] = useState(today);
   const [teardownDate, setTeardownDate] = useState('');
@@ -142,20 +145,26 @@ export default function SetFormSheet({ open, editing, focusField, onClose, onSav
           <input
             className={s.input}
             value={gym}
-            maxLength={24}
+            maxLength={32}
             placeholder="打名字,或从下面点"
             onChange={(e) => { setGym(e.target.value); setError(null); }}
           />
         </label>
-        {knownGyms.length > 0 && (
-          <div className={s.chips} role="group" aria-label="常去的岩馆">
-            {knownGyms.map((g) => (
-              <Chip key={g} surface="paper" size="sm" selected={gym === g} onClick={() => { setGym(g); setError(null); }}>
-                {g}
-              </Chip>
-            ))}
-          </div>
-        )}
+        <div className={s.chips} role="group" aria-label="常去的岩馆">
+          <Chip
+            surface="paper"
+            size="sm"
+            selected={false}
+            onClick={() => setStorePickerOpen(true)}
+          >
+            🍌 香蕉 36 店目录 ›
+          </Chip>
+          {knownGyms.map((g) => (
+            <Chip key={g} surface="paper" size="sm" selected={gym === g} onClick={() => { setGym(g); setError(null); }}>
+              {g}
+            </Chip>
+          ))}
+        </div>
 
         <label className={s.field}>
           <span className={s.label}>哪面墙</span>
@@ -227,6 +236,19 @@ export default function SetFormSheet({ open, editing, focusField, onClose, onSav
           </p>
         )}
       </div>
+      {storePickerOpen && (
+        <Suspense fallback={null}>
+          <BananaStorePickerSheet
+            open={storePickerOpen}
+            selected={gym}
+            onClose={() => setStorePickerOpen(false)}
+            onSelect={(store) => {
+              setGym(store.name);
+              setError(null);
+            }}
+          />
+        </Suspense>
+      )}
     </Sheet>
   );
 }
