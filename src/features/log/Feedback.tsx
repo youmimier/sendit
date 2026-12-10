@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import type { ClimbResult } from '@/types';
 import { useStore } from '@/store';
-import { BigBananaMark, BigBananaSpark, haptic } from '@/ui';
+import { BabyBanana, BigBananaSpark, ClimberBanana, haptic } from '@/ui';
 import { BoltIcon } from './ui';
 import s from './Feedback.module.css';
 
@@ -31,7 +31,7 @@ const SEND_DOTS = [
   { id: 5, cls: s.sd5, tone: s.dotGreen },
 ];
 
-/** 完攀 / FLASH / 未完成的 Apple 灵动胶囊即时反馈。900ms 自动结束，纯 GPU 合成属性，不阻塞录入。 */
+/** 完攀 / FLASH / 未完成的香蕉攀岩灵动胶囊即时反馈。900ms 自动结束，纯 GPU 合成属性，不阻塞录入。 */
 export default function Feedback({ fx, onDone }: { fx: FeedbackState | null; onDone: () => void }) {
   const lastGrade = useStore((st) => st.lastGrade);
   const nonce = fx?.nonce ?? 0;
@@ -63,14 +63,14 @@ export default function Feedback({ fx, onDone }: { fx: FeedbackState | null; onD
           </div>
           <div className={s.burst}>
             <span className={s.flashEmblem} aria-hidden="true">
-              <BigBananaMark size={26} className={s.bananaMini} />
+              <ClimberBanana size={30} className={s.bananaMini} />
               <span className={s.boltBadge}>
                 <BoltIcon size={12} />
               </span>
             </span>
             <div className={s.copy}>
               <span className={s.flashTitle}>FLASH · {gradeText}</span>
-              <span className={s.flashSub}>一把过 · BIG BANANA</span>
+              <span className={s.flashSub}>一把过 · 香蕉攀岩</span>
             </div>
           </div>
         </>
@@ -102,7 +102,7 @@ export default function Feedback({ fx, onDone }: { fx: FeedbackState | null; onD
       {fx.kind === 'project' ? (
         <div className={s.miss}>
           <span className={s.projBadge} aria-hidden="true">
-            <BigBananaMark size={20} className={s.bananaMini} />
+            <BabyBanana size={24} className={s.bananaMini} />
           </span>
           <span className={s.missText}>继续打磨 · {gradeText}</span>
         </div>

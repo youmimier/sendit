@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { BadgeState } from '@/lib/achievements';
 import { useLockBodyScroll } from '@/ui/useLockBodyScroll';
-import { BigBananaMark, BigBananaSpark, haptic } from '@/ui';
+import { BigBananaSpark, WarriorBanana, haptic } from '@/ui';
 import BadgeIcon from './BadgeIcon';
 import { badgeUnlockView } from './unlock';
 import styles from './BadgeUnlock.module.css';
@@ -18,7 +18,7 @@ export interface BadgeUnlockProps {
   autoHideMs?: number;
 }
 
-/** Apple Watch Award 解锁时刻：3D 金属大香蕉金圆章弹簧降落 + 阳光射线。单徽章与多徽章共用单层。 */
+/** 香蕉战士登场解锁仪式：戴头带披风的 WarriorBanana 贴纸白边圆章 + 旋转阳光射线。单/多徽章合并单层。 */
 export default function BadgeUnlock({ state, states, onClose, autoHideMs = 2800 }: BadgeUnlockProps) {
   const list = states && states.length > 0 ? states : state ? [state] : [];
   // 父组件每秒都会重渲染(计时器),onClose 每次都是新函数;
@@ -78,28 +78,36 @@ export default function BadgeUnlock({ state, states, onClose, autoHideMs = 2800 
           </div>
           <div className={styles.aura} />
           <span className={styles.sparkLeft}>
-            <BigBananaSpark size={16} />
+            <BigBananaSpark size={18} />
           </span>
           <span className={styles.sparkRight}>
-            <BigBananaSpark size={12} />
+            <BigBananaSpark size={14} />
           </span>
 
           <div className={`${styles.medallion} ${styles[`med_${tier}`]}`}>
-            <div className={styles.medallionRing}>
+            <div className={styles.stickerRim}>
               <div className={styles.medallionFace}>
-                {view.multiple ? (
-                  <BigBananaMark size={50} className={styles.medBanana} />
-                ) : (
-                  <BadgeIcon icon={list[0].def.icon} size={46} />
-                )}
+                <WarriorBanana size={112} className={styles.warriorHero} />
               </div>
             </div>
+            <span className={`${styles.badgePin} ${styles[`mini_${tier}`]}`}>
+              {view.multiple ? (
+                <span className={styles.pinCount}>+{list.length}</span>
+              ) : (
+                <BadgeIcon icon={list[0].def.icon} size={18} />
+              )}
+            </span>
           </div>
         </div>
 
         <span className={styles.kicker}>{view.kicker}</span>
         <h2 className={styles.name}>{view.title}</h2>
         <span className={styles.en}>{view.english}</span>
+
+        <p className={styles.stickerBanner}>
+          <BigBananaSpark size={12} className={styles.bannerSpark} />
+          <span>新贴纸收入香蕉成就馆！</span>
+        </p>
 
         {view.multiple ? (
           <>

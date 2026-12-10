@@ -1,7 +1,6 @@
 /* ==========================================================================
-   EndSummary · Apple Fitness 运动完成 × 大香蕉阳光金小结
+   EndSummary · 香蕉攀岩收工战报卡（ClimberBanana 主角 × 香蕉成长等级胶囊）
    ========================================================================== */
-
 
 /* ---- 兜底约束 Sheet 面板宽度与圆角（防止被横向滚动展台撑宽） ---- */
 .sheet {
@@ -68,11 +67,11 @@
   flex: 1;
 }
 
-/* ---- 阳光香蕉金核心英雄卡 ---- */
+/* ---- 阳光香蕉金收工战报英雄卡 ---- */
 .heroCard {
   position: relative;
   overflow: hidden;
-  padding: 18px 16px 14px;
+  padding: 16px 16px 14px;
   border-radius: 24px;
   background: linear-gradient(148deg, #fff6b8 0%, #ffe047 52%, #ffd000 100%);
   color: var(--banana-ink);
@@ -81,12 +80,58 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.78);
 }
 
-.heroWatermark {
-  position: absolute;
-  right: -18px;
-  top: -16px;
-  opacity: 0.55;
-  pointer-events: none;
+.heroTopRow {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-on-paper-2);
+}
+
+.kickerSpark {
+  color: var(--flash-on-paper);
+  flex: none;
+}
+
+.rankPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid #d99a00;
+  box-shadow: 0 2px 8px rgba(27, 25, 23, 0.08);
+  max-width: 100%;
+}
+
+.rankDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex: none;
+}
+
+.rankText {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 11px;
+  line-height: 1.1;
+  color: #1b1917;
+  white-space: nowrap;
 }
 
 .heroHead {
@@ -98,41 +143,25 @@
   margin-bottom: 14px;
 }
 
-.heroEmblem {
+.heroMascotWrap {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 82px;
+  height: 82px;
   flex: none;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow:
-    0 6px 16px rgba(138, 96, 0, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 20px rgba(140, 96, 0, 0.16);
 }
 
-.heroMark {
-  filter: none;
+.heroMascot {
+  display: block;
 }
 
 .heroMeta {
-  min-width: 0;
   flex: 1;
-}
-
-.kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--text-on-paper-2);
-}
-
-.kickerSpark {
-  color: var(--flash-on-paper);
+  min-width: 0;
 }
 
 .heroTitle {
@@ -140,7 +169,7 @@
   align-items: baseline;
   flex-wrap: wrap;
   gap: 5px;
-  margin: 4px 0 0;
+  margin: 0;
   font-family: var(--f-body);
   font-weight: 700;
   font-size: 15px;
@@ -176,12 +205,21 @@
   align-items: center;
   padding: 2px 8px;
   border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.78);
   font-family: var(--f-mono);
   font-weight: 700;
   font-size: 11px;
   letter-spacing: 0.04em;
   color: var(--flash-on-paper);
+}
+
+.rankTagline {
+  margin: 6px 0 0;
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-on-paper-2);
 }
 
 /* ---- 4 格核心数据毛玻璃瓷砖 ---- */
@@ -202,7 +240,7 @@
   gap: 4px;
   padding: 10px 4px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.88);
   box-shadow: 0 2px 8px rgba(120, 86, 0, 0.08);
 }
 

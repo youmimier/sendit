@@ -1,10 +1,18 @@
 import type { ReactNode } from 'react';
 import type { MonthStats } from '@/lib/stats';
+import type { BananaRankResult } from '@/lib/bananaRank';
 import type { Grade, Session } from '@/types';
 import { gradeLabel } from '@/lib/grades';
 import { monthEn, splitYM } from '@/lib/date';
 import { evaluate } from '@/lib/achievements';
-import { BigBananaHeroArt, BigBananaMark, BigBananaSpark } from '@/ui';
+import {
+  BabyBanana,
+  BananaClimbLogo,
+  BigBananaMark,
+  BigBananaSpark,
+  ClimberBanana,
+  WarriorBanana,
+} from '@/ui';
 import BadgeIcon from '@/features/badges/BadgeIcon';
 import { GradeColumns, MonthHeat, useCountUp } from './parts';
 import type { MonthTitle } from './title';
@@ -17,6 +25,7 @@ export interface ReportView {
   ym: string;
   st: MonthStats;
   title: MonthTitle;
+  rank: BananaRankResult;
   dayCounts: Record<string, number>;
   sessions: Session[];
   /** 当前停留的卡片是否就是这张(用于数字滚动动画) */
@@ -50,52 +59,85 @@ const md = (date: string) => {
   return `${Number(m)}/${Number(d)}`;
 };
 
-/* ---------- 1 封面：大香蕉雕塑金全幅圆角英雄卡 ---------- */
+function formatCoverDelta(delta: MonthStats['delta']): string {
+  if (!delta) return '首份月度成长档案 · 进化起点';
+  const cSign = delta.climbs >= 0 ? '+' : '';
+  const rPct = Math.round(delta.sendRate * 100);
+  const rSign = rPct >= 0 ? '+' : '';
+  return `环比 ${cSign}${delta.climbs} 条 · 完攀率 ${rSign}${rPct}%`;
+}
+
+/* ---------- 1 封面：香蕉攀岩月度报告英雄卡 ---------- */
 
 function CoverCard({ view }: { view: ReportView }) {
-  const { ym, st } = view;
+  const { ym, st, rank } = view;
   const { year, month } = splitYM(ym);
+  const hardest = st.hardestSend !== null ? gradeLabel(st.hardestSend) : '—';
+  const momSummary = formatCoverDelta(st.delta);
+
   return (
     <div className={cx(s.card, s.cover)}>
       <div className={s.coverSheen} aria-hidden="true" />
-      <BigBananaHeroArt className={s.coverArt} />
 
       <div className={s.coverTop}>
-        <span className={s.coverBrand}>
-          <BigBananaMark size={22} className={s.coverBrandMark} />
-          <span>SEND IT. 岩记</span>
+        <div className={s.coverLogoWrap}>
+          <BananaClimbLogo size="sm" />
+        </div>
+        <span className={s.coverYear}>
+          {year}.{String(month).padStart(2, '0')}
         </span>
-        <span className={s.coverYear}>{year}</span>
       </div>
 
-      <div className={s.coverBody}>
-        <span className={s.coverPill}>
-          <BigBananaSpark size={12} />
-          MONTHLY REPLAY · {year}.{String(month).padStart(2, '0')}
+      <div className={s.coverStage}>
+        <div className={s.coverMascotHalo} aria-hidden="true" />
+        <ClimberBanana size={132} floating className={s.coverMascot} />
+        <span
+          className={s.coverRankBadge}
+          style={{ background: rank.tier.softBg, borderColor: rank.tier.accent }}
+        >
+          <span className={s.coverRankDot} style={{ background: rank.tier.accent }} aria-hidden="true" />
+          <span className={s.coverRankText}>
+            {rank.tier.title} · Lv.{rank.tier.level}
+          </span>
         </span>
-        <div className={s.coverWords}>
-          <span className={s.coverWord}>{monthEn(ym)}</span>
-          <span className={s.coverWordSub}>WRAPPED</span>
-        </div>
-        <p className={s.coverCn}>你的 {month} 月攀岩回顾</p>
       </div>
 
-      <div className={s.coverFoot}>
-        <div className={s.coverMeta}>
-          <span>
-            <b>{st.climbs}</b> 条线路
-          </span>
-          <span className={s.coverMetaDot} aria-hidden="true" />
-          <span>
-            <b>{st.sessions}</b> 次进馆
-          </span>
-          <span className={s.coverMetaDot} aria-hidden="true" />
-          <span>
-            完攀 <b>{pct(st.sendRate)}</b>
-          </span>
-        </div>
-        <p className={s.coverHint}>左滑或点按右侧继续 ›</p>
+      <div className={s.coverTitleBlock}>
+        <h1 className={s.coverTitle}>香蕉攀岩月度报告</h1>
+        <p className={s.coverSub}>
+          {year} 年 {month} 月 · {monthEn(ym)} WRAPPED
+        </p>
       </div>
+
+      <div className={s.coverDataCard}>
+        <div className={s.coverMetrics}>
+          <div className={s.coverMetric}>
+            <b>{st.climbs}</b>
+            <span>线路数</span>
+          </div>
+          <div className={cx(s.coverMetric, s.coverMetricGold)}>
+            <b>{hardest}</b>
+            <span>最高难度</span>
+          </div>
+          <div className={cx(s.coverMetric, s.coverMetricFlash)}>
+            <b>{st.flashes}</b>
+            <span>FLASH</span>
+          </div>
+          <div className={cx(s.coverMetric, s.coverMetricSend)}>
+            <b>{pct(st.sendRate)}</b>
+            <span>完攀率</span>
+          </div>
+        </div>
+        <div className={s.coverMomRow}>
+          <span className={s.coverMomTag}>
+            <BigBananaSpark size={10} />
+            成长变化
+          </span>
+          <span className={s.coverMomText}>{momSummary}</span>
+        </div>
+      </div>
+
+      <p className={s.coverHint}>左滑或点按右侧继续 ›</p>
     </div>
   );
 }
@@ -196,7 +238,7 @@ function GradeCard({ view }: { view: ReportView }) {
         </>
       ) : (
         <div className={s.gradeEmpty}>
-          <BigBananaMark size={72} subtle />
+          <BabyBanana size={88} />
           <p className={s.gradeEmptyText}>
             这个月一条都没记。
             <br />
@@ -268,9 +310,9 @@ function TrendIcon({ up }: { up: boolean }) {
     <span className={cx(s.trendBadge, up ? s.trendUp : s.trendDown)} aria-hidden="true">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
         <path
-          d={up ? 'M12 19V5m0 0-6 6m6-6 6 6' : 'M12 5v14m0 0-6-6m6 6 6-6'}
+          d={up ? 'M6 16L17 7M10 7h7v7' : 'M6 8l11 9M17 10v7h-7'}
           stroke="currentColor"
-          strokeWidth="2.6"
+          strokeWidth="2.4"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -282,28 +324,29 @@ function TrendIcon({ up }: { up: boolean }) {
 function GrowthCard({ view }: { view: ReportView }) {
   const { st } = view;
   const d = st.delta;
-  const up = (d?.climbs ?? 0) >= 0;
-  const rateUp = (d?.sendRate ?? 0) >= 0;
-  const big = d ? `${d.climbs >= 0 ? '+' : ''}${d.climbs}` : '';
+  const up = d ? d.climbs >= 0 : true;
+  const rateDelta = d ? Math.round(d.sendRate * 100) : 0;
+  const rateUp = rateDelta >= 0;
+
   return (
     <div className={cx(s.card, s.whiteCard)}>
-      <CardHead kicker="06 · 对比" title="跟上个月比" surface="light" />
+      <CardHead kicker="06 · 成长" title="比上个月" surface="light" />
       {d ? (
         <>
           <div className={s.growthHero}>
-            <span className={cx(s.growthNum, big.length > 3 && s.growthNumSm)}>{big}</span>
-            <span className={s.growthUnit}>条线路</span>
+            <span className={cx(s.growthNum, up ? s.growthUp : s.growthDown)}>
+              {d.climbs > 0 ? `+${d.climbs}` : `${d.climbs}`}
+            </span>
+            <span className={s.growthUnit}>条</span>
             <TrendIcon up={up} />
           </div>
 
-          <div className={s.growthChips}>
-            <span className={cx(s.growthChip, rateUp && s.growthChipPos)}>
-              完攀率 {d.sendRate >= 0 ? '+' : ''}
-              {Math.round(d.sendRate * 100)}%
+          <div className={s.growthPills}>
+            <span className={s.growthPill}>
+              完攀率 <b>{rateDelta > 0 ? `+${rateDelta}%` : `${rateDelta}%`}</b>
             </span>
-            <span className={cx(s.growthChip, d.sessions >= 0 && s.growthChipPos)}>
-              进馆 {d.sessions >= 0 ? '+' : ''}
-              {d.sessions} 次
+            <span className={s.growthPill}>
+              进馆 <b>{d.sessions > 0 ? `+${d.sessions}` : d.sessions} 次</b>
             </span>
           </div>
 
@@ -355,7 +398,7 @@ function GrowthCard({ view }: { view: ReportView }) {
 /* ---------- 7 称号 + 新徽章 + 海报 CTA：深邃黑金终章卡 ---------- */
 
 function TitleCard({ view }: { view: ReportView }) {
-  const { st, title, ym, sessions, onPoster } = view;
+  const { st, title, rank, ym, sessions, onPoster } = view;
   const all = evaluate(sessions);
   const newBadges = all.filter((b) => b.unlocked && b.unlockedOn && b.unlockedOn.startsWith(ym)).slice(0, 3);
   const nextBadge = all
@@ -365,8 +408,8 @@ function TitleCard({ view }: { view: ReportView }) {
   return (
     <div className={cx(s.card, s.darkCard, s.finale)}>
       <div className={s.darkAura} aria-hidden="true" />
-      <div className={s.finaleWatermark} aria-hidden="true">
-        <BigBananaMark size={136} subtle />
+      <div className={s.finaleMascot} aria-hidden="true">
+        <WarriorBanana size={92} />
       </div>
 
       <CardHead kicker="07 · 称号" title="你的本月注脚" surface="dark" />
@@ -374,7 +417,7 @@ function TitleCard({ view }: { view: ReportView }) {
       <div className={s.titleBlock}>
         <span className={s.titleEn}>
           <BigBananaSpark size={12} />
-          {title.en}
+          {rank.tier.title} · Lv.{rank.tier.level} · {title.en}
         </span>
         <h3 className={s.titleName}>{title.name}</h3>
         <p className={s.titleDesc}>{title.desc}</p>
@@ -423,7 +466,7 @@ function TitleCard({ view }: { view: ReportView }) {
 
       <div className={s.ctaWrap}>
         <button type="button" className={s.cta} onClick={onPoster}>
-          <span>生成专属海报</span>
+          <span>生成香蕉攀岩海报</span>
           <span aria-hidden="true">↗</span>
         </button>
         <p className={s.ctaHint}>

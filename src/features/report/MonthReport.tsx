@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, typ
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
+import { computeBananaRank } from '@/lib/bananaRank';
 import { currentYM, monthCn, splitYM } from '@/lib/date';
-import { BigBananaMark, BigBananaSpark, haptic } from '@/ui';
+import { BabyBanana, BigBananaSpark, haptic } from '@/ui';
 import { PosterSheet, posterDataFromMonth } from '@/features/poster';
 import { monthStats } from '@/lib/stats';
 import { monthTitle } from './title';
@@ -19,7 +20,7 @@ export interface MonthReportProps {
 }
 
 /**
- * 月度战报：Apple Music Replay / Fitness 年度回顾质感，7 张圆角故事卡左右点按/滑动切换。
+ * 香蕉攀岩月度报告：7 张圆角故事卡左右点按/滑动切换。
  * 全屏 fixed 覆盖 AppShell 的底部导航(portal 到 body)。
  */
 export function MonthReport({ ymParam }: MonthReportProps) {
@@ -38,6 +39,7 @@ export function MonthReport({ ymParam }: MonthReportProps) {
 
   const st = useMemo(() => monthStats(sessions, ym), [sessions, ym]);
   const title = useMemo(() => monthTitle(st), [st]);
+  const rank = useMemo(() => computeBananaRank(sessions), [sessions]);
 
   const dayCounts = useMemo(() => {
     const map: Record<string, number> = {};
@@ -113,11 +115,11 @@ export function MonthReport({ ymParam }: MonthReportProps) {
   }, []);
 
   const view: ReportView = useMemo(
-    () => ({ ym, st, title, dayCounts, sessions, active: false, onPoster: openPoster }),
-    [ym, st, title, dayCounts, sessions, openPoster],
+    () => ({ ym, st, title, rank, dayCounts, sessions, active: false, onPoster: openPoster }),
+    [ym, st, title, rank, dayCounts, sessions, openPoster],
   );
   const cards = useMemo(() => buildCards(view, index), [view, index]);
-  const posterData = useMemo(() => posterDataFromMonth(st, title), [st, title]);
+  const posterData = useMemo(() => posterDataFromMonth(st, title, rank), [st, title, rank]);
 
   const older = months.find((m) => m < ym) ?? null;
   const newer = [...months].reverse().find((m) => m > ym) ?? null;
@@ -148,7 +150,7 @@ export function MonthReport({ ymParam }: MonthReportProps) {
   };
 
   const content = (
-    <div className={s.root} role="region" aria-label="月度战报">
+    <div className={s.root} role="region" aria-label="香蕉攀岩月度报告">
       <div className={s.bar}>
         <button type="button" className={s.iconBtn} onClick={back} aria-label="返回">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
@@ -225,12 +227,12 @@ export function MonthReport({ ymParam }: MonthReportProps) {
         <div className={s.empty}>
           <div className={s.emptyCard}>
             <div className={s.emptyEmblem} aria-hidden="true">
-              <BigBananaMark size={84} floating />
+              <BabyBanana size={110} floating />
             </div>
-            <span className={s.emptyKicker}>NO RECORDS · {ym}</span>
+            <span className={s.emptyKicker}>BANANA CLIMB · {ym}</span>
             <h1 className={s.emptyTitle}>这个月墙上还没有你</h1>
             <p className={s.emptyText}>
-              岩点不会跑。去记上一条新线，或者切换回有记录的月份看看你的高光时刻。
+              小香蕉还在岩壁底下等你热身呢。去记上一条新线，或者切换回有记录的月份看看高光时刻。
             </p>
             <div className={s.emptyActions}>
               <button type="button" className={s.emptyBtn} onClick={() => navigate('/log')}>
@@ -238,7 +240,7 @@ export function MonthReport({ ymParam }: MonthReportProps) {
               </button>
               {months[0] && months[0] !== ym ? (
                 <button type="button" className={s.emptyBtnGhost} onClick={() => switchMonth(months[0])}>
-                  看 {monthCn(months[0])} 战报
+                  看 {monthCn(months[0])} 月报
                 </button>
               ) : null}
             </div>
@@ -250,7 +252,7 @@ export function MonthReport({ ymParam }: MonthReportProps) {
         open={posterOpen}
         onClose={() => setPosterOpen(false)}
         data={posterData}
-        heading={`${month} 月战报海报`}
+        heading={`香蕉攀岩 · ${month} 月海报`}
       />
     </div>
   );
