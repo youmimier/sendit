@@ -24,6 +24,7 @@ import SegmentedControl from '@/ui/SegmentedControl';
 import Sheet from '@/ui/Sheet';
 import { useToast } from '@/ui/Toast';
 import { cx } from '@/ui/cx';
+import { APPLE_SHEET_CLASS } from '@/features/log';
 import MonthGrid from './MonthGrid';
 import WallCard from './WallCard';
 import SetSheet from './SetSheet';
@@ -80,6 +81,7 @@ export default function CalendarPage() {
       <SegmentedControl
         label="记录与日历"
         active="/calendar"
+        className={s.seg}
         items={[
           { to: '/history', label: '记录' },
           { to: '/calendar', label: '日历' },
@@ -119,13 +121,13 @@ export default function CalendarPage() {
           </button>
         )}
 
-        <MonthGrid ym={ym} marks={marks} today={today} onPick={setDay} />
+        <MonthGrid ym={ym} marks={marks} today={today} selectedDay={day} onPick={setDay} />
 
         <div className={s.legend} aria-label="图例">
           <span className={s.legendItem}><i className={s.lgSet} />上墙</span>
           <span className={s.legendItem}><i className={s.lgTear} />拆线</span>
           <span className={s.legendItem}><i className={s.lgClimb} />我去爬过</span>
-          <span className={s.legendItem}><i className={s.lgFuture} />还没到</span>
+          <span className={s.legendItem}><i className={s.lgToday} />今天</span>
         </div>
 
         {!monthLive && (
@@ -235,7 +237,8 @@ export default function CalendarPage() {
       {/* ---------- 某天详情 ---------- */}
       <Sheet
         open={day !== null}
-        surface="dark"
+        surface="paper"
+        className={APPLE_SHEET_CLASS}
         onClose={() => setDay(null)}
         title={day ? `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8, 10))} 日 · ${weekdayCn(day)}` : ''}
         subtitle={day ?? undefined}

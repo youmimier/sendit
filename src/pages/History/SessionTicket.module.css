@@ -1,51 +1,59 @@
-/* V5 历史时间轴卡：Anton 大号日期 + 岩馆为主，条数 · 完攀 · 最高难度为辅 */
+/* Big Banana × Apple Craft · 纯净浮起白卡时间轴（content-visibility 保持 130 场 60fps） */
 
 .card {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
+  gap: 14px;
   width: 100%;
-  min-height: 84px;
-  padding: 14px 16px;
+  min-height: 82px;
+  padding: 13px 15px;
   margin-bottom: 10px;
   border: 1px solid var(--line);
-  border-radius: var(--r-card);
+  border-radius: 20px;
   background: var(--surface-1);
   color: var(--text-1);
+  box-shadow: var(--shadow-card);
   text-decoration: none;
   content-visibility: auto;
-  contain-intrinsic-size: auto 94px;
-  transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  contain-intrinsic-size: auto 92px;
+  transition:
+    transform var(--dur-press) var(--ease-spring),
+    background-color var(--dur-fast) var(--ease-apple),
+    box-shadow var(--dur-fast) var(--ease-apple);
 }
 
 .card:active {
-  background: var(--surface-2);
-  transform: scale(0.99);
+  background: var(--surface-0);
+  transform: scale(0.975);
 }
 
 .dateCol {
-  flex: 0 0 52px;
+  flex: 0 0 54px;
+  height: 54px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
-  padding-right: var(--sp-3);
-  border-right: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-0);
+  border: 1px solid rgba(24, 24, 27, 0.04);
 }
 
 .day {
   font-family: var(--f-display);
-  font-weight: 400;
-  font-size: 32px;
-  line-height: 0.92;
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: -0.02em;
   color: var(--text-1);
   font-variant-numeric: tabular-nums;
 }
 
 .week {
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: 10px;
-  letter-spacing: 0.06em;
+  font-weight: 700;
   color: var(--text-2);
 }
 
@@ -54,13 +62,13 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .topRow {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: 7px;
   min-width: 0;
 }
 
@@ -78,19 +86,21 @@
 
 .live {
   flex: 0 0 auto;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: var(--r-pill);
-  background: var(--flash);
-  color: var(--on-danger);
-  font-family: var(--f-mono);
-  font-size: 10px;
+  background: var(--send-soft);
+  color: #0d7c43;
+  font-family: var(--f-body);
+  font-size: 11px;
   font-weight: 700;
 }
 
 .meta {
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
-  line-height: 1.4;
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
   color: var(--text-2);
 }
 
@@ -99,13 +109,37 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  min-width: 38px;
+  gap: 6px;
+}
+
+.gradePill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  line-height: 1;
+  box-shadow: 0 4px 10px rgba(245, 185, 0, 0.24);
 }
 
 .dash {
   font-family: var(--f-display);
-  font-weight: 400;
-  font-size: 22px;
+  font-weight: 700;
+  font-size: 18px;
   line-height: 1;
-  color: var(--text-2);
+  color: var(--text-3);
+  padding: 0 6px;
+}
+
+.chev {
+  color: var(--text-3);
+  flex: 0 0 auto;
 }

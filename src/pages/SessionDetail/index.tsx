@@ -3,14 +3,17 @@ import { useNavigate, useParams } from 'react-router-dom';
 import type { Climb, Session } from '@/types';
 import { useStore } from '@/store';
 import { formatDuration, toYM, weekdayCn } from '@/lib/date';
-import { gradeColor, gradeTier } from '@/lib/grades';
+import { gradeColor, gradeLabel } from '@/lib/grades';
+import { BigBananaMark } from '@/ui/BananaArt';
 import Button from '@/ui/Button';
+import Card from '@/ui/Card';
 import ConfirmDialog from '@/ui/ConfirmDialog';
 import EmptyState from '@/ui/EmptyState';
-import GradeBadge from '@/ui/GradeBadge';
 import SectionHeader from '@/ui/SectionHeader';
 import Sheet from '@/ui/Sheet';
+import { haptic } from '@/ui/haptic';
 import {
+  APPLE_SHEET_CLASS,
   ArrowLeftIcon,
   ClimbEditor,
   ClimbRow,
@@ -30,12 +33,12 @@ export default function SessionDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const session = useStore((st) => st.sessions.find((x) => x.id === id));
-  const updateSession = useStore((st) => st.updateSession);
-  const removeSession = useStore((st) => st.removeSession);
+  const session = useStore((st) => st.sessions.find((x) => x.id === id) ?? null);
+  const videos = useStore((st) => st.videos);
   const updateClimb = useStore((st) => st.updateClimb);
   const removeClimb = useStore((st) => st.removeClimb);
-  const videos = useStore((st) => st.videos);
+  const updateSession = useStore((st) => st.updateSession);
+  const removeSession = useStore((st) => st.removeSession);
 
   const [editing, setEditing] = useState<Climb | null>(null);
   const [viewingVideoId, setViewingVideoId] = useState<string | null>(null);
@@ -49,8 +52,8 @@ export default function SessionDetailPage() {
     return (
       <div className={s.notFound}>
         <EmptyState
-          title="没有这次攀岩"
-          description="记录可能被删了，或者链接不对。"
+          title="这次攀岩找不到了"
+          description="可能已经被删掉了，或者链接不完整。"
           actionLabel="回历史看看"
           onAction={() => navigate('/history')}
         />
@@ -60,11 +63,13 @@ export default function SessionDetailPage() {
 
   const stats = sessionStats(session);
   const active = !session.endedAt;
-  const duration = session.endedAt ? session.endedAt - session.startedAt : Date.now() - session.startedAt;
+  const duration = (session.endedAt ?? Date.now()) - session.startedAt;
   const dateParts = session.date.split('-');
   const monthDay = `${dateParts[1]}.${dateParts[2]}`;
+  const sendRatePct = `${Math.round(stats.sendRate * 100)}%`;
 
   const openMeta = () => {
+    haptic('light');
     setDateDraft(session.date);
     setGymDraft(session.gym ?? '');
     setNoteDraft(session.note ?? '');
@@ -72,18 +77,11 @@ export default function SessionDetailPage() {
   };
 
   const saveMeta = () => {
-    const patch: Partial<Omit<Session, 'id' | 'climbs'>> = {
+    const patch: Partial<Pick<Session, 'date' | 'gym' | 'note'>> = {
       gym: gymDraft.trim() || undefined,
       note: noteDraft.trim() || undefined,
     };
-    if (dateDraft && dateDraft !== session.date) {
-      const [y, m, d] = dateDraft.split('-').map(Number);
-      const old = new Date(session.startedAt);
-      const startedAt = new Date(y, (m || 1) - 1, d || 1, old.getHours(), old.getMinutes()).getTime();
-      patch.date = dateDraft;
-      patch.startedAt = startedAt;
-      if (session.endedAt) patch.endedAt = startedAt + Math.max(0, session.endedAt - session.startedAt);
-    }
+    if (dateDraft) patch.date = dateDraft;
     updateSession(session.id, patch);
     setMetaOpen(false);
   };
@@ -91,13 +89,21 @@ export default function SessionDetailPage() {
   const confirmDeleteSession = () => {
     removeSession(session.id);
     setDeleteOpen(false);
-    navigate('/history');
+    navigate('/history', { replace: true });
   };
 
   return (
     <div className={s.page}>
       <div className={s.topBar}>
-        <button type="button" className={s.iconBtn} onClick={() => navigate('/history')} aria-label="返回历史">
+        <button
+          type="button"
+          className={s.iconBtn}
+          onClick={() => {
+            haptic('light');
+            navigate('/history');
+          }}
+          aria-label="返回历史"
+        >
           <ArrowLeftIcon size={20} />
         </button>
         <span className={s.topLabel}>SESSION</span>
@@ -105,53 +111,87 @@ export default function SessionDetailPage() {
           <button type="button" className={s.iconBtn} onClick={openMeta} aria-label="编辑日期、岩馆和备注">
             <PencilIcon size={18} />
           </button>
-          <button type="button" className={`${s.iconBtn} ${s.danger}`} onClick={() => setDeleteOpen(true)} aria-label="删除这次攀岩">
+          <button
+            type="button"
+            className={`${s.iconBtn} ${s.danger}`}
+            onClick={() => {
+              haptic('medium');
+              setDeleteOpen(true);
+            }}
+            aria-label="删除这次攀岩"
+          >
             <TrashIcon size={18} />
           </button>
         </div>
       </div>
 
-      <header className={s.head}>
-        <div className={s.dateRow}>
-          <span className={s.bigDate}>{monthDay}</span>
-          <span className={s.dateMeta}>
-            {dateParts[0]} · {weekdayCn(session.date)}
-            <br />
-            {active ? '进行中' : formatDuration(duration)}
+      {/* 大香蕉阳光总结英雄卡 */}
+      <Card variant="banana" pad="lg" className={s.heroCard}>
+        <BigBananaMark size={120} subtle className={s.heroMark} />
+
+        <div className={s.heroTop}>
+          <div className={s.dateRow}>
+            <span className={s.bigDate}>{monthDay}</span>
+            <span className={s.dateMeta}>
+              {dateParts[0]} · {weekdayCn(session.date)}
+              <br />
+              {active ? '进行中' : formatDuration(duration)}
+            </span>
+          </div>
+          <span className={active ? s.liveTag : s.doneTag}>
+            {active ? 'LIVE · 进行中' : '已完结'}
           </span>
         </div>
-        <h1 className={s.gym}>{session.gym || '未命名岩馆'}</h1>
-        {session.note ? <p className={s.note}>{session.note}</p> : null}
-        <span className={active ? s.liveTag : s.doneTag}>{active ? 'LIVE · 还没结束' : 'COMPLETED'}</span>
-      </header>
+
+        <div className={s.heroIdentity}>
+          <h1 className={s.gym}>{session.gym || '未命名岩馆'}</h1>
+          {session.note ? <p className={s.note}>{session.note}</p> : null}
+        </div>
+
+        <div className={s.heroMetrics} aria-label="本次核心指标">
+          <div className={s.heroMetric}>
+            <span className={s.heroMetricVal}>{stats.climbs}</span>
+            <span className={s.heroMetricLbl}>总条数</span>
+          </div>
+          <div className={s.heroMetric}>
+            <span className={s.heroMetricVal}>
+              {stats.hardestSend === null ? '—' : gradeLabel(stats.hardestSend)}
+            </span>
+            <span className={s.heroMetricLbl}>最高 V 级</span>
+          </div>
+          <div className={s.heroMetric}>
+            <span className={s.heroMetricVal}>{sendRatePct}</span>
+            <span className={s.heroMetricLbl}>完攀率</span>
+          </div>
+        </div>
+      </Card>
 
       <section className={s.stats} aria-label="本次战绩">
         <StatGrid
           columns={3}
           items={[
-            { label: '条数', value: stats.climbs, accent: 'paper' },
             { label: '完攀', value: stats.sends, accent: 'neon' },
             { label: 'FLASH', value: stats.flashes, accent: 'orange' },
-            { label: '完攀率', value: `${Math.round(stats.sendRate * 100)}%`, accent: 'paper' },
-            { label: '尝试', value: stats.attempts, accent: 'paper' },
-            {
-              label: '最高完攀',
-              value: stats.hardestSend === null ? '—' : <GradeBadge grade={stats.hardestSend} size="sm" />,
-              accent: 'paper',
-            },
+            { label: '总尝试', value: stats.attempts, accent: 'paper' },
           ]}
         />
       </section>
 
       {stats.gradeCounts.length > 0 ? (
-        <div className={s.gradeBar} aria-label="难度分布" role="img">
-          {stats.gradeCounts.map(({ grade, total }) => (
-            <span
-              key={grade}
-              className={`${s.gradeSeg} ${gradeTier(grade) === 'black' ? s.gradeSegDark : ''}`}
-              style={{ flexGrow: total, background: gradeColor(grade) }}
-            />
-          ))}
+        <div className={s.gradeBarWrap}>
+          <div className={s.gradeBarHead}>
+            <span>难度分布</span>
+            <span>{stats.gradeCounts.map((x) => `${gradeLabel(x.grade)}×${x.total}`).join(' · ')}</span>
+          </div>
+          <div className={s.gradeBar} aria-label="难度分布" role="img">
+            {stats.gradeCounts.map(({ grade, total }) => (
+              <span
+                key={grade}
+                className={s.gradeSeg}
+                style={{ flexGrow: total, background: gradeColor(grade) }}
+              />
+            ))}
+          </div>
         </div>
       ) : null}
 
@@ -166,7 +206,7 @@ export default function SessionDetailPage() {
           {active ? '继续记录' : '补录线路'}
         </Button>
         <Button
-          variant="secondary"
+          variant="paper"
           size="lg"
           className={s.actionBtn}
           leading={<ShareIcon size={18} />}
@@ -176,7 +216,7 @@ export default function SessionDetailPage() {
         </Button>
       </div>
 
-      <SectionHeader title="线路" meta="点开编辑" className={s.listHead} />
+      <SectionHeader title="线路" meta="点开编辑 · 左滑删除" className={s.listHead} />
 
       {session.climbs.length === 0 ? (
         <EmptyState
@@ -226,9 +266,10 @@ export default function SessionDetailPage() {
 
       <Sheet
         open={metaOpen}
-        surface="dark"
+        surface="paper"
+        className={APPLE_SHEET_CLASS}
         title="编辑这次攀岩"
-        subtitle="日期、岩馆、备注"
+        subtitle="改日期、岩馆名或备注"
         onClose={() => setMetaOpen(false)}
         footer={
           <Button variant="primary" full onClick={saveMeta}>
@@ -271,7 +312,7 @@ export default function SessionDetailPage() {
         open={deleteOpen}
         danger
         title="删除这次攀岩?"
-        message={`${session.date} · ${session.climbs.length} 条线路会一起消失,不能撤销。`}
+        message={`${session.date} · ${session.climbs.length} 条线路会一起消失，不能撤销。`}
         confirmText="删除"
         cancelText="留着"
         onConfirm={confirmDeleteSession}

@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import type { Grade, HoldColor } from '@/types';
 import { useStore } from '@/store';
-import { gradeColor, gradeLabel, gradeTextColor } from '@/lib/grades';
+import { gradeLabel } from '@/lib/grades';
 import { RESULT_LABEL, availableRoutes, routeProgress, todayStr } from './logic';
 import { HOLD_COLORS, holdColorClass, holdColorStyle } from './colors';
 import GradeBadge from '@/ui/GradeBadge';
 import { cx } from '@/ui/cx';
+import { haptic } from '@/ui/haptic';
 import s from './RoutePicker.module.css';
 
 export interface RoutePickerProps {
@@ -20,9 +21,8 @@ export interface RoutePickerProps {
 }
 
 /**
- * 记录流用的线路选择器(只出组件,未接入 pages/Log)。
+ * 记录流用的线路选择器。
  * 只列「还在墙上」的线路,按难度 / 颜色筛选。数据自己从 store 读,props 保持极简。
- * 接入方式见 docs/handoff/v2-cal.md。
  */
 export default function RoutePicker({ gym, value, onPick, today }: RoutePickerProps) {
   const routeSets = useStore((st) => st.routeSets);
@@ -61,7 +61,7 @@ export default function RoutePicker({ gym, value, onPick, today }: RoutePickerPr
   if (all.length === 0) {
     return (
       <p className={s.empty}>
-        墙上还没登记线路。等你去「换线日历」记一批,这里就能选了。
+        墙上还没登记线路。等你去「换线日历」记一批，这里就能选了。
       </p>
     );
   }
@@ -74,7 +74,10 @@ export default function RoutePicker({ gym, value, onPick, today }: RoutePickerPr
             type="button"
             className={cx(s.grade, grade === null && s.gradeAll)}
             aria-pressed={grade === null}
-            onClick={() => setGrade(null)}
+            onClick={() => {
+              haptic('light');
+              setGrade(null);
+            }}
           >
             全部
           </button>
@@ -83,9 +86,11 @@ export default function RoutePicker({ gym, value, onPick, today }: RoutePickerPr
               key={g}
               type="button"
               className={cx(s.grade, grade === g && s.gradeOn)}
-              style={grade === g ? { background: gradeColor(g), color: gradeTextColor(g) } : undefined}
               aria-pressed={grade === g}
-              onClick={() => setGrade(grade === g ? null : g)}
+              onClick={() => {
+                haptic('light');
+                setGrade(grade === g ? null : g);
+              }}
             >
               {gradeLabel(g)}
             </button>
@@ -102,7 +107,10 @@ export default function RoutePicker({ gym, value, onPick, today }: RoutePickerPr
               className={cx(s.colorBtn, color === c.key && s.colorOn)}
               aria-pressed={color === c.key}
               aria-label={`${c.label}色`}
-              onClick={() => setColor(color === c.key ? null : c.key)}
+              onClick={() => {
+                haptic('light');
+                setColor(color === c.key ? null : c.key);
+              }}
             >
               <span className={cx(s.dot, holdColorClass(c.key))} style={holdColorStyle(c.key)} />
             </button>
@@ -121,11 +129,20 @@ export default function RoutePicker({ gym, value, onPick, today }: RoutePickerPr
                 type="button"
                 className={cx(s.row, on && s.rowOn)}
                 aria-pressed={on}
-                onClick={() => onPick(on ? null : route.id)}
+                onClick={() => {
+                  haptic('light');
+                  onPick(on ? null : route.id);
+                }}
               >
                 <GradeBadge grade={route.grade} size="sm" flat />
                 <span className={s.label}>{route.label}</span>
-                {route.holdColor && <span className={cx(s.dot, holdColorClass(route.holdColor))} style={holdColorStyle(route.holdColor)} aria-hidden="true" />}
+                {route.holdColor && (
+                  <span
+                    className={cx(s.dot, holdColorClass(route.holdColor))}
+                    style={holdColorStyle(route.holdColor)}
+                    aria-hidden="true"
+                  />
+                )}
                 <span className={s.setName}>{set.wall ?? set.gym}</span>
                 <span className={cx(s.best, p?.best === 'flash' && s.bestFlash, !p?.best && s.bestNone)}>
                   {p?.best ? RESULT_LABEL[p.best] : '没爬过'}
@@ -137,7 +154,14 @@ export default function RoutePicker({ gym, value, onPick, today }: RoutePickerPr
       </ul>
 
       {value && (
-        <button type="button" className={s.clear} onClick={() => onPick(null)}>
+        <button
+          type="button"
+          className={s.clear}
+          onClick={() => {
+            haptic('light');
+            onPick(null);
+          }}
+        >
           不挂线路了
         </button>
       )}

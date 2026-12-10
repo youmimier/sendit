@@ -1,8 +1,10 @@
+/* Big Banana × Apple Craft · 新增/编辑换线批次弹层 */
+
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
-  padding-bottom: var(--sp-2);
+  gap: 14px;
+  padding-bottom: 8px;
 }
 
 .field {
@@ -13,73 +15,74 @@
 }
 
 .label {
-  font-family: var(--f-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.08em;
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 700;
   color: var(--text-2);
+  padding-left: 2px;
 }
 
 .input {
   width: 100%;
   min-height: 46px;
-  padding: 0 var(--sp-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
-  color-scheme: dark;
-  background: var(--surface-sunken);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color-scheme: light;
+  background: var(--surface-0);
   color: var(--text-1);
   font-family: var(--f-body);
-  font-size: var(--fs-body);
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
   appearance: none;
+  transition: background var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast);
 }
 
-.input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-  border-color: var(--accent);
+.input:focus {
+  outline: none;
+  background: var(--surface-1);
+  border-color: var(--banana-deep);
+  box-shadow: 0 0 0 3px var(--banana-tint);
 }
 
 .input::placeholder {
   font-weight: 400;
-  color: var(--text-2);
+  color: var(--text-3);
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 2px 0 4px;
+  gap: 8px;
+  padding: 2px 0;
 }
 
 .dateRow {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--sp-2);
+  gap: 10px;
 }
 
 .clearDate {
   align-self: flex-start;
   min-height: 44px;
-  padding: 0 var(--sp-2);
+  padding: 0 8px;
   border: 0;
   background: transparent;
-  color: var(--accent);
-  font-size: var(--fs-meta);
+  color: var(--data);
+  font-size: 13px;
   font-weight: 700;
-  text-decoration: underline;
 }
 
 .notice {
   margin: 0;
-  padding: var(--sp-2) var(--sp-3);
-  border: 1px solid var(--accent);
-  border-radius: var(--r-sm);
-  background: var(--surface-1);
-  font-size: var(--fs-meta);
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--banana-soft);
+  font-size: 13px;
   line-height: 1.5;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--banana-ink);
 }
 
 .error {
@@ -87,18 +90,17 @@
   align-items: center;
   gap: 6px;
   margin: 0;
-  padding: var(--sp-2) var(--sp-3);
-  border: 1px solid var(--line-ink);
-  border-radius: var(--r-sm);
-  background: var(--danger);
-  color: var(--on-danger);
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--danger-soft);
+  color: var(--danger);
   font-size: 13px;
   font-weight: 700;
 }
 
 .footer {
   display: flex;
-  gap: var(--sp-2);
+  gap: 10px;
   width: 100%;
 }
 
