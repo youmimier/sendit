@@ -237,7 +237,8 @@ function main() {
   const args = process.argv.slice(2);
   if (args.length === 0) {
     console.error('用法: node docs/tools/token-lint.mjs <目录或文件> [...]');
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   const cwd = process.cwd();
@@ -266,7 +267,7 @@ function main() {
   }
 
   console.log(`token-lint PASS: 扫描 ${files.length} 个 CSS 文件，0 处违规。`);
-  process.exit(0);
+  process.exitCode = 0;
 }
 
 main();

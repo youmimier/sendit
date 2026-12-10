@@ -5,6 +5,8 @@
 断言:岩时+岩时攀岩馆合并成一行、A店/B店不合并、chips 去重、控制台干净。
 注意:它在修复前的版本上会 FAIL —— 这是有意的,用来证明脚本能失败。
 """
+import sys
+import time
 from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else "https://youmimier.github.io/sendit"
 DAY = 86400000; now = int(time.time()*1000)
