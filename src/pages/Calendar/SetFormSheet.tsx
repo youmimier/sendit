@@ -157,7 +157,7 @@ export default function SetFormSheet({ open, editing, focusField, onClose, onSav
             selected={false}
             onClick={() => setStorePickerOpen(true)}
           >
-            🍌 香蕉 36 店目录 ›
+            全国热门岩馆目录 ›
           </Chip>
           {knownGyms.map((g) => (
             <Chip key={g} surface="paper" size="sm" selected={gym === g} onClick={() => { setGym(g); setError(null); }}>

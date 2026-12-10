@@ -41,14 +41,42 @@
   cursor: pointer;
 }
 
-.cityRow {
+.cityRow,
+.brandRow {
   display: flex;
   gap: 8px;
   overflow-x: auto;
   padding-bottom: 2px;
   scrollbar-width: none;
 }
-.cityRow::-webkit-scrollbar { display: none; }
+.cityRow::-webkit-scrollbar,
+.brandRow::-webkit-scrollbar { display: none; }
+
+.brandChip {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface-0);
+  color: var(--text-2);
+  font-family: var(--f-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-press), background var(--dur-fast) var(--ease-apple);
+}
+
+.brandChip:active {
+  transform: scale(0.95);
+}
+
+.brandChipOn {
+  background: var(--surface-dark);
+  border-color: transparent;
+  color: #ffffff;
+  font-weight: 700;
+}
 
 .cityChip {
   flex: none;
@@ -131,6 +159,23 @@
   font-weight: 700;
   color: var(--text-1);
   min-width: 0;
+}
+
+.storeTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.brandBadge {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--banana-soft);
+  color: var(--banana-text);
+  font-family: var(--f-body);
+  font-size: 10.5px;
+  font-weight: 700;
 }
 
 .plusBadge {

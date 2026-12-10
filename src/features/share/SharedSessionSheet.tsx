@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { SharedSession } from '@/lib/shareLink';
 import { weekdayCn } from '@/lib/date';
-import { findBananaStore } from '@/lib/bananaStores';
+import { findGymInDirectory } from '@/lib/gymDirectory';
 import { gradeColor, gradeLabel } from '@/lib/grades';
 import { holdColorStyle } from '@/features/log';
 import { ClimberBanana } from '@/ui/BananaMascots';
@@ -50,7 +50,7 @@ export default function SharedSessionSheet({ session, onClose }: SharedSessionSh
   }, [session]);
 
   const officialStore = useMemo(
-    () => (session?.gym ? findBananaStore(session.gym) : null),
+    () => (session?.gym ? findGymInDirectory(session.gym) : null),
     [session?.gym],
   );
 
@@ -95,7 +95,8 @@ export default function SharedSessionSheet({ session, onClose }: SharedSessionSh
             <h3 className={s.gym}>{session.gym || '抱石攀岩场次'}</h3>
             {officialStore ? (
               <p className={s.storeMeta}>
-                {officialStore.cityName}官方馆
+                {officialStore.cityName}
+                {officialStore.brand !== '特色名馆' ? ` · ${officialStore.brand}` : '热门岩馆'}
                 {officialStore.area ? ` · ${officialStore.area}㎡` : ''}
                 {durationLabel ? ` · ${durationLabel}` : ''}
               </p>
