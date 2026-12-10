@@ -180,11 +180,14 @@ curl -s -X POST https://climbing-mcp.mx5.cn/api/climbing/mcp \
 
 ## 9. 原始数据
 
-已随本文入库:`docs/data/banana/`(172 KB,7 个 JSON + README):
+已随本文入库:`docs/data/banana/`(约 83 KB,7 个 JSON + README):
 
 - `schema.json` / `locations.json` / `pricing.json` / `updates.json` / `cities.json` — 官网静态 API
 - `stores.json` — MCP 全量 37 条在营记录(含总部门店)
 - `popular-times-sample.json` — 嘉乐道店热门时段
+
+**入库时做过裁剪**(原始抓取 151 KB):多语言字段只留 `zh-CN`(原文内联 zh-CN/zh-TW/en/fr/de 五种),
+`stores.json` 去掉 `gallery` / `cover` 图片 URL。要别的语言或图片,按 §8 的命令重新抓。
 
 数据会变;接入前重新抓一次,不要把它当永久真相。
 
