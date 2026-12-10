@@ -44,6 +44,7 @@ export default function ListRow({
     'data-surface': surface,
     'data-interactive': interactive ? 'true' : undefined,
     'data-disabled': disabled ? 'true' : undefined,
+    'aria-disabled': disabled || undefined,
   };
   if (to && !disabled) return <Link to={to} {...attrs}>{content}</Link>;
   if (onClick) return <button type="button" onClick={onClick} disabled={disabled} {...attrs}>{content}</button>;
