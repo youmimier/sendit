@@ -25,10 +25,10 @@
   --surface-dark: #18181b;                  /* 高光/海报深邃黑金面 */
 
   /* ---- Apple 毛玻璃层 ---- */
-  --glass-bg: rgba(255, 255, 255, 0.80);
-  --glass-bg-strong: rgba(255, 255, 255, 0.90);
+  --glass-bg: rgba(255, 255, 255, 0.84);
+  --glass-bg-strong: rgba(255, 255, 255, 0.94);
   --glass-border: rgba(255, 255, 255, 0.72);
-  --glass-blur: blur(26px) saturate(190%);
+  --glass-blur: blur(14px) saturate(165%);
   --glass-shadow: 0 12px 36px rgba(24, 24, 27, 0.10), 0 2px 8px rgba(24, 24, 27, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.88);
 
   /* ---- 文字层级（严格 WCAG AA/AAA） ---- */
@@ -118,15 +118,15 @@
   --r-hero: 28px;
   --r-pill: 999px;
 
-  /* ---- Apple 弹簧物理动效 ---- */
+  /* ---- Apple 弹簧物理动效（按下瞬间跟手，松手柔和回弹） ---- */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-press: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --dur-press: 120ms;
-  --dur-fast: 200ms;
-  --dur-mid: 340ms;
-  --dur-spring: 480ms;
+  --ease-spring: cubic-bezier(0.32, 1.38, 0.64, 1);
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --dur-press: 65ms;
+  --dur-fast: 160ms;
+  --dur-mid: 240ms;
+  --dur-spring: 360ms;
 
   /* ---- 安全区与悬浮导航尺寸 ---- */
   --nav-h: 82px;

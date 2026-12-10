@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import type { MouseEvent, ReactNode } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { cx } from '@/ui/cx';
 import { haptic } from '@/ui/haptic';
@@ -74,10 +74,25 @@ const items: Item[] = [
 /** Apple iOS 18 风格悬浮毛玻璃底栏 + 中央大香蕉雕塑金「＋」按钮。 */
 export default function BottomNav() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const hasActive = useStore((st) => {
     const id = st.activeSessionId;
     return Boolean(id) && st.sessions.some((x) => x.id === id && !x.endedAt);
   });
+
+  /** 底部 5 个同步主 Tab 使用 flushSync 直出，绕开 startTransition 延迟，点击当帧立即切换 */
+  const handleTabClick = (to: string, kind: 'light' | 'medium') => (e: MouseEvent<HTMLAnchorElement>) => {
+    haptic(kind);
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.altKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (pathname === to) {
+      if (typeof window !== 'undefined' && window.scrollY > 12) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+    navigate(to, { flushSync: true });
+  };
 
   return (
     <nav className={s.nav} aria-label="主导航">
@@ -87,7 +102,7 @@ export default function BottomNav() {
             <NavLink
               key={item.to}
               to={item.to}
-              onClick={() => haptic('medium')}
+              onClick={handleTabClick(item.to, 'medium')}
               className={cx(s.slot, s.centerSlot, hasActive && s.centerOn)}
               aria-label={hasActive ? '记录中 · 进行中' : '攀爬 · 记录一条线路'}
             >
@@ -107,13 +122,7 @@ export default function BottomNav() {
               key={item.to}
               to={item.to}
               end={item.end}
-              onClick={() => {
-                haptic('light');
-                // 原生 iOS 体验：再次点击当前所在主 Tab 时丝滑回到顶部
-                if (pathname === item.to && typeof window !== 'undefined' && window.scrollY > 12) {
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
-              }}
+              onClick={handleTabClick(item.to, 'light')}
               className={({ isActive }) => {
                 const on = isActive || (item.also?.some((p) => pathname.startsWith(p)) ?? false);
                 return cx(s.slot, on && s.on);
