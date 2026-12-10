@@ -23,7 +23,7 @@ const tapePos = {
 } as const;
 
 export default function Card({
-  children, variant, tone = 'paper', tape, rotate = 0, pad = 'md', className, style, onClick, ...rest
+  children, variant, tone = 'paper', tape, rotate = 0, pad = 'md', className, style, onClick, onKeyDown, ...rest
 }: CardProps) {
   const tapeAt = tape === true ? 'tl' : tape;
   const clickable = typeof onClick === 'function';
@@ -43,12 +43,14 @@ export default function Card({
       onKeyDown={
         clickable
           ? (e) => {
+              onKeyDown?.(e);
+              if (e.defaultPrevented) return;
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
                 onClick?.();
               }
             }
-          : undefined
+          : onKeyDown
       }
       {...rest}
     >
