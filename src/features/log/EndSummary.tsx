@@ -145,7 +145,7 @@ export default function EndSummary({ open, session, stats, badges, now, onClose,
       </div>
 
       <Button variant="ghost" size="sm" full onClick={onHome} className={s.homeBtn}>
-        回首页
+        结束并回首页
       </Button>
     </Sheet>
   );
