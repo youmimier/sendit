@@ -161,7 +161,7 @@ export default function HomePage() {
   const onStart = () => {
     haptic('medium');
     if (!active) startSession();
-    navigate('/log', { flushSync: true });
+    navigate('/log');
   };
 
   const onDemoTrigger = () => {
