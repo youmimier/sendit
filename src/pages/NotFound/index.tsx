@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate, useRouteError } from 'react-router-dom';
-import { BigBananaMark, Button, Card } from '@/ui';
+import { BabyBanana, Button, Card } from '@/ui';
 import s from './NotFound.module.css';
 
 /**
@@ -13,17 +13,17 @@ export default function NotFoundPage() {
 
   return (
     <div className={s.page}>
-      <span className={s.kicker}>SEND IT. · OFF ROUTE</span>
+      <span className={s.kicker}>BANANA CLIMB · OFF ROUTE</span>
 
       <Card variant="raised" pad="none" className={s.card}>
         <div className={s.emblem} aria-hidden="true">
-          <BigBananaMark size={68} className={s.tiltedBanana} />
+          <BabyBanana size={112} floating />
           <span className={s.codePill}>404</span>
         </div>
 
         <div className={s.copy}>
           <h1 className={s.title}>墙上没这条线</h1>
-          <p className={s.sub}>地址打错了，或者这条线已经被拆掉了。挑一条顺手的路走吧。</p>
+          <p className={s.sub}>小香蕉也没找到这条线，地址可能打错了，或者已经被拆线啦。</p>
         </div>
 
         <div className={s.pathBox}>
@@ -61,11 +61,11 @@ export function RouteErrorPage() {
 
   return (
     <div className={`${s.page} ${s.standalone}`}>
-      <span className={s.kicker}>SEND IT. · ERROR</span>
+      <span className={s.kicker}>BANANA CLIMB · ERROR</span>
 
       <Card variant="raised" pad="none" className={s.card}>
         <div className={`${s.emblem} ${s.emblemError}`} aria-hidden="true">
-          <BigBananaMark size={64} className={s.tiltedBanana} />
+          <BabyBanana size={108} floating />
           <span className={`${s.codePill} ${s.codePillError}`}>!</span>
         </div>
 

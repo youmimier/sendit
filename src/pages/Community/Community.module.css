@@ -1,0 +1,881 @@
+/* 香蕉攀岩 · 攀岩搭子社区 (/community) */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: calc(var(--safe-t) + 10px) var(--page-pad) var(--sp-6);
+  overflow-x: clip;
+}
+
+/* ---------- 顶部栏 ---------- */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.backBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 12px 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: none;
+  box-shadow: var(--shadow-card);
+  transition: transform var(--dur-press) var(--ease-spring);
+}
+
+.backBtn:active {
+  transform: scale(0.95);
+}
+
+.previewBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  background: var(--banana-soft);
+  color: var(--banana-ink-2);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.title {
+  margin: 0;
+  padding: 0 2px;
+  font-family: var(--f-display);
+  font-size: clamp(28px, 7.6vw, 34px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.028em;
+  color: var(--text-1);
+}
+
+/* ---------- 顶部香蕉搭子横幅卡 ---------- */
+.heroBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 16px 18px 18px;
+  border-radius: var(--r-hero);
+  background: linear-gradient(142deg, #fff9d8 0%, #eef7ff 100%);
+  border: 1px solid rgba(240, 185, 0, 0.22);
+  overflow: hidden;
+}
+
+.heroCopy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.heroKicker {
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.85);
+  color: #0b53a8;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text-1);
+}
+
+.heroSub {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.48;
+  color: var(--text-2);
+}
+
+.heroArt {
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin-right: -4px;
+}
+
+/* ---------- 内容列表 ---------- */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ========== Tab 1 · 搭子动态 ========== */
+.feedCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feedCardMe {
+  background: linear-gradient(160deg, #ffffff 0%, #fffdf0 100%);
+  border: 1px solid rgba(240, 185, 0, 0.30);
+}
+
+.feedHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatarWrap {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 14px;
+  background: var(--banana-soft);
+}
+
+.authorMeta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.authorRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.authorName {
+  font-family: var(--f-display);
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.myBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--banana);
+  color: var(--banana-ink);
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.rankChip {
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.postMeta {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.gradeChip {
+  flex: none;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: var(--surface-dark);
+  color: var(--banana-bright);
+  font-family: var(--f-display);
+  font-size: 13.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.feedCaption {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--text-1);
+}
+
+/* 攀岩视频预览卡片 */
+.videoCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: 128px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  color: #ffffff;
+  transition: transform var(--dur-press) var(--ease-spring);
+}
+
+.videoCard:active {
+  transform: scale(0.98);
+}
+
+.vid_sky {
+  background: linear-gradient(135deg, #1d4e89 0%, #007aff 58%, #34b3f1 100%);
+}
+
+.vid_coral {
+  background: linear-gradient(135deg, #27272a 0%, #9a3412 58%, #ff621f 100%);
+}
+
+.vid_banana {
+  background: linear-gradient(135deg, #3b3000 0%, #8a6400 58%, #d99a00 100%);
+}
+
+.videoThumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.75);
+}
+
+.videoArtBg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.vidHoldA,
+.vidHoldB,
+.vidHoldC {
+  position: absolute;
+  border-radius: 45% 55% 60% 40%;
+  opacity: 0.25;
+}
+
+.vidHoldA {
+  width: 64px;
+  height: 46px;
+  top: 14px;
+  left: 18px;
+  background: #ffd200;
+  transform: rotate(-16deg);
+}
+
+.vidHoldB {
+  width: 52px;
+  height: 40px;
+  top: 22px;
+  right: 26px;
+  background: #4ade80;
+  transform: rotate(24deg);
+}
+
+.vidHoldC {
+  width: 78px;
+  height: 54px;
+  bottom: 24px;
+  right: 68px;
+  background: #ffffff;
+  opacity: 0.14;
+}
+
+.playOrb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -62%);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--r-pill);
+  background: rgba(24, 24, 27, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+
+.videoFoot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.videoTitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.videoDur {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: rgba(24, 24, 27, 0.68);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.feedFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tagRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.miniTag {
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  background: var(--surface-0);
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.likeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 68px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-0);
+  color: var(--text-2);
+  font-family: var(--f-display);
+  font-size: 13.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  flex: none;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-press) var(--ease-spring);
+}
+
+.likeBtn:active {
+  transform: scale(0.92);
+}
+
+.likeBtnOn {
+  background: #ffeceb;
+  border-color: rgba(255, 59, 48, 0.28);
+  color: #d92d20;
+}
+
+.heartIcon {
+  display: grid;
+  place-items: center;
+}
+
+.likeBtnPop .heartIcon {
+  animation: heart-pop 0.38s var(--ease-spring);
+}
+
+@keyframes heart-pop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.48) rotate(-8deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+.likeNum {
+  line-height: 1;
+}
+
+/* ========== Tab 2 · 岩馆排行 ========== */
+.gymSummaryCard,
+.compareCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.cardSub {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.rankPosBadge {
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--banana-soft);
+  color: var(--banana-ink-2);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.gymChipList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gymStatTile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+}
+
+.gymName {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gymDetail {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.gymEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gymEmptyText {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.gymEmptyLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--banana);
+  color: var(--banana-ink);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.compareRows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.compareItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.compareLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.compareMetric {
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.compareVals {
+  font-weight: 600;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.compareVals strong {
+  color: var(--text-1);
+  font-weight: 800;
+}
+
+.compareTrack {
+  width: 100%;
+  height: 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.compareFill {
+  height: 100%;
+  border-radius: var(--r-pill);
+  transition: width 420ms var(--ease-apple);
+}
+
+.fillBanana { background: linear-gradient(90deg, #ffda29 0%, #f0a800 100%); }
+.fillOrange { background: linear-gradient(90deg, #ff8954 0%, #ff581a 100%); }
+.fillMint   { background: linear-gradient(90deg, #32cc7c 0%, #14a85d 100%); }
+
+/* 排行榜列表 */
+.boardCard {
+  overflow: hidden;
+}
+
+.boardRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.boardRow + .boardRow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background: var(--line);
+}
+
+.boardRowMe {
+  background: linear-gradient(90deg, #fffbe0 0%, #fff7c2 100%);
+}
+
+.medal {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-family: var(--f-display);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.medal1 {
+  background: linear-gradient(145deg, #ffe142 0%, #f0aa00 100%);
+  color: var(--banana-ink);
+}
+
+.medal2 {
+  background: linear-gradient(145deg, #e5e7eb 0%, #cbd5e1 100%);
+  color: #1e293b;
+}
+
+.medal3 {
+  background: linear-gradient(145deg, #fed7aa 0%, #f59e0b 100%);
+  color: #451a03;
+}
+
+.boardAvatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.boardMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.boardTop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.boardName {
+  font-family: var(--f-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.boardGym {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.boardBarWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.boardTrack {
+  flex: 1;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: rgba(24, 24, 27, 0.08);
+  overflow: hidden;
+}
+
+.boardFill {
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: #3b82f6;
+}
+
+.boardFillMe {
+  background: linear-gradient(90deg, #ffba00 0%, #ff621f 100%);
+}
+
+.boardSends {
+  flex: none;
+  font-family: var(--f-display);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+
+.boardMetrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========== Tab 3 · 约攀广场 ========== */
+.meetupCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-left: 4px solid transparent;
+}
+
+.meetup_banana { border-left-color: #f0b900; }
+.meetup_orange { border-left-color: #ff621f; }
+.meetup_mint   { border-left-color: #14a85d; }
+.meetup_sky    { border-left-color: #007aff; }
+
+.meetupTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.meetupDate {
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.meetupGrade {
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--banana-soft);
+  color: var(--banana-ink-2);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.meetupTitle {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 17.5px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.meetupInfo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.meetupGym {
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.meetupFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.hostRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hostAvatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--surface-0);
+  flex: none;
+}
+
+.hostCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.hostName {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.spotsText {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.joinBtn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-dark);
+  color: #ffffff;
+  font-family: var(--f-display);
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+  box-shadow: 0 4px 12px rgba(24, 24, 27, 0.18);
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-press) var(--ease-spring);
+}
+
+.joinBtn:active {
+  transform: scale(0.94);
+}
+
+.joinBtnOn {
+  background: var(--send-soft);
+  color: #0e7a43;
+  box-shadow: inset 0 0 0 1.5px rgba(20, 168, 93, 0.35);
+}
