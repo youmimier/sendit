@@ -1,25 +1,150 @@
-/* V5 我的：唯一纸白焦点卡 + 标准 ListRow + 合并单行即将上线，100% 语义 token。 */
+/* SEND IT. 岩记 · Me（大香蕉档案英雄卡 × Apple Settings Squircle 列表） */
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
-  padding: calc(var(--safe-t) + var(--sp-4)) var(--page-pad) var(--sp-6);
+  gap: 22px;
+  padding: calc(var(--safe-t) + 14px) var(--page-pad) var(--sp-6);
   overflow-x: clip;
 }
 
-.statsGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-3);
+/* ---------- 顶部 Apple Large Header ---------- */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px 2px 0;
 }
 
-.backupLine {
+.kicker {
+  font-family: var(--f-display);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: clamp(28px, 7.5vw, 34px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.028em;
+  color: var(--text-1);
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+/* ---------- 顶部大香蕉档案英雄卡 ---------- */
+.profileCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 20px 18px;
+  overflow: hidden;
+}
+
+.profileGlow {
+  position: absolute;
+  top: -36px;
+  right: -24px;
+  width: 150px;
+  height: 150px;
+  border-radius: var(--r-pill);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+
+.profileTop {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
-  margin-top: var(--sp-4);
-  padding-top: var(--sp-3);
-  border-top: 1px solid var(--line-paper-subtle);
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.profileIdentity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profileTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--banana-ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.profileClimbsBadge {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--banana-ink-2);
+}
+
+.statsGrid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.statCol {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.statVal {
+  font-family: var(--f-display);
+  font-size: 32px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--banana-ink);
+}
+
+.statValFlash {
+  color: var(--flash-on-paper);
+}
+
+.statLbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--banana-ink-2);
+}
+
+.backupCapsule {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.45);
   min-width: 0;
 }
 
@@ -36,30 +161,188 @@
 }
 
 .dotOk {
-  background: var(--text-on-paper-1);
+  background: #0e7a43;
 }
 
 .backupText {
-  font-family: var(--f-mono);
-  font-size: var(--fs-meta);
-  line-height: 1.4;
-  color: var(--text-on-paper-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  color: var(--banana-ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* ---------- Apple Inset Grouped 列表 ---------- */
 .group {
   display: flex;
   flex-direction: column;
+  gap: 8px;
 }
 
-.list {
+.groupTitle {
+  margin: 0;
+  padding: 0 6px;
+  font-family: var(--f-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+}
+
+.groupCard {
+  overflow: hidden;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 62px;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  text-align: left;
+  transition: background var(--dur-press) var(--ease-press), transform var(--dur-press) var(--ease-spring);
+}
+
+.rowInteractive:active {
+  background: var(--surface-2);
+  transform: scale(0.985);
+}
+
+.row + .row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 64px;
+  right: 16px;
+  height: 1px;
+  background: var(--line);
+}
+
+/* Apple 34×34 圆角 10px Squircle 彩色图标块 */
+.squircle {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.12);
+}
+
+.sqBanana {
+  background: linear-gradient(145deg, #ffe038 0%, #f5a800 100%);
+  color: var(--banana-ink);
+  box-shadow: 0 2px 8px rgba(245, 168, 0, 0.30);
+}
+
+.sqCoral {
+  background: linear-gradient(145deg, #ff7e47 0%, #ff4f1f 100%);
+  box-shadow: 0 2px 8px rgba(255, 79, 31, 0.28);
+}
+
+.sqBlue {
+  background: linear-gradient(145deg, #32a0ff 0%, #007aff 100%);
+  box-shadow: 0 2px 8px rgba(0, 122, 255, 0.26);
+}
+
+.sqGreen {
+  background: linear-gradient(145deg, #2ac77a 0%, #14a85d 100%);
+  box-shadow: 0 2px 8px rgba(20, 168, 93, 0.26);
+}
+
+.sqIndigo {
+  background: linear-gradient(145deg, #6866f0 0%, #4b49c9 100%);
+  box-shadow: 0 2px 8px rgba(75, 73, 201, 0.26);
+}
+
+.sqSlate {
+  background: linear-gradient(145deg, #63636a 0%, #3a3a40 100%);
+  box-shadow: 0 2px 8px rgba(58, 58, 64, 0.24);
+}
+
+.sqSoft {
+  background: var(--surface-2);
+  color: var(--text-2);
+  box-shadow: none;
+}
+
+.rowBody {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  gap: 2px;
 }
 
-.soonRow {
+.rowTitle {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-1);
+}
+
+.rowSub {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.38;
+  color: var(--text-2);
+}
+
+.rowRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.rowVal {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+.rowValOk {
+  color: #0e7a43;
+}
+
+.rowChev {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-3);
+}
+
+/* ---------- 即将上线（无 opacity 降对比度，严格 WCAG AA） ---------- */
+.soonCard {
   border-style: dashed;
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
+.soonTitle {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-2);
+}
+
+.soonPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
 }

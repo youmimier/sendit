@@ -36,7 +36,8 @@ export default function BackupResultSheet({ open, ok, json, onClose, onRetry }: 
     <Sheet
       open={open}
       onClose={onClose}
-      surface="dark"
+      surface="paper"
+      className={s.sheetPanel}
       title={ok ? '备份文件已导出' : '下载被浏览器拦住了'}
       subtitle={ok ? '下载只是第一步 —— 文件挪出下载目录才算真备份' : '文件还在页面里，复制走一样能保住'}
       footer={
