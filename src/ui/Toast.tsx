@@ -9,7 +9,12 @@ export interface ToastOptions {
 }
 
 type ToastFn = (message: string, options?: ToastOptions) => void;
-interface ToastItem { id: number; message: string; tone: ToastTone; }
+interface ToastItem {
+  id: number;
+  message: string;
+  tone: ToastTone;
+  leaving?: boolean;
+}
 
 const ToastCtx = createContext<ToastFn | null>(null);
 
@@ -21,11 +26,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const push = useCallback<ToastFn>((message, options) => {
     const id = ++seq.current;
     const tone = options?.tone ?? 'accent';
+    const duration = options?.duration ?? 2600;
     setItems((list) => [...list.slice(-2), { id, message, tone }]);
-    const t = window.setTimeout(() => {
+
+    const leaveT = window.setTimeout(() => {
+      setItems((list) => list.map((i) => (i.id === id ? { ...i, leaving: true } : i)));
+    }, Math.max(400, duration - 220));
+
+    const removeT = window.setTimeout(() => {
       setItems((list) => list.filter((i) => i.id !== id));
-    }, options?.duration ?? 2600);
-    timers.current.push(t);
+    }, duration);
+
+    timers.current.push(leaveT, removeT);
   }, []);
 
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
@@ -35,9 +47,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       {typeof document !== 'undefined' &&
         createPortal(
-          <div className="si-toast-stack" role="status" aria-live="polite">
+          <div className="si-toast-wrap si-toast-stack" role="status" aria-live="polite">
             {items.map((i) => (
-              <div key={i.id} className="si-toast" data-tone={i.tone}>{i.message}</div>
+              <div
+                key={i.id}
+                className="si-toast"
+                data-tone={i.tone}
+                data-leaving={i.leaving ? 'true' : undefined}
+              >
+                <span className="si-toast-dot" aria-hidden="true" />
+                <span>{i.message}</span>
+              </div>
             ))}
           </div>,
           document.body,

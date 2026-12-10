@@ -28,7 +28,28 @@
 }
 
 .routeFrame {
-  animation: banana-enter 240ms var(--ease-apple) both;
+  will-change: transform, opacity;
+  animation: banana-enter 220ms var(--ease-apple) both;
+}
+
+.routeFrame[data-motion='push'] {
+  animation: ios-push 280ms var(--ease-apple) both;
+}
+
+.routeFrame[data-motion='pop'] {
+  animation: ios-pop 250ms var(--ease-apple) both;
+}
+
+.routeFrame[data-motion='tab-right'] {
+  animation: ios-tab-right 210ms var(--ease-apple) both;
+}
+
+.routeFrame[data-motion='tab-left'] {
+  animation: ios-tab-left 210ms var(--ease-apple) both;
+}
+
+.routeFrame[data-motion='modal'] {
+  animation: ios-modal-up 290ms var(--ease-apple) both;
 }
 
 .immersive {

@@ -322,7 +322,7 @@ export default function GradeBars({
             <g
               key={d.grade}
               data-grade={d.grade}
-              className={`${styles.slot} ${pressedGrade === d.grade ? styles.slotPressed : ''} ${active ? styles.slotActive : ''}`}
+              className={`${styles.slot} ${pressedGrade === d.grade ? styles.slotPressed : ''}`}
               style={{ opacity: dimmed ? 0.36 : 1 }}
               role={onSelect ? 'button' : undefined}
               tabIndex={onSelect ? 0 : undefined}
