@@ -193,6 +193,17 @@
 .si-tile[data-tone='project'] .si-tile-val { color: var(--project); }
 .si-tile[data-tone='data'] .si-tile-val { color: var(--data); }
 .si-tile[data-tone='danger'] .si-tile-val { color: var(--danger); }
+
+/* 空值占位（—）：展示字里会变成一条粗横杠，用等宽字 + 次级色才读得出「没有」。
+   必须排在 data-size / data-tone 之后：同权重靠后生效，否则字号和颜色会被盖掉。 */
+.si-tile .si-tile-val-empty {
+  font-family: var(--f-mono);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--text-2);
+}
+.si-tile[data-size='lg'] .si-tile-val-empty { font-size: calc(var(--fs-num) * 0.5); }
+.si-tile[data-size='md'] .si-tile-val-empty { font-size: 16px; }
 .si-tile-unit {
   font-family: var(--f-mono);
   font-size: var(--fs-meta);
