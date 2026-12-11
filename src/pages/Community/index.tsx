@@ -656,7 +656,8 @@ export default function CommunityPage() {
             className={s.backBtn}
             onClick={() => {
               haptic('light');
-              navigate(-1);
+              if (window.history.length > 1) navigate(-1);
+              else navigate('/');
             }}
           >
             {BackIcon}

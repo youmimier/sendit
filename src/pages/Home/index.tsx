@@ -86,6 +86,7 @@ const VideoIcon = (
 export default function HomePage() {
   const sessions = useStore((st) => st.sessions);
   const routeSets = useStore((st) => st.routeSets);
+  const routes = useStore((st) => st.routes);
   const videos = useStore((st) => st.videos);
   const activeId = useStore((st) => st.activeSessionId);
   const startSession = useStore((st) => st.startSession);
@@ -114,8 +115,8 @@ export default function HomePage() {
   const allStat = useMemo(() => totals(sessions), [sessions]);
   const rank = useMemo(() => computeBananaRank(sessions), [sessions]);
   const activeProjects = useMemo(
-    () => deriveProjects(sessions, routeSets).active.slice(0, 3),
-    [sessions, routeSets],
+    () => deriveProjects(sessions, routeSets, routes).active.slice(0, 3),
+    [sessions, routeSets, routes],
   );
 
   const hasData = sessions.length > 0;

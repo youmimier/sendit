@@ -1,4 +1,4 @@
-import type { Climb, Grade, HoldColor, RouteSet, Session } from '@/types';
+import type { Climb, Grade, HoldColor, Route, RouteSet, Session } from '@/types';
 import { gradeLabel } from '@/lib/grades';
 import { normalizeGymName } from '@/lib/gym';
 
@@ -35,9 +35,14 @@ export interface DerivedProjects {
 }
 
 /** 从历史会话中派生项目线（只包含手动标星或关联了 projectKey 的线路，宁可漏关联也不错关联） */
-export function deriveProjects(sessions: Session[], routeSets: RouteSet[] = []): DerivedProjects {
-  // 拆线的 routeSet 集合（若关联的 routeId 所属批次已拆线则视为归档，不再出现在活跃列表）
+export function deriveProjects(
+  sessions: Session[],
+  routeSets: RouteSet[] = [],
+  routes: Route[] = [],
+): DerivedProjects {
+  // 拆线的 routeSet 集合（通过 Route.id → Route.routeSetId 反查所属批次是否已拆线）
   const tornSetIds = new Set(routeSets.filter((r) => Boolean(r.teardownDate)).map((r) => r.id));
+  const routeToSetId = new Map(routes.map((r) => [r.id, r.routeSetId]));
 
   // 先按时间升序扫描
   const ordered = sessions
@@ -103,8 +108,11 @@ export function deriveProjects(sessions: Session[], routeSets: RouteSet[] = []):
 
     if (line.status === 'sent') {
       sent.push(line);
-    } else if (!routeId || !tornSetIds.has(routeId)) {
-      active.push(line);
+    } else {
+      const linkedSetId = routeId ? (routeToSetId.get(routeId) ?? routeId) : undefined;
+      if (!linkedSetId || !tornSetIds.has(linkedSetId)) {
+        active.push(line);
+      }
     }
   }
 

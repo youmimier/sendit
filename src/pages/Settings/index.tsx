@@ -111,6 +111,9 @@ function formatImportResult(sum: ImportSummary | undefined, mode: ImportMode): s
 /** 设置：Apple iOS 18 分组卡片美学；完整保留 V5.1 默认合并导入、覆盖二次确认、导入前回滚自动导出、丢弃视频数明示、10 秒悬浮撤销与 BackupResultSheet。 */
 export default function SettingsPage() {
   const sessions = useStore((st) => st.sessions);
+  const routeSets = useStore((st) => st.routeSets);
+  const routes = useStore((st) => st.routes);
+  const videos = useStore((st) => st.videos);
   const exportJSON = useStore((st) => st.exportJSON);
   const importJSON = useStore((st) => st.importJSON);
   const loadDemo = useStore((st) => st.loadDemo);
@@ -139,9 +142,9 @@ export default function SettingsPage() {
 
   const counts = useMemo(() => {
     const climbs = sessions.reduce((n, x) => n + x.climbs.length, 0);
-    return { sessions: sessions.length, climbs };
-  }, [sessions]);
-  const hasData = sessions.length > 0;
+    return { sessions: sessions.length, climbs, routeSets: routeSets.length, videos: videos.length };
+  }, [sessions, routeSets.length, videos.length]);
+  const hasData = sessions.length > 0 || routeSets.length > 0 || routes.length > 0 || videos.length > 0;
 
   const platform = detectBackupPlatform(
     typeof navigator === 'undefined' ? '' : navigator.userAgent,
@@ -342,7 +345,7 @@ export default function SettingsPage() {
     },
     clear: {
       title: '清空所有数据？',
-      message: `当前 ${counts.sessions} 次攀岩、${counts.climbs} 条线路会从这台设备上消失，无法恢复。`,
+      message: `当前 ${counts.sessions} 次攀岩、${counts.climbs} 条线路${counts.routeSets > 0 ? `、${counts.routeSets} 批换线` : ''}${counts.videos > 0 ? `、${counts.videos} 段视频记录` : ''}会从这台设备上消失，无法恢复。`,
       confirmText: '全部清空',
       danger: true,
     },
@@ -369,7 +372,8 @@ export default function SettingsPage() {
             className={s.back}
             onClick={() => {
               haptic('light');
-              navigate(-1);
+              if (window.history.length > 1) navigate(-1);
+              else navigate('/');
             }}
             aria-label="返回"
           >

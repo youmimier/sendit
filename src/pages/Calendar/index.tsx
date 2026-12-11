@@ -79,7 +79,7 @@ export default function CalendarPage() {
             <ClimberBanana size={40} />
           </span>
         }
-        kicker="BANANA CALENDAR · 换线日历"
+        kicker="SEND IT. · 换线日历"
         title="换线日历"
         subtitle="记下每次换线日期与在墙完攀进度"
       />

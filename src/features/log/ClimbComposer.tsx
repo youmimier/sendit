@@ -53,9 +53,9 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
   const submitPulse = useRef<number | null>(null);
 
   const gymProjects = useMemo(() => {
-    const { active } = deriveProjects(sessions, routeSets);
+    const { active } = deriveProjects(sessions, routeSets, routes);
     return activeProjectsForGym(active, gym);
-  }, [sessions, routeSets, gym]);
+  }, [sessions, routeSets, routes, gym]);
 
   const pickProject = (project: ProjectLine) => {
     haptic('light');
@@ -207,40 +207,33 @@ export default function ClimbComposer({ onSubmit, initialGrade, gym }: ClimbComp
           </label>
           <div className={s.field}>
             <span className={s.fieldLabel}>挂到哪条线（可选，来自「换线日历」）</span>
-            <button
-              type="button"
-              className={s.routeBtn}
-              onClick={() => {
-                haptic('light');
-                setRouteOpen(true);
-              }}
-            >
-              <span className={s.routeBtnText}>
-                {draft.routeId ? `已挂：${routes.find((x) => x.id === draft.routeId)?.label ?? '这条线'}` : '选一条线路 ›'}
-              </span>
+            <div className={s.routeRow}>
+              <button
+                type="button"
+                className={s.routeBtn}
+                onClick={() => {
+                  haptic('light');
+                  setRouteOpen(true);
+                }}
+              >
+                <span className={s.routeBtnText}>
+                  {draft.routeId ? `已挂：${routes.find((x) => x.id === draft.routeId)?.label ?? '这条线'}` : '选一条线路 ›'}
+                </span>
+              </button>
               {draft.routeId ? (
-                <span
-                  role="button"
-                  tabIndex={0}
+                <button
+                  type="button"
                   className={s.routeClear}
                   aria-label="取消挂线路"
-                  onClick={(e) => {
-                    e.stopPropagation();
+                  onClick={() => {
                     haptic('light');
                     pickRoute(null);
                   }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      pickRoute(null);
-                    }
-                  }}
                 >
                   ×
-                </span>
+                </button>
               ) : null}
-            </button>
+            </div>
           </div>
           <HoldColorPicker value={draft.holdColor} onChange={(c) => setDraft((d) => ({ ...d, holdColor: c }))} />
           <label className={s.field}>

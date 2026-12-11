@@ -32,6 +32,7 @@ export interface EndSummaryProps {
 export default function EndSummary({ open, session, stats, badges, now, onClose, onViewDetail, onHome }: EndSummaryProps) {
   const sessions = useStore((st) => st.sessions);
   const routeSets = useStore((st) => st.routeSets);
+  const routes = useStore((st) => st.routes);
   const mergedSessions = useMemo(
     () => (sessions.some((x) => x.id === session.id) ? sessions : [...sessions, session]),
     [sessions, session],
@@ -47,7 +48,7 @@ export default function EndSummary({ open, session, stats, badges, now, onClose,
     if (!open) return null;
     const prior = mergedSessions.filter((x) => x.id !== session.id);
     if (prior.length === 0) return null;
-    const { active } = deriveProjects(prior, routeSets);
+    const { active } = deriveProjects(prior, routeSets, routes);
     const goal = computeNextGoal(prior, active, session.gym);
     if (!goal) return null;
 
@@ -79,7 +80,7 @@ export default function EndSummary({ open, session, stats, badges, now, onClose,
       statusText = '今天先攒手感，下次继续冲这个目标';
     }
     return { headline: goal.headline, hit, statusText };
-  }, [open, mergedSessions, routeSets, session, sentProjects]);
+  }, [open, mergedSessions, routeSets, routes, session, sentProjects]);
 
   return (
     <Sheet
