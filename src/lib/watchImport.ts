@@ -1,5 +1,6 @@
-import type { WatchMetrics, WatchSource } from '@/types';
+import type { WatchHrPoint, WatchMetrics, WatchSource } from '@/types';
 import { toDateStr } from './date';
+import { computeWatchFingerprint, downsampleHrTimeline } from './watchSync';
 
 export interface ParsedWatchWorkout {
   date: string;
@@ -172,6 +173,18 @@ export function parseWatchTCX(xml: string): ParsedWatchWorkout | null {
     .filter((n) => Number.isFinite(n));
   const { gainM, climbs } = calcElevationStats(alts);
 
+  // 逐 Trackpoint 提取时间轴心率曲线（降采样至最多 48 点）
+  const rawTimeline: WatchHrPoint[] = [];
+  for (const tp of xml.matchAll(/<Trackpoint>([\s\S]*?)<\/Trackpoint>/gi)) {
+    const body = tp[1];
+    const tm = parseIsoMs(body.match(/<Time>([^<]+)<\/Time>/i)?.[1]);
+    const hr = Number(body.match(/<HeartRateBpm[^>]*>[\s\S]*?<Value>([\d.]+)<\/Value>/i)?.[1]);
+    if (tm !== null && Number.isFinite(hr) && hr > 30 && hr < 240) {
+      rawTimeline.push({ offsetSec: Math.max(0, Math.round((tm - startedAt) / 1000)), bpm: hr });
+    }
+  }
+  const hrTimeline = rawTimeline.length >= 2 ? downsampleHrTimeline(rawTimeline) : undefined;
+
   const endedAt = startedAt + Math.round(durationSec) * 1000;
   return {
     date: toDateStr(new Date(startedAt)),
@@ -186,6 +199,9 @@ export function parseWatchTCX(xml: string): ParsedWatchWorkout | null {
       elevationGainM: gainM,
       durationSec: Math.round(durationSec),
       activityName: sportMatch?.[1]?.trim() || 'Indoor Climbing',
+      syncFingerprint: computeWatchFingerprint({ source, startedAt, endedAt, durationSec: Math.round(durationSec) }),
+      hrTimeline,
+      syncChannel: 'file',
     },
   };
 }
@@ -222,6 +238,17 @@ export function parseWatchGPX(xml: string): ParsedWatchWorkout | null {
     .filter((n) => Number.isFinite(n));
   const { gainM, climbs } = calcElevationStats(eles);
 
+  const rawTimeline: WatchHrPoint[] = [];
+  for (const pt of xml.matchAll(/<trkpt[^>]*>([\s\S]*?)<\/trkpt>/gi)) {
+    const body = pt[1];
+    const tm = parseIsoMs(body.match(/<time>([^<]+)<\/time>/i)?.[1]);
+    const hr = Number(body.match(/<(?:[a-z0-9_]+:)?hr>([\d.]+)<\/(?:[a-z0-9_]+:)?hr>/i)?.[1]);
+    if (tm !== null && Number.isFinite(hr) && hr > 30 && hr < 240) {
+      rawTimeline.push({ offsetSec: Math.max(0, Math.round((tm - startedAt) / 1000)), bpm: hr });
+    }
+  }
+  const hrTimeline = rawTimeline.length >= 2 ? downsampleHrTimeline(rawTimeline) : undefined;
+
   return {
     date: toDateStr(new Date(startedAt)),
     startedAt,
@@ -235,6 +262,9 @@ export function parseWatchGPX(xml: string): ParsedWatchWorkout | null {
       elevationGainM: gainM,
       durationSec,
       activityName: nameMatch?.[1]?.trim() || '攀岩训练',
+      syncFingerprint: computeWatchFingerprint({ source, startedAt, endedAt, durationSec }),
+      hrTimeline,
+      syncChannel: 'file',
     },
   };
 }
@@ -315,19 +345,23 @@ export function parseWatchCSV(csv: string): ParsedWatchWorkout | null {
   const sourceRaw = pick([/source|device|brand|watch|设备|手表|来源/]);
   const activityName = pick([/activity|workout|sport|title|类型|运动/])?.trim() || '室内攀岩';
 
+  const resolvedSource = detectWatchSource(`${sourceRaw ?? ''} ${activityName}`);
+  const endedAt = startedAt + durationSec * 1000;
   return {
     date: dateStr,
     startedAt,
-    endedAt: startedAt + durationSec * 1000,
+    endedAt,
     gym,
     watch: {
-      source: detectWatchSource(`${sourceRaw ?? ''} ${activityName}`),
+      source: resolvedSource,
       avgHr,
       maxHr,
       calories,
       elevationGainM,
       durationSec,
       activityName,
+      syncFingerprint: computeWatchFingerprint({ source: resolvedSource, startedAt, endedAt, durationSec, gym }),
+      syncChannel: 'file',
     },
   };
 }
@@ -365,20 +399,25 @@ export function parseWatchJSON(text: string): ParsedWatchWorkout | null {
         ? Math.round(o.durationMin * 60)
         : 4800;
 
+  const resolvedSource = detectWatchSource(String(o.source ?? o.device ?? o.watch ?? ''));
+  const gymVal = typeof o.gym === 'string' && o.gym.trim() ? o.gym.trim().slice(0, 32) : undefined;
+  const endedAt = startedAt + durationSec * 1000;
   return {
     date: dateStr,
     startedAt,
-    endedAt: startedAt + durationSec * 1000,
-    gym: typeof o.gym === 'string' && o.gym.trim() ? o.gym.trim().slice(0, 32) : undefined,
+    endedAt,
+    gym: gymVal,
     note: typeof o.note === 'string' && o.note.trim() ? o.note.trim().slice(0, 80) : undefined,
     watch: {
-      source: detectWatchSource(String(o.source ?? o.device ?? o.watch ?? '')),
+      source: resolvedSource,
       avgHr: clampInt(Number(o.avgHr ?? o.averageHeartRate), 40, 230),
       maxHr: clampInt(Number(o.maxHr ?? o.maxHeartRate), 40, 240),
       calories: clampInt(Number(o.calories ?? o.kcal ?? o.activeEnergy), 1, 9999),
       elevationGainM: clampInt(Number(o.elevationGainM ?? o.elevation), 1, 5000),
       durationSec,
       activityName: typeof o.activityName === 'string' ? o.activityName.trim() : '室内攀岩',
+      syncFingerprint: computeWatchFingerprint({ source: resolvedSource, startedAt, endedAt, durationSec, gym: gymVal }),
+      syncChannel: 'file',
     },
   };
 }
@@ -424,11 +463,12 @@ export function parseWatchShortcutParams(params: URLSearchParams): ParsedWatchWo
       })();
   const startedAt = endedAt - durationSec * 1000;
 
+  const gymVal = params.get('gym')?.trim().slice(0, 32) || undefined;
   return {
     date,
     startedAt,
     endedAt,
-    gym: params.get('gym')?.trim().slice(0, 32) || undefined,
+    gym: gymVal,
     watch: {
       source,
       avgHr: clampInt(Number(params.get('avgHr') ?? ''), 40, 230),
@@ -437,6 +477,8 @@ export function parseWatchShortcutParams(params: URLSearchParams): ParsedWatchWo
       elevationGainM: clampInt(Number(params.get('elev') ?? ''), 1, 5000),
       durationSec,
       activityName: `${WATCH_BRANDS[source].name} 攀岩`,
+      syncFingerprint: computeWatchFingerprint({ source, startedAt, endedAt, durationSec, gym: gymVal }),
+      syncChannel: 'shortcut',
     },
   };
 }
@@ -460,17 +502,31 @@ export function buildWatchShortcutUrl(opts: {
   return `${origin}${base}log?${sp.toString()}`;
 }
 
+function buildSampleTimeline(durationSec: number, avgHr: number, maxHr: number): WatchHrPoint[] {
+  const count = 20;
+  const pts: WatchHrPoint[] = [];
+  for (let i = 0; i < count; i++) {
+    const ratio = i / (count - 1);
+    const wave = Math.sin(i * 1.45) * 14 + (ratio > 0.25 && ratio < 0.78 ? 10 : -8);
+    const bpm = Math.round(Math.min(maxHr, Math.max(96, avgHr + wave)));
+    pts.push({ offsetSec: Math.round(ratio * durationSec), bpm });
+  }
+  return pts;
+}
+
 /** 内置 3 份真实格式样本，方便未带文件时一键体验手表联动完整流程 */
 export function createWatchSample(source: 'apple' | 'garmin' | 'huawei', gym?: string): ParsedWatchWorkout {
   const nowMs = Date.now();
   const date = toDateStr(new Date(nowMs));
   if (source === 'apple') {
     const durationSec = 88 * 60;
+    const startedAt = nowMs - durationSec * 1000;
+    const g = gym || '香蕉攀岩 后海汇店';
     return {
       date,
-      startedAt: nowMs - durationSec * 1000,
+      startedAt,
       endedAt: nowMs,
-      gym: gym || '香蕉攀岩 后海汇店',
+      gym: g,
       estimatedClimbs: 11,
       watch: {
         source: 'apple',
@@ -480,16 +536,21 @@ export function createWatchSample(source: 'apple' | 'garmin' | 'huawei', gym?: s
         elevationGainM: 46,
         durationSec,
         activityName: 'Apple Watch 室内抱石',
+        syncFingerprint: computeWatchFingerprint({ source: 'apple', startedAt, endedAt: nowMs, durationSec, gym: g }),
+        hrTimeline: buildSampleTimeline(durationSec, 136, 171),
+        syncChannel: 'file',
       },
     };
   }
   if (source === 'garmin') {
     const durationSec = 102 * 60;
+    const startedAt = nowMs - durationSec * 1000;
+    const g = gym || 'GOAT Climbing 徐汇店';
     return {
       date,
-      startedAt: nowMs - durationSec * 1000,
+      startedAt,
       endedAt: nowMs,
-      gym: gym || 'GOAT Climbing 徐汇店',
+      gym: g,
       estimatedClimbs: 14,
       watch: {
         source: 'garmin',
@@ -499,15 +560,20 @@ export function createWatchSample(source: 'apple' | 'garmin' | 'huawei', gym?: s
         elevationGainM: 58,
         durationSec,
         activityName: 'Garmin 抱石训练',
+        syncFingerprint: computeWatchFingerprint({ source: 'garmin', startedAt, endedAt: nowMs, durationSec, gym: g }),
+        hrTimeline: buildSampleTimeline(durationSec, 141, 176),
+        syncChannel: 'file',
       },
     };
   }
   const durationSec = 76 * 60;
+  const startedAt = nowMs - durationSec * 1000;
+  const g = gym || '岩时攀岩 望京店';
   return {
     date,
-    startedAt: nowMs - durationSec * 1000,
+    startedAt,
     endedAt: nowMs,
-    gym: gym || '岩时攀岩 望京店',
+    gym: g,
     estimatedClimbs: 9,
     watch: {
       source: 'huawei',
@@ -517,6 +583,9 @@ export function createWatchSample(source: 'apple' | 'garmin' | 'huawei', gym?: s
       elevationGainM: 38,
       durationSec,
       activityName: '华为手表 攀岩',
+      syncFingerprint: computeWatchFingerprint({ source: 'huawei', startedAt, endedAt: nowMs, durationSec, gym: g }),
+      hrTimeline: buildSampleTimeline(durationSec, 132, 165),
+      syncChannel: 'file',
     },
   };
 }

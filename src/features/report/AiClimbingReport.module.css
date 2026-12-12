@@ -1,0 +1,436 @@
+.card {
+  border-radius: 24px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.headerBtn {
+  width: 100%;
+  min-height: 68px;
+  padding: 14px 16px;
+  border: none;
+  background: linear-gradient(135deg, #18181b 0%, #27272a 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.aiIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-weight: 900;
+  font-size: 13px;
+}
+
+.titleBlock {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-family: var(--f-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.badgePill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.2);
+  color: #fde047;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.sub {
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.scoreWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.scoreRing {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.16);
+  border: 2px solid #facc15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.scoreRing strong {
+  font-family: var(--f-display);
+  font-size: 15px;
+  font-weight: 900;
+  color: #fde047;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreRing span {
+  font-size: 9px;
+  color: #e2e8f0;
+  margin-top: 1px;
+}
+
+.chevron {
+  font-size: 12px;
+  color: #94a3b8;
+  transition: transform 0.2s ease;
+}
+
+.chevron[data-open='true'] {
+  transform: rotate(180deg);
+}
+
+.body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.headline {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-1);
+  font-weight: 600;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-0);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.secHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.secTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.secMeta {
+  font-size: 11.5px;
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+/* 阶段拆分 */
+.phaseGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.phaseTile {
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: center;
+}
+
+.phaseLbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.phaseVal {
+  font-family: var(--f-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.phaseSub {
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+/* 心率曲线 & 区间条 */
+.sparkBox {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #0f1117;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sparkHead {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
+.sparkSvg {
+  width: 100%;
+  height: 54px;
+  display: block;
+}
+
+.zoneBar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 2px;
+}
+
+.zoneSeg {
+  min-width: 4px;
+  border-radius: 3px;
+}
+
+.zoneLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.zoneItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.zoneDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+
+/* 四维成长评估 */
+.growthSummary {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.axisList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.axisRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.axisTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.axisName {
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.axisRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.axisDelta {
+  font-size: 11px;
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.axisScore {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.axisTrack {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.axisFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--banana-grad);
+}
+
+/* 动作诊断卡片 */
+.diagList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.diagCard {
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.diagTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.diagLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.diagTag {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.diagTag[data-tag='突破'] {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.diagTag[data-tag='优势'] {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.diagTag[data-tag='注意'] {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.diagCat {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.diagMetric {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.diagTitle {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.diagDetail {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+/* 训练处方 */
+.rxList {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-1);
+}
+
+.copyRow {
+  display: flex;
+  gap: 8px;
+}
+
+.copyBtn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-0);
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.copyBtn:active {
+  transform: scale(0.98);
+}

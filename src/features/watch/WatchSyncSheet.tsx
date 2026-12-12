@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import type { ClimbResult, Grade, WatchSource } from '@/types';
-import type { NewClimb } from '@/store';
 import { useStore } from '@/store';
 import { copyText } from '@/lib/backup';
 import { formatDuration } from '@/lib/date';
@@ -13,6 +13,11 @@ import {
   parseWatchShortcutParams,
   type ParsedWatchWorkout,
 } from '@/lib/watchImport';
+import {
+  WATCH_COMPATIBILITY_MATRIX,
+  findWatchSyncConflict,
+  type IncomingWatchClimb,
+} from '@/lib/watchSync';
 import { Button, SegmentedControl, Sheet, haptic, useToast } from '@/ui';
 import s from './WatchSyncSheet.module.css';
 
@@ -29,7 +34,7 @@ export interface WatchSyncSheetProps {
   onSaved?: (sessionId: string) => void;
 }
 
-type Mode = 'import' | 'shortcut';
+type Mode = 'watch' | 'import' | 'shortcut';
 
 interface QuickEntry {
   key: string;
@@ -39,8 +44,9 @@ interface QuickEntry {
 }
 
 const MODE_OPTIONS = [
-  { value: 'import', label: '导入手表记录' },
-  { value: 'shortcut', label: '快捷指令联动' },
+  { value: 'watch', label: '表端模式' },
+  { value: 'import', label: '去重导入' },
+  { value: 'shortcut', label: '快捷指令' },
 ];
 
 const QUICK_GRADES: Grade[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -60,8 +66,10 @@ export default function WatchSyncSheet({
   shortcutSearch,
   onSaved,
 }: WatchSyncSheetProps) {
+  const navigate = useNavigate();
   const toast = useToast();
-  const importWatchSession = useStore((st) => st.importWatchSession);
+  const sessions = useStore((st) => st.sessions);
+  const syncWatchSession = useStore((st) => st.syncWatchSession);
   const lastGrade = useStore((st) => st.lastGrade);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -71,13 +79,14 @@ export default function WatchSyncSheet({
     return null;
   }, [initialWorkout, shortcutSearch]);
 
-  const [mode, setMode] = useState<Mode>('import');
+  const [mode, setMode] = useState<Mode>(() => (resolvedInitial ? 'import' : 'watch'));
   const [workout, setWorkout] = useState<ParsedWatchWorkout | null>(resolvedInitial);
   const [gym, setGym] = useState(resolvedInitial?.gym ?? '');
   const [error, setError] = useState<string | null>(null);
   const [activeGrade, setActiveGrade] = useState<Grade>(() => Math.min(9, Math.max(0, lastGrade || 3)));
   const [entries, setEntries] = useState<QuickEntry[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [forceNew, setForceNew] = useState(false);
 
   // 快捷指令配置态
   const [scSource, setScSource] = useState<WatchSource>('apple');
@@ -90,8 +99,20 @@ export default function WatchSyncSheet({
       setGym(resolvedInitial.gym ?? '');
       setMode('import');
       setError(null);
+      setForceNew(false);
     }
   }, [resolvedInitial]);
+
+  const conflict = useMemo(() => {
+    if (!workout) return null;
+    return findWatchSyncConflict(sessions, {
+      date: workout.date,
+      startedAt: workout.startedAt,
+      endedAt: workout.endedAt,
+      gym: gym.trim() || workout.gym,
+      watch: workout.watch,
+    });
+  }, [sessions, workout, gym]);
 
   const totalQuickClimbs = useMemo(
     () => entries.reduce((sum, e) => sum + e.count, 0),
@@ -158,35 +179,55 @@ export default function WatchSyncSheet({
   const saveWorkout = () => {
     if (!workout) return;
     haptic('success');
-    const climbs: NewClimb[] = [];
+    const climbs: IncomingWatchClimb[] = [];
+    const spanMs = Math.max(60_000, workout.endedAt - workout.startedAt);
+    const totalCount = entries.reduce((acc, e) => acc + e.count, 0);
+    let idx = 0;
     for (const item of entries) {
       for (let i = 0; i < item.count; i++) {
+        idx += 1;
         climbs.push({
           grade: item.grade,
           result: item.result,
           attempts: item.result === 'flash' ? 1 : 2,
+          createdAt: workout.startedAt + Math.round((spanMs * idx) / (totalCount + 1)),
         });
       }
     }
-    const sid = importWatchSession({
-      date: workout.date,
-      startedAt: workout.startedAt,
-      endedAt: workout.endedAt,
-      gym: gym.trim() || workout.gym,
-      note: workout.note,
-      watch: workout.watch,
-      climbs,
-    });
-    toast(
-      climbs.length > 0
-        ? `已保存手表体能数据 + ${climbs.length} 条线路！`
-        : '已保存手表出勤与体能数据，可随时补录线路',
-      { tone: 'paper' },
+    const res = syncWatchSession(
+      {
+        date: workout.date,
+        startedAt: workout.startedAt,
+        endedAt: workout.endedAt,
+        gym: gym.trim() || workout.gym,
+        note: workout.note,
+        watch: workout.watch,
+        climbs,
+      },
+      { strategy: forceNew ? 'new' : 'auto' },
     );
+
+    const linkNote = res.linkedVideos > 0 ? `，自动关联 ${res.linkedVideos} 段视频` : '';
+    if (res.status === 'duplicate') {
+      toast(`已防重拦截：该手表记录已存在（未重复建场${linkNote}）`, { tone: 'paper' });
+    } else if (res.status === 'merged') {
+      toast(
+        `已智能合并至同期场次（新增 ${res.addedClimbs} 条，去重 ${res.skippedClimbs} 条${linkNote}）`,
+        { tone: 'paper' },
+      );
+    } else {
+      toast(
+        res.addedClimbs > 0
+          ? `已同步手表数据 + ${res.addedClimbs} 条线路，AI 战报已就绪！`
+          : '已保存手表出勤与体能数据，AI 战报已就绪',
+        { tone: 'paper' },
+      );
+    }
     setWorkout(null);
     setEntries([]);
+    setForceNew(false);
     onClose();
-    onSaved?.(sid);
+    onSaved?.(res.sessionId);
   };
 
   const copyShortcut = async () => {
@@ -221,7 +262,13 @@ export default function WatchSyncSheet({
                 重选文件
               </Button>
               <Button variant="primary" className={s.footMain} onClick={saveWorkout}>
-                {totalQuickClimbs > 0 ? `保存战绩（+${totalQuickClimbs} 条线）` : '先存手表记录'}
+                {conflict && !forceNew
+                  ? conflict.kind === 'duplicate'
+                    ? '去重校验并打开原场次'
+                    : `智能合并（+${totalQuickClimbs} 条线）`
+                  : totalQuickClimbs > 0
+                    ? `保存战绩并生成 AI 报告（+${totalQuickClimbs}）`
+                    : '保存手表记录并生成 AI 报告'}
               </Button>
             </div>
           ) : null
@@ -235,7 +282,46 @@ export default function WatchSyncSheet({
             onChange={(v) => setMode(v as Mode)}
           />
 
-          {mode === 'import' ? (
+          {mode === 'watch' ? (
+            <div className={s.watchHub}>
+              <div className={s.watchHero}>
+                <div className={s.watchHeroTop}>
+                  <span className={s.watchLiveTag}>WATCH COMPANION · 全闭环</span>
+                  <strong className={s.watchHeroTitle}>手表选馆选线 · 全程不碰手机</strong>
+                  <p className={s.watchHeroDesc}>
+                    直接在表盘选岩馆、在墙线路/项目线与 V 级，单手点「+1 尝试 / 完攀 / FLASH」，自动采集时长、心率、热量与休息倒计时，结束一键去重同步 + 生成 AI 攀岩战报。
+                  </p>
+                </div>
+                <Button
+                  variant="primary"
+                  full
+                  onClick={() => {
+                    haptic('medium');
+                    onClose();
+                    navigate('/watch');
+                  }}
+                >
+                  启动智能手表表端模式 →
+                </Button>
+              </div>
+
+              <div className={s.compatSection}>
+                <span className={s.sectionLbl}>多品牌手表真实能力与推荐联动方案</span>
+                <div className={s.compatList}>
+                  {WATCH_COMPATIBILITY_MATRIX.map((item) => (
+                    <article key={item.source} className={s.compatCard}>
+                      <div className={s.compatHead}>
+                        <strong className={s.compatBrand}>{item.brand}</strong>
+                        <span className={s.compatTier}>{item.tier} · {item.tierLabel}</span>
+                      </div>
+                      <p className={s.compatFlow}>推荐：{item.recommendedFlow}</p>
+                      <p className={s.compatLimit}>平台限制：{item.limitation}</p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : mode === 'import' ? (
             !workout ? (
               <div className={s.emptyFlow}>
                 <input
@@ -325,6 +411,28 @@ export default function WatchSyncSheet({
                     </p>
                   ) : null}
                 </div>
+
+                {/* 幂等防重 / 同期场次智能合并提示 */}
+                {conflict ? (
+                  <div className={s.conflictBox} data-kind={conflict.kind}>
+                    <div className={s.conflictText}>
+                      <strong>{conflict.kind === 'duplicate' ? '已启用幂等防重保护' : '检测到同期场次，建议智能合并'}</strong>
+                      <span>{conflict.reason}</span>
+                    </div>
+                    {conflict.kind === 'overlap' ? (
+                      <button
+                        type="button"
+                        className={s.conflictToggle}
+                        onClick={() => {
+                          haptic('light');
+                          setForceNew((v) => !v);
+                        }}
+                      >
+                        {forceNew ? '切回智能合并' : '仍新建独立场次'}
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
 
                 {/* 岩馆确认 */}
                 <div className={s.gymField}>
