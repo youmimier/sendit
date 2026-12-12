@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import type { Climb, ClimbResult, Grade, Route, RouteSet, Session, VideoClip } from '@/types';
+import type { Climb, ClimbResult, Grade, Route, RouteSet, Session, VideoClip, WatchMetrics } from '@/types';
 import { isClimbFeel } from '@/types';
 import { toDateStr } from '@/lib/date';
 import { generateDemoSessions } from '@/lib/seed';
@@ -32,6 +32,15 @@ interface State {
   updateSession(id: string, patch: Partial<Omit<Session, 'id' | 'climbs'>>): void;
   removeSession(id: string): void;
   createPastSession(date: string, gym?: string): string;
+  importWatchSession(init: {
+    date: string;
+    startedAt: number;
+    endedAt: number;
+    gym?: string;
+    note?: string;
+    watch: WatchMetrics;
+    climbs?: NewClimb[];
+  }): string;
   exportJSON(): string;
   importJSON(json: string, options?: ImportOptions): { ok: boolean; error?: string; summary?: ImportSummary };
   loadDemo(): void;
@@ -291,6 +300,38 @@ export const useStore = create<State>()(
         const s: Session = { id: uid('s'), date, startedAt, endedAt: startedAt + 54e5, updatedAt: now(), gym, climbs: [] };
         set((st) => ({ sessions: [s, ...st.sessions].sort(byStartDesc) }));
         return s.id;
+      },
+
+      importWatchSession(init) {
+        const ts = now();
+        const sid = uid('s');
+        const safeStart = Number.isFinite(init.startedAt) ? init.startedAt : ts - 3600_000;
+        const safeEnd = Number.isFinite(init.endedAt) && init.endedAt > safeStart ? init.endedAt : safeStart + 3600_000;
+        const rawClimbs = init.climbs ?? [];
+        const climbs: Climb[] = rawClimbs.map((c, idx) => ({
+          ...normalizeClimb(c),
+          id: uid('c'),
+          sessionId: sid,
+          createdAt: safeStart + idx * 1000,
+          updatedAt: ts,
+        }));
+        const lastGrade = climbs.length > 0 ? climbs[climbs.length - 1].grade : get().lastGrade;
+        const session: Session = {
+          id: sid,
+          date: init.date,
+          startedAt: safeStart,
+          endedAt: safeEnd,
+          gym: init.gym?.trim() || undefined,
+          note: init.note?.trim() || undefined,
+          watch: init.watch,
+          climbs,
+          updatedAt: ts,
+        };
+        set((st) => ({
+          sessions: [session, ...st.sessions].sort(byStartDesc),
+          lastGrade,
+        }));
+        return sid;
       },
 
       exportJSON() {

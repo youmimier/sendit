@@ -38,6 +38,7 @@ import type { BadgeState } from '@/lib/achievements';
 import s from './LogPage.module.css';
 
 const BananaStorePickerSheet = lazy(() => import('@/features/gym/BananaStorePickerSheet'));
+const WatchSyncSheet = lazy(() => import('@/features/watch/WatchSyncSheet'));
 const BadgeUnlock = lazy(() => import('@/features/badges/BadgeUnlock'));
 const AddVideoSheet = lazy(() => import('@/features/video/AddVideoSheet'));
 const VideoViewer = lazy(() => import('@/features/video/VideoViewer'));
@@ -75,8 +76,9 @@ export default function LogPage() {
   useDemoPreview();
   const navigate = useNavigate();
   const toast = useToast();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const paramId = params.get('session');
+  const watchParam = params.get('watch');
 
   const sessions = useStore((st) => st.sessions);
   const routeSets = useStore((st) => st.routeSets);
@@ -111,6 +113,15 @@ export default function LogPage() {
   const [gym, setGym] = useState('');
   const [pastMode, setPastMode] = useState(false);
   const [storePickerOpen, setStorePickerOpen] = useState(false);
+  const [watchOpen, setWatchOpen] = useState(() => Boolean(watchParam));
+  const [watchSearch, setWatchSearch] = useState<string | null>(() => (watchParam ? params.toString() : null));
+
+  useEffect(() => {
+    if (watchParam) {
+      setWatchSearch(params.toString());
+      setWatchOpen(true);
+    }
+  }, [watchParam, params]);
   const recentGyms = useMemo(
     () => groupGymNames(sessions.map((x) => x.gym ?? '')).map((g) => g.display).slice(0, 5),
     [sessions],
@@ -408,6 +419,18 @@ export default function LogPage() {
                 <Button variant="secondary" size="md" full onClick={() => setPastMode(true)}>
                   补录过去的攀岩
                 </Button>
+                <Button
+                  variant="paper"
+                  size="md"
+                  full
+                  onClick={() => {
+                    haptic('light');
+                    setWatchSearch(null);
+                    setWatchOpen(true);
+                  }}
+                >
+                  运动手表联动 · 导入 / 快捷指令
+                </Button>
               </div>
             )}
 
@@ -433,6 +456,24 @@ export default function LogPage() {
                     setGym(store.name);
                     toast(`已选 ${store.name}`);
                   }}
+                />
+              </Suspense>
+            )}
+            {watchOpen && (
+              <Suspense fallback={null}>
+                <WatchSyncSheet
+                  open={watchOpen}
+                  shortcutSearch={watchSearch}
+                  onClose={() => {
+                    setWatchOpen(false);
+                    setWatchSearch(null);
+                    if (watchParam) {
+                      const next = new URLSearchParams(params);
+                      ['watch', 'gym', 'duration', 'durationMin', 'avgHr', 'maxHr', 'kcal', 'calories', 'elev', 'date'].forEach((k) => next.delete(k));
+                      setParams(next, { replace: true });
+                    }
+                  }}
+                  onSaved={(sid) => navigate(`/session/${sid}`)}
                 />
               </Suspense>
             )}
