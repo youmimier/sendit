@@ -21,8 +21,9 @@ import {
 } from '@/sports/types';
 import {
   Card,
-  ClimberBanana,
+  SPORT_MASCOT_NAMES,
   SegmentedControl,
+  SportMascot,
   haptic,
   useToast,
 } from '@/ui';
@@ -167,18 +168,56 @@ export default function SportsHubPage() {
       <Card variant="banana" pad="lg" className={s.heroCard}>
         <div className={s.heroTop}>
           <div className={s.heroCopy}>
-            <span className={s.heroKicker}>SEND IT. · MULTI-SPORT PLATFORM</span>
+            <span className={s.heroKicker}>
+              {selectedSport === 'all'
+                ? 'SEND IT. · 6 大运动萌兽小队'
+                : `${SPORT_MASCOT_NAMES[selectedSport]} · ${getSportMeta(selectedSport).name.toUpperCase()}`}
+            </span>
             <h2 className={s.heroTitle}>
-              Lv.{profile.athleteLevel} {profile.athleteTitle}
+              {selectedSport === 'all'
+                ? `Lv.${profile.athleteLevel} ${profile.athleteTitle}`
+                : `${getSportMeta(selectedSport).name} · ${SPORT_MASCOT_NAMES[selectedSport]}`}
             </h2>
             <p className={s.heroSub}>
-              已覆盖 <strong>{profile.activeSportCount}/6</strong> 项运动 · 近 7 天活跃{' '}
-              <strong>{profile.recent7dCount}</strong> 次
+              {selectedSport === 'all' ? (
+                <>
+                  已覆盖 <strong>{profile.activeSportCount}/6</strong> 项运动 · 近 7 天活跃{' '}
+                  <strong>{profile.recent7dCount}</strong> 次
+                </>
+              ) : (
+                getSportMeta(selectedSport).tagline
+              )}
             </p>
           </div>
           <div className={s.heroMascot} aria-hidden="true">
-            <ClimberBanana size={92} floating />
+            <SportMascot
+              sport={selectedSport === 'all' ? 'running' : selectedSport}
+              size={96}
+              floating
+            />
           </div>
+        </div>
+
+        {/* 6 项运动专属萌兽一览条（点击切换对应运动） */}
+        <div className={s.heroSquad} role="group" aria-label="6 项运动吉祥物小队">
+          {ALL_SPORTS.map((sp) => {
+            const isSel = selectedSport === sp.id;
+            return (
+              <button
+                key={sp.id}
+                type="button"
+                className={`${s.squadItem} ${isSel ? s.squadItemOn : ''}`}
+                onClick={() => {
+                  haptic('light');
+                  setSelectedSport(isSel ? 'all' : sp.id);
+                }}
+                aria-label={`切换到${sp.name}（${SPORT_MASCOT_NAMES[sp.id]}）`}
+              >
+                <SportMascot sport={sp.id} size={34} />
+                <span>{SPORT_MASCOT_NAMES[sp.id].slice(-2)}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div className={s.heroMetrics}>
@@ -231,6 +270,7 @@ export default function SportsHubPage() {
                 setSelectedSport(sp.id);
               }}
             >
+              <SportMascot sport={sp.id} size={24} />
               <span>{sp.name}</span>
               <em className={s.sportCount}>{profile.perSportCounts[sp.id]}</em>
             </button>
@@ -242,12 +282,15 @@ export default function SportsHubPage() {
       {selectedSport === 'climbing' && (
         <Card variant="raised" pad="md" className={s.sportFocusCard}>
           <div className={s.focusHead}>
-            <div>
-              <h2 className={s.focusTitle}>攀岩专属面板（完整保留原功能）</h2>
-              <p className={s.focusSub}>
-                累计 {climbingStat.sessions} 场 · {climbingStat.sends} 条完攀 · 最高{' '}
-                {climbingStat.hardestSend !== null ? `V${climbingStat.hardestSend}` : '—'}
-              </p>
+            <div className={s.focusTitleWrap}>
+              <SportMascot sport="climbing" size={44} />
+              <div>
+                <h2 className={s.focusTitle}>攀岩专属面板 · {SPORT_MASCOT_NAMES.climbing}</h2>
+                <p className={s.focusSub}>
+                  累计 {climbingStat.sessions} 场 · {climbingStat.sends} 条完攀 · 最高{' '}
+                  {climbingStat.hardestSend !== null ? `V${climbingStat.hardestSend}` : '—'}
+                </p>
+              </div>
             </div>
             <Link to="/log" className={s.focusCta} onClick={() => haptic('light')}>
               去上墙打卡 →
@@ -264,11 +307,16 @@ export default function SportsHubPage() {
           style={{ borderLeft: `4px solid ${getSportMeta(selectedSport).accent}` }}
         >
           <div className={s.focusHead}>
-            <div>
-              <h2 className={s.focusTitle}>{getSportMeta(selectedSport).name}专属统计</h2>
-              <p className={s.focusSub}>
-                {selectedAggregate.bestRecord ?? getSportMeta(selectedSport).tagline}
-              </p>
+            <div className={s.focusTitleWrap}>
+              <SportMascot sport={selectedSport} size={44} />
+              <div>
+                <h2 className={s.focusTitle}>
+                  {getSportMeta(selectedSport).name}专属 · {SPORT_MASCOT_NAMES[selectedSport]}
+                </h2>
+                <p className={s.focusSub}>
+                  {selectedAggregate.bestRecord ?? getSportMeta(selectedSport).tagline}
+                </p>
+              </div>
             </div>
             <button
               type="button"
@@ -386,6 +434,7 @@ export default function SportsHubPage() {
                 >
                   <div className={s.actHead}>
                     <div className={s.actTitleGroup}>
+                      <SportMascot sport={item.sport} size={32} />
                       <span
                         className={s.sportTag}
                         style={{ background: meta.softBg, color: item.sport === 'climbing' ? '#574a00' : meta.accent }}
@@ -481,7 +530,10 @@ export default function SportsHubPage() {
                 const pct = count > 0 ? Math.max(10, Math.round((count / maxSportCount) * 100)) : 4;
                 return (
                   <div key={sp.id} className={s.barRow}>
-                    <span className={s.barLbl}>{sp.name}</span>
+                    <span className={s.barLbl}>
+                      <SportMascot sport={sp.id} size={22} />
+                      <span>{sp.name}</span>
+                    </span>
                     <div className={s.barTrack}>
                       <div
                         className={s.barFill}
@@ -530,6 +582,10 @@ export default function SportsHubPage() {
               </span>
               <span className={s.profileCount}>{climbingStat.sessions} 场</span>
             </div>
+            <div className={s.profileMascotRow}>
+              <SportMascot sport="climbing" size={58} />
+              <span className={s.profileMascotName}>{SPORT_MASCOT_NAMES.climbing}</span>
+            </div>
             <p className={s.profileMain}>
               {climbingStat.sends} 条完攀 · 最高{' '}
               {climbingStat.hardestSend !== null ? `V${climbingStat.hardestSend}` : '—'}
@@ -554,6 +610,10 @@ export default function SportsHubPage() {
                     {plugin.name}
                   </span>
                   <span className={s.profileCount}>{agg.count} 场</span>
+                </div>
+                <div className={s.profileMascotRow}>
+                  <SportMascot sport={id} size={58} />
+                  <span className={s.profileMascotName}>{SPORT_MASCOT_NAMES[id]}</span>
                 </div>
                 <p className={s.profileMain}>
                   {agg.kpis[0]?.label} {agg.kpis[0]?.value}
