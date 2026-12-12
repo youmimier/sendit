@@ -982,3 +982,122 @@
   font-weight: 700;
   color: var(--text-1);
 }
+
+.missionTopRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.missionSubPill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 11px;
+  margin: -9px 0;
+  border-radius: var(--r-pill);
+  background: rgba(24, 24, 27, 0.1);
+  color: var(--banana-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.missionSubPill:active {
+  transform: scale(0.96);
+}
+
+.scopeSwitchPill {
+  min-height: 44px;
+  padding: 0 11px;
+  margin: -8px 0;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.scopeSwitchPill:active {
+  transform: scale(0.96);
+}
+
+.sportMiniTag {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* 精简双列快捷卡 */
+.quickPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.quickPairCard {
+  min-height: 92px;
+  padding: 13px 13px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-card);
+  color: var(--text-1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  transition: transform var(--dur-press) var(--ease-press);
+}
+
+.quickPairCard:active {
+  transform: scale(0.97);
+}
+
+.quickPairWatch {
+  border-color: transparent;
+  background: linear-gradient(145deg, #18181b 0%, #27272a 100%);
+  color: #ffffff;
+}
+
+.quickPairTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.quickPairKicker {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fde047;
+}
+
+.quickPairKickerLight {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+}
+
+.quickPairTitle {
+  font-family: var(--f-display);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.quickPairSub {
+  font-size: 11.5px;
+  opacity: 0.78;
+  line-height: 1.3;
+}

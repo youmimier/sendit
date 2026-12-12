@@ -34,18 +34,6 @@ import s from './Sports.module.css';
 
 type HubTab = 'timeline' | 'insights' | 'profile';
 
-const BackIcon = (
-  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
-    <path
-      d="M10 3.5L5.5 8L10 12.5"
-      stroke="currentColor"
-      strokeWidth="2.1"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
 export default function SportsHubPage() {
   const navigate = useNavigate();
   const toast = useToast();
@@ -64,7 +52,13 @@ export default function SportsHubPage() {
     return 'all';
   });
   const [tab, setTab] = useState<HubTab>('timeline');
-  const [recordSport, setRecordSport] = useState<ExtendedSportType | null>(null);
+  const [recordSport, setRecordSport] = useState<ExtendedSportType | null>(() => {
+    const f = params.get('focus');
+    if (params.get('record') === '1' && f && EXTENDED_SPORT_IDS.includes(f as ExtendedSportType)) {
+      return f as ExtendedSportType;
+    }
+    return null;
+  });
   const [watchOpen, setWatchOpen] = useState(() => Boolean(params.get('watch') || params.get('sport')));
   const [watchSearch, setWatchSearch] = useState<string | null>(
     () => (params.get('watch') || params.get('sport') ? params.toString() : null),
@@ -76,11 +70,17 @@ export default function SportsHubPage() {
     if (f && (f === 'climbing' || EXTENDED_SPORT_IDS.includes(f as ExtendedSportType))) {
       setSelectedSport(f as SportType);
     }
+    if (params.get('record') === '1' && f && EXTENDED_SPORT_IDS.includes(f as ExtendedSportType)) {
+      setRecordSport(f as ExtendedSportType);
+      const next = new URLSearchParams(params);
+      next.delete('record');
+      setParams(next, { replace: true });
+    }
     if (params.get('watch') || params.get('sport')) {
       setWatchSearch(params.toString());
       setWatchOpen(true);
     }
-  }, [params]);
+  }, [params, setParams]);
 
   const profile = useMemo(
     () => computeMultiSportProfile(climbingSessions, activities),
@@ -111,12 +111,6 @@ export default function SportsHubPage() {
     setRecordSport(target);
   };
 
-  const handleBack = () => {
-    haptic('light');
-    if (window.history.length > 1) navigate(-1);
-    else navigate('/');
-  };
-
   const handleShareToCommunity = (actId: string) => {
     const act = activities.find((a) => a.id === actId);
     if (!act) return;
@@ -143,13 +137,12 @@ export default function SportsHubPage() {
 
   return (
     <div className={s.page}>
-      {/* ---------- 顶栏 ---------- */}
+      {/* ---------- 顶栏（主导航 Tab 2：直连攀岩日记 + 云同步） ---------- */}
       <header className={s.header}>
         <div className={s.topRow}>
-          <button type="button" className={s.backBtn} onClick={handleBack}>
-            {BackIcon}
-            <span>返回</span>
-          </button>
+          <Link to="/history" className={s.backBtn} onClick={() => haptic('light')}>
+            <span>攀岩日记</span>
+          </Link>
           <button
             type="button"
             className={s.syncPill}

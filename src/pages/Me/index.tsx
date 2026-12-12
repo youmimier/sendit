@@ -12,6 +12,10 @@ import {
   type PersistStatus,
 } from '@/lib/persist';
 import {
+  computeMultiSportLiteSummary,
+  useLiteMultiSportActivities,
+} from '@/sports/summaryLite';
+import {
   BabyBanana,
   Card,
   ClimberBanana,
@@ -157,6 +161,11 @@ export default function MePage() {
   }, []);
 
   const all = useMemo(() => totals(sessions), [sessions]);
+  const extraActivities = useLiteMultiSportActivities();
+  const multiSummary = useMemo(
+    () => computeMultiSportLiteSummary(sessions, extraActivities),
+    [sessions, extraActivities],
+  );
   const rank = useMemo(() => computeBananaRank(sessions), [sessions]);
   const badges = useMemo(() => evaluate(sessions), [sessions]);
   const unlocked = badges.filter((b) => b.unlocked).length;
@@ -194,7 +203,7 @@ export default function MePage() {
       <header className={s.header}>
         <span className={s.kicker}>SEND IT. · PROFILE</span>
         <h1 className={s.title}>我的</h1>
-        <p className={s.subtitle}>本机数据 · 云同步开发中</p>
+        <p className={s.subtitle}>离线优先 · 支持多设备同步与 WebDAV 云备份</p>
       </header>
 
       {/* ---------- 顶部大香蕉成长等级档案英雄卡 ---------- */}
@@ -237,8 +246,8 @@ export default function MePage() {
 
         <div className={s.statsGrid}>
           <div className={s.statCol}>
-            <span className={s.statVal}>{all.sessions}</span>
-            <span className={s.statLbl}>总次数</span>
+            <span className={s.statVal}>{multiSummary.totalCount}</span>
+            <span className={s.statLbl}>{multiSummary.extraCount > 0 ? `总运动(${multiSummary.activeSportCount}项)` : '总次数'}</span>
           </div>
           <div className={s.statCol}>
             <span className={`${s.statVal} ${all.hardestSend !== null ? s.statValFlash : ''}`}>
@@ -263,65 +272,48 @@ export default function MePage() {
         </div>
       </Card>
 
-      {/* ---------- 分组 1：多运动与搭子 ---------- */}
-      <section className={s.group} aria-label="多运动与搭子">
-        <h2 className={s.groupTitle}>多运动与搭子</h2>
+      {/* ---------- 分组 1：工具、社区与成就（精简去重，高价值直达） ---------- */}
+      <section className={s.group} aria-label="工具与成就">
+        <h2 className={s.groupTitle}>工具与成就</h2>
         <Card variant="raised" pad="none" className={s.groupCard}>
-          <Link
-            to={`/year/${new Date().getFullYear()}`}
+          <button
+            type="button"
             className={`${s.row} ${s.rowInteractive}`}
-            onClick={() => haptic('light')}
+            onClick={() => {
+              haptic('light');
+              setWatchOpen(true);
+            }}
           >
-            <span className={`${s.squircle} ${s.sqBanana}`} aria-hidden="true">
-              {ICONS.badge}
+            <span className={`${s.squircle} ${s.sqTeal}`} aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                <rect x="6" y="5" width="12" height="14" rx="3.5" stroke="currentColor" strokeWidth="2" />
+                <path d="M9 5V2.8h6V5M9 19v2.2h6V19M9.5 12h1.6l1.1-2.5 1.4 4.5 1-2h1.4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </span>
             <span className={s.rowBody}>
-              <span className={s.rowTitle}>{new Date().getFullYear()} 年度报告</span>
-              <span className={s.rowSub}>破级时间线 · 主场 · 年度战报海报</span>
+              <span className={s.rowTitle}>智能手表联动与表端</span>
+              <span className={s.rowSub}>表盘选线 · BLE 心率 · 多品牌导入</span>
             </span>
             <span className={s.rowRight}>
-              <span className={s.previewPill}>WRAPPED</span>
+              <span className={s.previewPill}>免手机记</span>
               <span className={s.rowChev}>{Chevron}</span>
             </span>
-          </Link>
+          </button>
 
           <Link
-            to="/badges"
-            className={`${s.row} ${s.rowInteractive}`}
-            onClick={() => haptic('light')}
-          >
-            <span className={`${s.squircle} ${s.sqBanana}`} aria-hidden="true">
-              {ICONS.badge}
-            </span>
-            <span className={s.rowBody}>
-              <span className={s.rowTitle}>岩猴成就馆</span>
-              <span className={s.rowSub}>徽章墙与攀岩里程碑</span>
-            </span>
-            <span className={s.rowRight}>
-              <span className={s.rowVal}>
-                {unlocked}/{badges.length}
-              </span>
-              <span className={s.rowChev}>{Chevron}</span>
-            </span>
-          </Link>
-
-          <Link
-            to="/sports"
+            to="/history"
             className={`${s.row} ${s.rowInteractive}`}
             onClick={() => haptic('light')}
           >
             <span className={`${s.squircle} ${s.sqBlue}`} aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="2" />
-                <path d="M8.5 13.5 11 11l2.2 2.2 3.3-4.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              {ICONS.insights}
             </span>
             <span className={s.rowBody}>
-              <span className={s.rowTitle}>多运动智能中心</span>
-              <span className={s.rowSub}>跑步 · 健身 · 骑行 · 徒步 · 游泳 · 云同步</span>
+              <span className={s.rowTitle}>攀岩日记与换线日历</span>
+              <span className={s.rowSub}>全部场次搜索 · 岩馆换线排期</span>
             </span>
             <span className={s.rowRight}>
-              <span className={s.previewPill}>6 项全能</span>
+              <span className={s.rowVal}>{all.sessions} 场</span>
               <span className={s.rowChev}>{Chevron}</span>
             </span>
           </Link>
@@ -354,7 +346,7 @@ export default function MePage() {
             </span>
             <span className={s.rowBody}>
               <span className={s.rowTitle}>视频相册</span>
-              <span className={s.rowSub}>仅存本机 · 不含在备份里</span>
+              <span className={s.rowSub}>仅存本机 · 按时间轴关联线路</span>
             </span>
             <span className={s.rowRight}>
               <span className={s.rowVal}>{videos.length} 段</span>
@@ -362,43 +354,40 @@ export default function MePage() {
             </span>
           </Link>
 
-          <button
-            type="button"
-            className={`${s.row} ${s.rowInteractive}`}
-            onClick={() => {
-              haptic('light');
-              setWatchOpen(true);
-            }}
-          >
-            <span className={`${s.squircle} ${s.sqTeal}`} aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
-                <rect x="6" y="5" width="12" height="14" rx="3.5" stroke="currentColor" strokeWidth="2" />
-                <path d="M9 5V2.8h6V5M9 19v2.2h6V19M9.5 12h1.6l1.1-2.5 1.4 4.5 1-2h1.4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-            <span className={s.rowBody}>
-              <span className={s.rowTitle}>运动手表联动</span>
-              <span className={s.rowSub}>Apple Watch · 佳明 · 华为导入与快捷指令</span>
-            </span>
-            <span className={s.rowRight}>
-              <span className={s.previewPill}>免手机记</span>
-              <span className={s.rowChev}>{Chevron}</span>
-            </span>
-          </button>
-
           <Link
-            to="/insights"
+            to={`/year/${new Date().getFullYear()}`}
             className={`${s.row} ${s.rowInteractive}`}
             onClick={() => haptic('light')}
           >
-            <span className={`${s.squircle} ${s.sqBlue}`} aria-hidden="true">
-              {ICONS.insights}
+            <span className={`${s.squircle} ${s.sqBanana}`} aria-hidden="true">
+              {ICONS.badge}
             </span>
             <span className={s.rowBody}>
-              <span className={s.rowTitle}>AI 成长分析</span>
-              <span className={s.rowSub}>基于本机记录的统计诊断与建议</span>
+              <span className={s.rowTitle}>{new Date().getFullYear()} 年度报告</span>
+              <span className={s.rowSub}>破级时间线 · 主场 · 年度战报海报</span>
             </span>
             <span className={s.rowRight}>
+              <span className={s.previewPill}>WRAPPED</span>
+              <span className={s.rowChev}>{Chevron}</span>
+            </span>
+          </Link>
+
+          <Link
+            to="/badges"
+            className={`${s.row} ${s.rowInteractive}`}
+            onClick={() => haptic('light')}
+          >
+            <span className={`${s.squircle} ${s.sqBanana}`} aria-hidden="true">
+              {ICONS.badge}
+            </span>
+            <span className={s.rowBody}>
+              <span className={s.rowTitle}>岩猴成就馆</span>
+              <span className={s.rowSub}>徽章墙与成长里程碑</span>
+            </span>
+            <span className={s.rowRight}>
+              <span className={s.rowVal}>
+                {unlocked}/{badges.length}
+              </span>
               <span className={s.rowChev}>{Chevron}</span>
             </span>
           </Link>

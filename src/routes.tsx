@@ -4,17 +4,19 @@ import { createBrowserRouter } from 'react-router-dom';
 import AppShell from '@/layout/AppShell';
 import HomePage from '@/pages/Home';
 import LogPage from '@/pages/Log';
-import HistoryPage from '@/pages/History';
 import StatsPage from '@/pages/Stats';
 import MePage from '@/pages/Me';
 import NotFoundPage, { RouteErrorPage } from '@/pages/NotFound';
 
+const loadSports = () => import('@/pages/Sports');
+const loadHistory = () => import('@/pages/History');
 const loadSessionDetail = () => import('@/pages/SessionDetail');
 const loadBadges = () => import('@/pages/Badges');
 const loadSettings = () => import('@/pages/Settings');
 const loadInsights = () => import('@/pages/Insights');
 
 // 二级页面懒加载拆出主包，保持首屏轻量；附柔和过渡占位，避免慢网白屏。
+const HistoryPage = lazy(loadHistory);
 const SessionDetailPage = lazy(loadSessionDetail);
 const DevUiPage = lazy(() => import('@/ui/dev/UiShowcase'));
 const SettingsPage = lazy(loadSettings);
@@ -26,14 +28,14 @@ const CalendarPage = lazy(() => import('@/pages/Calendar'));
 const VideosPage = lazy(() => import('@/pages/Videos'));
 const CommunityPage = lazy(() => import('@/pages/Community'));
 const WatchModePage = lazy(() => import('@/pages/WatchMode'));
-const SportsHubPage = lazy(() => import('@/pages/Sports'));
+const SportsHubPage = lazy(loadSports);
 
 let prefetched = false;
-/** 首屏交互稳定后错峰空闲预取高频二级页（场次详情/徽章/设置/洞察），避免与首屏点击抢主线程。 */
+/** 首屏交互稳定后错峰空闲预取高频页（运动中心/场次详情/徽章/设置），避免与首屏点击抢主线程。 */
 export function prefetchSecondaryRoutes(): void {
   if (prefetched || typeof window === 'undefined') return;
   prefetched = true;
-  const loaders = [loadSessionDetail, loadBadges, loadSettings, loadInsights];
+  const loaders = [loadSports, loadSessionDetail, loadBadges, loadSettings, loadInsights];
   const schedule = (fn: () => void, delay: number) => {
     window.setTimeout(() => {
       const win = window as Window & {
@@ -60,7 +62,7 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorPage />,
     children: [
       { path: '/', element: <HomePage /> },
-      { path: '/history', element: <HistoryPage /> },
+      { path: '/history', element: <Suspense fallback={RouteFallback}><HistoryPage /></Suspense> },
       { path: '/log', element: <LogPage /> },
       { path: '/stats', element: <StatsPage /> },
       { path: '/me', element: <MePage /> },
