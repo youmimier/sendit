@@ -1,0 +1,466 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.emptyFlow,
+.parsedFlow,
+.shortcutFlow {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dropZone {
+  width: 100%;
+  min-height: 152px;
+  padding: 20px 16px;
+  border-radius: 22px;
+  border: 1.5px dashed rgba(24, 24, 27, 0.22);
+  background: var(--surface-0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-press), border-color var(--dur-fast);
+}
+
+.dropZone:active {
+  transform: scale(0.985);
+  border-color: var(--banana-deep);
+}
+
+.watchBadge {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgba(240, 185, 0, 0.28);
+}
+
+.dropTitle {
+  font-family: var(--f-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.dropSub {
+  font-size: 12.5px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+.formatPills {
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--danger-soft);
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sampleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sectionLbl,
+.fieldLbl {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.sampleRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sampleBtn {
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sampleBtn:active {
+  transform: scale(0.96);
+  background: var(--surface-2);
+}
+
+/* 体能数据英雄卡 */
+.telemetryCard {
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 10px 24px rgba(240, 185, 0, 0.24);
+}
+
+.teleHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brandChip {
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.teleDate {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--banana-ink-2);
+}
+
+.teleGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.teleTile {
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 13px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.teleTile strong {
+  font-family: var(--f-display);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+
+.teleTile span {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.teleHint {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--banana-ink-2);
+  line-height: 1.45;
+}
+
+/* 岩馆选择 */
+.gymField,
+.scField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gymInputRow {
+  display: flex;
+  gap: 8px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-0);
+  color: var(--text-1);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--banana-deep);
+  background: var(--surface-1);
+}
+
+.pickGymBtn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 15 秒散场速记 */
+.quickBox {
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quickHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.quickCount {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--banana-text);
+}
+
+.gradeRow {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.gradeRow::-webkit-scrollbar { display: none; }
+
+.gradeBtn {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-family: var(--f-display);
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.gradeBtnOn {
+  background: var(--surface-dark);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.actionRow {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 8px;
+}
+
+.addBtn {
+  min-height: 46px;
+  padding: 0 8px;
+  border-radius: 14px;
+  border: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.addBtn:active { transform: scale(0.96); }
+
+.addSend {
+  background: var(--send-soft);
+  color: #0e7a43;
+}
+
+.addFlash {
+  background: var(--flash-soft);
+  color: var(--flash-on-paper);
+}
+
+.addProj {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+
+.pickedList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pickedChip {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(240, 185, 0, 0.45);
+  background: var(--banana-soft);
+  color: var(--banana-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.pickedDel {
+  opacity: 0.7;
+  font-weight: 800;
+}
+
+.quickTip {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+.footRow {
+  display: flex;
+  gap: 10px;
+}
+
+.footMain {
+  flex: 1;
+}
+
+/* 快捷指令 Tab */
+.scIntro {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--banana-soft);
+  color: var(--banana-ink);
+}
+
+.scIntro strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.scIntro p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--banana-ink-2);
+}
+
+.scBrandRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scPill {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scPillOn {
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  border-color: transparent;
+  font-weight: 800;
+}
+
+.urlCard {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.urlLbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.urlCode {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  color: var(--text-1);
+  word-break: break-all;
+}
+
+.urlActions {
+  display: flex;
+  gap: 8px;
+}
+
+.urlBtn {
+  flex: 1;
+}
+
+.steps {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.steps b {
+  color: var(--text-1);
+}

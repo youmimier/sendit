@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { evaluate } from '@/lib/achievements';
 import { totals } from '@/lib/stats';
@@ -20,6 +20,8 @@ import {
   useToast,
 } from '@/ui';
 import s from './Me.module.css';
+
+const WatchSyncSheet = lazy(() => import('@/features/watch/WatchSyncSheet'));
 
 const PERSIST_BADGE: Record<PersistStatus, string> = {
   granted: '已开启',
@@ -139,6 +141,8 @@ export default function MePage() {
   const sessions = useStore((st) => st.sessions);
   const videos = useStore((st) => st.videos);
   const toast = useToast();
+  const navigate = useNavigate();
+  const [watchOpen, setWatchOpen] = useState(false);
 
   const [persistStatus, setPersistStatus] = useState<PersistStatus | null>(null);
 
@@ -337,6 +341,30 @@ export default function MePage() {
             </span>
           </Link>
 
+          <button
+            type="button"
+            className={`${s.row} ${s.rowInteractive}`}
+            onClick={() => {
+              haptic('light');
+              setWatchOpen(true);
+            }}
+          >
+            <span className={`${s.squircle} ${s.sqTeal}`} aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                <rect x="6" y="5" width="12" height="14" rx="3.5" stroke="currentColor" strokeWidth="2" />
+                <path d="M9 5V2.8h6V5M9 19v2.2h6V19M9.5 12h1.6l1.1-2.5 1.4 4.5 1-2h1.4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <span className={s.rowBody}>
+              <span className={s.rowTitle}>运动手表联动</span>
+              <span className={s.rowSub}>Apple Watch · 佳明 · 华为导入与快捷指令</span>
+            </span>
+            <span className={s.rowRight}>
+              <span className={s.previewPill}>免手机记</span>
+              <span className={s.rowChev}>{Chevron}</span>
+            </span>
+          </button>
+
           <Link
             to="/insights"
             className={`${s.row} ${s.rowInteractive}`}
@@ -417,6 +445,16 @@ export default function MePage() {
           </Link>
         </Card>
       </section>
+
+      {watchOpen ? (
+        <Suspense fallback={null}>
+          <WatchSyncSheet
+            open={watchOpen}
+            onClose={() => setWatchOpen(false)}
+            onSaved={(sid) => navigate(`/session/${sid}`)}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

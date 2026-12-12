@@ -4,6 +4,7 @@ import type { Climb, Session } from '@/types';
 import { useStore } from '@/store';
 import { formatDuration, weekdayCn } from '@/lib/date';
 import { findGymInDirectory } from '@/lib/gymDirectory';
+import { WATCH_BRANDS } from '@/lib/watchImport';
 import { gradeColor, gradeLabel } from '@/lib/grades';
 import { buildShareUrl } from '@/lib/shareLink';
 import { BabyBanana, ClimberBanana } from '@/ui/BananaMascots';
@@ -250,6 +251,41 @@ export default function SessionDetailPage() {
           ]}
         />
       </section>
+
+      {session.watch ? (
+        <section className={s.watchCard} aria-label="运动手表体能数据">
+          <div className={s.watchHead}>
+            <span
+              className={s.watchBrand}
+              style={{
+                color: WATCH_BRANDS[session.watch.source].color,
+                background: WATCH_BRANDS[session.watch.source].bg,
+              }}
+            >
+              {WATCH_BRANDS[session.watch.source].name}
+            </span>
+            <span className={s.watchSub}>{session.watch.activityName || '手表体能联动'}</span>
+          </div>
+          <div className={s.watchGrid}>
+            <div className={s.watchTile}>
+              <strong>{session.watch.avgHr ?? '—'}</strong>
+              <span>平均心率</span>
+            </div>
+            <div className={s.watchTile}>
+              <strong>{session.watch.maxHr ?? '—'}</strong>
+              <span>峰值心率</span>
+            </div>
+            <div className={s.watchTile}>
+              <strong>{session.watch.calories ?? '—'}</strong>
+              <span>消耗 kcal</span>
+            </div>
+            <div className={s.watchTile}>
+              <strong>{session.watch.elevationGainM ? `${session.watch.elevationGainM}m` : '—'}</strong>
+              <span>累计爬升</span>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {stats.gradeCounts.length > 0 ? (
         <div className={s.gradeBarWrap}>
