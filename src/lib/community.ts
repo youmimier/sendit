@@ -158,10 +158,10 @@ export const MEETUP_GRADE_PRESETS: readonly string[] = [
 export const DEMO_FEED: readonly FeedPost[] = [
   {
     id: 'buddy-xiaohou',
-    author: '小猴',
+    author: '阿奇',
     isDemo: true,
     mascot: 'climber',
-    rankTitle: '攀墙岩猴',
+    rankTitle: '高阶达人',
     gym: '岩时攀岩 望京店',
     timeLabel: '2 小时前',
     bestGrade: 4,
@@ -181,7 +181,7 @@ export const DEMO_FEED: readonly FeedPost[] = [
     author: '阿岩',
     isDemo: true,
     mascot: 'warrior',
-    rankTitle: '岩壁猴王',
+    rankTitle: '硬核主力',
     gym: '香蕉攀岩 杭州来福士店',
     timeLabel: '昨天 21:10',
     bestGrade: 6,
@@ -201,7 +201,7 @@ export const DEMO_FEED: readonly FeedPost[] = [
     author: '闪电芒',
     isDemo: true,
     mascot: 'baby',
-    rankTitle: '灵巧猴手',
+    rankTitle: '进阶玩家',
     gym: '岩舞空间 万象天地店',
     timeLabel: '2 天前',
     bestGrade: 2,
@@ -219,7 +219,7 @@ export const DEMO_BUDDIES_RANK: readonly RankEntry[] = [
     name: '阿岩',
     isDemo: true,
     mascot: 'warrior',
-    rankTitle: '岩壁猴王',
+    rankTitle: '硬核主力',
     homeGym: '香蕉攀岩 杭州来福士店',
     sends: 54,
     hardest: 6,
@@ -227,10 +227,10 @@ export const DEMO_BUDDIES_RANK: readonly RankEntry[] = [
   },
   {
     id: 'rank-xiaohou',
-    name: '小猴',
+    name: '阿奇',
     isDemo: true,
     mascot: 'climber',
-    rankTitle: '攀墙岩猴',
+    rankTitle: '高阶达人',
     homeGym: '岩时攀岩 望京店',
     sends: 32,
     hardest: 4,
@@ -241,7 +241,7 @@ export const DEMO_BUDDIES_RANK: readonly RankEntry[] = [
     name: '大力猴',
     isDemo: true,
     mascot: 'climber',
-    rankTitle: '攀墙岩猴',
+    rankTitle: '高阶达人',
     homeGym: '野猫岩舍',
     sends: 26,
     hardest: 5,
@@ -252,7 +252,7 @@ export const DEMO_BUDDIES_RANK: readonly RankEntry[] = [
     name: '闪电芒',
     isDemo: true,
     mascot: 'baby',
-    rankTitle: '灵巧猴手',
+    rankTitle: '进阶玩家',
     homeGym: '岩舞空间 万象天地店',
     sends: 12,
     hardest: 2,
@@ -267,7 +267,7 @@ export const DEMO_MEETUPS: readonly MeetupItem[] = [
     dateLabel: '本周六 14:30',
     gym: '岩时攀岩 望京店',
     gradeRange: 'V2–V5',
-    host: '小猴',
+    host: '阿奇',
     hostMascot: 'climber',
     vibe: '互相拍 Beta · 轻松氛围',
     joinedBase: 3,
@@ -291,7 +291,7 @@ export const DEMO_MEETUPS: readonly MeetupItem[] = [
   },
   {
     id: 'meetup-sun-yanwu',
-    title: '周日小岩猴萌新友好场',
+    title: '周日新手友好局',
     dateLabel: '本周日 10:30',
     gym: '岩舞空间 万象天地店',
     gradeRange: 'V0–V3',
@@ -530,16 +530,16 @@ export function summarizeSharedSession(shared: SharedSession): SharedCardSummary
   const flashRate = shared.climbs.length > 0 ? Math.round((flashes / shared.climbs.length) * 100) : 0;
 
   let mascot: BananaMascotKind = 'baby';
-  let rankTitle = '灵巧猴手';
+  let rankTitle = '进阶玩家';
   if ((bestGrade ?? -1) >= 6) {
     mascot = 'warrior';
-    rankTitle = bestGrade! >= 8 ? '齐天大圣' : '岩壁猴王';
+    rankTitle = bestGrade! >= 8 ? '全能传奇' : '硬核主力';
   } else if ((bestGrade ?? -1) >= 3 || sends >= 8) {
     mascot = 'climber';
-    rankTitle = '攀墙岩猴';
+    rankTitle = '高阶达人';
   } else if (sends === 0) {
     mascot = 'baby';
-    rankTitle = '新手小猴';
+    rankTitle = '热身新人';
   }
 
   return { total, sends, flashes, bestGrade, flashRate, mascot, rankTitle };
@@ -669,7 +669,7 @@ export function buildSessionShareText(session: Session, shareUrl: string): strin
   const flashPart = flashes > 0 ? `含 ${flashes} 条 FLASH` : `${session.climbs.length} 条尝试`;
   return [
     `我在「${gym}」刚完成一场抱石记录：${gradePart}完攀 ${sends} 条（${flashPart}）！`,
-    `点开看我的只读战绩卡（可导入岩猴搭子社区一起 PK）：`,
+    `点开看我的只读战绩卡（可导入 MiGo 搭子社区一起 PK）：`,
     shareUrl,
   ].join('\n');
 }

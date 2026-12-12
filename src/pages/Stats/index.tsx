@@ -291,7 +291,7 @@ export default function StatsPage() {
       {hasData && statsView === 'climbing' && (
         <Suspense fallback={<div className="si-route-loading">加载图表…</div>}>
           {/* 顶部「香蕉成长等级」主英雄卡 */}
-          <section className={styles.overview} aria-label="岩猴成长等级与核心数据">
+          <section className={styles.overview} aria-label="成长等级与核心数据">
             <Card variant="banana" pad="lg" className={styles.heroCard}>
               <div className={styles.heroGlow} aria-hidden="true" />
 
@@ -334,7 +334,7 @@ export default function StatsPage() {
                   aria-valuenow={progressPct}
                   aria-valuemin={0}
                   aria-valuemax={100}
-                  aria-label="岩猴成长等级进阶进度"
+                  aria-label="成长等级进阶进度"
                 >
                   <i className={styles.progressFill} style={{ width: `${progressPct}%` }} />
                 </div>
@@ -342,7 +342,7 @@ export default function StatsPage() {
                 <p className={styles.nextHint}>{rank.nextHint}</p>
 
                 {/* 5 阶成长路径胶囊条 */}
-                <div className={styles.tierStrip} aria-label="岩猴成长 5 阶路径">
+                <div className={styles.tierStrip} aria-label="成长 5 阶路径">
                   {BANANA_RANK_TIERS.map((item, idx) => {
                     const isCurrent = item.id === rank.tier.id;
                     const isReached = item.level < rank.tier.level;
@@ -661,7 +661,7 @@ export default function StatsPage() {
         onConfirm={() => {
           setDemoAsk(false);
           loadDemo();
-          toast('演示数据已载入 · 解锁岩猴成长等级', { tone: 'orange' });
+          toast('演示数据已载入 · 成长等级已更新', { tone: 'orange' });
         }}
       />
 

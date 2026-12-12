@@ -14,7 +14,7 @@ export interface PosterTemplateMeta {
 }
 
 export const POSTER_TEMPLATES: PosterTemplateMeta[] = [
-  { id: 'banana', name: '岩猴阳光金', en: 'SEND IT GOLD', swatch: '#FFD200' },
+  { id: 'banana', name: '香蕉派阳光金', en: 'SEND IT GOLD', swatch: '#FFD200' },
   { id: 'chalk', name: '阳光岩粉白', en: 'CHALK GALLERY', swatch: '#F6F4EC' },
   { id: 'midnight', name: '午夜黑金', en: 'MIDNIGHT GOLD', swatch: '#131317' },
 ];

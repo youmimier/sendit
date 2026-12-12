@@ -341,7 +341,7 @@ export default function MePage() {
               {ICONS.community}
             </span>
             <span className={s.rowBody}>
-              <span className={s.rowTitle}>岩猴搭子社区</span>
+              <span className={s.rowTitle}>MiGo 搭子社区</span>
               <span className={s.rowSub}>动态 · 岩馆榜 · 约攀 · 战绩互导</span>
             </span>
             <span className={s.rowRight}>
@@ -395,7 +395,7 @@ export default function MePage() {
               {ICONS.badge}
             </span>
             <span className={s.rowBody}>
-              <span className={s.rowTitle}>岩猴成就馆</span>
+              <span className={s.rowTitle}>运动成就馆</span>
               <span className={s.rowSub}>徽章墙与成长里程碑</span>
             </span>
             <span className={s.rowRight}>

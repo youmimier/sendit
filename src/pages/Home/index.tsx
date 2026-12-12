@@ -52,11 +52,11 @@ function readWeeklyGoal(): number {
 }
 
 function computeMultiAthleteBadge(totalCount: number, activeSports: number): { level: number; title: string; accent: string } {
-  if (totalCount >= 50 || activeSports >= 6) return { level: 5, title: '全满贯选手', accent: '#7C3AED' };
-  if (totalCount >= 25 || activeSports >= 5) return { level: 4, title: '多栖运动王', accent: '#FF621F' };
-  if (totalCount >= 10 || activeSports >= 3) return { level: 3, title: '全能先锋', accent: '#0062CC' };
-  if (totalCount >= 3 || activeSports >= 2) return { level: 2, title: '活力探索', accent: '#14A85D' };
-  return { level: 1, title: '运动萌新', accent: '#F0B900' };
+  if (totalCount >= 40 && activeSports >= 3) return { level: 5, title: '全能传奇', accent: '#B87400' };
+  if (totalCount >= 20 || activeSports >= 4) return { level: 4, title: '硬核主力', accent: '#FF621F' };
+  if (totalCount >= 10 || activeSports >= 3) return { level: 3, title: '高阶达人', accent: '#007AFF' };
+  if (totalCount >= 3 || activeSports >= 2) return { level: 2, title: '进阶玩家', accent: '#14A85D' };
+  return { level: 1, title: '热身新人', accent: '#D99A00' };
 }
 
 function pad2(n: number): string {
@@ -924,7 +924,7 @@ export default function HomePage() {
               <span className={s.quickPairKickerLight}>COMMUNITY</span>
               <BuddyBananas size={34} />
             </span>
-            <strong className={s.quickPairTitle}>岩猴搭子社区</strong>
+            <strong className={s.quickPairTitle}>MiGo 搭子社区</strong>
             <span className={s.quickPairSub}>晒战绩 · 岩馆榜 · 约局</span>
           </Link>
         </div>
