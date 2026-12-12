@@ -195,73 +195,76 @@ export default function VideosPage() {
         />
       ) : (
         <div className={s.list}>
-          {months.map((m) => (
-            <section key={m.ym} className={s.month} aria-label={`${m.ym} 的视频`}>
-              <h2 className={s.monthTitle}>
-                <span className={s.monthCn}>
-                  {splitYM(m.ym).year} 年 {monthCn(m.ym)}
-                </span>
-                <span className={s.monthMeta}>
-                  {monthEn(m.ym)} · {m.count} 段
-                </span>
-              </h2>
-              {m.days.map((day) => {
-                if (budget <= 0) return null;
-                const items = day.items.slice(0, budget);
-                budget -= items.length;
-                const { label } = splitDate(day.date);
-                return (
-                  <div key={`${day.date}-${day.gym ?? ''}`} className={s.day}>
-                    <div className={s.dayHead}>
-                      <span className={s.dayBadge}>
-                        {String(Number(day.date.slice(8, 10))).padStart(2, '0')}
-                      </span>
-                      <span className={s.dayMeta}>
-                        <b>{weekdayCn(day.date)}</b>
-                        <span>{day.gym ?? '未记岩馆'}</span>
-                      </span>
-                    </div>
-                    <div className={s.grid}>
-                      {items.map((it) => (
-                        <button
-                          key={it.clip.id}
-                          type="button"
-                          className={s.card}
-                          onClick={() => {
-                            haptic('light');
-                            setViewingId(it.clip.id);
-                          }}
-                        >
-                          <span className="sr-only">{`${label}${day.gym ? ` ${day.gym}` : ''}的视频：`}</span>
-                          <span className={s.thumb}>
-                            {it.clip.thumbDataUrl ? (
-                              <img src={it.clip.thumbDataUrl} alt="" loading="lazy" className={s.thumbImg} />
-                            ) : (
-                              <span className={s.thumbFallback} aria-hidden="true">
-                                <BigBananaMark size={38} subtle />
-                              </span>
-                            )}
-                            {it.grade !== undefined && (
-                              <em className={s.grade}>{gradeLabel(it.grade)}</em>
-                            )}
-                            {it.clip.durationSec ? (
-                              <em className={s.duration}>{formatDuration(it.clip.durationSec)}</em>
-                            ) : null}
-                          </span>
-                          <span className={s.meta}>
-                            <span className={s.cardTag}>
-                              {it.climbName ?? (it.grade !== undefined ? '线路视频' : '整场记录')}
+          {months.map((m) => {
+            if (budget <= 0) return null;
+            return (
+              <section key={m.ym} className={s.month} aria-label={`${m.ym} 的视频`}>
+                <h2 className={s.monthTitle}>
+                  <span className={s.monthCn}>
+                    {splitYM(m.ym).year} 年 {monthCn(m.ym)}
+                  </span>
+                  <span className={s.monthMeta}>
+                    {monthEn(m.ym)} · {m.count} 段
+                  </span>
+                </h2>
+                {m.days.map((day) => {
+                  if (budget <= 0) return null;
+                  const items = day.items.slice(0, budget);
+                  budget -= items.length;
+                  const { label } = splitDate(day.date);
+                  return (
+                    <div key={`${day.date}-${day.gym ?? ''}`} className={s.day}>
+                      <div className={s.dayHead}>
+                        <span className={s.dayBadge}>
+                          {String(Number(day.date.slice(8, 10))).padStart(2, '0')}
+                        </span>
+                        <span className={s.dayMeta}>
+                          <b>{weekdayCn(day.date)}</b>
+                          <span>{day.gym ?? '未记岩馆'}</span>
+                        </span>
+                      </div>
+                      <div className={s.grid}>
+                        {items.map((it) => (
+                          <button
+                            key={it.clip.id}
+                            type="button"
+                            className={s.card}
+                            onClick={() => {
+                              haptic('light');
+                              setViewingId(it.clip.id);
+                            }}
+                          >
+                            <span className="sr-only">{`${label}${day.gym ? ` ${day.gym}` : ''}的视频：`}</span>
+                            <span className={s.thumb}>
+                              {it.clip.thumbDataUrl ? (
+                                <img src={it.clip.thumbDataUrl} alt="" loading="lazy" className={s.thumbImg} />
+                              ) : (
+                                <span className={s.thumbFallback} aria-hidden="true">
+                                  <BigBananaMark size={38} subtle />
+                                </span>
+                              )}
+                              {it.grade !== undefined && (
+                                <em className={s.grade}>{gradeLabel(it.grade)}</em>
+                              )}
+                              {it.clip.durationSec ? (
+                                <em className={s.duration}>{formatDuration(it.clip.durationSec)}</em>
+                              ) : null}
                             </span>
-                            <span className={s.size}>{formatBytes(it.clip.sizeBytes)}</span>
-                          </span>
-                        </button>
-                      ))}
+                            <span className={s.meta}>
+                              <span className={s.cardTag}>
+                                {it.climbName ?? (it.grade !== undefined ? '线路视频' : '整场记录')}
+                              </span>
+                              <span className={s.size}>{formatBytes(it.clip.sizeBytes)}</span>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </section>
-          ))}
+                  );
+                })}
+              </section>
+            );
+          })}
           {more && <div ref={sentinelRef} className={s.sentinel} aria-hidden="true" />}
           {more && (
             <Button

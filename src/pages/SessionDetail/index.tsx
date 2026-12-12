@@ -114,11 +114,30 @@ export default function SessionDetailPage() {
   };
 
   const saveMeta = () => {
-    const patch: Partial<Pick<Session, 'date' | 'gym' | 'note'>> = {
+    const patch: Partial<Pick<Session, 'date' | 'startedAt' | 'endedAt' | 'gym' | 'note'>> = {
       gym: gymDraft.trim() || undefined,
       note: noteDraft.trim() || undefined,
     };
-    if (dateDraft) patch.date = dateDraft;
+    if (dateDraft && dateDraft !== session.date) {
+      patch.date = dateDraft;
+      const [y, m, d] = dateDraft.split('-').map(Number);
+      if (Number.isInteger(y) && Number.isInteger(m) && Number.isInteger(d)) {
+        const oldStart = new Date(session.startedAt);
+        const nextStart = new Date(
+          y,
+          m - 1,
+          d,
+          oldStart.getHours(),
+          oldStart.getMinutes(),
+          oldStart.getSeconds(),
+        ).getTime();
+        patch.startedAt = nextStart;
+        if (session.endedAt !== undefined) {
+          const dur = Math.max(0, session.endedAt - session.startedAt);
+          patch.endedAt = nextStart + dur;
+        }
+      }
+    }
     updateSession(session.id, patch);
     setMetaOpen(false);
   };
@@ -390,7 +409,7 @@ export default function SessionDetailPage() {
           <input
             className={s.input}
             value={gymDraft}
-            maxLength={24}
+            maxLength={32}
             placeholder="哪家岩馆?"
             onChange={(e) => setGymDraft(e.target.value)}
           />

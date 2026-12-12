@@ -70,7 +70,7 @@ function BananaGoldTemplate({ data, nickname }: { data: PosterData; nickname: st
           </span>
           <div className={p.t1BrandText}>
             <span className={p.t1BrandCn}>岩记</span>
-            <span className={p.t1BrandEn}>BANANA CLIMB</span>
+            <span className={p.t1BrandEn}>SEND IT.</span>
           </div>
         </div>
         <span className={p.t1Stamp}>{data.stamp}</span>
@@ -324,7 +324,7 @@ function MidnightGoldTemplate({ data, nickname }: { data: PosterData; nickname: 
           </span>
           <div className={p.t3BrandText}>
             <span className={p.t3BrandCn}>岩记</span>
-            <span className={p.t3BrandEn}>BANANA CLIMB</span>
+            <span className={p.t3BrandEn}>SEND IT.</span>
           </div>
         </div>
         <span className={p.t3Stamp}>{data.stamp}</span>

@@ -229,7 +229,7 @@ export function MonthReport({ ymParam }: MonthReportProps) {
             <div className={s.emptyEmblem} aria-hidden="true">
               <BabyBanana size={110} floating />
             </div>
-            <span className={s.emptyKicker}>BANANA CLIMB · {ym}</span>
+            <span className={s.emptyKicker}>SEND IT. · {ym}</span>
             <h1 className={s.emptyTitle}>这个月墙上还没有你</h1>
             <p className={s.emptyText}>
               小岩猴还在岩壁底下等你热身呢。去记上一条新线，或者切换回有记录的月份看看高光时刻。

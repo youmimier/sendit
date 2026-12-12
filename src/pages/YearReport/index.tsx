@@ -407,7 +407,10 @@ export default function YearReportPage() {
           type="button"
           className={s.iconBtn}
           aria-label="返回"
-          onClick={() => navigate(-1)}
+          onClick={() => {
+            if (window.history.length > 1) navigate(-1);
+            else navigate('/');
+          }}
         >
           ‹
         </button>
