@@ -42,6 +42,25 @@ export interface Climb {
   deletedAt?: number;
 }
 
+export type WatchSource = 'apple' | 'garmin' | 'coros' | 'huawei' | 'other';
+
+/** 运动手表联动体能数据（可选附加在场次上，向后兼容所有旧备份） */
+export interface WatchMetrics {
+  source: WatchSource;
+  /** 平均心率 (bpm) */
+  avgHr?: number;
+  /** 最高心率 (bpm) */
+  maxHr?: number;
+  /** 动态消耗 (kcal) */
+  calories?: number;
+  /** 累计爬升高度 (m) */
+  elevationGainM?: number;
+  /** 原始记录时长 (秒) */
+  durationSec?: number;
+  /** 手表原始运动名/备注 */
+  activityName?: string;
+}
+
 export interface Session {
   id: string;
   /** 'YYYY-MM-DD' 本地日期 */
@@ -53,6 +72,8 @@ export interface Session {
   note?: string;
   /** 内嵌,按 createdAt 升序 */
   climbs: Climb[];
+  /** 运动手表联动体能数据（心率 / 消耗 / 爬升 / 来源品牌） */
+  watch?: WatchMetrics;
   /** V5.1:ms 更新时间戳(老数据缺省按 endedAt ?? startedAt 兜底) */
   updatedAt?: number;
   /** V5.1:ms 墓碑时间戳(活跃数组仅含未删除项) */
