@@ -96,7 +96,7 @@ export default function VideoViewer({ clip, onClose }: VideoViewerProps) {
       const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
       if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
         try {
-          await nav.share({ files: [file], title: '蕉跃 · SEND IT.' });
+          await nav.share({ files: [file], title: 'MiGo 香蕉派' });
           return;
         } catch (err) {
           if ((err as DOMException)?.name === 'AbortError') return;

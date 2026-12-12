@@ -24,8 +24,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/*.svg', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'],
       manifest: {
-        name: '蕉跃 SEND IT.',
-        short_name: '蕉跃',
+        name: 'MiGo 香蕉派',
+        short_name: 'MiGo香蕉派',
         description: '全能运动俱乐部：攀岩 · 跑步 · 健身 · 骑行 · 徒步 · 游泳',
         theme_color: '#F5F4F0',
         background_color: '#F5F4F0',

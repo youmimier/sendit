@@ -153,7 +153,7 @@ export default function EndSummary({
   return (
     <Sheet
       open={open}
-      title="蕉跃 · 收工战报"
+      title="MiGo 香蕉派 · 收工战报"
       subtitle={`${session.date}${session.gym ? ` · ${session.gym}` : ''} · ${formatDuration(sessionDuration(session, now))}`}
       surface="paper"
       className={s.sheet}

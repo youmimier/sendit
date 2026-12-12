@@ -471,7 +471,7 @@ export function BuddyBananas({ size = 148, className }: MascotProps) {
 }
 
 /**
- * 固定品牌 Logo：原创萌兽图标 + 蕉跃中文名 + SEND IT. 英文标
+ * 固定品牌 Logo：原创萌兽图标 + MiGo 英文主标 + 香蕉派中文胶囊标
  */
 export interface BananaClimbLogoProps {
   size?: 'sm' | 'md' | 'lg';
@@ -495,8 +495,8 @@ export function BananaClimbLogo({ size = 'md', kicker, className, onDark, icon }
       </span>
       <span className="si-brand-copy">
         <span className="si-brand-row">
-          <span className="si-brand-cn">蕉跃</span>
-          <span className="si-brand-en">SEND IT.</span>
+          <span className="si-brand-cn">MiGo</span>
+          <span className="si-brand-en">香蕉派</span>
         </span>
         {kicker && <span className="si-brand-kicker">{kicker}</span>}
       </span>

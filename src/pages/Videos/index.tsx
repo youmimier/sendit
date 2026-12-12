@@ -118,7 +118,7 @@ export default function VideosPage() {
       setFlash(
         info.persisted
           ? '视频存好了，只在这台手机上。'
-          : '视频存好了 —— 但浏览器没给持久化存储。把「蕉跃 · SEND IT.」添加到主屏幕，系统更不容易清理它。',
+          : '视频存好了 —— 但浏览器没给持久化存储。把「MiGo 香蕉派」添加到主屏幕，系统更不容易清理它。',
       );
     }
   };

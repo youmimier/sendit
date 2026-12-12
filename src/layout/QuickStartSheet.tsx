@@ -62,7 +62,7 @@ export default function QuickStartSheet({ open, onClose }: QuickStartSheetProps)
       onClose={onClose}
       surface="paper"
       title="今天开练哪一项？"
-      subtitle="点一下直接开记 · 全部自动纳入蕉跃综合档案"
+      subtitle="点一下直接开记 · 全部自动纳入 MiGo 香蕉派档案"
     >
       <div className={s.body}>
         <div className={s.featuredGrid}>
