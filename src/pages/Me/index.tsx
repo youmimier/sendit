@@ -389,6 +389,28 @@ export default function MePage() {
           </button>
 
           <Link
+            to="/schedule"
+            className={`${s.row} ${s.rowInteractive}`}
+            onClick={() => haptic('light')}
+          >
+            <span className={`${s.squircle} ${s.sqBanana}`} aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                <rect x="4" y="5.5" width="16" height="14.5" rx="3.2" stroke="currentColor" strokeWidth="2" />
+                <path d="M8.5 3.5v3.5M15.5 3.5v3.5M4 10h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                <circle cx="12" cy="14.8" r="1.5" fill="currentColor" />
+              </svg>
+            </span>
+            <span className={s.rowBody}>
+              <span className={s.rowTitle}>运动日程与手表提醒</span>
+              <span className={s.rowSub}>日期表规划 · .ics 同步手表准点震动</span>
+            </span>
+            <span className={s.rowRight}>
+              <span className={s.previewPill}>手表提醒</span>
+              <span className={s.rowChev}>{Chevron}</span>
+            </span>
+          </Link>
+
+          <Link
             to="/history"
             className={`${s.row} ${s.rowInteractive}`}
             onClick={() => haptic('light')}

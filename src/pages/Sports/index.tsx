@@ -146,8 +146,8 @@ export default function SportsHubPage() {
       {/* ---------- 顶栏（主导航 Tab 2：直连攀岩日记 + 云同步） ---------- */}
       <header className={s.header}>
         <div className={s.topRow}>
-          <Link to="/history" className={s.backBtn} onClick={() => haptic('light')}>
-            <span>攀岩日记</span>
+          <Link to="/schedule" className={s.backBtn} onClick={() => haptic('light')}>
+            <span>运动日程</span>
           </Link>
           <button
             type="button"

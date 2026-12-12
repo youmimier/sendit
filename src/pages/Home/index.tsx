@@ -24,6 +24,11 @@ import {
   type LiteSportId,
 } from '@/sports/summaryLite';
 import {
+  formatReminderLead,
+  pickNextUpcomingPlan,
+  useLiteWorkoutPlans,
+} from '@/sports/scheduleLite';
+import {
   BabyBanana,
   BananaClimbLogo,
   BuddyBananas,
@@ -159,6 +164,11 @@ export default function HomePage() {
   };
 
   const extraActivities = useLiteMultiSportActivities();
+  const workoutPlans = useLiteWorkoutPlans();
+  const nextPlan = useMemo(
+    () => pickNextUpcomingPlan(workoutPlans, nowMs),
+    [workoutPlans, nowMs],
+  );
   const multiSummary = useMemo(
     () => computeMultiSportLiteSummary(sessions, extraActivities, nowMs),
     [sessions, extraActivities, nowMs],
@@ -524,11 +534,70 @@ export default function HomePage() {
             </div>
             <span className={s.rhythmProgressHint}>
               {goalReached
-                ? '本周目标已达成，状态拉满！'
+                ? '本周目标已达成'
                 : `再练 ${Math.max(1, weeklyGoal - multiSummary.recent7dCount)} 场达成周目标 · 点右上角可改`}
             </span>
           </div>
         </div>
+      </section>
+
+      {/* ========== 运动日程表与手表提醒快捷卡 ========== */}
+      <section aria-label="运动日程与手表提醒">
+        <Link to="/schedule" className={s.scheduleBanner} onClick={() => haptic('light')}>
+          <span
+            className={s.scheduleIconWrap}
+            style={
+              nextPlan
+                ? { background: getLiteSport(nextPlan.plan.sport).softBg }
+                : undefined
+            }
+            aria-hidden="true"
+          >
+            {nextPlan ? (
+              <SportMascot sport={nextPlan.plan.sport} size={38} />
+            ) : (
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+                <rect x="3.5" y="5" width="17" height="15.5" rx="3.5" stroke="currentColor" strokeWidth="1.9" />
+                <path d="M8 3.2v3.6M16 3.2v3.6M3.5 9.8h17" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+                <circle cx="12" cy="14.6" r="1.6" fill="currentColor" />
+              </svg>
+            )}
+          </span>
+          <div className={s.scheduleCopy}>
+            <span className={s.scheduleKicker}>SCHEDULE · WATCH REMINDER</span>
+            {nextPlan ? (
+              <>
+                <strong className={s.scheduleTitle}>
+                  下一场：{getLiteSport(nextPlan.plan.sport).name} ·{' '}
+                  {nextPlan.isToday
+                    ? '今天'
+                    : nextPlan.isTomorrow
+                      ? '明天'
+                      : `${nextPlan.date.slice(5)}`}
+                  {' '}
+                  {nextPlan.plan.time}
+                </strong>
+                <span className={s.scheduleSub}>
+                  {nextPlan.plan.watchReminder
+                    ? `手表${formatReminderLead(nextPlan.plan.remindLeadMin)}`
+                    : '未开启手表提醒'}
+                  {nextPlan.plan.location ? ` · ${nextPlan.plan.location}` : ''}
+                </span>
+              </>
+            ) : (
+              <>
+                <strong className={s.scheduleTitle}>运动日程表与手表提醒</strong>
+                <span className={s.scheduleSub}>
+                  排好下次运动日期与时间 · 同步手表准点震动提醒
+                </span>
+              </>
+            )}
+          </div>
+          <span className={s.scheduleGo}>
+            <span>{nextPlan ? '日程' : '去安排'}</span>
+            {ChevronRight}
+          </span>
+        </Link>
       </section>
 
       {/* ========== V6 项目线 · 正在磨的线（最多 3 条，无标星时不占位） ========== */}
