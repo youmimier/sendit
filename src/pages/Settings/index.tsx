@@ -20,6 +20,7 @@ import {
 } from '@/lib/backup';
 import { BananaClimbLogo, Button, Card, ConfirmDialog, SegmentedControl, haptic, useToast } from '@/ui';
 import { useThemeMode, type ThemeMode } from '@/lib/theme';
+import { playUiSound, useSoundEnabled, type UiSoundKind } from '@/lib/sound';
 import BackupResultSheet from './BackupResultSheet';
 import s from './Settings.module.css';
 
@@ -124,6 +125,7 @@ export default function SettingsPage() {
   const navigate = useNavigate();
   const toast = useToast();
   const { mode: themeMode, setMode: setThemeMode } = useThemeMode();
+  const { enabled: soundEnabled, setEnabled: setSoundEnabled } = useSoundEnabled();
   const fileRef = useRef<HTMLInputElement>(null);
   const backupNoteRef = useRef<HTMLDivElement>(null);
 
@@ -542,6 +544,58 @@ export default function SettingsPage() {
               { value: 'dark', label: '深色夜练' },
             ]}
           />
+        </Card>
+      </section>
+
+      {/* ---------- 块 1.6：Apple 风格按键音效与触感 ---------- */}
+      <section className={s.section} aria-label="按键音效与触感">
+        <div className={s.secBar}>
+          <h2 className={s.secTitle}>按键音效与触感</h2>
+          <span className={s.secMeta}>{soundEnabled ? '已开启' : '已静音'}</span>
+        </div>
+
+        <Card variant="raised" pad="md" className={s.themeCard}>
+          <p className={s.themeDesc}>
+            对标 Apple iOS 的清脆微交互点击音效与触感反馈（零外链音频、即时响应），点击下方可试听。
+          </p>
+          <SegmentedControl<'on' | 'off'>
+            label="按键点击音效开关"
+            value={soundEnabled ? 'on' : 'off'}
+            onChange={(next) => {
+              const on = next === 'on';
+              setSoundEnabled(on);
+              if (on) playUiSound('medium', true);
+            }}
+            options={[
+              { value: 'on', label: '开启音效' },
+              { value: 'off', label: '静音' },
+            ]}
+          />
+          <div className={s.soundPreviewGrid} role="group" aria-label="试听 Apple 风格点击音效">
+            {(
+              [
+                { kind: 'light', label: '轻点 Tock' },
+                { kind: 'tick', label: '滚轮 Tick' },
+                { kind: 'medium', label: '确认 Pop' },
+                { kind: 'success', label: '成功清铃' },
+              ] as const satisfies ReadonlyArray<{ kind: UiSoundKind; label: string }>
+            ).map((item) => (
+              <button
+                key={item.kind}
+                type="button"
+                className={s.soundPill}
+                onClick={() => {
+                  playUiSound(item.kind, true);
+                  if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(item.kind === 'success' ? [10, 36, 18] : 8);
+                  }
+                }}
+              >
+                <span className={s.soundDot} aria-hidden="true" />
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </div>
         </Card>
       </section>
 

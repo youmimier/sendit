@@ -462,10 +462,15 @@
 }
 
 .modeBtn[aria-pressed='true'] {
-  background: #ffffff;
+  background: var(--surface-1);
   color: var(--text-1);
   font-weight: 700;
   box-shadow: 0 2px 8px rgba(24, 24, 27, 0.12), 0 1px 2px rgba(24, 24, 27, 0.06);
+}
+
+:global([data-theme='dark']) .modeBtn[aria-pressed='true'] {
+  background: #2f2f39;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .modeBtnDanger[aria-pressed='true'] {
@@ -494,4 +499,42 @@
   font-size: 12.5px;
   line-height: 1.45;
   color: var(--text-2);
+}
+
+/* ---------- Apple 风格按键音效试听组 ---------- */
+.soundPreviewGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.soundPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-0);
+  color: var(--text-1);
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-spring), background var(--dur-fast);
+}
+
+.soundPill:active {
+  transform: scale(0.95);
+  background: var(--banana-soft);
+}
+
+.soundDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--banana-deep);
+  flex: none;
 }

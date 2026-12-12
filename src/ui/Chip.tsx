@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cx } from './cx';
+import { haptic } from './haptic';
 
 export type ChipTone = 'accent' | 'send' | 'flash' | 'data' | 'paper' | 'neon' | 'orange' | 'blue';
 export type ChipSurface = 'dark' | 'paper';
@@ -12,7 +13,9 @@ export interface ChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>,
   size?: 'sm' | 'md';
 }
 
-export default function Chip({ children, selected, tone = 'accent', surface = 'paper', size = 'md', className, ...rest }: ChipProps) {
+export default function Chip({
+  children, selected, tone = 'accent', surface = 'paper', size = 'md', className, onClick, ...rest
+}: ChipProps) {
   return (
     <button
       type="button"
@@ -21,6 +24,10 @@ export default function Chip({ children, selected, tone = 'accent', surface = 'p
       data-surface={surface}
       data-size={size}
       data-tone={tone}
+      onClick={(e) => {
+        haptic('light');
+        onClick?.(e);
+      }}
       {...rest}
     >
       {children}
