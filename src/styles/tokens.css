@@ -132,4 +132,74 @@
   --nav-h: 82px;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
+
+  /* ---- 底部导航渐隐与浅色柔和色块 ---- */
+  --nav-fade-start: rgba(247, 245, 240, 0.96);
+  --nav-fade-mid: rgba(247, 245, 240, 0.78);
+  --nav-fade-end: rgba(247, 245, 240, 0);
+  --rhythm-active-bg: #fffbeb;
+  --bento-banana-bg: linear-gradient(155deg, #fff9d6 0%, #fff1a8 100%);
+  --bento-mint-bg: linear-gradient(155deg, #edfaf2 0%, #dcf5e6 100%);
+  --bento-orange-bg: linear-gradient(155deg, #fff3eb 0%, #ffe4d1 100%);
+  --bento-sky-bg: linear-gradient(155deg, #edf5ff 0%, #dcebff 100%);
+}
+
+/* ==========================================================================
+   MiGo 香蕉派 · 深色夜练模式（暖曜石黑 × 炭灰层级 × 香蕉金高光）
+   ========================================================================== */
+:root[data-theme='dark'] {
+  --surface-0: #0f0f12;
+  --surface-1: #19191e;
+  --surface-2: #23232a;
+  --surface-3: #2e2e37;
+  --surface-dark: #25252e;
+
+  --text-1: #f5f5f7;
+  --text-2: #a5a5b0;
+  --text-3: #868692;
+
+  --banana-text: #ffe159;
+  --banana-soft: rgba(255, 210, 0, 0.18);
+  --banana-tint: rgba(255, 210, 0, 0.14);
+  --banana-ink-2: #ffe159;
+  --banana-grad-soft: linear-gradient(155deg, rgba(255, 210, 0, 0.2) 0%, rgba(255, 184, 0, 0.12) 100%);
+
+  --glass-bg: rgba(24, 24, 30, 0.86);
+  --glass-bg-strong: rgba(24, 24, 30, 0.95);
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --glass-shadow: 0 16px 42px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  --send: #22c55e;
+  --send-soft: rgba(34, 197, 94, 0.18);
+  --flash: #ff7a40;
+  --flash-soft: rgba(255, 122, 64, 0.18);
+  --project: #9ca3af;
+  --project-soft: rgba(156, 163, 175, 0.18);
+  --data: #54a8ff;
+  --data-soft: rgba(84, 168, 255, 0.18);
+  --danger: #ff5b52;
+  --danger-soft: rgba(255, 91, 82, 0.18);
+
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --grid-line: rgba(255, 255, 255, 0.05);
+
+  --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-card-hover: 0 10px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-float: 0 18px 46px rgba(0, 0, 0, 0.58);
+  --shadow-banana: 0 10px 28px rgba(255, 210, 0, 0.24);
+  --shadow-press: 0 4px 14px rgba(0, 0, 0, 0.35);
+
+  --c-paper: #19191e;
+  --c-paper-2: #0f0f12;
+  --c-white: #19191e;
+
+  --nav-fade-start: rgba(15, 15, 18, 0.96);
+  --nav-fade-mid: rgba(15, 15, 18, 0.78);
+  --nav-fade-end: rgba(15, 15, 18, 0);
+  --rhythm-active-bg: rgba(255, 210, 0, 0.14);
+  --bento-banana-bg: linear-gradient(155deg, rgba(255, 210, 0, 0.18) 0%, rgba(255, 184, 0, 0.09) 100%);
+  --bento-mint-bg: linear-gradient(155deg, rgba(34, 197, 94, 0.18) 0%, rgba(20, 168, 93, 0.09) 100%);
+  --bento-orange-bg: linear-gradient(155deg, rgba(255, 122, 64, 0.18) 0%, rgba(255, 98, 31, 0.09) 100%);
+  --bento-sky-bg: linear-gradient(155deg, rgba(84, 168, 255, 0.18) 0%, rgba(0, 122, 255, 0.09) 100%);
 }

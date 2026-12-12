@@ -13,6 +13,8 @@ import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-route
 import { decodeSharedSession, extractShareTokenFromHash, type SharedSession } from '@/lib/shareLink';
 import { ToastProvider, cx } from '@/ui';
 import { haptic } from '@/ui/haptic';
+import { getLiteSport } from '@/sports/summaryLite';
+import { checkLiteDueReminders } from '@/sports/scheduleLite';
 import BottomNav from './BottomNav';
 import UpdatePrompt from './UpdatePrompt';
 import StorageWatcher from './StorageWatcher';
@@ -47,7 +49,7 @@ type RouteMotion = 'push' | 'pop' | 'tab' | 'modal' | 'fade';
 
 const TAB_ORDER: Record<string, number> = {
   '/': 0,
-  '/history': 1,
+  '/sports': 1,
   '/log': 2,
   '/stats': 3,
   '/me': 4,
@@ -103,6 +105,16 @@ export default function AppShell() {
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  // 全局后台监测到点的运动日程提醒（通知授权后自动推送并镜像至手表）
+  useEffect(() => {
+    const run = () => {
+      void checkLiteDueReminders((sp) => getLiteSport(sp).name);
+    };
+    run();
+    const timer = window.setInterval(run, 60_000);
+    return () => window.clearInterval(timer);
   }, []);
 
   const closeShared = useCallback(() => {

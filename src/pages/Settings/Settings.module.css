@@ -359,6 +359,19 @@
   margin-top: 4px;
 }
 
+.themeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.themeDesc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
 /* ---------- 10 秒悬浮毛玻璃撤销条 ---------- */
 .undoBar {
   position: fixed;
