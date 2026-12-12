@@ -62,13 +62,25 @@ export default function HistoryPage() {
 
   return (
     <div className={s.page}>
+      <button
+        type="button"
+        className={s.backPill}
+        onClick={() => {
+          haptic('light');
+          if (window.history.length > 1) navigate(-1);
+          else navigate('/sports');
+        }}
+      >
+        ‹ 返回
+      </button>
+
       <PageHeader
         leading={
           <span className={s.headerMascot} aria-hidden="true">
             <ClimberBanana size={40} />
           </span>
         }
-        kicker="SEND IT. · 攀岩日记"
+        kicker="MIGO · 攀岩日记"
         title="攀岩日记"
         subtitle={subtitle}
       />
