@@ -12,6 +12,7 @@ import {
   type PersistStatus,
 } from '@/lib/persist';
 import {
+  LITE_SPORTS,
   computeMultiSportLiteSummary,
   useLiteMultiSportActivities,
 } from '@/sports/summaryLite';
@@ -176,7 +177,9 @@ export default function MePage() {
   const backupLine =
     all.climbs > 0
       ? describeBackupStatus(backupMeta, all.climbs)
-      : '仅本机保存 · 还没有记录';
+      : multiSummary.totalCount > 0
+        ? `仅本机保存 · 已有 ${multiSummary.totalCount} 场运动记录`
+        : '仅本机保存 · 还没有记录';
 
   const persistDesc = persistStatus ? describePersistStatus(persistStatus) : null;
   const persistSubtitle = persistDesc
@@ -206,8 +209,8 @@ export default function MePage() {
         <p className={s.subtitle}>离线优先 · 支持多设备同步与 WebDAV 云备份</p>
       </header>
 
-      {/* ---------- 顶部大香蕉成长等级档案英雄卡 ---------- */}
-      <Card variant="banana" pad="none" className={s.profileCard} aria-label="岩猴成长等级档案">
+      {/* ---------- 顶部 Apple Athlete 简洁白底运动档案卡 ---------- */}
+      <Card variant="raised" pad="none" className={s.profileCard} aria-label="运动成长等级档案">
         <div className={s.profileGlow} aria-hidden="true" />
 
         <div className={s.rankHero}>
@@ -220,14 +223,24 @@ export default function MePage() {
             </span>
             <h2 className={s.rankTitle}>{rank.tier.title}</h2>
             <p className={s.rankTagline}>{rank.tier.tagline}</p>
+            {multiSummary.activeSportCount > 0 ? (
+              <div className={s.sportDotsRow} aria-label={`已激活 ${multiSummary.activeSportCount} 项运动`}>
+                {LITE_SPORTS.filter((sp) => multiSummary.perSportCounts[sp.id] > 0).map((sp) => (
+                  <span key={sp.id} className={s.activeSportChip}>
+                    <span className={s.activeSportDot} style={{ background: sp.accent }} />
+                    {sp.name}
+                  </span>
+                ))}
+              </div>
+            ) : null}
           </div>
         </div>
 
-        {/* 下一级进度条 */}
+        {/* 下一级精简进度条 */}
         <div className={s.progressBlock}>
           <div className={s.progressTop}>
             <span className={s.progressLabel}>
-              {rank.nextTier ? `晋级「${rank.nextTier.title}」` : '已达最高岩猴称号'}
+              {rank.nextTier ? `晋级「${rank.nextTier.title}」` : '已达最高称号'}
             </span>
             <span className={s.progressPct}>{progressPct}%</span>
           </div>
@@ -237,7 +250,7 @@ export default function MePage() {
             aria-valuenow={progressPct}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="岩猴成长等级进度"
+            aria-label="成长等级进度"
           >
             <div className={s.progressFill} style={{ width: `${progressPct}%` }} />
           </div>
@@ -263,13 +276,14 @@ export default function MePage() {
           </div>
         </div>
 
-        <div className={s.backupCapsule}>
+        <Link to="/settings#backup" className={s.backupCapsule} onClick={() => haptic('light')}>
           <span
             className={backupMeta.lastExportAt ? s.dotOk : s.dotWarn}
             aria-hidden="true"
           />
           <span className={s.backupText}>{backupLine}</span>
-        </div>
+          <span className={s.backupCta}>备份 ›</span>
+        </Link>
       </Card>
 
       {/* ---------- 分组 1：工具、社区与成就（精简去重，高价值直达） ---------- */}

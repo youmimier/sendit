@@ -216,7 +216,7 @@ export default function BadgesPage() {
             await nav.share({
               files: [file],
               title: `岩猴成就贴纸 · ${selected.def.name}`,
-              text: `我在 SEND IT. 岩记解锁了「${selected.def.name}」成就贴纸！`,
+              text: `我在蕉跃 · SEND IT. 解锁了「${selected.def.name}」成就贴纸！`,
             });
             shared = true;
             toast('贴纸已分享给好友！', { tone: 'send' });

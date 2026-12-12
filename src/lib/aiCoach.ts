@@ -560,7 +560,7 @@ export function generateAiClimbingReport(
 /** 生成可一键复制分享的完整 AI 攀岩战报文本 */
 export function formatAiReportText(report: AiClimbingReport, session: Session): string {
   const lines: string[] = [
-    `【岩记 · SEND IT. AI 攀岩战报】`,
+    `【蕉跃 · SEND IT. AI 攀岩战报】`,
     `${session.date} · ${session.gym || '室内抱石'} · ${report.badgeTitle}（${report.overallScore}分）`,
     report.headline,
     '',

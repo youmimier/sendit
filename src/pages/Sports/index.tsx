@@ -51,7 +51,10 @@ export default function SportsHubPage() {
     }
     return 'all';
   });
-  const [tab, setTab] = useState<HubTab>('timeline');
+  const [tab, setTab] = useState<HubTab>(() => {
+    const t = params.get('tab');
+    return t === 'insights' || t === 'profile' ? t : 'timeline';
+  });
   const [recordSport, setRecordSport] = useState<ExtendedSportType | null>(() => {
     const f = params.get('focus');
     if (params.get('record') === '1' && f && EXTENDED_SPORT_IDS.includes(f as ExtendedSportType)) {
@@ -69,6 +72,10 @@ export default function SportsHubPage() {
     const f = params.get('focus');
     if (f && (f === 'climbing' || EXTENDED_SPORT_IDS.includes(f as ExtendedSportType))) {
       setSelectedSport(f as SportType);
+    }
+    const t = params.get('tab');
+    if (t === 'insights' || t === 'profile' || t === 'timeline') {
+      setTab(t);
     }
     if (params.get('record') === '1' && f && EXTENDED_SPORT_IDS.includes(f as ExtendedSportType)) {
       setRecordSport(f as ExtendedSportType);
@@ -157,13 +164,13 @@ export default function SportsHubPage() {
         <h1 className={s.title}>多运动智能中心</h1>
       </header>
 
-      {/* ---------- 香蕉活力综合运动档案英雄卡 ---------- */}
-      <Card variant="banana" pad="lg" className={s.heroCard}>
+      {/* ---------- 精炼黑金 Apple Fitness 综合体能卡（紧凑首屏，直奔记录流） ---------- */}
+      <section className={s.heroCard} aria-label="多运动综合体能概览">
         <div className={s.heroTop}>
           <div className={s.heroCopy}>
             <span className={s.heroKicker}>
               {selectedSport === 'all'
-                ? 'SEND IT. · 6 大运动萌兽小队'
+                ? 'SEND IT. · ALL-SPORT SUMMARY'
                 : `${SPORT_MASCOT_NAMES[selectedSport]} · ${getSportMeta(selectedSport).name.toUpperCase()}`}
             </span>
             <h2 className={s.heroTitle}>
@@ -174,7 +181,7 @@ export default function SportsHubPage() {
             <p className={s.heroSub}>
               {selectedSport === 'all' ? (
                 <>
-                  已覆盖 <strong>{profile.activeSportCount}/6</strong> 项运动 · 近 7 天活跃{' '}
+                  覆盖 <strong>{profile.activeSportCount}/6</strong> 项运动 · 近 7 天活跃{' '}
                   <strong>{profile.recent7dCount}</strong> 次
                 </>
               ) : (
@@ -185,32 +192,10 @@ export default function SportsHubPage() {
           <div className={s.heroMascot} aria-hidden="true">
             <SportMascot
               sport={selectedSport === 'all' ? 'running' : selectedSport}
-              size={96}
+              size={68}
               floating
             />
           </div>
-        </div>
-
-        {/* 6 项运动专属萌兽一览条（点击切换对应运动） */}
-        <div className={s.heroSquad} role="group" aria-label="6 项运动吉祥物小队">
-          {ALL_SPORTS.map((sp) => {
-            const isSel = selectedSport === sp.id;
-            return (
-              <button
-                key={sp.id}
-                type="button"
-                className={`${s.squadItem} ${isSel ? s.squadItemOn : ''}`}
-                onClick={() => {
-                  haptic('light');
-                  setSelectedSport(isSel ? 'all' : sp.id);
-                }}
-                aria-label={`切换到${sp.name}（${SPORT_MASCOT_NAMES[sp.id]}）`}
-              >
-                <SportMascot sport={sp.id} size={34} />
-                <span>{SPORT_MASCOT_NAMES[sp.id].slice(-2)}</span>
-              </button>
-            );
-          })}
         </div>
 
         <div className={s.heroMetrics}>
@@ -231,7 +216,7 @@ export default function SportsHubPage() {
             <span>活跃天</span>
           </div>
         </div>
-      </Card>
+      </section>
 
       {/* ---------- 6 项运动切换条（模块化可扩展） ---------- */}
       <div className={s.sportStrip} role="tablist" aria-label="选择运动项目">
@@ -333,7 +318,7 @@ export default function SportsHubPage() {
         </Card>
       )}
 
-      {/* ---------- 顶部 3 快捷主操作 ---------- */}
+      {/* ---------- 顶部双主操作（宽松好点） ---------- */}
       <div className={s.quickActions} role="group" aria-label="多运动快捷操作">
         <button
           type="button"
@@ -352,16 +337,6 @@ export default function SportsHubPage() {
           }}
         >
           手表自动同步
-        </button>
-        <button
-          type="button"
-          className={s.quickBtn}
-          onClick={() => {
-            haptic('light');
-            navigate('/watch');
-          }}
-        >
-          表端模式
         </button>
       </div>
 

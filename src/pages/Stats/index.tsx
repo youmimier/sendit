@@ -26,6 +26,7 @@ import {
   ClimberBanana,
   WarriorBanana,
   BigBananaMark,
+  SportMascot,
   PageHeader,
   SectionHeader,
   Card,
@@ -47,6 +48,18 @@ const RANGE_OPTIONS = [
   { value: '12', label: '近 12 月' },
 ];
 
+const STATS_VIEW_OPTIONS = [
+  { value: 'all', label: '综合总览' },
+  { value: 'climbing', label: '攀岩专项' },
+];
+
+function trainingLoadState(recent7d: number): { label: string; tone: 'good' | 'warn' | 'idle'; tip: string } {
+  if (recent7d === 0) return { label: '待激活', tone: 'idle', tip: '近 7 天暂无记录，挑一项喜欢的运动热热身吧。' };
+  if (recent7d <= 2) return { label: '轻度恢复', tone: 'idle', tip: '节奏轻松，适合逐步加量或穿插不同项目。' };
+  if (recent7d <= 5) return { label: '最佳节奏', tone: 'good', tip: '每周 3–5 练是效率与恢复最均衡的黄金区间！' };
+  return { label: '高能拉满', tone: 'warn', tip: '近 7 天训练密集，记得给肌腱和睡眠留足超量恢复时间。' };
+}
+
 function RankMascot({ kind, size = 110 }: { kind: BananaMascotKind; size?: number }) {
   if (kind === 'baby') return <BabyBanana size={size} floating />;
   if (kind === 'warrior') return <WarriorBanana size={size} floating />;
@@ -65,6 +78,9 @@ export default function StatsPage() {
   const multiSummary = useMemo(
     () => computeMultiSportLiteSummary(sessions, extraActivities),
     [sessions, extraActivities],
+  );
+  const [statsView, setStatsView] = useState<'all' | 'climbing'>(() =>
+    extraActivities.length > 0 || sessions.length === 0 ? 'all' : 'climbing',
   );
   const [months, setMonths] = useState<'6' | '12'>('6');
   const [selGrade, setSelGrade] = useState<number | null>(null);
@@ -95,6 +111,8 @@ export default function StatsPage() {
   }, [sessions]);
 
   const hasData = sessions.length > 0;
+  const hasAnyData = hasData || multiSummary.extraCount > 0;
+  const loadState = trainingLoadState(multiSummary.recent7dCount);
   const ym = currentYM();
   const delta = (thisMonth?.sessions ?? 0) - (lastMonth?.sessions ?? 0);
   const flashRate = t.climbs > 0 ? t.flashes / t.climbs : 0;
@@ -119,60 +137,19 @@ export default function StatsPage() {
         subtitle="攀岩与 5 项耐力/力量训练，每一次汗水都在升级。"
       />
 
-      {/* 多运动综合总览卡（当存在跑步/健身/骑行/徒步/游泳记录时自动呈现） */}
-      {multiSummary.extraCount > 0 && (
-        <section className={styles.multiOverview} aria-label="全运动综合概览">
-          <div className={styles.multiHead}>
-            <div>
-              <span className={styles.multiKicker}>ALL-SPORT OVERVIEW</span>
-              <h2 className={styles.multiTitle}>全 6 项运动分布</h2>
-            </div>
-            <Link to="/sports" className={styles.multiLink} onClick={() => haptic('light')}>
-              AI 报告与档案 ›
-            </Link>
-          </div>
-          <div className={styles.multiKpis}>
-            <div className={styles.multiTile}>
-              <strong>{multiSummary.totalCount}</strong>
-              <span>总运动次</span>
-            </div>
-            <div className={styles.multiTile}>
-              <strong>{formatHoursShort(multiSummary.totalDurationSec)}</strong>
-              <span>累计时长</span>
-            </div>
-            <div className={styles.multiTile}>
-              <strong>{multiSummary.totalCalories}</strong>
-              <span>消耗 kcal</span>
-            </div>
-            <div className={styles.multiTile}>
-              <strong>{multiSummary.activeSportCount}/6</strong>
-              <span>覆盖项目</span>
-            </div>
-          </div>
-          <div className={styles.multiBar} role="img" aria-label="各运动次数占比">
-            {LITE_SPORTS.map((sp) => {
-              const cnt = multiSummary.perSportCounts[sp.id];
-              return cnt > 0 ? (
-                <span
-                  key={sp.id}
-                  className={styles.multiSeg}
-                  style={{ flexGrow: cnt, background: sp.accent }}
-                />
-              ) : null;
-            })}
-          </div>
-          <div className={styles.multiLegend}>
-            {LITE_SPORTS.filter((sp) => multiSummary.perSportCounts[sp.id] > 0).map((sp) => (
-              <span key={sp.id} className={styles.multiLegItem}>
-                <span className={styles.multiDot} style={{ background: sp.accent }} />
-                {sp.name} {multiSummary.perSportCounts[sp.id]}
-              </span>
-            ))}
-          </div>
-        </section>
+      {hasAnyData && (
+        <SegmentedControl
+          label="数据视图切换"
+          options={STATS_VIEW_OPTIONS}
+          value={statsView}
+          onChange={(v) => {
+            haptic('light');
+            setStatsView(v as 'all' | 'climbing');
+          }}
+        />
       )}
 
-      {!hasData && multiSummary.extraCount === 0 && (
+      {!hasAnyData && (
         <EmptyState
           title="账本还是空的"
           description="先去记一场攀岩或其他运动，或者载入演示数据解锁你的成长等级。"
@@ -183,16 +160,135 @@ export default function StatsPage() {
         />
       )}
 
-      {!hasData && multiSummary.extraCount > 0 && (
+      {/* ==================== 视图 1：综合全运动总览 ==================== */}
+      {hasAnyData && statsView === 'all' && (
+        <div className={styles.allSportStack}>
+          <section className={styles.multiOverview} aria-label="全运动综合概览">
+            <div className={styles.multiHead}>
+              <div>
+                <span className={styles.multiKicker}>ALL-SPORT ENERGY</span>
+                <h2 className={styles.multiTitle}>全 6 项运动能量总览</h2>
+              </div>
+              <Link to="/sports?tab=insights" className={styles.multiLink} onClick={() => haptic('light')}>
+                AI 深度报告 ›
+              </Link>
+            </div>
+
+            <div className={styles.multiKpis}>
+              <div className={styles.multiTile}>
+                <strong>{multiSummary.totalCount}</strong>
+                <span>总运动次</span>
+              </div>
+              <div className={styles.multiTile}>
+                <strong>{formatHoursShort(multiSummary.totalDurationSec)}</strong>
+                <span>累计时长</span>
+              </div>
+              <div className={styles.multiTile}>
+                <strong>{multiSummary.totalCalories}</strong>
+                <span>消耗 kcal</span>
+              </div>
+              <div className={styles.multiTile}>
+                <strong>{multiSummary.activeDays}</strong>
+                <span>活跃天数</span>
+              </div>
+            </div>
+
+            <div className={styles.multiBar} role="img" aria-label="各运动次数占比">
+              {LITE_SPORTS.map((sp) => {
+                const cnt = multiSummary.perSportCounts[sp.id];
+                return cnt > 0 ? (
+                  <span
+                    key={sp.id}
+                    className={styles.multiSeg}
+                    style={{ flexGrow: cnt, background: sp.accent }}
+                  />
+                ) : null;
+              })}
+            </div>
+
+            <div className={styles.sportCountGrid}>
+              {LITE_SPORTS.map((sp) => {
+                const cnt = multiSummary.perSportCounts[sp.id];
+                return (
+                  <Link
+                    key={sp.id}
+                    to={sp.id === 'climbing' ? '/history' : `/sports?focus=${sp.id}`}
+                    className={styles.sportCountCard}
+                    data-active={cnt > 0 ? 'true' : 'false'}
+                    onClick={() => haptic('light')}
+                  >
+                    <SportMascot sport={sp.id} size={28} />
+                    <span className={styles.sportCountName}>{sp.name}</span>
+                    <strong className={styles.sportCountVal}>{cnt} 次</strong>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* 近 7 天训练负荷与恢复仪表卡 */}
+          <section className={styles.loadCard} aria-label="近 7 天训练负荷与恢复">
+            <div className={styles.loadHead}>
+              <div>
+                <span className={styles.multiKicker}>7-DAY LOAD &amp; RECOVERY</span>
+                <h2 className={styles.multiTitle}>近 7 天训练负荷</h2>
+              </div>
+              <span className={styles.loadPill} data-tone={loadState.tone}>
+                {loadState.label} · {multiSummary.recent7dCount} 练
+              </span>
+            </div>
+
+            <div className={styles.loadBars} role="img" aria-label="近 7 天每日运动次数">
+              {multiSummary.weeklyDays.map((d) => {
+                const h = d.count > 0 ? Math.min(100, 32 + d.count * 26) : 12;
+                return (
+                  <div key={d.date} className={styles.loadCol}>
+                    <div className={styles.loadTrack}>
+                      <div
+                        className={styles.loadFill}
+                        data-has={d.count > 0 ? 'true' : 'false'}
+                        data-today={d.isToday ? 'true' : 'false'}
+                        style={{ height: `${h}%` }}
+                      />
+                    </div>
+                    <span className={styles.loadDay} data-today={d.isToday ? 'true' : 'false'}>
+                      {d.label}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <p className={styles.loadTip}>{loadState.tip}</p>
+          </section>
+
+          {/* 快捷战报入口 */}
+          <div className={styles.quickReports}>
+            <Link to={`/report/${ym}`} className={styles.quickReportBtn} onClick={() => haptic('light')}>
+              <span className={styles.multiKicker}>MONTHLY</span>
+              <strong>蕉跃月度战报</strong>
+              <span>{monthCn(ym)}高光海报 →</span>
+            </Link>
+            <Link to={`/year/${ym.slice(0, 4)}`} className={`${styles.quickReportBtn} ${styles.quickReportDark}`} onClick={() => haptic('light')}>
+              <span className={styles.multiKickerDark}>WRAPPED</span>
+              <strong>{ym.slice(0, 4)} 年度报告</strong>
+              <span>全年成长回顾 →</span>
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== 视图 2：攀岩专项深度统计 ==================== */}
+      {hasAnyData && statsView === 'climbing' && !hasData && (
         <EmptyState
           title="还没有攀岩专项数据"
-          description="上面已展示你的多运动汇总；记下第一条抱石线路即可解锁 V 级金字塔与攀岩成长等级。"
+          description="切回「综合总览」可查看你的多运动汇总；记下第一条抱石线路即可解锁 V 级金字塔与攀岩等级。"
           actionLabel="开始第一次攀岩"
           actionTo="/log"
         />
       )}
 
-      {hasData && (
+      {hasData && statsView === 'climbing' && (
         <>
           {/* 顶部「香蕉成长等级」主英雄卡 */}
           <section className={styles.overview} aria-label="岩猴成长等级与核心数据">

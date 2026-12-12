@@ -62,18 +62,23 @@
   color: var(--text-1);
 }
 
-/* 综合档案香蕉金英雄卡 */
+/* 综合档案黑金 Apple Fitness 精炼卡 */
 .heroCard {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
+  padding: 15px 15px 13px;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #18181b 0%, #27272a 100%);
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
 }
 
 .heroTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 
 .heroCopy {
@@ -81,15 +86,15 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
 }
 
 .heroKicker {
   align-self: flex-start;
-  padding: 3px 8px;
+  padding: 2px 8px;
   border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.72);
-  color: var(--banana-ink-2);
+  background: rgba(250, 204, 21, 0.18);
+  color: #fde047;
   font-family: var(--f-mono);
   font-size: 10px;
   font-weight: 800;
@@ -99,54 +104,30 @@
 .heroTitle {
   margin: 0;
   font-family: var(--f-display);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 800;
-  color: var(--banana-ink);
+  color: #ffffff;
 }
 
 .heroSub {
   margin: 0;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: var(--banana-ink-2);
+  color: #cbd5e1;
+}
+
+.heroSub strong {
+  color: #fde047;
 }
 
 .heroMascot {
   flex: none;
-  margin: -6px -4px -6px 0;
-}
-
-/* 6 项运动萌兽小队互动条 */
-.heroSquad {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.1);
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 5px;
-}
-
-.squadItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 54px;
-  padding: 5px 2px 4px;
-  border-radius: 13px;
-  border: 1.5px solid rgba(27, 25, 23, 0.08);
-  background: rgba(255, 255, 255, 0.72);
-  color: var(--banana-ink);
-  font-size: 10.5px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform var(--dur-press) var(--ease-spring), background 160ms ease, border-color 160ms ease;
-}
-
-.squadItem:active { transform: scale(0.94); }
-
-.squadItemOn {
-  background: #ffffff;
-  border-color: #1b1917;
-  box-shadow: 0 3px 10px rgba(27, 25, 23, 0.14);
+  place-items: center;
 }
 
 .heroMetrics {
@@ -160,24 +141,24 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 9px 4px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.86);
+  padding: 8px 4px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.08);
   text-align: center;
 }
 
 .heroTile strong {
   font-family: var(--f-display);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
-  color: var(--text-1);
+  color: #fde047;
   font-variant-numeric: tabular-nums;
 }
 
 .heroTile span {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
-  color: var(--text-2);
+  color: #cbd5e1;
 }
 
 /* 6 项运动切换条 */
@@ -278,10 +259,10 @@
   cursor: pointer;
 }
 
-/* 3 快捷主按钮 */
+/* 双主快捷按钮 */
 .quickActions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1.25fr 1fr;
   gap: 8px;
 }
 

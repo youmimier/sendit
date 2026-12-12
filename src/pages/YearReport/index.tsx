@@ -51,7 +51,7 @@ function buildSlides(stat: YearStats, rank: BananaRankResult, onOpenPoster: () =
         <div className={s.cardCenter}>
           <Mascot kind={rank.tier.mascot} size={132} />
           <span className={s.rankPill}>Lv.{rank.tier.level} {rank.tier.title}</span>
-          <h1 className={s.heroTitle}>{stat.year} 岩记年报</h1>
+          <h1 className={s.heroTitle}>{stat.year} 蕉跃年报</h1>
           <p className={s.heroSub}>
             {stat.isCompact
               ? `${stat.year} 年记下了 ${stat.sessions} 次上墙，每一次都算数`
