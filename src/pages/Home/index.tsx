@@ -30,6 +30,7 @@ import {
   Button,
   Card,
   ConfirmDialog,
+  SPORT_MASCOT_NAMES,
   SportMascot,
   haptic,
   useToast,
@@ -64,6 +65,15 @@ function sendRateEncourage(pct: number): string {
   if (pct >= 60) return '状态在线！';
   if (pct >= 40) return '继续加油！';
   return '蓄力突破！';
+}
+
+function timeGreeting(nowMs: number): string {
+  const h = new Date(nowMs).getHours();
+  if (h >= 5 && h < 11) return '早安，元气开练！';
+  if (h >= 11 && h < 14) return '午间充能时刻';
+  if (h >= 14 && h < 18) return '午后，跃出好状态';
+  if (h >= 18 && h < 23) return '今晚，来场痛快流汗';
+  return '夜练时刻，慢慢享受';
 }
 
 const ChevronRight = (
@@ -202,7 +212,7 @@ export default function HomePage() {
     if (!hasData) {
       haptic('success');
       loadDemo();
-      toast('演示数据已载入 · 欢迎来到岩记！', { tone: 'flash' });
+      toast('演示数据已载入 · 欢迎来到蕉跃！', { tone: 'flash' });
       return;
     }
     setDemoAsk(true);
@@ -230,10 +240,14 @@ export default function HomePage() {
 
   return (
     <div className={s.page}>
-      {/* ========== 第一段 · 品牌顶栏 ========== */}
+      {/* ========== 第一段 · 蕉跃品牌顶栏 + 6 大萌兽全览坞 ========== */}
       <header className={s.header}>
         <div className={s.topBar}>
-          <BananaClimbLogo size="md" kicker="MULTI-SPORT JOURNAL" />
+          <BananaClimbLogo
+            size="md"
+            kicker="ALL-SPORT CLUB"
+            icon={<SportMascot sport={heroSport} size={38} />}
+          />
           <Link
             to="/stats"
             className={s.rankPill}
@@ -251,43 +265,82 @@ export default function HomePage() {
         </div>
 
         <div className={s.greetingBlock}>
-          <h1 className={s.greeting}>今天想练哪一项？</h1>
-          <p className={s.tagline}>攀岩 · 跑步 · 健身 · 骑行 · 徒步 · 游泳，把进步写进动记。</p>
+          <h1 className={s.greeting}>{timeGreeting(nowMs)}</h1>
+          <p className={s.tagline}>
+            {hasData
+              ? `已点亮 ${multiSummary.activeSportCount}/6 只萌兽 · 近 7 天 ${multiSummary.recent7dCount} 场 · 累计 ${multiSummary.totalCalories} kcal`
+              : '6 只专属运动萌兽已就位，挑一项马上开启今日状态。'}
+          </p>
         </div>
 
-        {/* 6 项运动交互切换条（点选实时切换下方今日任务卡与专属动物主角） */}
-        <div className={s.sportQuickBar} role="tablist" aria-label="切换今日运动项目">
+        {/* 6 大运动萌兽 3×2 全览互动坞（无需横滑，一屏全见 6 只动物） */}
+        <div className={s.sportDockGrid} role="tablist" aria-label="切换今日运动项目">
           {LITE_SPORTS.map((sp) => {
             const selected = heroSport === sp.id;
+            const cnt = multiSummary.perSportCounts[sp.id];
             return (
               <button
                 key={sp.id}
                 type="button"
                 role="tab"
                 aria-selected={selected}
-                className={`${s.sportQuickChip} ${selected ? s.sportQuickChipOn : ''}`}
+                className={`${s.sportDockTile} ${selected ? s.sportDockTileOn : ''}`}
+                style={
+                  selected
+                    ? {
+                        background: sp.softBg,
+                        borderColor: sp.accent,
+                        boxShadow: `0 6px 18px ${sp.heroGlow}`,
+                      }
+                    : undefined
+                }
                 onClick={() => {
                   haptic('light');
                   setHeroSport(sp.id);
                 }}
               >
-                <SportMascot sport={sp.id} size={28} />
-                <span>{sp.name}</span>
+                <span className={s.dockMascotWrap} aria-hidden="true">
+                  <SportMascot sport={sp.id} size={40} />
+                </span>
+                <span className={s.dockCopy}>
+                  <span className={s.dockName}>{sp.name}</span>
+                  <span className={s.dockMeta}>
+                    {cnt > 0 ? `${cnt} 场` : sp.mascotShort}
+                  </span>
+                </span>
+                {selected && (
+                  <span
+                    className={s.dockActiveDot}
+                    style={{ background: sp.accent }}
+                    aria-hidden="true"
+                  />
+                )}
               </button>
             );
           })}
         </div>
       </header>
 
-      {/* ========== 第二段 · 随所选运动联动的品牌主视觉任务卡 ========== */}
+      {/* ========== 第二段 · 随所选运动换肤的动态主题任务舞台 ========== */}
       <section aria-label="今日运动任务">
-        <Card variant="banana" pad="none" className={s.missionCard}>
-          {/* 柔和彩色岩点微背景 */}
-          <div className={s.holdsBackdrop} aria-hidden="true">
-            <span className={`${s.holdBlob} ${s.holdGreen}`} />
-            <span className={`${s.holdBlob} ${s.holdCoral}`} />
-            <span className={`${s.holdBlob} ${s.holdSky}`} />
-            <span className={`${s.holdBlob} ${s.holdCream}`} />
+        <div
+          className={s.missionCard}
+          style={{
+            background: heroMeta.heroGrad,
+            boxShadow: `0 14px 32px ${heroMeta.heroGlow}, inset 0 1px 0 rgba(255, 255, 255, 0.72)`,
+          }}
+        >
+          {/* 动态运动柔光背景环 */}
+          <div className={s.auraBackdrop} aria-hidden="true">
+            <span
+              className={s.auraRingLg}
+              style={{ borderColor: `${heroMeta.accent}33` }}
+            />
+            <span
+              className={s.auraBlobAccent}
+              style={{ background: heroMeta.accent }}
+            />
+            <span className={s.auraGlowWhite} />
           </div>
 
           <div className={s.missionStage}>
@@ -299,7 +352,14 @@ export default function HomePage() {
                     <span>LIVE · 正在上墙</span>
                   </span>
                 ) : (
-                  <span className={s.missionPill}>TODAY&apos;S MISSION</span>
+                  <span className={s.missionPill}>
+                    <span
+                      className={s.missionSportDot}
+                      style={{ background: heroMeta.accent }}
+                      aria-hidden="true"
+                    />
+                    <span>{SPORT_MASCOT_NAMES[heroSport]}</span>
+                  </span>
                 )}
                 <Link
                   to={heroSport === 'climbing' ? '/watch' : `/sports?focus=${heroSport}`}
@@ -327,7 +387,25 @@ export default function HomePage() {
             </div>
 
             <div className={s.mascotStage} aria-hidden="true">
-              <SportMascot sport={heroSport} size={136} floating className={s.climberMascot} />
+              <SportMascot sport={heroSport} size={142} floating className={s.climberMascot} />
+            </div>
+          </div>
+
+          {/* 当前运动实时状态条 */}
+          <div className={s.heroMiniStrip}>
+            <div className={s.heroMiniCell}>
+              <strong>{multiSummary.perSportCounts[heroSport]}</strong>
+              <span>{heroMeta.name}场次</span>
+            </div>
+            <span className={s.heroMiniDivider} aria-hidden="true" />
+            <div className={s.heroMiniCell}>
+              <strong>{multiSummary.recent7dCount}</strong>
+              <span>近 7 天活跃</span>
+            </div>
+            <span className={s.heroMiniDivider} aria-hidden="true" />
+            <div className={s.heroMiniCell}>
+              <strong>{formatHoursShort(multiSummary.totalDurationSec)}</strong>
+              <span>累计时长</span>
             </div>
           </div>
 
@@ -341,7 +419,50 @@ export default function HomePage() {
               {heroSport === 'climbing' && active ? '继续上墙 →' : heroMeta.ctaLabel}
             </span>
           </button>
-        </Card>
+        </div>
+      </section>
+
+      {/* ========== 新增 · 近 7 天运动节拍条（全运动活力打卡） ========== */}
+      <section aria-label="近 7 天运动节拍">
+        <Link to="/sports" className={s.rhythmCard} onClick={() => haptic('light')}>
+          <div className={s.rhythmHead}>
+            <div className={s.rhythmTitleWrap}>
+              <span className={s.rhythmKicker}>WEEKLY RHYTHM</span>
+              <strong className={s.rhythmTitle}>近 7 天运动节拍</strong>
+            </div>
+            <span className={s.rhythmSummary}>
+              {multiSummary.recent7dCount > 0
+                ? `${multiSummary.recent7dCount} 场 · ${multiSummary.activeSportCount}/6 项`
+                : '今日点亮第 1 格 →'}
+            </span>
+          </div>
+          <div className={s.rhythmDays}>
+            {multiSummary.weeklyDays.map((day) => {
+              const activeDay = day.count > 0;
+              return (
+                <div
+                  key={day.date}
+                  className={`${s.rhythmDay} ${day.isToday ? s.rhythmDayToday : ''} ${activeDay ? s.rhythmDayActive : ''}`}
+                >
+                  <span className={s.rhythmLabel}>{day.label}</span>
+                  <span className={s.rhythmDots}>
+                    {activeDay ? (
+                      day.sports.slice(0, 3).map((spId) => (
+                        <span
+                          key={spId}
+                          className={s.rhythmDot}
+                          style={{ background: getLiteSport(spId).accent }}
+                        />
+                      ))
+                    ) : (
+                      <span className={s.rhythmDotEmpty} />
+                    )}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </Link>
       </section>
 
       {/* ========== V6 项目线 · 正在磨的线（最多 3 条，无标星时不占位） ========== */}
@@ -531,16 +652,16 @@ export default function HomePage() {
                 <BabyBanana size={112} floating />
               </div>
               <div className={s.onboardingCopy}>
-                <span className={s.onboardingTag}>ROOKIE GUIDE</span>
-                <h3 className={s.onboardingTitle}>小岩猴新手引导</h3>
+                <span className={s.onboardingTag}>ALL-SPORT GUIDE</span>
+                <h3 className={s.onboardingTitle}>蕉跃萌兽新手指南</h3>
                 <p className={s.onboardingText}>
-                  上墙记下第一条线，就能点亮你的 2×2 战绩拼贴与岩猴成长等级！
+                  选任意一项运动开练，立即点亮你的 7 天运动节拍、综合战绩拼贴与专属萌兽档案！
                 </p>
               </div>
             </div>
             <div className={s.onboardingActions}>
               <Button variant="primary" size="md" full onClick={onStart}>
-                开始第一次攀岩
+                开启第一场{heroMeta.name}
               </Button>
               <Button variant="secondary" size="md" full onClick={onDemoTrigger}>
                 载入演示数据预览
@@ -614,6 +735,9 @@ export default function HomePage() {
               className={s.adventureCard}
               onClick={() => haptic('light')}
             >
+              <span className={s.adventureAvatar} style={{ background: '#FFF7CC' }} aria-hidden="true">
+                <SportMascot sport="climbing" size={44} />
+              </span>
               <div className={s.adventureMain}>
                 <div className={s.adventureTop}>
                   <span className={s.sportMiniTag} style={{ background: '#FFF7CC', color: '#574A00' }}>
@@ -664,6 +788,13 @@ export default function HomePage() {
               className={s.adventureCard}
               onClick={() => haptic('light')}
             >
+              <span
+                className={s.adventureAvatar}
+                style={{ background: getLiteSport(latestUnified.sport).softBg }}
+                aria-hidden="true"
+              >
+                <SportMascot sport={latestUnified.sport} size={44} />
+              </span>
               <div className={s.adventureMain}>
                 <div className={s.adventureTop}>
                   <span

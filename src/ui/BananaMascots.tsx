@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { cx } from './cx';
 
 export interface MascotProps {
@@ -471,16 +471,18 @@ export function BuddyBananas({ size = 148, className }: MascotProps) {
 }
 
 /**
- * 固定品牌 Logo：原创攀岩小猴图标 + 岩记中文名 + SEND IT. 英文标
+ * 固定品牌 Logo：原创萌兽图标 + 蕉跃中文名 + SEND IT. 英文标
  */
 export interface BananaClimbLogoProps {
   size?: 'sm' | 'md' | 'lg';
   kicker?: string;
   className?: string;
   onDark?: boolean;
+  /** 可选自定义左侧吉祥物图标（如首页随所选运动切换动物） */
+  icon?: ReactNode;
 }
 
-export function BananaClimbLogo({ size = 'md', kicker, className, onDark }: BananaClimbLogoProps) {
+export function BananaClimbLogo({ size = 'md', kicker, className, onDark, icon }: BananaClimbLogoProps) {
   const iconPx = size === 'sm' ? 32 : size === 'lg' ? 48 : 38;
   return (
     <div
@@ -489,11 +491,11 @@ export function BananaClimbLogo({ size = 'md', kicker, className, onDark }: Bana
       data-dark={onDark ? 'true' : undefined}
     >
       <span className="si-brand-badge" aria-hidden="true">
-        <ClimberBanana size={iconPx} />
+        {icon ?? <ClimberBanana size={iconPx} />}
       </span>
       <span className="si-brand-copy">
         <span className="si-brand-row">
-          <span className="si-brand-cn">动记</span>
+          <span className="si-brand-cn">蕉跃</span>
           <span className="si-brand-en">SEND IT.</span>
         </span>
         {kicker && <span className="si-brand-kicker">{kicker}</span>}
