@@ -306,6 +306,27 @@ export default function MePage() {
           </Link>
 
           <Link
+            to="/sports"
+            className={`${s.row} ${s.rowInteractive}`}
+            onClick={() => haptic('light')}
+          >
+            <span className={`${s.squircle} ${s.sqBlue}`} aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="2" />
+                <path d="M8.5 13.5 11 11l2.2 2.2 3.3-4.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <span className={s.rowBody}>
+              <span className={s.rowTitle}>多运动智能中心</span>
+              <span className={s.rowSub}>跑步 · 健身 · 骑行 · 徒步 · 游泳 · 云同步</span>
+            </span>
+            <span className={s.rowRight}>
+              <span className={s.previewPill}>6 项全能</span>
+              <span className={s.rowChev}>{Chevron}</span>
+            </span>
+          </Link>
+
+          <Link
             to="/community"
             className={`${s.row} ${s.rowInteractive}`}
             onClick={() => haptic('light')}
