@@ -81,8 +81,12 @@
   box-shadow: 0 5px 14px rgba(245, 185, 0, 0.36);
 }
 
-.future .num {
-  opacity: 0.56;
+/* 未来日期:用一档更浅但仍达 AA 的灰,别用 opacity。
+   原来 opacity: 0.56 叠在 --text-2 上算出 #a6a6aa,白底只有 2.42:1,肉眼读不出;
+   叠在 .live 的 --text-1 上是 #7e7e7f(4.05:1),同样不达标。
+   已上墙/今天/选中的未来日保持各自的高对比配色,不参与这条。 */
+.future:not(.climbed):not(.today):not(.selected) .num {
+  color: var(--text-4);
 }
 
 .num {

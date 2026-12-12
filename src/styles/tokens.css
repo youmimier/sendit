@@ -35,6 +35,7 @@
   --text-1: #18181b;                        /* 主墨黑：15.5:1 on surface-0 */
   --text-2: #606067;                        /* 苹果次级灰：5.8:1 on surface-0 */
   --text-3: #66666e;                        /* 辅助提示/占位:白底 5.69:1,暖灰底 ≥4.8:1 */
+  --text-4: #71717a;                        /* 未来/未到但必须可读:白底 4.83:1(别再叠 opacity) */
   --text-on-paper-1: #1b1917;               /* 大香蕉金上深咖墨：13.2:1 */
   --text-on-paper-2: #544600;               /* 大香蕉金上次级文字：6.8:1 */
 
@@ -81,7 +82,7 @@
   --c-neon-dark: #c99d00;
   --c-orange: #ff621f;
   --c-orange-dark: #a83200;
-  --c-blue: #007aff;
+  --c-blue: #0062cc;                        /* 难度蓝底:白字 5.8:1(原 #007aff 只有 4.01,小号徽章不达标) */
   --c-blue-bright: #007aff;
   --c-grey: #8c8c94;
   --c-mute-on-dark: #a1a1aa;

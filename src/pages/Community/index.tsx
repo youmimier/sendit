@@ -897,7 +897,7 @@ export default function CommunityPage() {
                         <button
                           type="button"
                           className={s.iconPillBtn}
-                          aria-label="复制本场战绩链接发给搭子"
+                          aria-label="发搭子 · 复制本场战绩链接"
                           onClick={() => void handleShareSessionPost(post.sessionId!)}
                         >
                           {ShareIcon}
