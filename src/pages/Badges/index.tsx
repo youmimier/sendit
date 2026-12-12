@@ -1,5 +1,5 @@
 import { useId, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { BADGES, evaluate, type BadgeState } from '@/lib/achievements';
 import BadgeIcon from '@/features/badges/BadgeIcon';
@@ -170,6 +170,7 @@ function StickerTile({
 }
 
 export default function BadgesPage() {
+  const navigate = useNavigate();
   const sessions = useStore((s) => s.sessions);
   const states = useMemo(() => evaluate(sessions), [sessions]);
   const unlocked = states.filter((s) => s.unlocked);
@@ -246,13 +247,25 @@ export default function BadgesPage() {
 
   return (
     <div className={styles.page}>
+      <button
+        type="button"
+        className={styles.backPill}
+        onClick={() => {
+          haptic('light');
+          if (window.history.length > 1) navigate(-1);
+          else navigate('/me');
+        }}
+      >
+        ‹ 返回
+      </button>
+
       <PageHeader
-        kicker="SEND IT. · STICKERS"
+        kicker="MIGO · BADGES"
         title="运动成就馆"
-        subtitle="把每一次岩壁高光，收进你的专属潮玩贴纸册。"
+        subtitle="把每一次突破高光，收进你的专属运动成就徽章册。"
       />
 
-      {/* 成就战士英雄横幅卡：WarriorBanana + 收集贴纸数 + 进度环 */}
+      {/* 成就英雄横幅卡 */}
       <Card variant="banana" pad="lg" className={styles.hero} aria-label="运动成就徽章收集进度">
         <div className={styles.heroGlow} aria-hidden="true" />
         <div className={styles.heroRow}>
@@ -263,10 +276,10 @@ export default function BadgesPage() {
           <div className={styles.heroBody}>
             <div className={styles.heroTopRow}>
               <div className={styles.heroCountWrap}>
-                <span className={styles.heroKicker}>STICKER VAULT</span>
+                <span className={styles.heroKicker}>BADGE VAULT</span>
                 <h2 className={styles.heroCount}>
                   <span>{unlockedCount} / {totalCount}</span>
-                  <small>张贴纸</small>
+                  <small>枚徽章</small>
                 </h2>
               </div>
               <ProgressRing unlocked={unlockedCount} total={totalCount} />
@@ -289,11 +302,11 @@ export default function BadgesPage() {
         </div>
       </Card>
 
-      {/* 已解锁贴纸墙 */}
+      {/* 已解锁徽章墙 */}
       <section className={styles.section} aria-labelledby="unlocked-title">
         <SectionHeader
-          title={<span id="unlocked-title">已收集贴纸</span>}
-          meta={`${unlockedCount} 张 · 点开可保存分享`}
+          title={<span id="unlocked-title">已收集徽章</span>}
+          meta={`${unlockedCount} 枚 · 点开可保存分享`}
         />
         {unlocked.length > 0 ? (
           <div className={styles.grid}>
@@ -308,16 +321,16 @@ export default function BadgesPage() {
           </div>
         ) : (
           <Card variant="raised" pad="md" className={styles.placeholderCard}>
-            <p className={styles.placeholder}>贴纸册还空着，完攀第一条线路就会点亮这里。</p>
+            <p className={styles.placeholder}>徽章册还空着，完成第一条线路就会点亮这里。</p>
           </Card>
         )}
       </section>
 
-      {/* 未解锁贴纸墙 */}
+      {/* 未解锁徽章墙 */}
       <section className={styles.section} aria-labelledby="locked-title">
         <SectionHeader
-          title={<span id="locked-title">待解锁贴纸</span>}
-          meta={`${locked.length} 张`}
+          title={<span id="locked-title">待解锁徽章</span>}
+          meta={`${locked.length} 枚`}
         />
         {locked.length > 0 ? (
           <div className={styles.grid}>

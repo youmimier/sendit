@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
+import { computeMultiSportLiteSummary, useLiteMultiSportActivities } from '@/sports/summaryLite';
 import { toDateStr } from '@/lib/date';
 import {
   backupDestination,
@@ -140,6 +141,11 @@ export default function SettingsPage() {
     }
   }, []);
 
+  const extraActivities = useLiteMultiSportActivities();
+  const multiSummary = useMemo(
+    () => computeMultiSportLiteSummary(sessions, extraActivities),
+    [sessions, extraActivities],
+  );
   const counts = useMemo(() => {
     const climbs = sessions.reduce((n, x) => n + x.climbs.length, 0);
     return { sessions: sessions.length, climbs, routeSets: routeSets.length, videos: videos.length };
@@ -391,7 +397,11 @@ export default function SettingsPage() {
       <section className={s.section} aria-label="数据">
         <div className={s.secBar}>
           <h2 className={s.secTitle}>数据管理</h2>
-          <span className={s.secMeta}>{counts.sessions} 次 · {counts.climbs} 条</span>
+          <span className={s.secMeta}>
+            {multiSummary.extraCount > 0
+              ? `${multiSummary.totalCount} 场运动 · ${counts.climbs} 条攀岩`
+              : `${counts.sessions} 次 · ${counts.climbs} 条`}
+          </span>
         </div>
 
         <Card variant="raised" pad="none" className={s.groupCard}>

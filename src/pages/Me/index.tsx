@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { evaluate } from '@/lib/achievements';
 import { totals } from '@/lib/stats';
-import { computeBananaRank, type BananaMascotKind } from '@/lib/bananaRank';
+import { computeBananaRank } from '@/lib/bananaRank';
 import { describeBackupStatus, readBackupMeta } from '@/lib/backup';
 import {
   describePersistStatus,
@@ -15,12 +15,11 @@ import {
   LITE_SPORTS,
   computeMultiSportLiteSummary,
   useLiteMultiSportActivities,
+  type LiteSportId,
 } from '@/sports/summaryLite';
 import {
-  BabyBanana,
   Card,
-  ClimberBanana,
-  WarriorBanana,
+  SportMascot,
   haptic,
   useToast,
 } from '@/ui';
@@ -28,18 +27,41 @@ import s from './Me.module.css';
 
 const WatchSyncSheet = lazy(() => import('@/features/watch/WatchSyncSheet'));
 
+const AVATAR_KEY = 'sendit.profile-avatar.v1';
+const SPORT_IDS: LiteSportId[] = LITE_SPORTS.map((x) => x.id);
+
+function readSavedAvatar(): LiteSportId | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const v = window.localStorage.getItem(AVATAR_KEY) as LiteSportId | null;
+    return v && SPORT_IDS.includes(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function computeMultiLevelInfo(totalCount: number, activeSports: number) {
+  if (totalCount >= 40 && activeSports >= 3) {
+    return { level: 5, title: '全能传奇', enTitle: 'APEX LEGEND', tagline: '长期主义的见证，自成标杆', progress: 1, nextTitle: null, nextHint: '已登顶最高称号 · 继续刷新个人极限' };
+  }
+  if (totalCount >= 20 || activeSports >= 4) {
+    return { level: 4, title: '硬核主力', enTitle: 'PRO CONTENDER', tagline: '强度与技巧兼备，掌控节奏', progress: Math.min(0.98, Math.max(0.12, totalCount / 40)), nextTitle: '全能传奇', nextHint: `距离「全能传奇」还差：再练 ${Math.max(0, 40 - totalCount)} 场${activeSports < 3 ? ` · 覆盖 ${3 - activeSports} 项新运动` : ''}` };
+  }
+  if (totalCount >= 10 || activeSports >= 3) {
+    return { level: 3, title: '高阶达人', enTitle: 'PRIME ATHLETE', tagline: '多维突破，表现持续在线', progress: Math.min(0.98, Math.max(0.12, totalCount / 20)), nextTitle: '硬核主力', nextHint: `距离「硬核主力」还差：再练 ${Math.max(1, 20 - totalCount)} 场或覆盖 4 项运动` };
+  }
+  if (totalCount >= 3 || activeSports >= 2) {
+    return { level: 2, title: '进阶玩家', enTitle: 'ACTIVE PLAYER', tagline: '状态起势，每周稳定输出', progress: Math.min(0.98, Math.max(0.15, totalCount / 10)), nextTitle: '高阶达人', nextHint: `距离「高阶达人」还差：再练 ${Math.max(1, 10 - totalCount)} 场或覆盖 3 项运动` };
+  }
+  return { level: 1, title: '热身新人', enTitle: 'MIGO ROOKIE', tagline: '迈出第一步，建立运动节奏', progress: Math.min(0.95, Math.max(0.05, totalCount / 3)), nextTitle: '进阶玩家', nextHint: `距离「进阶玩家」还差：再练 ${Math.max(1, 3 - totalCount)} 场或解锁第 2 项运动` };
+}
+
 const PERSIST_BADGE: Record<PersistStatus, string> = {
   granted: '已开启',
   denied: '去申请',
   unsupported: '不支持',
   unknown: '去检查',
 };
-
-function RankMascot({ kind }: { kind: BananaMascotKind }) {
-  if (kind === 'warrior') return <WarriorBanana size={86} floating />;
-  if (kind === 'climber') return <ClimberBanana size={86} floating />;
-  return <BabyBanana size={86} floating />;
-}
 
 const Chevron = (
   <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">
@@ -148,6 +170,7 @@ export default function MePage() {
   const toast = useToast();
   const navigate = useNavigate();
   const [watchOpen, setWatchOpen] = useState(false);
+  const [savedAvatar, setSavedAvatar] = useState<LiteSportId | null>(() => readSavedAvatar());
 
   const [persistStatus, setPersistStatus] = useState<PersistStatus | null>(null);
 
@@ -168,12 +191,57 @@ export default function MePage() {
     [sessions, extraActivities],
   );
   const rank = useMemo(() => computeBananaRank(sessions), [sessions]);
+  const multiRank = useMemo(
+    () => computeMultiLevelInfo(multiSummary.totalCount, multiSummary.activeSportCount),
+    [multiSummary.totalCount, multiSummary.activeSportCount],
+  );
+  const useMultiTrack = multiSummary.extraCount > 0 && multiRank.level >= rank.tier.level;
+  const displayProfile = useMultiTrack
+    ? multiRank
+    : {
+        level: rank.tier.level,
+        title: rank.tier.title,
+        enTitle: rank.tier.enTitle,
+        tagline: rank.tier.tagline,
+        progress: rank.progress,
+        nextTitle: rank.nextTier?.title ?? null,
+        nextHint: rank.nextHint,
+      };
+
+  const dominantSport = useMemo<LiteSportId>(() => {
+    let best: LiteSportId = 'climbing';
+    let bestCnt = -1;
+    for (const sp of LITE_SPORTS) {
+      const cnt = multiSummary.perSportCounts[sp.id];
+      if (cnt > bestCnt) {
+        bestCnt = cnt;
+        best = sp.id;
+      }
+    }
+    return bestCnt > 0 ? best : 'climbing';
+  }, [multiSummary.perSportCounts]);
+  const avatarSport = savedAvatar ?? dominantSport;
+
+  const cycleAvatar = () => {
+    haptic('light');
+    const idx = SPORT_IDS.indexOf(avatarSport);
+    const next = SPORT_IDS[(idx + 1) % SPORT_IDS.length];
+    setSavedAvatar(next);
+    try {
+      window.localStorage.setItem(AVATAR_KEY, next);
+    } catch {
+      /* ignore */
+    }
+    const meta = LITE_SPORTS.find((x) => x.id === next);
+    toast(`已切换专属头像为「${meta?.name ?? next}」形象`, { tone: 'paper' });
+  };
+
   const badges = useMemo(() => evaluate(sessions), [sessions]);
   const unlocked = badges.filter((b) => b.unlocked).length;
   const backupMeta = useMemo(() => readBackupMeta(), [sessions]);
 
   const hardestLabel = all.hardestSend === null ? '—' : `V${all.hardestSend}`;
-  const progressPct = Math.round(rank.progress * 100);
+  const progressPct = Math.round(displayProfile.progress * 100);
   const backupLine =
     all.climbs > 0
       ? describeBackupStatus(backupMeta, all.climbs)
@@ -214,15 +282,21 @@ export default function MePage() {
         <div className={s.profileGlow} aria-hidden="true" />
 
         <div className={s.rankHero}>
-          <div className={s.mascotBadge} aria-hidden="true">
-            <RankMascot kind={rank.tier.mascot} />
-          </div>
+          <button
+            type="button"
+            className={s.mascotBadge}
+            onClick={cycleAvatar}
+            aria-label="切换专属运动动物头像"
+          >
+            <SportMascot sport={avatarSport} size={74} floating />
+            <span className={s.avatarHint}>换头像</span>
+          </button>
           <div className={s.rankInfo}>
             <span className={s.rankLevelPill}>
-              Lv.{rank.tier.level} · {rank.tier.enTitle}
+              Lv.{displayProfile.level} · {displayProfile.enTitle}
             </span>
-            <h2 className={s.rankTitle}>{rank.tier.title}</h2>
-            <p className={s.rankTagline}>{rank.tier.tagline}</p>
+            <h2 className={s.rankTitle}>{displayProfile.title}</h2>
+            <p className={s.rankTagline}>{displayProfile.tagline}</p>
             {multiSummary.activeSportCount > 0 ? (
               <div className={s.sportDotsRow} aria-label={`已激活 ${multiSummary.activeSportCount} 项运动`}>
                 {LITE_SPORTS.filter((sp) => multiSummary.perSportCounts[sp.id] > 0).map((sp) => (
@@ -240,7 +314,7 @@ export default function MePage() {
         <div className={s.progressBlock}>
           <div className={s.progressTop}>
             <span className={s.progressLabel}>
-              {rank.nextTier ? `晋级「${rank.nextTier.title}」` : '已达最高称号'}
+              {displayProfile.nextTitle ? `晋级「${displayProfile.nextTitle}」` : '已达最高称号'}
             </span>
             <span className={s.progressPct}>{progressPct}%</span>
           </div>
@@ -254,7 +328,7 @@ export default function MePage() {
           >
             <div className={s.progressFill} style={{ width: `${progressPct}%` }} />
           </div>
-          <p className={s.progressHint}>{rank.nextHint}</p>
+          <p className={s.progressHint}>{displayProfile.nextHint}</p>
         </div>
 
         <div className={s.statsGrid}>
