@@ -588,7 +588,7 @@ export default function CommunityPage() {
     const currentCount = item.joinedBase + (already ? 1 : 0);
     if (!already && currentCount >= item.capacity) {
       haptic('light');
-      toast('这一局已经满员啦，试试自己发起一场或看看其他局！', { tone: 'neutral' });
+      toast('这一局已满员，试试发起一场或看看其他局', { tone: 'neutral' });
       return;
     }
 
