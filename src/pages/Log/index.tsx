@@ -446,18 +446,31 @@ export default function LogPage() {
                 <Button variant="secondary" size="md" full onClick={() => setPastMode(true)}>
                   补录过去的攀岩
                 </Button>
-                <Button
-                  variant="paper"
-                  size="md"
-                  full
-                  onClick={() => {
-                    haptic('light');
-                    setWatchSearch(null);
-                    setWatchOpen(true);
-                  }}
-                >
-                  运动手表联动 · 导入 / 快捷指令
-                </Button>
+                <div className={s.watchActionRow}>
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    full
+                    onClick={() => {
+                      haptic('medium');
+                      navigate('/watch');
+                    }}
+                  >
+                    手表表端模式
+                  </Button>
+                  <Button
+                    variant="paper"
+                    size="md"
+                    full
+                    onClick={() => {
+                      haptic('light');
+                      setWatchSearch(null);
+                      setWatchOpen(true);
+                    }}
+                  >
+                    手表导入 / 快捷指令
+                  </Button>
+                </div>
               </div>
             )}
 

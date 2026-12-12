@@ -6,7 +6,13 @@
   z-index: 600;
   display: flex;
   justify-content: center;
-  padding: 0 14px calc(10px + var(--safe-b));
+  padding: 20px 14px calc(10px + var(--safe-b));
+  background: linear-gradient(
+    to top,
+    rgba(247, 245, 240, 0.96) 0%,
+    rgba(247, 245, 240, 0.78) 54%,
+    rgba(247, 245, 240, 0) 100%
+  );
   pointer-events: none;
 }
 
