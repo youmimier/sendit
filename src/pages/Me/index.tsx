@@ -263,9 +263,9 @@ export default function MePage() {
         </div>
       </Card>
 
-      {/* ---------- 分组 1：攀岩与搭子 ---------- */}
-      <section className={s.group} aria-label="攀岩与搭子">
-        <h2 className={s.groupTitle}>攀岩与搭子</h2>
+      {/* ---------- 分组 1：多运动与搭子 ---------- */}
+      <section className={s.group} aria-label="多运动与搭子">
+        <h2 className={s.groupTitle}>多运动与搭子</h2>
         <Card variant="raised" pad="none" className={s.groupCard}>
           <Link
             to={`/year/${new Date().getFullYear()}`}

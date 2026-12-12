@@ -55,7 +55,13 @@ export default function SportsHubPage() {
   const removeActivity = useSportStore((st) => st.removeActivity);
   const loadDemoMultiSport = useSportStore((st) => st.loadDemoMultiSport);
 
-  const [selectedSport, setSelectedSport] = useState<SportType | 'all'>('all');
+  const [selectedSport, setSelectedSport] = useState<SportType | 'all'>(() => {
+    const f = params.get('focus');
+    if (f && (f === 'climbing' || EXTENDED_SPORT_IDS.includes(f as ExtendedSportType))) {
+      return f as SportType;
+    }
+    return 'all';
+  });
   const [tab, setTab] = useState<HubTab>('timeline');
   const [recordSport, setRecordSport] = useState<ExtendedSportType | null>(null);
   const [watchOpen, setWatchOpen] = useState(() => Boolean(params.get('watch') || params.get('sport')));
@@ -65,6 +71,10 @@ export default function SportsHubPage() {
   const [syncOpen, setSyncOpen] = useState(false);
 
   useEffect(() => {
+    const f = params.get('focus');
+    if (f && (f === 'climbing' || EXTENDED_SPORT_IDS.includes(f as ExtendedSportType))) {
+      setSelectedSport(f as SportType);
+    }
     if (params.get('watch') || params.get('sport')) {
       setWatchSearch(params.toString());
       setWatchOpen(true);
@@ -307,10 +317,10 @@ export default function SportsHubPage() {
           className={s.quickBtn}
           onClick={() => {
             haptic('light');
-            navigate('/community');
+            navigate('/watch');
           }}
         >
-          搭子社区
+          表端模式
         </button>
       </div>
 
