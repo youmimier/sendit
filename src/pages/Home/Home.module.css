@@ -408,6 +408,86 @@
   background: var(--line-strong);
 }
 
+/* 运动日程与手表提醒快捷卡 */
+.scheduleBanner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  color: var(--text-1);
+  transition: transform var(--dur-press) var(--ease-spring);
+}
+
+.scheduleBanner:active {
+  transform: scale(0.985);
+}
+
+.scheduleIconWrap {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: var(--banana-soft);
+  color: var(--banana-ink-2);
+  display: grid;
+  place-items: center;
+}
+
+.scheduleCopy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.scheduleKicker {
+  font-family: var(--f-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+}
+
+.scheduleTitle {
+  font-family: var(--f-display);
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-1);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scheduleSub {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scheduleGo {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
 .missionStage {
   position: relative;
   z-index: 1;
