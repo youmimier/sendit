@@ -341,7 +341,7 @@
 }
 
 .lgToday {
-  background: #fffbeb;
+  background: var(--rhythm-active-bg);
   border: 1.5px solid #f0b900;
 }
 
@@ -508,13 +508,13 @@
 .btnDoneOn {
   background: var(--send-soft);
   border-color: rgba(20, 168, 93, 0.3);
-  color: #0e5d34;
+  color: var(--send);
 }
 
 .btnDel {
   border: 0;
   background: transparent;
-  color: #b91c1c;
+  color: var(--danger);
 }
 
 .emptyBox {

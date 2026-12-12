@@ -94,6 +94,18 @@ function shortDateCn(dateStr: string): string {
   return `${m}月${d}日 · ${weekdayCn(dateStr)}`;
 }
 
+function formatActiveElapsed(minutes: number, startedDate: string): string {
+  if (minutes >= 12 * 60) {
+    return `开始于 ${shortDateCn(startedDate)}`;
+  }
+  if (minutes >= 60) {
+    const h = Math.floor(minutes / 60);
+    const rem = minutes % 60;
+    return rem > 0 ? `已攀爬 ${h} 小时 ${rem} 分钟` : `已攀爬 ${h} 小时`;
+  }
+  return `已攀爬 ${minutes} 分钟`;
+}
+
 function sessionBestSend(session: Session): { grade: Grade | null; isSend: boolean } {
   let bestSend: Grade | null = null;
   let bestAny: Grade | null = null;
@@ -156,6 +168,7 @@ export default function HomePage() {
   const videos = useStore((st) => st.videos);
   const activeId = useStore((st) => st.activeSessionId);
   const startSession = useStore((st) => st.startSession);
+  const endSession = useStore((st) => st.endSession);
   const loadDemo = useStore((st) => st.loadDemo);
   const exportJSON = useStore((st) => st.exportJSON);
   const navigate = useNavigate();
@@ -505,10 +518,23 @@ export default function HomePage() {
             <div className={s.missionCopy}>
               <div className={s.missionTopRow}>
                 {heroSport === 'climbing' && active ? (
-                  <span className={`${s.missionPill} ${s.missionPillLive}`}>
-                    <span className={s.liveDot} aria-hidden="true" />
-                    <span>LIVE · 正在上墙</span>
-                  </span>
+                  <>
+                    <span className={`${s.missionPill} ${s.missionPillLive}`}>
+                      <span className={s.liveDot} aria-hidden="true" />
+                      <span>LIVE · 正在上墙</span>
+                    </span>
+                    <button
+                      type="button"
+                      className={s.missionSubPill}
+                      onClick={() => {
+                        haptic('success');
+                        endSession(active.id);
+                        toast('已结束本次攀岩记录', { tone: 'paper' });
+                      }}
+                    >
+                      <span className={s.missionSubPillInner}>结束</span>
+                    </button>
+                  </>
                 ) : (
                   <span className={s.missionPill}>
                     <span
@@ -519,26 +545,28 @@ export default function HomePage() {
                     <span>今日 · {heroMeta.name}</span>
                   </span>
                 )}
-                <Link
-                  to={heroSport === 'climbing' ? '/watch' : `/sports?focus=${heroSport}`}
-                  className={s.missionSubPill}
-                  onClick={() => haptic('light')}
-                >
-                  <span className={s.missionSubPillInner}>
-                    {heroSport === 'climbing' ? '表端 ›' : '档案 ›'}
-                  </span>
-                </Link>
+                {!(heroSport === 'climbing' && active) && (
+                  <Link
+                    to={heroSport === 'climbing' ? '/watch' : `/sports?focus=${heroSport}`}
+                    className={s.missionSubPill}
+                    onClick={() => haptic('light')}
+                  >
+                    <span className={s.missionSubPillInner}>
+                      {heroSport === 'climbing' ? '表端 ›' : '档案 ›'}
+                    </span>
+                  </Link>
+                )}
               </div>
 
               <h2 className={s.missionTitle}>
                 {heroSport === 'climbing' && active
-                  ? (active.gym || '正在上墙！')
+                  ? (active.gym || '正在上墙')
                   : heroMeta.missionTitle}
               </h2>
               <p className={s.missionSub}>
                 {heroSport === 'climbing'
                   ? active
-                    ? `已攀爬 ${activeMinutes} 分钟 · 本场 ${active.climbs.length} 条线`
+                    ? `${formatActiveElapsed(activeMinutes, active.date)} · 本场 ${active.climbs.length} 条线`
                     : defaultGym
                       ? `默认带入「${defaultGym}」· 进场可随时切换`
                       : heroMeta.missionSub
