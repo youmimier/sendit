@@ -25,6 +25,7 @@ const YearReportPage = lazy(() => import('@/pages/YearReport'));
 const CalendarPage = lazy(() => import('@/pages/Calendar'));
 const VideosPage = lazy(() => import('@/pages/Videos'));
 const CommunityPage = lazy(() => import('@/pages/Community'));
+const SportsHubPage = lazy(() => import('@/pages/Sports'));
 
 let prefetched = false;
 /** 首屏交互稳定后错峰空闲预取高频二级页（场次详情/徽章/设置/洞察），避免与首屏点击抢主线程。 */
@@ -64,6 +65,7 @@ export const router = createBrowserRouter([
       { path: '/me', element: <MePage /> },
       { path: '/session/:id', element: <Suspense fallback={RouteFallback}><SessionDetailPage /></Suspense> },
       { path: '/community', element: <Suspense fallback={RouteFallback}><CommunityPage /></Suspense> },
+      { path: '/sports', element: <Suspense fallback={RouteFallback}><SportsHubPage /></Suspense> },
       { path: '/badges', element: <Suspense fallback={RouteFallback}><BadgesPage /></Suspense> },
       { path: '/report/:ym', element: <Suspense fallback={RouteFallback}><ReportPage /></Suspense> },
       { path: '/year/:year', element: <Suspense fallback={RouteFallback}><YearReportPage /></Suspense> },

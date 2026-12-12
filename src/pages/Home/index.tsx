@@ -529,6 +529,25 @@ export default function HomePage() {
           </Link>
         )}
 
+        {/* 多运动智能中心横向入口卡 */}
+        <Link
+          to="/sports"
+          className={s.buddyBanner}
+          onClick={() => haptic('light')}
+        >
+          <span className={s.buddyArt} aria-hidden="true">
+            <ClimberBanana size={62} />
+          </span>
+          <div className={s.buddyCopy}>
+            <span className={s.buddyTitle}>多运动智能中心</span>
+            <span className={s.buddySub}>跑步 · 健身 · 骑行 · 徒步 · 游泳 · 手表自动同步</span>
+          </div>
+          <span className={s.buddyGo}>
+            <span>进入</span>
+            {ChevronRight}
+          </span>
+        </Link>
+
         {/* 岩猴搭子社区横向小横幅卡 */}
         <Link
           to="/community"

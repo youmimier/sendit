@@ -1,0 +1,1122 @@
+/* SEND IT. 岩记 · 多运动智能记录中心 (/sports) */
+.page {
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: calc(var(--safe-t) + 10px) var(--page-pad) calc(var(--nav-h) + 32px);
+  overflow-x: clip;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.backBtn,
+.syncPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform var(--dur-press) var(--ease-spring);
+}
+
+.backBtn {
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--text-1);
+  box-shadow: var(--shadow-card);
+}
+
+.syncPill {
+  border: 1px solid rgba(217, 154, 0, 0.35);
+  background: var(--banana-soft);
+  color: var(--banana-ink-2);
+}
+
+.backBtn:active,
+.syncPill:active { transform: scale(0.95); }
+
+.title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: clamp(26px, 7vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-1);
+}
+
+/* 综合档案香蕉金英雄卡 */
+.heroCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.heroTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.heroCopy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.heroKicker {
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--banana-ink-2);
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--banana-ink);
+}
+
+.heroSub {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--banana-ink-2);
+}
+
+.heroMascot {
+  flex: none;
+  margin: -6px -4px -6px 0;
+}
+
+.heroMetrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.heroTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 4px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.86);
+  text-align: center;
+}
+
+.heroTile strong {
+  font-family: var(--f-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.heroTile span {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* 6 项运动切换条 */
+.sportStrip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0;
+  scrollbar-width: none;
+}
+
+.sportStrip::-webkit-scrollbar { display: none; }
+
+.sportPill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: var(--shadow-card);
+  transition: transform var(--dur-press) var(--ease-spring);
+}
+
+.sportPill:active { transform: scale(0.95); }
+
+.sportPillOn {
+  background: var(--surface-dark);
+  border-color: var(--surface-dark);
+  color: #ffffff;
+}
+
+.sportCount {
+  font-style: normal;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+/* 选中运动专属聚合卡 */
+.sportFocusCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.focusHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.focusTitle {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.focusSub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.focusCta,
+.focusCtaBtn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--banana);
+  color: var(--banana-ink);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* 3 快捷主按钮 */
+.quickActions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.quickBtn {
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-family: var(--f-display);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+}
+
+.quickBtnPrimary {
+  background: var(--banana);
+  border-color: rgba(217, 154, 0, 0.35);
+  color: var(--banana-ink);
+}
+
+.quickBtn:active { transform: scale(0.96); }
+
+/* 列表与卡片 */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.emptyCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.emptySub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.emptyBtns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.emptyPrimary,
+.emptyGhost {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.emptyPrimary {
+  border: 0;
+  background: var(--banana);
+  color: var(--banana-ink);
+}
+
+.emptyGhost {
+  border: 1px solid var(--line-strong);
+  background: var(--surface-0);
+  color: var(--text-1);
+}
+
+/* 活动记录卡片 */
+.actCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.actHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.actTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.sportTag {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.actTitle {
+  font-family: var(--f-display);
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actDate {
+  flex: none;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.actSub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: 6px;
+}
+
+.kpiTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 6px;
+  border-radius: 12px;
+  background: var(--surface-0);
+  text-align: center;
+}
+
+.kpiTile strong {
+  font-family: var(--f-display);
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpiTile strong small {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-2);
+  margin-left: 2px;
+}
+
+.kpiTile span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.actFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.tracePill {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.actBtns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.smallLink,
+.smallActBtn,
+.smallDelBtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.smallLink {
+  background: var(--banana-soft);
+  color: var(--banana-ink-2);
+}
+
+.smallActBtn {
+  border: 1px solid var(--line);
+  background: var(--surface-0);
+  color: var(--text-1);
+}
+
+.smallDelBtn {
+  border: 0;
+  background: transparent;
+  color: #b91c1c;
+}
+
+/* AI 成长报告 */
+.reportCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reportHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.reportTitle {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.reportSub {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.barList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: 44px 1fr 48px;
+  align-items: center;
+  gap: 8px;
+}
+
+.barLbl {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.barTrack {
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: var(--r-pill);
+  transition: width 360ms var(--ease-apple);
+}
+
+.barVal {
+  text-align: right;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.insightCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-left: 4px solid var(--banana-deep);
+}
+
+.tone_positive { border-left-color: #14a85d; }
+.tone_focus    { border-left-color: #0062cc; }
+.tone_caution  { border-left-color: #ff621f; }
+
+.insightHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.insightBadge {
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.insightBasis {
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.insightTitle {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.insightDetail {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.insightAction {
+  margin: 2px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-0);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+/* 6 项运动档案网格 */
+.profileGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.profileCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.profileHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.profileCount {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.profileMain {
+  margin: 2px 0 0;
+  font-family: var(--f-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.profileSub {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-2);
+  flex: 1;
+}
+
+.profileAction,
+.profileActionBtn {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-0);
+  color: var(--text-1);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ========== Sheet 内部表单样式 ========== */
+.sheetForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 8px;
+}
+
+.hiddenInput { display: none; }
+
+.modeRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.modePill {
+  min-height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-0);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.modePillOn {
+  background: var(--surface-dark);
+  border-color: var(--surface-dark);
+  color: #ffffff;
+}
+
+.liveBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--banana-soft);
+  border: 1px solid rgba(217, 154, 0, 0.35);
+}
+
+.liveTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.liveClock {
+  font-family: var(--f-mono);
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--banana-ink);
+}
+
+.liveTag {
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--banana-ink-2);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.liveMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+}
+
+.liveMetrics div {
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.82);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.liveMetrics strong {
+  font-family: var(--f-display);
+  font-size: 15px;
+  color: var(--text-1);
+}
+
+.liveMetrics span {
+  font-size: 10.5px;
+  color: var(--text-2);
+}
+
+.liveBtn {
+  min-height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface-dark);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.liveBtnStop {
+  background: #b91c1c;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLbl {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface-0);
+  color: var(--text-1);
+  font-family: var(--f-body);
+  font-size: 14.5px;
+}
+
+.input {
+  min-height: 44px;
+  padding: 0 12px;
+}
+
+.textarea {
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.autoCalcBanner {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--send-soft);
+  color: #0e5d34;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.autoCalcInline {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--send-soft);
+  color: #0e5d34;
+  font-family: var(--f-mono);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.chipWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface-0);
+  color: var(--text-1);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chipOn {
+  background: var(--surface-dark);
+  border-color: var(--surface-dark);
+  color: #ffffff;
+}
+
+.customExRow {
+  display: flex;
+  gap: 8px;
+}
+
+.smallBtn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--banana);
+  color: var(--banana-ink);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.exList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exCard {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.exHeadActs {
+  display: flex;
+  gap: 6px;
+}
+
+.miniAct,
+.miniDel {
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 0;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.miniAct {
+  background: var(--banana-soft);
+  color: var(--banana-ink-2);
+}
+
+.miniDel {
+  background: transparent;
+  color: #b91c1c;
+}
+
+.setRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.setIdx {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.setCtrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--f-mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.stepTiny {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lapStepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.stepBig {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-0);
+  color: var(--text-1);
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lapVal {
+  font-family: var(--f-display);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+/* 手表自动识别与云同步 */
+.dropZone {
+  width: 100%;
+  min-height: 124px;
+  padding: 18px 14px;
+  border-radius: 18px;
+  border: 1.5px dashed rgba(24, 24, 27, 0.24);
+  background: var(--surface-0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.dropZone strong { font-size: 15px; color: var(--text-1); }
+.dropZone span { font-size: 12.5px; color: var(--text-2); line-height: 1.45; }
+
+.formatTag {
+  font-style: normal;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.errText {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.parsedHero {
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--banana-grad);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.parsedTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.detectBadge {
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-dark);
+  color: var(--banana-bright);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.sourceTrace {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--banana-ink-2);
+}
+
+.parsedMeta {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--banana-ink);
+}
+
+.parsedMetrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+}
+
+.parsedMetrics div {
+  padding: 7px 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.88);
+  display: flex;
+  flex-direction: column;
+}
+
+.parsedMetrics strong { font-size: 15px; color: var(--text-1); }
+.parsedMetrics span { font-size: 10.5px; color: var(--text-2); }
+
+.sheetFootRow {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.sheetFootMain { flex: 1; }
+
+.syncCard {
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.syncTitle {
+  font-family: var(--f-display);
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.syncSub {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.syncBtnRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.syncStatus {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--send-soft);
+  color: #0e5d34;
+  font-size: 12px;
+  font-weight: 700;
+}
