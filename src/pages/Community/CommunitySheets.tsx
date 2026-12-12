@@ -357,7 +357,7 @@ export function ImportBuddySheet({ open, onClose, onImport }: ImportBuddySheetPr
           />
           {clipMsg && <p className={s.fieldHint}>{clipMsg}</p>}
           {rawInput.trim().length > 0 && !parsed && (
-            <p className={s.fieldError}>未识别到有效的蕉跃分享链接（需包含 #share=... 战绩片段）</p>
+            <p className={s.fieldError}>未识别到有效的 MiGo 香蕉派分享链接（需包含 #share=... 战绩片段）</p>
           )}
         </div>
 
