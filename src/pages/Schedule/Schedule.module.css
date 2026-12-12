@@ -963,3 +963,20 @@
     padding: 0 5px;
   }
 }
+
+.stickyAddBtn {
+  min-height: 34px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--banana);
+  color: var(--banana-ink);
+  font-family: var(--f-display);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.stickyAddBtn:active {
+  transform: scale(0.94);
+}

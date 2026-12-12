@@ -54,7 +54,14 @@ export function prefetchSecondaryRoutes(): void {
   });
 }
 
-const RouteFallback = <div className="si-route-loading" aria-busy="true">正在打开…</div>;
+const RouteFallback = (
+  <div className="si-route-loading" aria-busy="true" aria-label="正在加载页面">
+    <div className="si-skel si-skel-head" />
+    <div className="si-skel si-skel-hero" />
+    <div className="si-skel si-skel-row" />
+    <div className="si-skel si-skel-row" />
+  </div>
+);
 
 export const router = createBrowserRouter([
   {

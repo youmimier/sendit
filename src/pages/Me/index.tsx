@@ -21,6 +21,7 @@ import { useThemeMode } from '@/lib/theme';
 import {
   Card,
   SportMascot,
+  StickyGlassBar,
   haptic,
   useToast,
 } from '@/ui';
@@ -273,6 +274,23 @@ export default function MePage() {
 
   return (
     <div className={s.page}>
+      <StickyGlassBar
+        title="我的"
+        leading={<SportMascot sport={avatarSport} size={24} />}
+        trailing={
+          <button
+            type="button"
+            className={s.themePillBtn}
+            onClick={() => {
+              haptic('light');
+              toggleDark();
+            }}
+          >
+            <span>{resolvedTheme === 'dark' ? '浅色' : '深色'}</span>
+          </button>
+        }
+      />
+
       <header className={s.header}>
         <div className={s.headerTopRow}>
           <span className={s.kicker}>MIGO · PROFILE</span>

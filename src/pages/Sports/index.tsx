@@ -23,6 +23,7 @@ import {
   Card,
   SegmentedControl,
   SportMascot,
+  StickyGlassBar,
   haptic,
   useToast,
 } from '@/ui';
@@ -149,6 +150,20 @@ export default function SportsHubPage() {
 
   return (
     <div className={s.page}>
+      <StickyGlassBar
+        title="多运动智能中心"
+        leading={<SportMascot sport={selectedSport === 'all' ? 'running' : selectedSport} size={24} />}
+        trailing={
+          <button
+            type="button"
+            className={s.stickyQuickBtn}
+            onClick={() => openRecord()}
+          >
+            + 记一场
+          </button>
+        }
+      />
+
       {/* ---------- 顶栏（主导航 Tab 2：直连攀岩日记 + 云同步） ---------- */}
       <header className={s.header}>
         <div className={s.topRow}>
