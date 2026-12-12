@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { cx } from './cx';
+import { haptic } from './haptic';
 
 export interface ListRowProps {
   title: ReactNode;
@@ -46,7 +47,21 @@ export default function ListRow({
     'data-disabled': disabled ? 'true' : undefined,
     'aria-disabled': disabled || undefined,
   };
-  if (to && !disabled) return <Link to={to} {...attrs}>{content}</Link>;
-  if (onClick) return <button type="button" onClick={onClick} disabled={disabled} {...attrs}>{content}</button>;
+  if (to && !disabled) return <Link to={to} onClick={() => haptic('light')} {...attrs}>{content}</Link>;
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          haptic('light');
+          onClick();
+        }}
+        disabled={disabled}
+        {...attrs}
+      >
+        {content}
+      </button>
+    );
+  }
   return <div {...attrs}>{content}</div>;
 }

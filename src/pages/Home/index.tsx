@@ -220,7 +220,7 @@ export default function HomePage() {
   };
 
   const cycleWeeklyGoal = () => {
-    haptic('light');
+    haptic('tick');
     setWeeklyGoal((prev) => {
       const idx = GOAL_STEPS.indexOf(prev as (typeof GOAL_STEPS)[number]);
       const next = GOAL_STEPS[(idx + 1) % GOAL_STEPS.length];
@@ -481,7 +481,7 @@ export default function HomePage() {
                     : undefined
                 }
                 onClick={() => {
-                  haptic('light');
+                  haptic('tick');
                   setHeroSport(sp.id);
                 }}
               >
