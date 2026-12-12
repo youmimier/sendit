@@ -17,6 +17,7 @@ import {
   useLiteMultiSportActivities,
   type LiteSportId,
 } from '@/sports/summaryLite';
+import { useThemeMode } from '@/lib/theme';
 import {
   Card,
   SportMascot,
@@ -170,6 +171,7 @@ export default function MePage() {
   const toast = useToast();
   const navigate = useNavigate();
   const [watchOpen, setWatchOpen] = useState(false);
+  const { resolved: resolvedTheme, toggleDark } = useThemeMode();
   const [savedAvatar, setSavedAvatar] = useState<LiteSportId | null>(() => readSavedAvatar());
 
   const [persistStatus, setPersistStatus] = useState<PersistStatus | null>(null);
@@ -272,7 +274,30 @@ export default function MePage() {
   return (
     <div className={s.page}>
       <header className={s.header}>
-        <span className={s.kicker}>MIGO · PROFILE</span>
+        <div className={s.headerTopRow}>
+          <span className={s.kicker}>MIGO · PROFILE</span>
+          <button
+            type="button"
+            className={s.themePillBtn}
+            onClick={() => {
+              haptic('light');
+              toggleDark();
+            }}
+            aria-label={resolvedTheme === 'dark' ? '切换为浅色主题' : '切换为深色夜练主题'}
+          >
+            {resolvedTheme === 'dark' ? (
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+                <circle cx="10" cy="10" r="3.6" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+                <path d="M15.8 11.8A6.3 6.3 0 0 1 8.2 4.2a6.4 6.4 0 1 0 7.6 7.6Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+              </svg>
+            )}
+            <span>{resolvedTheme === 'dark' ? '浅色模式' : '深色夜练'}</span>
+          </button>
+        </div>
         <h1 className={s.title}>我的</h1>
         <p className={s.subtitle}>离线优先 · 支持多设备同步与 WebDAV 云备份</p>
       </header>

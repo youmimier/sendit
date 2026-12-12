@@ -29,6 +29,7 @@ import {
 import { SportRecordSheet } from './SportRecordSheet';
 import { MultiSportWatchSheet } from './MultiSportWatchSheet';
 import { CloudSyncSheet } from './CloudSyncSheet';
+import { ActivityPosterSheet } from './ActivityPosterSheet';
 import s from './Sports.module.css';
 
 type HubTab = 'timeline' | 'insights' | 'profile';
@@ -66,6 +67,11 @@ export default function SportsHubPage() {
     () => (params.get('watch') || params.get('sport') ? params.toString() : null),
   );
   const [syncOpen, setSyncOpen] = useState(false);
+  const [posterActId, setPosterActId] = useState<string | null>(null);
+  const posterActivity = useMemo(
+    () => (posterActId ? activities.find((a) => a.id === posterActId) ?? null : null),
+    [posterActId, activities],
+  );
 
   useEffect(() => {
     const f = params.get('focus');
@@ -448,6 +454,16 @@ export default function SportsHubPage() {
                           <button
                             type="button"
                             className={s.smallActBtn}
+                            onClick={() => {
+                              haptic('light');
+                              setPosterActId(item.id);
+                            }}
+                          >
+                            海报
+                          </button>
+                          <button
+                            type="button"
+                            className={s.smallActBtn}
                             onClick={() => handleShareToCommunity(item.id)}
                           >
                             发社区
@@ -608,8 +624,16 @@ export default function SportsHubPage() {
           open={Boolean(recordSport)}
           sport={recordSport}
           onClose={() => setRecordSport(null)}
+          onSaved={(id) => {
+            setPosterActId(id);
+          }}
         />
       )}
+
+      <ActivityPosterSheet
+        activity={posterActivity}
+        onClose={() => setPosterActId(null)}
+      />
 
       <MultiSportWatchSheet
         open={watchOpen}

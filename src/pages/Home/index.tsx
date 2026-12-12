@@ -44,7 +44,28 @@ import s from './Home.module.css';
 const BackupResultSheet = lazy(() => import('@/pages/Settings/BackupResultSheet'));
 
 const WEEKLY_GOAL_KEY = 'sendit.weekly-goal.v1';
+const PWA_TIP_KEY = 'sendit.pwa-tip-dismissed.v1';
 const GOAL_STEPS = [2, 3, 4, 5, 7] as const;
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+function isStandaloneApp(): boolean {
+  if (typeof window === 'undefined') return true;
+  const nav = window.navigator as Navigator & { standalone?: boolean };
+  return Boolean(nav.standalone) || window.matchMedia?.('(display-mode: standalone)').matches === true;
+}
+
+function readPwaTipDismissed(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    return window.localStorage.getItem(PWA_TIP_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function readWeeklyGoal(): number {
   if (typeof window === 'undefined') return 3;
@@ -147,6 +168,42 @@ export default function HomePage() {
   const [heroSport, setHeroSport] = useState<LiteSportId>('climbing');
   const [bentoView, setBentoView] = useState<'all' | 'climbing'>('all');
   const [weeklyGoal, setWeeklyGoal] = useState<number>(() => readWeeklyGoal());
+  const [pwaDismissed, setPwaDismissed] = useState<boolean>(() => isStandaloneApp() || readPwaTipDismissed());
+  const [installEvt, setInstallEvt] = useState<BeforeInstallPromptEvent | null>(null);
+
+  useEffect(() => {
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallEvt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    return () => window.removeEventListener('beforeinstallprompt', onPrompt);
+  }, []);
+
+  const dismissPwaTip = () => {
+    haptic('light');
+    setPwaDismissed(true);
+    try {
+      window.localStorage.setItem(PWA_TIP_KEY, '1');
+    } catch {
+      // ignore
+    }
+  };
+
+  const triggerPwaInstall = async () => {
+    haptic('medium');
+    if (installEvt) {
+      await installEvt.prompt();
+      const res = await installEvt.userChoice;
+      setInstallEvt(null);
+      if (res.outcome === 'accepted') {
+        dismissPwaTip();
+        toast('已添加到主屏幕', { tone: 'flash' });
+      }
+      return;
+    }
+    toast('点浏览器「分享」图标 →「添加到主屏幕」，即可全屏使用', { tone: 'paper', duration: 4800 });
+  };
 
   const cycleWeeklyGoal = () => {
     haptic('light');
@@ -169,6 +226,15 @@ export default function HomePage() {
     () => pickNextUpcomingPlan(workoutPlans, nowMs),
     [workoutPlans, nowMs],
   );
+  // 距离下一场计划开始在 [-15min, +30min] 窗口内时，顶部浮出临近开练提醒条
+  const imminentPlan = useMemo(() => {
+    if (!nextPlan) return null;
+    const diffMin = Math.round((nextPlan.startMs - nowMs) / 60_000);
+    if (diffMin >= -15 && diffMin <= 30) {
+      return { occ: nextPlan, diffMin };
+    }
+    return null;
+  }, [nextPlan, nowMs]);
   const multiSummary = useMemo(
     () => computeMultiSportLiteSummary(sessions, extraActivities, nowMs),
     [sessions, extraActivities, nowMs],
@@ -265,11 +331,25 @@ export default function HomePage() {
     navigate(`/sports?focus=${heroSport}&record=1`);
   };
 
+  const loadAllDemoData = async () => {
+    loadDemo();
+    try {
+      const [{ useSportStore }, { useScheduleStore }] = await Promise.all([
+        import('@/sports/store'),
+        import('@/sports/schedule'),
+      ]);
+      useSportStore.getState().loadDemoMultiSport();
+      useScheduleStore.getState().loadSamplePlans();
+    } catch {
+      // ignore lazy demo failure
+    }
+  };
+
   const onDemoTrigger = () => {
     if (!hasData) {
       haptic('success');
-      loadDemo();
-      toast('演示数据已载入', { tone: 'flash' });
+      void loadAllDemoData();
+      toast('全 6 项运动与日程示例已载入', { tone: 'flash' });
       return;
     }
     setDemoAsk(true);
@@ -278,8 +358,8 @@ export default function HomePage() {
   const onDemoConfirm = () => {
     setDemoAsk(false);
     haptic('success');
-    loadDemo();
-    toast('演示数据已载入 · 随便逛逛', { tone: 'flash' });
+    void loadAllDemoData();
+    toast('全 6 项运动与日程示例已载入', { tone: 'flash' });
   };
 
   const latestMeta = useMemo(() => {
@@ -329,6 +409,27 @@ export default function HomePage() {
               : '攀岩 · 跑步 · 健身 · 骑行 · 徒步 · 游泳，记录每一次进阶。'}
           </p>
         </div>
+
+        {/* 临近开练极简浮条（计划开始前 30 分钟内自动浮现） */}
+        {imminentPlan && (
+          <Link
+            to={
+              imminentPlan.occ.plan.sport === 'climbing'
+                ? '/log'
+                : `/sports?focus=${imminentPlan.occ.plan.sport}&record=1`
+            }
+            className={s.imminentBar}
+            onClick={() => haptic('medium')}
+          >
+            <span className={s.imminentDot} aria-hidden="true" />
+            <span className={s.imminentText}>
+              {imminentPlan.diffMin > 0
+                ? `${imminentPlan.diffMin} 分钟后 · ${getLiteSport(imminentPlan.occ.plan.sport).name}（${imminentPlan.occ.plan.time}）`
+                : `已到运动时间 · ${getLiteSport(imminentPlan.occ.plan.sport).name}`}
+            </span>
+            <span className={s.imminentGo}>去开练 →</span>
+          </Link>
+        )}
 
         {/* 6 大运动萌兽 3×2 全览互动坞（无需横滑，一屏全见 6 只动物） */}
         <div className={s.sportDockGrid} role="tablist" aria-label="切换今日运动项目">
@@ -445,7 +546,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className={s.mascotStage} aria-hidden="true">
+            <div key={heroSport} className={`${s.mascotStage} ${s.mascotSwap}`} aria-hidden="true">
               <SportMascot sport={heroSport} size={126} floating className={s.climberMascot} />
             </div>
           </div>
@@ -997,6 +1098,31 @@ export default function HomePage() {
             <span className={s.quickPairSub}>晒战绩 · 岩馆榜 · 约局</span>
           </Link>
         </div>
+
+        {/* 轻巧可关闭的「添加到手机主屏幕」原生全屏引导条 */}
+        {!pwaDismissed && (
+          <div className={s.pwaBar} role="region" aria-label="添加到主屏幕">
+            <button
+              type="button"
+              className={s.pwaMainBtn}
+              onClick={() => void triggerPwaInstall()}
+            >
+              <span className={s.pwaBadge}>APP</span>
+              <span className={s.pwaCopy}>
+                <strong>添加到手机主屏幕</strong>
+                <span>无地址栏全屏体验 · 离线数据更稳</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              className={s.pwaClose}
+              aria-label="关闭添加到主屏幕提示"
+              onClick={dismissPwaTip}
+            >
+              ×
+            </button>
+          </div>
+        )}
       </section>
 
       <ConfirmDialog

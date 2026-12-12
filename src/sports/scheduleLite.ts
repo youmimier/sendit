@@ -149,3 +149,64 @@ export function useLiteWorkoutPlans(): WorkoutPlan[] {
 
   return plans;
 }
+
+const LITE_FIRED_KEY = 'sendit.schedule-fired.v1';
+
+/** 轻量全局提醒检查（供 AppShell 在任意页面定时执行，零重依赖；通知已授权时自动推送并镜像至手表） */
+export async function checkLiteDueReminders(
+  getSportName: (sport: LiteSportId) => string,
+  nowMs = Date.now(),
+): Promise<number> {
+  if (typeof window === 'undefined' || typeof Notification === 'undefined') return 0;
+  if (Notification.permission !== 'granted') return 0;
+  const plans = readLiteWorkoutPlans();
+  if (plans.length === 0) return 0;
+
+  let fired: Set<string>;
+  try {
+    const raw = window.localStorage.getItem(LITE_FIRED_KEY);
+    const arr = raw ? (JSON.parse(raw) as unknown) : [];
+    fired = new Set(Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string') : []);
+  } catch {
+    fired = new Set();
+  }
+
+  let sent = 0;
+  for (const plan of plans) {
+    if (!plan.watchReminder) continue;
+    const occ = getNextOccurrence(plan, nowMs);
+    if (!occ) continue;
+    const triggerMs = occ.startMs - plan.remindLeadMin * 60_000;
+    if (nowMs < triggerMs || nowMs > occ.startMs + 10 * 60_000) continue;
+    const key = `${plan.id}@${occ.date}@${plan.time}`;
+    if (fired.has(key)) continue;
+
+    const title = `MiGo · ${getSportName(plan.sport)}即将开始（${plan.time}）`;
+    const body = `${plan.location ? `${plan.location} · ` : ''}预计 ${plan.durationMin} 分钟${plan.note ? ` · ${plan.note}` : ''}`;
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg && typeof reg.showNotification === 'function') {
+          await reg.showNotification(title, { body, tag: key });
+          fired.add(key);
+          sent += 1;
+          continue;
+        }
+      }
+      new Notification(title, { body, tag: key });
+      fired.add(key);
+      sent += 1;
+    } catch {
+      // ignore notification delivery errors
+    }
+  }
+
+  if (sent > 0) {
+    try {
+      window.localStorage.setItem(LITE_FIRED_KEY, JSON.stringify(Array.from(fired).slice(-60)));
+    } catch {
+      // ignore
+    }
+  }
+  return sent;
+}

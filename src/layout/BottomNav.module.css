@@ -9,9 +9,9 @@
   padding: 20px 14px calc(10px + var(--safe-b));
   background: linear-gradient(
     to top,
-    rgba(247, 245, 240, 0.96) 0%,
-    rgba(247, 245, 240, 0.78) 54%,
-    rgba(247, 245, 240, 0) 100%
+    var(--nav-fade-start) 0%,
+    var(--nav-fade-mid) 54%,
+    var(--nav-fade-end) 100%
   );
   pointer-events: none;
 }
@@ -26,14 +26,11 @@
   height: 66px;
   padding: 0 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.88);
+  background: var(--glass-bg);
   backdrop-filter: blur(14px) saturate(165%);
   -webkit-backdrop-filter: blur(14px) saturate(165%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow:
-    0 14px 38px rgba(24, 24, 27, 0.12),
-    0 2px 10px rgba(24, 24, 27, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
 }
 
 .slot {
@@ -87,6 +84,11 @@
   background: var(--banana-soft);
   color: var(--banana-ink);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+:global([data-theme='dark']) .on .pill {
+  color: var(--banana-bright);
+  box-shadow: inset 0 1px 0 rgba(255, 210, 0, 0.25);
 }
 
 .on .icon {

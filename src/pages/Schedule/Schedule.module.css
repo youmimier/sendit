@@ -261,7 +261,7 @@
 
 .dayCellToday {
   border-color: rgba(240, 185, 0, 0.72);
-  background: #fffbeb;
+  background: var(--rhythm-active-bg);
 }
 
 .dayCellSelected {

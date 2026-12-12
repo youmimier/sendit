@@ -18,7 +18,8 @@ import {
   type ImportSnapshot,
   type ImportSummary,
 } from '@/lib/backup';
-import { BananaClimbLogo, Button, Card, ConfirmDialog, haptic, useToast } from '@/ui';
+import { BananaClimbLogo, Button, Card, ConfirmDialog, SegmentedControl, haptic, useToast } from '@/ui';
+import { useThemeMode, type ThemeMode } from '@/lib/theme';
 import BackupResultSheet from './BackupResultSheet';
 import s from './Settings.module.css';
 
@@ -122,6 +123,7 @@ export default function SettingsPage() {
 
   const navigate = useNavigate();
   const toast = useToast();
+  const { mode: themeMode, setMode: setThemeMode } = useThemeMode();
   const fileRef = useRef<HTMLInputElement>(null);
   const backupNoteRef = useRef<HTMLDivElement>(null);
 
@@ -512,6 +514,35 @@ export default function SettingsPage() {
             </p>
           </Card>
         </div>
+      </section>
+
+      {/* ---------- 块 1.5：外观与夜练主题 ---------- */}
+      <section className={s.section} aria-label="外观主题">
+        <div className={s.secBar}>
+          <h2 className={s.secTitle}>外观主题</h2>
+          <span className={s.secMeta}>
+            {themeMode === 'dark' ? '深色夜练' : themeMode === 'light' ? '日光浅色' : '跟随系统'}
+          </span>
+        </div>
+
+        <Card variant="raised" pad="md" className={s.themeCard}>
+          <p className={s.themeDesc}>
+            晚间在岩馆、夜跑或健身房训练时，可切换到暖曜石深色模式保护视力。
+          </p>
+          <SegmentedControl<ThemeMode>
+            label="选择外观主题"
+            value={themeMode}
+            onChange={(next) => {
+              haptic('light');
+              setThemeMode(next);
+            }}
+            options={[
+              { value: 'system', label: '跟随系统' },
+              { value: 'light', label: '浅色' },
+              { value: 'dark', label: '深色夜练' },
+            ]}
+          />
+        </Card>
       </section>
 
       {/* ---------- 块 2：关于 ---------- */}
