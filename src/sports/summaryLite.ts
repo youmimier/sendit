@@ -6,9 +6,12 @@ export type LiteSportId = 'climbing' | 'running' | 'fitness' | 'cycling' | 'hiki
 export interface LiteSportMeta {
   id: LiteSportId;
   name: string;
+  mascotShort: string;
   enBadge: string;
   accent: string;
   softBg: string;
+  heroGrad: string;
+  heroGlow: string;
   ctaLabel: string;
   missionTitle: string;
   missionSub: string;
@@ -19,9 +22,12 @@ export const LITE_SPORTS: readonly LiteSportMeta[] = [
   {
     id: 'climbing',
     name: '攀岩',
+    mascotShort: '小猴',
     enBadge: 'CLIMB!',
     accent: '#F0B900',
     softBg: '#FFF7CC',
+    heroGrad: 'linear-gradient(135deg, #FFE44D 0%, #FFC400 100%)',
+    heroGlow: 'rgba(240, 185, 0, 0.34)',
     ctaLabel: '开始攀岩 →',
     missionTitle: '今天，去上墙！',
     missionSub: '记录每一次尝试、FLASH 与项目线突破。',
@@ -29,9 +35,12 @@ export const LITE_SPORTS: readonly LiteSportMeta[] = [
   {
     id: 'running',
     name: '跑步',
+    mascotShort: '猎豹',
     enBadge: 'RUN!',
     accent: '#FF621F',
     softBg: '#FFE9DF',
+    heroGrad: 'linear-gradient(135deg, #FFF1E6 0%, #FFD4B8 100%)',
+    heroGlow: 'rgba(255, 98, 31, 0.24)',
     ctaLabel: '开始跑步 →',
     missionTitle: '今天，迈开步！',
     missionSub: '实时 GPS 配速、步频与跑量渐进追踪。',
@@ -39,9 +48,12 @@ export const LITE_SPORTS: readonly LiteSportMeta[] = [
   {
     id: 'fitness',
     name: '健身',
+    mascotShort: '小熊',
     enBadge: 'LIFT!',
     accent: '#7C3AED',
     softBg: '#F1EAFF',
+    heroGrad: 'linear-gradient(135deg, #F4EDFF 0%, #DFD0FF 100%)',
+    heroGlow: 'rgba(124, 58, 237, 0.22)',
     ctaLabel: '开始健身 →',
     missionTitle: '今天，举铁打卡！',
     missionSub: '分化训练、动作组次、总容量与推拉均衡。',
@@ -49,9 +61,12 @@ export const LITE_SPORTS: readonly LiteSportMeta[] = [
   {
     id: 'cycling',
     name: '骑行',
+    mascotShort: '狐狸',
     enBadge: 'RIDE!',
     accent: '#0062CC',
     softBg: '#E6F1FF',
+    heroGrad: 'linear-gradient(135deg, #EAF4FF 0%, #C7E3FF 100%)',
+    heroGlow: 'rgba(0, 98, 204, 0.22)',
     ctaLabel: '开始骑行 →',
     missionTitle: '今天，去破风！',
     missionSub: '实时里程均速、爬升海拔与功率踏频。',
@@ -59,9 +74,12 @@ export const LITE_SPORTS: readonly LiteSportMeta[] = [
   {
     id: 'hiking',
     name: '徒步',
+    mascotShort: '山羊',
     enBadge: 'HIKE!',
     accent: '#14A85D',
     softBg: '#E4F9EE',
+    heroGrad: 'linear-gradient(135deg, #E8FAEF 0%, #C0F0D4 100%)',
+    heroGlow: 'rgba(20, 168, 93, 0.22)',
     ctaLabel: '开始徒步 →',
     missionTitle: '今天，进山野！',
     missionSub: '轨迹里程、累计爬升与最高海拔打卡。',
@@ -69,9 +87,12 @@ export const LITE_SPORTS: readonly LiteSportMeta[] = [
   {
     id: 'swimming',
     name: '游泳',
+    mascotShort: '水獭',
     enBadge: 'SWIM!',
     accent: '#0891B2',
     softBg: '#E3F8FC',
+    heroGrad: 'linear-gradient(135deg, #E6FAFE 0%, #BAECF8 100%)',
+    heroGlow: 'rgba(8, 145, 178, 0.22)',
     ctaLabel: '开始游泳 →',
     missionTitle: '今天，去泳池！',
     missionSub: '泳池趟数、泳姿配速与 SWOLF 划水效率。',
@@ -106,6 +127,14 @@ export interface LiteLatestWorkout {
   to: string;
 }
 
+export interface WeeklyDaySlot {
+  date: string;
+  label: string;
+  isToday: boolean;
+  count: number;
+  sports: LiteSportId[];
+}
+
 export interface MultiSportLiteSummary {
   extraCount: number;
   extraDurationSec: number;
@@ -118,6 +147,7 @@ export interface MultiSportLiteSummary {
   totalDurationSec: number;
   totalCalories: number;
   latestExtra: LiteRawActivity | null;
+  weeklyDays: WeeklyDaySlot[];
 }
 
 const STORAGE_KEY = 'sendit.multisport.v1';
@@ -206,13 +236,24 @@ export function computeMultiSportLiteSummary(
     swimming: 0,
   };
   const daySet = new Set<string>();
+  const daySportMap = new Map<string, { count: number; sports: Set<LiteSportId> }>();
+  const markDay = (d: string, sp: LiteSportId) => {
+    daySet.add(d);
+    const cur = daySportMap.get(d);
+    if (cur) {
+      cur.count += 1;
+      cur.sports.add(sp);
+    } else {
+      daySportMap.set(d, { count: 1, sports: new Set([sp]) });
+    }
+  };
   const cutoff7 = nowMs - 7 * 86_400_000;
   let recent7d = 0;
 
   let climbDur = 0;
   let climbCal = 0;
   for (const s of climbingSessions) {
-    daySet.add(s.date);
+    markDay(s.date, 'climbing');
     if (s.startedAt >= cutoff7) recent7d += 1;
     const dur = s.watch?.durationSec
       ? s.watch.durationSec
@@ -227,8 +268,12 @@ export function computeMultiSportLiteSummary(
   let extraCal = 0;
   let latestExtra: LiteRawActivity | null = null;
   for (const a of extraActivities) {
-    if (a.sport in counts) counts[a.sport] += 1;
-    daySet.add(a.date);
+    if (a.sport in counts) {
+      counts[a.sport] += 1;
+      markDay(a.date, a.sport);
+    } else {
+      daySet.add(a.date);
+    }
     if (a.startedAt >= cutoff7) recent7d += 1;
     const dur = Math.max(60, Math.round((a.endedAt - a.startedAt) / 1000));
     extraDur += dur;
@@ -237,6 +282,24 @@ export function computeMultiSportLiteSummary(
   }
 
   const activeSportCount = LITE_SPORTS.filter((sp) => counts[sp.id] > 0).length;
+
+  const WD = ['日', '一', '二', '三', '四', '五', '六'];
+  const weeklyDays: WeeklyDaySlot[] = [];
+  for (let offset = 6; offset >= 0; offset -= 1) {
+    const dt = new Date(nowMs - offset * 86_400_000);
+    const yyyy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    const dateStr = `${yyyy}-${mm}-${dd}`;
+    const entry = daySportMap.get(dateStr);
+    weeklyDays.push({
+      date: dateStr,
+      label: offset === 0 ? '今' : WD[dt.getDay()],
+      isToday: offset === 0,
+      count: entry?.count ?? 0,
+      sports: entry ? Array.from(entry.sports) : [],
+    });
+  }
 
   return {
     extraCount: extraActivities.length,
@@ -250,6 +313,7 @@ export function computeMultiSportLiteSummary(
     totalDurationSec: climbDur + extraDur,
     totalCalories: climbCal + extraCal,
     latestExtra,
+    weeklyDays,
   };
 }
 

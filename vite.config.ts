@@ -24,9 +24,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/*.svg', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'],
       manifest: {
-        name: 'SEND IT. 动记',
-        short_name: '动记',
-        description: '多运动智能战绩本：攀岩 · 跑步 · 健身 · 骑行 · 徒步 · 游泳',
+        name: '蕉跃 SEND IT.',
+        short_name: '蕉跃',
+        description: '全能运动俱乐部：攀岩 · 跑步 · 健身 · 骑行 · 徒步 · 游泳',
         theme_color: '#F5F4F0',
         background_color: '#F5F4F0',
         display: 'standalone',
