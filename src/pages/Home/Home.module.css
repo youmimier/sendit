@@ -465,9 +465,10 @@
 .missionTitle {
   margin: 0;
   font-family: var(--f-display);
-  font-size: clamp(23px, 6.4vw, 27px);
+  font-size: clamp(20px, 5.6vw, 24px);
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.18;
+  white-space: nowrap;
   letter-spacing: -0.025em;
   color: var(--text-on-paper-1);
 }
@@ -1192,25 +1193,89 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .missionSubPill {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 11px;
-  margin: -9px 0;
+  margin: -10px 0;
+  padding: 0 2px;
+  white-space: nowrap;
+}
+
+.missionSubPillInner {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
   border-radius: var(--r-pill);
-  background: rgba(24, 24, 27, 0.1);
+  background: rgba(24, 24, 27, 0.08);
   color: var(--banana-ink);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.missionSubPill:active .missionSubPillInner {
+  transform: scale(0.95);
+}
+
+.rhythmGoalBtn {
+  min-height: 44px;
+  margin: -8px 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.rhythmGoalPill {
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  background: var(--banana-soft);
+  color: var(--banana-ink-2);
   font-size: 11.5px;
   font-weight: 800;
   white-space: nowrap;
 }
 
-.missionSubPill:active {
-  transform: scale(0.96);
+.rhythmGoalDone .rhythmGoalPill {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.rhythmProgressRow {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rhythmTrack {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-0);
+  overflow: hidden;
+}
+
+.rhythmFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--banana-grad);
+  transition: width 320ms var(--ease-apple);
+}
+
+.rhythmFill[data-done='true'] {
+  background: linear-gradient(90deg, #16a34a 0%, #22c55e 100%);
+}
+
+.rhythmProgressHint {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
 }
 
 .scopeSwitchPill {

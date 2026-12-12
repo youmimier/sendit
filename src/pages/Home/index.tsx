@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { currentYM, splitYM, toDateStr, weekdayCn } from '@/lib/date';
@@ -35,8 +35,30 @@ import {
   haptic,
   useToast,
 } from '@/ui';
-import BackupResultSheet from '@/pages/Settings/BackupResultSheet';
 import s from './Home.module.css';
+
+const BackupResultSheet = lazy(() => import('@/pages/Settings/BackupResultSheet'));
+
+const WEEKLY_GOAL_KEY = 'sendit.weekly-goal.v1';
+const GOAL_STEPS = [2, 3, 4, 5, 7] as const;
+
+function readWeeklyGoal(): number {
+  if (typeof window === 'undefined') return 3;
+  try {
+    const n = Number(window.localStorage.getItem(WEEKLY_GOAL_KEY));
+    return GOAL_STEPS.includes(n as (typeof GOAL_STEPS)[number]) ? n : 3;
+  } catch {
+    return 3;
+  }
+}
+
+function computeMultiAthleteBadge(totalCount: number, activeSports: number): { level: number; title: string; accent: string } {
+  if (totalCount >= 50 || activeSports >= 6) return { level: 5, title: '全满贯选手', accent: '#7C3AED' };
+  if (totalCount >= 25 || activeSports >= 5) return { level: 4, title: '多栖运动王', accent: '#FF621F' };
+  if (totalCount >= 10 || activeSports >= 3) return { level: 3, title: '全能先锋', accent: '#0062CC' };
+  if (totalCount >= 3 || activeSports >= 2) return { level: 2, title: '活力探索', accent: '#14A85D' };
+  return { level: 1, title: '运动萌新', accent: '#F0B900' };
+}
 
 function pad2(n: number): string {
   return n < 10 ? `0${n}` : `${n}`;
@@ -120,6 +142,22 @@ export default function HomePage() {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [heroSport, setHeroSport] = useState<LiteSportId>('climbing');
   const [bentoView, setBentoView] = useState<'all' | 'climbing'>('all');
+  const [weeklyGoal, setWeeklyGoal] = useState<number>(() => readWeeklyGoal());
+
+  const cycleWeeklyGoal = () => {
+    haptic('light');
+    setWeeklyGoal((prev) => {
+      const idx = GOAL_STEPS.indexOf(prev as (typeof GOAL_STEPS)[number]);
+      const next = GOAL_STEPS[(idx + 1) % GOAL_STEPS.length];
+      try {
+        window.localStorage.setItem(WEEKLY_GOAL_KEY, String(next));
+      } catch {
+        /* ignore */
+      }
+      toast(`本周运动目标已设为 ${next} 场/周`, { tone: 'paper' });
+      return next;
+    });
+  };
 
   const extraActivities = useLiteMultiSportActivities();
   const multiSummary = useMemo(
@@ -144,6 +182,16 @@ export default function HomePage() {
   const mStat = useMemo(() => monthStats(sessions, ym), [sessions, ym]);
   const allStat = useMemo(() => totals(sessions), [sessions]);
   const rank = useMemo(() => computeBananaRank(sessions), [sessions]);
+  const multiBadge = useMemo(
+    () => computeMultiAthleteBadge(multiSummary.totalCount, multiSummary.activeSportCount),
+    [multiSummary.totalCount, multiSummary.activeSportCount],
+  );
+  const displayRank =
+    multiSummary.extraCount > 0 && multiBadge.level > rank.tier.level
+      ? multiBadge
+      : { level: rank.tier.level, title: rank.tier.title, accent: rank.tier.accent };
+  const goalPct = Math.min(100, Math.round((multiSummary.recent7dCount / weeklyGoal) * 100));
+  const goalReached = multiSummary.recent7dCount >= weeklyGoal;
   const activeProjects = useMemo(
     () => deriveProjects(sessions, routeSets, routes).active.slice(0, 3),
     [sessions, routeSets, routes],
@@ -252,15 +300,15 @@ export default function HomePage() {
             to="/stats"
             className={s.rankPill}
             onClick={() => haptic('light')}
-            aria-label={`当前成长等级：${rank.tier.title} Lv.${rank.tier.level}，点击查看统计`}
+            aria-label={`当前成长等级：${displayRank.title} Lv.${displayRank.level}，点击查看统计`}
           >
             <span
               className={s.rankDot}
-              style={{ background: rank.tier.accent }}
+              style={{ background: displayRank.accent }}
               aria-hidden="true"
             />
-            <span className={s.rankTitle}>{rank.tier.title}</span>
-            <span className={s.rankLv}>Lv.{rank.tier.level}</span>
+            <span className={s.rankTitle}>{displayRank.title}</span>
+            <span className={s.rankLv}>Lv.{displayRank.level}</span>
           </Link>
         </div>
 
@@ -366,7 +414,9 @@ export default function HomePage() {
                   className={s.missionSubPill}
                   onClick={() => haptic('light')}
                 >
-                  {heroSport === 'climbing' ? '表端模式 ›' : `${heroMeta.name}档案 ›`}
+                  <span className={s.missionSubPillInner}>
+                    {heroSport === 'climbing' ? '表端 ›' : '档案 ›'}
+                  </span>
                 </Link>
               </div>
 
@@ -387,7 +437,7 @@ export default function HomePage() {
             </div>
 
             <div className={s.mascotStage} aria-hidden="true">
-              <SportMascot sport={heroSport} size={142} floating className={s.climberMascot} />
+              <SportMascot sport={heroSport} size={126} floating className={s.climberMascot} />
             </div>
           </div>
 
@@ -422,21 +472,28 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ========== 新增 · 近 7 天运动节拍条（全运动活力打卡） ========== */}
+      {/* ========== 近 7 天运动节拍与周目标进度卡 ========== */}
       <section aria-label="近 7 天运动节拍">
-        <Link to="/sports" className={s.rhythmCard} onClick={() => haptic('light')}>
+        <div className={s.rhythmCard}>
           <div className={s.rhythmHead}>
             <div className={s.rhythmTitleWrap}>
               <span className={s.rhythmKicker}>WEEKLY RHYTHM</span>
               <strong className={s.rhythmTitle}>近 7 天运动节拍</strong>
             </div>
-            <span className={s.rhythmSummary}>
-              {multiSummary.recent7dCount > 0
-                ? `${multiSummary.recent7dCount} 场 · ${multiSummary.activeSportCount}/6 项`
-                : '今日点亮第 1 格 →'}
-            </span>
+            <button
+              type="button"
+              className={`${s.rhythmGoalBtn} ${goalReached ? s.rhythmGoalDone : ''}`}
+              onClick={cycleWeeklyGoal}
+              aria-label={`本周目标 ${multiSummary.recent7dCount}/${weeklyGoal} 场，点击调整每周目标`}
+            >
+              <span className={s.rhythmGoalPill}>
+                {goalReached
+                  ? `周目标 ${multiSummary.recent7dCount}/${weeklyGoal} ✓`
+                  : `周目标 ${multiSummary.recent7dCount}/${weeklyGoal} 场`}
+              </span>
+            </button>
           </div>
-          <div className={s.rhythmDays}>
+          <Link to="/sports" className={s.rhythmDays} onClick={() => haptic('light')}>
             {multiSummary.weeklyDays.map((day) => {
               const activeDay = day.count > 0;
               return (
@@ -461,8 +518,18 @@ export default function HomePage() {
                 </div>
               );
             })}
+          </Link>
+          <div className={s.rhythmProgressRow}>
+            <div className={s.rhythmTrack} role="progressbar" aria-valuenow={goalPct} aria-valuemin={0} aria-valuemax={100} aria-label="本周运动目标完成度">
+              <div className={s.rhythmFill} data-done={goalReached ? 'true' : 'false'} style={{ width: `${goalPct}%` }} />
+            </div>
+            <span className={s.rhythmProgressHint}>
+              {goalReached
+                ? '本周目标已达成，状态拉满！'
+                : `再练 ${Math.max(1, weeklyGoal - multiSummary.recent7dCount)} 场达成周目标 · 点右上角可改`}
+            </span>
           </div>
-        </Link>
+        </div>
       </section>
 
       {/* ========== V6 项目线 · 正在磨的线（最多 3 条，无标星时不占位） ========== */}
@@ -873,13 +940,17 @@ export default function HomePage() {
         onConfirm={onDemoConfirm}
       />
 
-      <BackupResultSheet
-        open={exportResult !== null}
-        ok={exportResult?.ok ?? true}
-        json={exportResult?.json ?? ''}
-        onClose={() => setExportResult(null)}
-        onRetry={onBackup}
-      />
+      {exportResult !== null ? (
+        <Suspense fallback={null}>
+          <BackupResultSheet
+            open={exportResult !== null}
+            ok={exportResult.ok}
+            json={exportResult.json}
+            onClose={() => setExportResult(null)}
+            onRetry={onBackup}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }
