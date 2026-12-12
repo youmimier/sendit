@@ -125,6 +125,31 @@
 
 .sportDockTileOn {
   transform: translateY(-1px);
+  background: var(--dock-soft);
+  border-color: var(--dock-accent);
+  box-shadow: 0 6px 18px var(--dock-glow);
+}
+
+.sportDockTileOn .dockName {
+  color: #18181b;
+}
+
+.sportDockTileOn .dockMeta {
+  color: #574a00;
+}
+
+:global([data-theme='dark']) .sportDockTileOn {
+  background: color-mix(in srgb, var(--dock-accent) 22%, #19191e);
+  border-color: var(--dock-accent);
+  box-shadow: 0 6px 20px var(--dock-glow);
+}
+
+:global([data-theme='dark']) .sportDockTileOn .dockName {
+  color: #ffffff;
+}
+
+:global([data-theme='dark']) .sportDockTileOn .dockMeta {
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .dockMascotWrap {

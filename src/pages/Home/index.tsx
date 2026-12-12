@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { currentYM, splitYM, toDateStr, weekdayCn } from '@/lib/date';
@@ -445,11 +445,11 @@ export default function HomePage() {
                 className={`${s.sportDockTile} ${selected ? s.sportDockTileOn : ''}`}
                 style={
                   selected
-                    ? {
-                        background: sp.softBg,
-                        borderColor: sp.accent,
-                        boxShadow: `0 6px 18px ${sp.heroGlow}`,
-                      }
+                    ? ({
+                        '--dock-soft': sp.softBg,
+                        '--dock-accent': sp.accent,
+                        '--dock-glow': sp.heroGlow,
+                      } as CSSProperties)
                     : undefined
                 }
                 onClick={() => {

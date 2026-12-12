@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useStore } from '@/store';
 import { cx } from '@/ui/cx';
 import { haptic } from '@/ui/haptic';
@@ -83,7 +83,6 @@ const items: Item[] = [
 /** Apple iOS 18 风格悬浮毛玻璃底栏 + 中央「＋开练」全运动速启雕塑金按钮。 */
 export default function BottomNav() {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
   const [quickOpen, setQuickOpen] = useState(false);
 
   const hasActive = useStore((st) => {
@@ -91,12 +90,9 @@ export default function BottomNav() {
     return Boolean(id) && st.sessions.some((x) => x.id === id && !x.endedAt);
   });
 
+  // 无论是否有进行中的场次，点中央按钮始终唤出全 6 项运动切换面板（可继续当前攀岩或切到跑/健/骑/徒/泳）
   const handleCenterClick = () => {
     haptic('medium');
-    if (hasActive) {
-      navigate('/log');
-      return;
-    }
     setQuickOpen(true);
   };
 
@@ -111,7 +107,7 @@ export default function BottomNav() {
                 type="button"
                 onClick={handleCenterClick}
                 className={cx(s.slot, s.centerSlot, hasActive && s.centerOn)}
-                aria-label={hasActive ? '记录中 · 返回正在进行的攀岩' : '开练 · 选择任意运动立即记录'}
+                aria-label={hasActive ? '记录中 · 继续当前攀岩或切换其他运动' : '开练 · 选择任意运动立即记录'}
               >
                 <span className={s.centerOrb} aria-hidden="true">
                   {hasActive ? (
