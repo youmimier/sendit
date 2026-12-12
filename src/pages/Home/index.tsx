@@ -30,7 +30,6 @@ import {
   Button,
   Card,
   ConfirmDialog,
-  SPORT_MASCOT_NAMES,
   SportMascot,
   haptic,
   useToast,
@@ -83,19 +82,19 @@ function sessionBestSend(session: Session): { grade: Grade | null; isSend: boole
 }
 
 function sendRateEncourage(pct: number): string {
-  if (pct >= 80) return '手感火热！';
-  if (pct >= 60) return '状态在线！';
-  if (pct >= 40) return '继续加油！';
-  return '蓄力突破！';
+  if (pct >= 80) return '表现出色';
+  if (pct >= 60) return '稳定发挥';
+  if (pct >= 40) return '稳步推进';
+  return '持续积累';
 }
 
 function timeGreeting(nowMs: number): string {
   const h = new Date(nowMs).getHours();
-  if (h >= 5 && h < 11) return '早安，元气开练！';
-  if (h >= 11 && h < 14) return '午间充能时刻';
-  if (h >= 14 && h < 18) return '午后，跃出好状态';
-  if (h >= 18 && h < 23) return '今晚，来场痛快流汗';
-  return '夜练时刻，慢慢享受';
+  if (h >= 5 && h < 11) return '早安，准备出发';
+  if (h >= 11 && h < 14) return '午间运动时刻';
+  if (h >= 14 && h < 18) return '午后好状态';
+  if (h >= 18 && h < 23) return '晚间训练时光';
+  return '夜练时刻';
 }
 
 const ChevronRight = (
@@ -260,7 +259,7 @@ export default function HomePage() {
     if (!hasData) {
       haptic('success');
       loadDemo();
-      toast('演示数据已载入 · 欢迎来到 MiGo 香蕉派！', { tone: 'flash' });
+      toast('演示数据已载入', { tone: 'flash' });
       return;
     }
     setDemoAsk(true);
@@ -316,8 +315,8 @@ export default function HomePage() {
           <h1 className={s.greeting}>{timeGreeting(nowMs)}</h1>
           <p className={s.tagline}>
             {hasData
-              ? `已点亮 ${multiSummary.activeSportCount}/6 只萌兽 · 近 7 天 ${multiSummary.recent7dCount} 场 · 累计 ${multiSummary.totalCalories} kcal`
-              : '6 只专属运动萌兽已就位，挑一项马上开启今日状态。'}
+              ? `已开启 ${multiSummary.activeSportCount}/6 项运动 · 近 7 天 ${multiSummary.recent7dCount} 场 · ${multiSummary.totalCalories} kcal`
+              : '攀岩 · 跑步 · 健身 · 骑行 · 徒步 · 游泳，记录每一次进阶。'}
           </p>
         </div>
 
@@ -406,7 +405,7 @@ export default function HomePage() {
                       style={{ background: heroMeta.accent }}
                       aria-hidden="true"
                     />
-                    <span>{SPORT_MASCOT_NAMES[heroSport]}</span>
+                    <span>今日 · {heroMeta.name}</span>
                   </span>
                 )}
                 <Link
@@ -719,10 +718,10 @@ export default function HomePage() {
                 <BabyBanana size={112} floating />
               </div>
               <div className={s.onboardingCopy}>
-                <span className={s.onboardingTag}>ALL-SPORT GUIDE</span>
-                <h3 className={s.onboardingTitle}>MiGo 香蕉派萌兽指南</h3>
+                <span className={s.onboardingTag}>GET STARTED</span>
+                <h3 className={s.onboardingTitle}>开始记录你的运动</h3>
                 <p className={s.onboardingText}>
-                  选任意一项运动开练，立即点亮你的 7 天运动节拍、综合战绩拼贴与专属萌兽档案！
+                  任选一项运动开始，自动生成 7 天节拍与个人综合运动档案。
                 </p>
               </div>
             </div>
@@ -897,8 +896,8 @@ export default function HomePage() {
             onClick={() => haptic('light')}
           >
             <div className={s.adventureEmptyBody}>
-              <span className={s.adventureEmptyTitle}>首场运动等你解锁</span>
-              <span className={s.adventureEmptySub}>点底部「＋开练」记录任意一项运动</span>
+              <span className={s.adventureEmptyTitle}>记录你的第一场运动</span>
+              <span className={s.adventureEmptySub}>点底部「＋开练」，任意项目一步直达</span>
             </div>
             <span className={s.adventureChev}>{ChevronRight}</span>
           </Link>

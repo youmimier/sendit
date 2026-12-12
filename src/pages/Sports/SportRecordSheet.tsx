@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toDateStr } from '@/lib/date';
-import { Button, SPORT_MASCOT_NAMES, Sheet, SportMascot, haptic, useToast } from '@/ui';
+import { Button, Sheet, SportMascot, haptic, useToast } from '@/ui';
 import { getSportPlugin } from '@/sports/registry';
 import { RUN_TYPE_LABELS } from '@/sports/plugins/running';
 import {
@@ -427,7 +427,7 @@ export function SportRecordSheet({ open, sport, onClose, onSaved }: SportRecordS
         >
           <SportMascot sport={sport} size={52} floating />
           <div className={s.sheetMascotCopy}>
-            <strong>{SPORT_MASCOT_NAMES[sport]} 陪你开练</strong>
+            <strong>{plugin.name}记录</strong>
             <span>{plugin.tagline}</span>
           </div>
         </div>
