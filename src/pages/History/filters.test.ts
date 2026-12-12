@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Climb, Session } from '@/types';
-import { extractGymFilters, filterSessions, filterSessionsByGym, groupByMonth } from './filters';
+import {
+  extractGymFilters,
+  filterSessions,
+  filterSessionsByGym,
+  filterSessionsByQuery,
+  groupByMonth,
+} from './filters';
 
 const climb = (over: Partial<Climb> = {}): Climb => ({
   id: 'c', sessionId: 's', grade: 3, attempts: 2, result: 'send', createdAt: 0, ...over,
@@ -50,6 +56,18 @@ describe('历史筛选', () => {
   it('按岩馆归一筛选匹配同一家馆的不同写法', () => {
     expect(filterSessionsByGym(sessions, '岩时').map((s) => s.id)).toEqual(['a', 'c']);
     expect(filterSessionsByGym(sessions, null)).toHaveLength(3);
+  });
+
+  it('按关键词实时检索岩馆、线路名、备注和难度', () => {
+    const rich: Session[] = [
+      { ...sessions[0], note: '手有点酸但很稳' },
+      { ...sessions[1], climbs: [climb({ id: 'c2', grade: 5, name: '蓝点屋檐' })] },
+      sessions[2],
+    ];
+    expect(filterSessionsByQuery(rich, '蓝点').map((s) => s.id)).toEqual(['b']);
+    expect(filterSessionsByQuery(rich, '手有点酸').map((s) => s.id)).toEqual(['a']);
+    expect(filterSessionsByQuery(rich, 'v5').map((s) => s.id)).toEqual(['b']);
+    expect(filterSessionsByQuery(rich, '   ')).toHaveLength(3);
   });
 });
 

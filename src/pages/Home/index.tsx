@@ -159,9 +159,14 @@ export default function HomePage() {
     setBackupMeta(writeBackupMeta({ dismissedAt: Date.now() }));
   };
 
+  const defaultGym = useMemo(
+    () => sessions.find((x) => x.gym?.trim())?.gym?.trim() || undefined,
+    [sessions],
+  );
+
   const onStart = () => {
     haptic('medium');
-    if (!active) startSession();
+    if (!active) startSession(defaultGym ? { gym: defaultGym } : undefined);
     navigate('/log');
   };
 
@@ -200,7 +205,7 @@ export default function HomePage() {
       {/* ========== 第一段 · 品牌顶栏 ========== */}
       <header className={s.header}>
         <div className={s.topBar}>
-          <BananaClimbLogo size="md" kicker="CLIMBING JOURNAL" />
+          <BananaClimbLogo size="md" kicker="MULTI-SPORT JOURNAL" />
           <Link
             to="/stats"
             className={s.rankPill}
@@ -218,9 +223,37 @@ export default function HomePage() {
         </div>
 
         <div className={s.greetingBlock}>
-          <h1 className={s.greeting}>今天想爬几条？</h1>
-          <p className={s.tagline}>把烦恼留在地面，把快乐带上墙。</p>
+          <h1 className={s.greeting}>今天想练哪一项？</h1>
+          <p className={s.tagline}>攀岩 · 跑步 · 健身 · 骑行 · 徒步 · 游泳，把进步写进动记。</p>
         </div>
+
+        {/* 6 项运动快捷速启条（点击直接进入对应运动专属记录与统计） */}
+        <nav className={s.sportQuickBar} aria-label="多运动快速切换">
+          <Link to="/log" className={`${s.sportQuickChip} ${s.sportQuickChipOn}`} onClick={() => haptic('light')}>
+            <span className={s.sportQuickDot} style={{ background: '#F0B900' }} aria-hidden="true" />
+            <span>攀岩</span>
+          </Link>
+          <Link to="/sports?focus=running" className={s.sportQuickChip} onClick={() => haptic('light')}>
+            <span className={s.sportQuickDot} style={{ background: '#FF621F' }} aria-hidden="true" />
+            <span>跑步</span>
+          </Link>
+          <Link to="/sports?focus=fitness" className={s.sportQuickChip} onClick={() => haptic('light')}>
+            <span className={s.sportQuickDot} style={{ background: '#7C3AED' }} aria-hidden="true" />
+            <span>健身</span>
+          </Link>
+          <Link to="/sports?focus=cycling" className={s.sportQuickChip} onClick={() => haptic('light')}>
+            <span className={s.sportQuickDot} style={{ background: '#0062CC' }} aria-hidden="true" />
+            <span>骑行</span>
+          </Link>
+          <Link to="/sports?focus=hiking" className={s.sportQuickChip} onClick={() => haptic('light')}>
+            <span className={s.sportQuickDot} style={{ background: '#14A85D' }} aria-hidden="true" />
+            <span>徒步</span>
+          </Link>
+          <Link to="/sports?focus=swimming" className={s.sportQuickChip} onClick={() => haptic('light')}>
+            <span className={s.sportQuickDot} style={{ background: '#0891B2' }} aria-hidden="true" />
+            <span>游泳</span>
+          </Link>
+        </nav>
       </header>
 
       {/* ========== 第二段 · 品牌主视觉插画 + 有趣主操作卡 ========== */}
@@ -251,7 +284,9 @@ export default function HomePage() {
               <p className={s.missionSub}>
                 {active
                   ? `已攀爬 ${activeMinutes} 分钟 · 本场 ${active.climbs.length} 条线`
-                  : '记录今天的每一次尝试和突破。'}
+                  : defaultGym
+                    ? `默认带入「${defaultGym}」· 进场可随时切换`
+                    : '记录今天的每一次尝试和突破。'}
               </p>
             </div>
 
@@ -528,6 +563,25 @@ export default function HomePage() {
             <span className={s.adventureChev}>{ChevronRight}</span>
           </Link>
         )}
+
+        {/* 多运动智能中心横向入口卡 */}
+        <Link
+          to="/sports"
+          className={s.buddyBanner}
+          onClick={() => haptic('light')}
+        >
+          <span className={s.buddyArt} aria-hidden="true">
+            <ClimberBanana size={62} />
+          </span>
+          <div className={s.buddyCopy}>
+            <span className={s.buddyTitle}>多运动智能中心</span>
+            <span className={s.buddySub}>跑步 · 健身 · 骑行 · 徒步 · 游泳 · 手表自动同步</span>
+          </div>
+          <span className={s.buddyGo}>
+            <span>进入</span>
+            {ChevronRight}
+          </span>
+        </Link>
 
         {/* 岩猴搭子社区横向小横幅卡 */}
         <Link

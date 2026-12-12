@@ -1,5 +1,34 @@
 /* Big Banana × Apple Craft · 明亮苹果风线路编辑底部抽屉 */
 
+.quickBar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.quickBtn {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface-0);
+  color: var(--text-1);
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-spring), background var(--dur-fast);
+}
+
+.quickBtn:active { transform: scale(0.96); }
+
+.quickBtnSend {
+  background: var(--send-soft);
+  border-color: rgba(20, 168, 93, 0.35);
+  color: #0e7a43;
+}
+
 .group {
   display: flex;
   flex-direction: column;

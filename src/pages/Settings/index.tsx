@@ -512,8 +512,8 @@ export default function SettingsPage() {
 
         <Card variant="raised" pad="md" className={s.aboutCard}>
           <div className={s.aboutHead}>
-            <BananaClimbLogo size="md" kicker="CLIMBING JOURNAL" />
-            <p className={s.aboutLine}>把烦恼留在地面，把快乐带上墙 · 抱石战绩本</p>
+            <BananaClimbLogo size="md" kicker="MULTI-SPORT JOURNAL" />
+            <p className={s.aboutLine}>把汗水留在当下，把进步写进动记 · 多运动智能战绩本</p>
           </div>
           <dl className={s.meta}>
             <div>
