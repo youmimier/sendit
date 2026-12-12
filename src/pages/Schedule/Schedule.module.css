@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: calc(var(--safe-t) + 10px) var(--page-pad) calc(var(--nav-h) + 32px);
+  padding: calc(var(--safe-t) + 10px) var(--page-pad) var(--sp-5);
   overflow-x: clip;
 }
 
@@ -924,4 +924,36 @@
   font-size: 12px;
   line-height: 1.45;
   color: var(--text-2);
+}
+
+/* 手机窄屏专项适配（360px–390px） */
+@media (max-width: 390px) {
+  .page {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .watchHeroBtns {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .watchPrimaryBtn,
+  .watchGhostBtn {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+
+  .twoCol {
+    gap: 8px;
+  }
+
+  .sportPickGrid {
+    gap: 6px;
+  }
+
+  .sportPickBtn {
+    font-size: 12.5px;
+    padding: 0 5px;
+  }
 }

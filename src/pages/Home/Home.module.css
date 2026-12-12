@@ -194,6 +194,36 @@
   border-radius: 50%;
 }
 
+@media (max-width: 390px) {
+  .page {
+    gap: 18px;
+    padding: calc(var(--safe-t) + 10px) 14px var(--sp-6);
+  }
+
+  .topBar {
+    gap: 6px;
+  }
+
+  .rankPill {
+    padding: 0 10px;
+    gap: 5px;
+  }
+
+  .missionCard {
+    padding: 15px;
+    gap: 12px;
+  }
+
+  .mascotStage svg {
+    width: 108px;
+    height: 108px;
+  }
+
+  .bentoTile {
+    padding: 14px;
+  }
+}
+
 @media (max-width: 374px) {
   .sportDockGrid {
     gap: 6px;
@@ -211,6 +241,19 @@
 
   .dockName {
     font-size: 12.5px;
+  }
+
+  .rhythmDays {
+    gap: 4px;
+  }
+
+  .mascotStage svg {
+    width: 96px;
+    height: 96px;
+  }
+
+  .quickPairCard {
+    padding: 11px;
   }
 }
 
