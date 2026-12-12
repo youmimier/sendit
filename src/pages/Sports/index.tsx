@@ -21,7 +21,6 @@ import {
 } from '@/sports/types';
 import {
   Card,
-  SPORT_MASCOT_NAMES,
   SegmentedControl,
   SportMascot,
   haptic,
@@ -170,13 +169,13 @@ export default function SportsHubPage() {
           <div className={s.heroCopy}>
             <span className={s.heroKicker}>
               {selectedSport === 'all'
-                ? 'SEND IT. · ALL-SPORT SUMMARY'
-                : `${SPORT_MASCOT_NAMES[selectedSport]} · ${getSportMeta(selectedSport).name.toUpperCase()}`}
+                ? 'MIGO · ALL-SPORT SUMMARY'
+                : `MIGO · ${selectedSport.toUpperCase()}`}
             </span>
             <h2 className={s.heroTitle}>
               {selectedSport === 'all'
                 ? `Lv.${profile.athleteLevel} ${profile.athleteTitle}`
-                : `${getSportMeta(selectedSport).name} · ${SPORT_MASCOT_NAMES[selectedSport]}`}
+                : `${getSportMeta(selectedSport).name}档案`}
             </h2>
             <p className={s.heroSub}>
               {selectedSport === 'all' ? (
@@ -263,7 +262,7 @@ export default function SportsHubPage() {
             <div className={s.focusTitleWrap}>
               <SportMascot sport="climbing" size={44} />
               <div>
-                <h2 className={s.focusTitle}>攀岩专属面板 · {SPORT_MASCOT_NAMES.climbing}</h2>
+                <h2 className={s.focusTitle}>攀岩概览</h2>
                 <p className={s.focusSub}>
                   累计 {climbingStat.sessions} 场 · {climbingStat.sends} 条完攀 · 最高{' '}
                   {climbingStat.hardestSend !== null ? `V${climbingStat.hardestSend}` : '—'}
@@ -289,7 +288,7 @@ export default function SportsHubPage() {
               <SportMascot sport={selectedSport} size={44} />
               <div>
                 <h2 className={s.focusTitle}>
-                  {getSportMeta(selectedSport).name}专属 · {SPORT_MASCOT_NAMES[selectedSport]}
+                  {getSportMeta(selectedSport).name}概览
                 </h2>
                 <p className={s.focusSub}>
                   {selectedAggregate.bestRecord ?? getSportMeta(selectedSport).tagline}
@@ -552,7 +551,7 @@ export default function SportsHubPage() {
             </div>
             <div className={s.profileMascotRow}>
               <SportMascot sport="climbing" size={58} />
-              <span className={s.profileMascotName}>{SPORT_MASCOT_NAMES.climbing}</span>
+              <span className={s.profileMascotName}>CLIMBING</span>
             </div>
             <p className={s.profileMain}>
               {climbingStat.sends} 条完攀 · 最高{' '}
@@ -581,7 +580,7 @@ export default function SportsHubPage() {
                 </div>
                 <div className={s.profileMascotRow}>
                   <SportMascot sport={id} size={58} />
-                  <span className={s.profileMascotName}>{SPORT_MASCOT_NAMES[id]}</span>
+                  <span className={s.profileMascotName}>{id.toUpperCase()}</span>
                 </div>
                 <p className={s.profileMain}>
                   {agg.kpis[0]?.label} {agg.kpis[0]?.value}

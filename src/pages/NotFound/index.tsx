@@ -23,7 +23,7 @@ export default function NotFoundPage() {
 
         <div className={s.copy}>
           <h1 className={s.title}>墙上没这条线</h1>
-          <p className={s.sub}>小岩猴也没找到这条线，地址可能打错了，或者已经被拆线啦。</p>
+          <p className={s.sub}>地址可能输入有误，或该页面已移除。</p>
         </div>
 
         <div className={s.pathBox}>

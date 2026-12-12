@@ -152,8 +152,10 @@
 }
 
 .dockMeta {
-  font-size: 10.5px;
+  font-family: var(--f-mono);
+  font-size: 10px;
   font-weight: 700;
+  letter-spacing: 0.04em;
   color: var(--text-2);
   white-space: nowrap;
 }

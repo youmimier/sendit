@@ -232,7 +232,7 @@ export function MonthReport({ ymParam }: MonthReportProps) {
             <span className={s.emptyKicker}>SEND IT. · {ym}</span>
             <h1 className={s.emptyTitle}>这个月墙上还没有你</h1>
             <p className={s.emptyText}>
-              小岩猴还在岩壁底下等你热身呢。去记上一条新线，或者切换回有记录的月份看看高光时刻。
+              本月还没有训练记录。记下第一场运动，或切换查看其他月份的数据回顾。
             </p>
             <div className={s.emptyActions}>
               <button type="button" className={s.emptyBtn} onClick={() => navigate('/log')}>

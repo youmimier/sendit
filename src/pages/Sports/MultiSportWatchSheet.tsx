@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '@/store';
 import { WATCH_BRANDS } from '@/lib/watchImport';
-import { Button, SPORT_MASCOT_NAMES, Sheet, SportMascot, haptic, useToast } from '@/ui';
+import { Button, Sheet, SportMascot, haptic, useToast } from '@/ui';
 import { EXTENDED_SPORT_IDS, getSportMeta, getSportPlugin } from '@/sports/registry';
 import {
   createMultiSportWatchSample,
@@ -220,7 +220,7 @@ export function MultiSportWatchSheet({
                     <span className={s.sourceTrace}>{parsed.sourceDetail}</span>
                   </div>
                   <p className={s.parsedMeta}>
-                    {SPORT_MASCOT_NAMES[overrideSport]} · {parsed.date} · {formatDurationShort(Math.round((parsed.endedAt - parsed.startedAt) / 1000))}
+                    {getSportMeta(overrideSport).name} · {parsed.date} · {formatDurationShort(Math.round((parsed.endedAt - parsed.startedAt) / 1000))}
                     {parsed.location ? ` · ${parsed.location}` : ''}
                   </p>
                 </div>
