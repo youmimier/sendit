@@ -260,7 +260,7 @@ export default function HomePage() {
     if (!hasData) {
       haptic('success');
       loadDemo();
-      toast('演示数据已载入 · 欢迎来到蕉跃！', { tone: 'flash' });
+      toast('演示数据已载入 · 欢迎来到 MiGo 香蕉派！', { tone: 'flash' });
       return;
     }
     setDemoAsk(true);
@@ -288,12 +288,12 @@ export default function HomePage() {
 
   return (
     <div className={s.page}>
-      {/* ========== 第一段 · 蕉跃品牌顶栏 + 6 大萌兽全览坞 ========== */}
+      {/* ========== 第一段 · MiGo 香蕉派品牌顶栏 + 6 大萌兽全览坞 ========== */}
       <header className={s.header}>
         <div className={s.topBar}>
           <BananaClimbLogo
             size="md"
-            kicker="ALL-SPORT CLUB"
+            kicker="BANANA SPORT CLUB"
             icon={<SportMascot sport={heroSport} size={38} />}
           />
           <Link
@@ -720,7 +720,7 @@ export default function HomePage() {
               </div>
               <div className={s.onboardingCopy}>
                 <span className={s.onboardingTag}>ALL-SPORT GUIDE</span>
-                <h3 className={s.onboardingTitle}>蕉跃萌兽新手指南</h3>
+                <h3 className={s.onboardingTitle}>MiGo 香蕉派萌兽指南</h3>
                 <p className={s.onboardingText}>
                   选任意一项运动开练，立即点亮你的 7 天运动节拍、综合战绩拼贴与专属萌兽档案！
                 </p>

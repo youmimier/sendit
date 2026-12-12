@@ -266,7 +266,7 @@ export default function StatsPage() {
           <div className={styles.quickReports}>
             <Link to={`/report/${ym}`} className={styles.quickReportBtn} onClick={() => haptic('light')}>
               <span className={styles.multiKicker}>MONTHLY</span>
-              <strong>蕉跃月度战报</strong>
+              <strong>MiGo 月度战报</strong>
               <span>{monthCn(ym)}高光海报 →</span>
             </Link>
             <Link to={`/year/${ym.slice(0, 4)}`} className={`${styles.quickReportBtn} ${styles.quickReportDark}`} onClick={() => haptic('light')}>
@@ -508,7 +508,7 @@ export default function StatsPage() {
                   </span>
                 </div>
                 <span className={styles.entryKicker}>MONTHLY REPORT</span>
-                <span className={styles.entryTitle}>蕉跃月度战报</span>
+                <span className={styles.entryTitle}>MiGo 月度战报</span>
                 <span className={styles.entrySub}>{monthCn(ym)}高光海报 · 分享</span>
               </Link>
             </div>
@@ -520,7 +520,7 @@ export default function StatsPage() {
             >
               <span className={styles.yearBadge}>{ym.slice(0, 4)} WRAPPED</span>
               <span className={styles.yearBody}>
-                <span className={styles.yearTitle}>{ym.slice(0, 4)} 蕉跃年度报告</span>
+                <span className={styles.yearTitle}>{ym.slice(0, 4)} MiGo 年度报告</span>
                 <span className={styles.yearSub}>全年破级时间线 · 主场岩馆 · 1080×1920 战报海报</span>
               </span>
               <span className={styles.yearArrow} aria-hidden="true">›</span>

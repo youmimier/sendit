@@ -19,7 +19,7 @@ export function SessionPosterSheet({ open, onClose, session }: SessionPosterShee
     return computeBananaRank(merged);
   }, [sessions, session]);
   const data = useMemo(() => posterDataFromSession(session, rank), [session, rank]);
-  return <PosterSheet open={open} onClose={onClose} data={data} heading="蕉跃 · 单次海报" />;
+  return <PosterSheet open={open} onClose={onClose} data={data} heading="MiGo 香蕉派 · 单次海报" />;
 }
 
 export default SessionPosterSheet;

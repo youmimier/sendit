@@ -70,18 +70,18 @@ export default function SharedSessionSheet({ session, onClose }: SharedSessionSh
       surface="paper"
       className={s.sheet}
       title="搭子发来的攀岩战绩"
-      subtitle="只读分享卡 · 不影响你自己的蕉跃数据"
+      subtitle="只读分享卡 · 不影响你自己的 MiGo 香蕉派数据"
       onClose={onClose}
       footer={
         <Button variant="primary" full onClick={onClose}>
-          进入我的蕉跃
+          进入我的 MiGo 香蕉派
         </Button>
       }
     >
       <div className={s.hero}>
         <div className={s.heroTop}>
           <span className={s.brandPill}>
-            <span className={s.brandCn}>蕉跃</span>
+            <span className={s.brandCn}>MiGo 香蕉派</span>
             <span className={s.brandEn}>SHARED CARD</span>
           </span>
           <span className={s.datePill}>
