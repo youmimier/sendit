@@ -204,7 +204,7 @@ export default function SessionDetailPage() {
         <div className={s.heroBrandRow}>
           <span className={s.brandPill}>
             <span className={s.brandCn}>MiGo 香蕉派</span>
-            <span className={s.brandEn}>SEND IT.</span>
+            <span className={s.brandEn}>MIGO SPORT</span>
           </span>
           <span className={active ? s.liveTag : s.doneTag}>
             {active ? 'LIVE · 进行中' : '已完结'}

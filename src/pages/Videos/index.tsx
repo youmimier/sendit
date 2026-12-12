@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { gradeLabel } from '@/lib/grades';
 import { monthCn, monthEn, splitYM, weekdayCn } from '@/lib/date';
@@ -21,6 +22,7 @@ const PAGE_SIZE = 24;
 
 /** 苹果相册风格攀岩视频库：按月 → 按天/岩馆自动归档。 */
 export default function VideosPage() {
+  const navigate = useNavigate();
   const videos = useStore((st) => st.videos);
   const videosReady = useStore((st) => st.videosReady);
   const videosLoad = useStore((st) => st.videosLoad);
@@ -127,9 +129,21 @@ export default function VideosPage() {
 
   return (
     <div className={s.page}>
+      <button
+        type="button"
+        className={s.backPill}
+        onClick={() => {
+          haptic('light');
+          if (window.history.length > 1) navigate(-1);
+          else navigate('/me');
+        }}
+      >
+        ‹ 返回
+      </button>
+
       <PageHeader
-        kicker="SEND IT. · ALBUM"
-        title="爬过的那些段"
+        kicker="MIGO · ALBUM"
+        title="视频相册"
         subtitle="本地私密相册，只存在这台手机上。"
         action={total > 0 ? (
           <Button

@@ -13,7 +13,7 @@ export default function NotFoundPage() {
 
   return (
     <div className={s.page}>
-      <span className={s.kicker}>SEND IT. · OFF ROUTE</span>
+      <span className={s.kicker}>MIGO · OFF ROUTE</span>
 
       <Card variant="raised" pad="none" className={s.card}>
         <div className={s.emblem} aria-hidden="true">
@@ -61,7 +61,7 @@ export function RouteErrorPage() {
 
   return (
     <div className={`${s.page} ${s.standalone}`}>
-      <span className={s.kicker}>SEND IT. · ERROR</span>
+      <span className={s.kicker}>MIGO · ERROR</span>
 
       <Card variant="raised" pad="none" className={s.card}>
         <div className={`${s.emblem} ${s.emblemError}`} aria-hidden="true">

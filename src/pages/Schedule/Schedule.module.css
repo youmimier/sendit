@@ -167,6 +167,11 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding: 14px 8px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-card);
 }
 
 .monthBar {
@@ -174,6 +179,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding: 0 4px;
 }
 
 .monthNavBtn {
@@ -204,13 +210,13 @@
 }
 
 .todayPill {
-  min-height: 30px;
-  padding: 0 10px;
+  min-height: 44px;
+  padding: 0 12px;
   border-radius: var(--r-pill);
   border: 1px solid rgba(217, 154, 0, 0.35);
   background: var(--banana-soft);
   color: var(--banana-ink-2);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -227,7 +233,7 @@
 .monthGrid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  gap: 2px;
 }
 
 .dayCell {
@@ -473,10 +479,10 @@
 .btnStart,
 .btnLite,
 .btnDel {
-  min-height: 36px;
-  padding: 0 10px;
+  min-height: 44px;
+  padding: 0 12px;
   border-radius: var(--r-pill);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -651,10 +657,12 @@
 }
 
 .clearLink {
+  min-height: 44px;
+  padding: 0 6px;
   border: 0;
   background: transparent;
   color: var(--banana-ink-2);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -710,8 +718,8 @@
 }
 
 .chip {
-  min-height: 40px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 13px;
   border-radius: var(--r-pill);
   border: 1px solid var(--line);
   background: var(--surface-0);
