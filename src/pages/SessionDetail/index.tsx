@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import type { Climb, Session } from '@/types';
 import { useStore } from '@/store';
 import { formatDuration, weekdayCn } from '@/lib/date';
+import { groupGymNames } from '@/lib/gym';
 import { findGymInDirectory } from '@/lib/gymDirectory';
 import { WATCH_BRANDS } from '@/lib/watchImport';
 import { gradeColor, gradeLabel } from '@/lib/grades';
@@ -34,6 +35,7 @@ import s from './SessionDetailPage.module.css';
 
 const SessionPosterSheet = lazy(() => import('@/features/poster/SessionPosterSheet'));
 const AiClimbingReport = lazy(() => import('@/features/report/AiClimbingReport'));
+const BananaStorePickerSheet = lazy(() => import('@/features/gym/BananaStorePickerSheet'));
 
 export default function SessionDetailPage() {
   useDemoPreview();
@@ -57,10 +59,16 @@ export default function SessionDetailPage() {
   const [viewingVideoId, setViewingVideoId] = useState<string | null>(null);
   const [posterOpen, setPosterOpen] = useState(false);
   const [metaOpen, setMetaOpen] = useState(false);
+  const [storePickerOpen, setStorePickerOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [dateDraft, setDateDraft] = useState('');
   const [gymDraft, setGymDraft] = useState('');
   const [noteDraft, setNoteDraft] = useState('');
+
+  const recentGyms = useMemo(
+    () => groupGymNames(allSessions.map((x) => x.gym ?? '')).map((g) => g.display).slice(0, 5),
+    [allSessions],
+  );
 
   const sessionVideos = useMemo(
     () => (session ? videos.filter((v) => v.sessionId === session.id) : []),
@@ -480,13 +488,58 @@ export default function SessionDetailPage() {
         </label>
         <label className={s.field}>
           <span className={s.fieldLabel}>岩馆</span>
-          <input
-            className={s.input}
-            value={gymDraft}
-            maxLength={32}
-            placeholder="哪家岩馆?"
-            onChange={(e) => setGymDraft(e.target.value)}
-          />
+          <div className={s.inputRow}>
+            <div className={s.inputWrap}>
+              <input
+                className={s.input}
+                value={gymDraft}
+                maxLength={32}
+                placeholder="哪家岩馆?"
+                onChange={(e) => setGymDraft(e.target.value)}
+              />
+              {gymDraft && (
+                <button
+                  type="button"
+                  className={s.inputClear}
+                  aria-label="清空岩馆名"
+                  onClick={() => {
+                    haptic('light');
+                    setGymDraft('');
+                  }}
+                >
+                  ×
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              className={s.pickGymBtn}
+              onClick={() => {
+                haptic('light');
+                setStorePickerOpen(true);
+              }}
+            >
+              选馆
+            </button>
+          </div>
+          {recentGyms.length > 0 && (
+            <div className={s.gymChips} role="group" aria-label="近期常去岩馆">
+              {recentGyms.map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  className={`${s.gymChip} ${gymDraft === g ? s.gymChipOn : ''}`}
+                  aria-pressed={gymDraft === g}
+                  onClick={() => {
+                    haptic('light');
+                    setGymDraft(g);
+                  }}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+          )}
         </label>
         <label className={s.field}>
           <span className={s.fieldLabel}>备注</span>
@@ -499,6 +552,17 @@ export default function SessionDetailPage() {
           />
         </label>
       </Sheet>
+
+      {storePickerOpen && (
+        <Suspense fallback={null}>
+          <BananaStorePickerSheet
+            open={storePickerOpen}
+            selected={gymDraft}
+            onClose={() => setStorePickerOpen(false)}
+            onSelect={(store) => setGymDraft(store.name)}
+          />
+        </Suspense>
+      )}
 
       <ConfirmDialog
         open={deleteOpen}

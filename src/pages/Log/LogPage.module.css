@@ -676,6 +676,65 @@
   box-shadow: 0 0 0 3px var(--banana-tint);
 }
 
+.inputWrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.inputWrap .startInput,
+.inputWrap .sheetInput {
+  padding-right: 44px;
+}
+
+.inputClear {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 20px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.sheetInputRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sheetPickBtn {
+  flex: 0 0 auto;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid rgba(217, 154, 0, 0.35);
+  border-radius: 14px;
+  background: var(--banana-soft);
+  color: var(--banana-ink-2);
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sheetPickBtn:active { transform: scale(0.95); }
+
+.sheetGymChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .liveDot { animation: none; }
 }

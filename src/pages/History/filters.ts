@@ -58,6 +58,23 @@ export function filterSessionsByGym(sessions: Session[], gymKey: string | null):
   return sessions.filter((s) => sessionGymKey(s) === gymKey);
 }
 
+/** 轻量本地搜索：同时匹配岩馆名、日期、场次备注、以及线路名/线路备注/V 级 */
+export function filterSessionsByQuery(sessions: Session[], query: string): Session[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return sessions;
+  return sessions.filter((s) => {
+    if ((s.gym ?? '').toLowerCase().includes(q)) return true;
+    if ((s.note ?? '').toLowerCase().includes(q)) return true;
+    if (s.date.toLowerCase().includes(q)) return true;
+    return s.climbs.some(
+      (c) =>
+        (c.name ?? '').toLowerCase().includes(q)
+        || (c.note ?? '').toLowerCase().includes(q)
+        || `v${c.grade}`.includes(q),
+    );
+  });
+}
+
 export function filterSessions(sessions: Session[], filter: HistoryFilter, now: Date = new Date()): Session[] {
   switch (filter) {
     case 'month': {
