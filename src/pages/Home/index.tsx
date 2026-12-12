@@ -15,17 +15,22 @@ import {
 } from '@/lib/backup';
 import type { Grade, Session } from '@/types';
 import {
+  LITE_SPORTS,
+  computeMultiSportLiteSummary,
+  formatHoursShort,
+  getLiteSport,
+  pickLatestUnifiedWorkout,
+  useLiteMultiSportActivities,
+  type LiteSportId,
+} from '@/sports/summaryLite';
+import {
   BabyBanana,
   BananaClimbLogo,
   BuddyBananas,
   Button,
   Card,
-  ClimberBanana,
   ConfirmDialog,
-  FitnessBear,
-  RunnerCheetah,
   SportMascot,
-  SwimmerOtter,
   haptic,
   useToast,
 } from '@/ui';
@@ -103,6 +108,17 @@ export default function HomePage() {
   const [backupMeta, setBackupMeta] = useState(() => readBackupMeta());
   const [exportResult, setExportResult] = useState<{ ok: boolean; json: string } | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [heroSport, setHeroSport] = useState<LiteSportId>('climbing');
+  const [bentoView, setBentoView] = useState<'all' | 'climbing'>('all');
+
+  const extraActivities = useLiteMultiSportActivities();
+  const multiSummary = useMemo(
+    () => computeMultiSportLiteSummary(sessions, extraActivities, nowMs),
+    [sessions, extraActivities, nowMs],
+  );
+  const heroMeta = getLiteSport(heroSport);
+  const hasMultiSport = multiSummary.extraCount > 0;
+  const showUnifiedBento = hasMultiSport && bentoView === 'all';
 
   const active = sessions.find((x) => x.id === activeId && !x.endedAt);
 
@@ -123,8 +139,12 @@ export default function HomePage() {
     [sessions, routeSets, routes],
   );
 
-  const hasData = sessions.length > 0;
+  const hasData = sessions.length > 0 || multiSummary.extraCount > 0;
   const latestSession = sessions[0] ?? null;
+  const latestUnified = useMemo(
+    () => pickLatestUnifiedWorkout(latestSession, multiSummary.latestExtra),
+    [latestSession, multiSummary.latestExtra],
+  );
 
   const latestVideoCount = useMemo(() => {
     if (!latestSession) return 0;
@@ -170,8 +190,12 @@ export default function HomePage() {
 
   const onStart = () => {
     haptic('medium');
-    if (!active) startSession(defaultGym ? { gym: defaultGym } : undefined);
-    navigate('/log');
+    if (heroSport === 'climbing') {
+      if (!active) startSession(defaultGym ? { gym: defaultGym } : undefined);
+      navigate('/log');
+      return;
+    }
+    navigate(`/sports?focus=${heroSport}&record=1`);
   };
 
   const onDemoTrigger = () => {
@@ -231,37 +255,32 @@ export default function HomePage() {
           <p className={s.tagline}>攀岩 · 跑步 · 健身 · 骑行 · 徒步 · 游泳，把进步写进动记。</p>
         </div>
 
-        {/* 6 项运动快捷速启条（每项运动专属统一画风动物吉祥物） */}
-        <nav className={s.sportQuickBar} aria-label="多运动快速切换">
-          <Link to="/log" className={`${s.sportQuickChip} ${s.sportQuickChipOn}`} onClick={() => haptic('light')}>
-            <SportMascot sport="climbing" size={28} />
-            <span>攀岩</span>
-          </Link>
-          <Link to="/sports?focus=running" className={s.sportQuickChip} onClick={() => haptic('light')}>
-            <SportMascot sport="running" size={28} />
-            <span>跑步</span>
-          </Link>
-          <Link to="/sports?focus=fitness" className={s.sportQuickChip} onClick={() => haptic('light')}>
-            <SportMascot sport="fitness" size={28} />
-            <span>健身</span>
-          </Link>
-          <Link to="/sports?focus=cycling" className={s.sportQuickChip} onClick={() => haptic('light')}>
-            <SportMascot sport="cycling" size={28} />
-            <span>骑行</span>
-          </Link>
-          <Link to="/sports?focus=hiking" className={s.sportQuickChip} onClick={() => haptic('light')}>
-            <SportMascot sport="hiking" size={28} />
-            <span>徒步</span>
-          </Link>
-          <Link to="/sports?focus=swimming" className={s.sportQuickChip} onClick={() => haptic('light')}>
-            <SportMascot sport="swimming" size={28} />
-            <span>游泳</span>
-          </Link>
-        </nav>
+        {/* 6 项运动交互切换条（点选实时切换下方今日任务卡与专属动物主角） */}
+        <div className={s.sportQuickBar} role="tablist" aria-label="切换今日运动项目">
+          {LITE_SPORTS.map((sp) => {
+            const selected = heroSport === sp.id;
+            return (
+              <button
+                key={sp.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                className={`${s.sportQuickChip} ${selected ? s.sportQuickChipOn : ''}`}
+                onClick={() => {
+                  haptic('light');
+                  setHeroSport(sp.id);
+                }}
+              >
+                <SportMascot sport={sp.id} size={28} />
+                <span>{sp.name}</span>
+              </button>
+            );
+          })}
+        </div>
       </header>
 
-      {/* ========== 第二段 · 品牌主视觉插画 + 有趣主操作卡 ========== */}
-      <section aria-label="今日攀岩任务">
+      {/* ========== 第二段 · 随所选运动联动的品牌主视觉任务卡 ========== */}
+      <section aria-label="今日运动任务">
         <Card variant="banana" pad="none" className={s.missionCard}>
           {/* 柔和彩色岩点微背景 */}
           <div className={s.holdsBackdrop} aria-hidden="true">
@@ -273,29 +292,42 @@ export default function HomePage() {
 
           <div className={s.missionStage}>
             <div className={s.missionCopy}>
-              {active ? (
-                <span className={`${s.missionPill} ${s.missionPillLive}`}>
-                  <span className={s.liveDot} aria-hidden="true" />
-                  <span>LIVE · 正在上墙</span>
-                </span>
-              ) : (
-                <span className={s.missionPill}>TODAY&apos;S MISSION</span>
-              )}
+              <div className={s.missionTopRow}>
+                {heroSport === 'climbing' && active ? (
+                  <span className={`${s.missionPill} ${s.missionPillLive}`}>
+                    <span className={s.liveDot} aria-hidden="true" />
+                    <span>LIVE · 正在上墙</span>
+                  </span>
+                ) : (
+                  <span className={s.missionPill}>TODAY&apos;S MISSION</span>
+                )}
+                <Link
+                  to={heroSport === 'climbing' ? '/watch' : `/sports?focus=${heroSport}`}
+                  className={s.missionSubPill}
+                  onClick={() => haptic('light')}
+                >
+                  {heroSport === 'climbing' ? '表端模式 ›' : `${heroMeta.name}档案 ›`}
+                </Link>
+              </div>
 
               <h2 className={s.missionTitle}>
-                {active ? (active.gym || '正在上墙！') : '今天，去上墙！'}
+                {heroSport === 'climbing' && active
+                  ? (active.gym || '正在上墙！')
+                  : heroMeta.missionTitle}
               </h2>
               <p className={s.missionSub}>
-                {active
-                  ? `已攀爬 ${activeMinutes} 分钟 · 本场 ${active.climbs.length} 条线`
-                  : defaultGym
-                    ? `默认带入「${defaultGym}」· 进场可随时切换`
-                    : '记录今天的每一次尝试和突破。'}
+                {heroSport === 'climbing'
+                  ? active
+                    ? `已攀爬 ${activeMinutes} 分钟 · 本场 ${active.climbs.length} 条线`
+                    : defaultGym
+                      ? `默认带入「${defaultGym}」· 进场可随时切换`
+                      : heroMeta.missionSub
+                  : heroMeta.missionSub}
               </p>
             </div>
 
             <div className={s.mascotStage} aria-hidden="true">
-              <ClimberBanana size={138} floating className={s.climberMascot} />
+              <SportMascot sport={heroSport} size={136} floating className={s.climberMascot} />
             </div>
           </div>
 
@@ -304,9 +336,9 @@ export default function HomePage() {
             className={s.missionCta}
             onClick={onStart}
           >
-            <span className={s.ctaBadge} aria-hidden="true">CLIMB!</span>
+            <span className={s.ctaBadge} aria-hidden="true">{heroMeta.enBadge}</span>
             <span className={s.ctaText}>
-              {active ? '继续上墙 →' : '开始攀岩 →'}
+              {heroSport === 'climbing' && active ? '继续上墙 →' : heroMeta.ctaLabel}
             </span>
           </button>
         </Card>
@@ -348,13 +380,26 @@ export default function HomePage() {
       )}
 
       {/* ========== 第三段 · 活泼但有秩序的数据拼贴 (Bento Collage) ========== */}
-      <section className={s.section} aria-label="我的攀岩战绩">
+      <section className={s.section} aria-label="我的运动战绩">
         <div className={s.secHead}>
           <div className={s.secLeft}>
-            <h2 className={s.secTitle}>我的攀岩战绩</h2>
-            <span className={s.monthPill}>
-              {useMonthScope || !hasData ? `本月 · ${monthNum}月` : '全部累计'}
-            </span>
+            <h2 className={s.secTitle}>{showUnifiedBento ? '综合运动战绩' : '我的攀岩战绩'}</h2>
+            {hasMultiSport ? (
+              <button
+                type="button"
+                className={s.scopeSwitchPill}
+                onClick={() => {
+                  haptic('light');
+                  setBentoView((v) => (v === 'all' ? 'climbing' : 'all'));
+                }}
+              >
+                {showUnifiedBento ? '全 6 项 · 切攀岩' : '攀岩 · 切全项'}
+              </button>
+            ) : (
+              <span className={s.monthPill}>
+                {useMonthScope || !hasData ? `本月 · ${monthNum}月` : '全部累计'}
+              </span>
+            )}
           </div>
           {hasData && (
             <Link
@@ -369,61 +414,116 @@ export default function HomePage() {
         </div>
 
         {hasData ? (
-          <div className={s.bentoGrid}>
-            {/* 1. 暖香蕉奶油底：完攀线路 */}
-            <Link
-              to="/stats"
-              className={`${s.bentoTile} ${s.tileBanana}`}
-              onClick={() => haptic('light')}
-            >
-              <span className={s.tileLabel}>完攀线路</span>
-              <div className={s.tileValRow}>
-                <span className={s.tileNum}>{pad2(scopeStat.sends)}</span>
-                <span className={s.tileUnit}>条</span>
-              </div>
-              <span className={s.tileSub}>{scopeSub}</span>
-            </Link>
+          showUnifiedBento ? (
+            <div className={s.bentoGrid}>
+              <Link
+                to="/sports"
+                className={`${s.bentoTile} ${s.tileBanana}`}
+                onClick={() => haptic('light')}
+              >
+                <span className={s.tileLabel}>总运动次数</span>
+                <div className={s.tileValRow}>
+                  <span className={s.tileNum}>{pad2(multiSummary.totalCount)}</span>
+                  <span className={s.tileUnit}>次</span>
+                </div>
+                <span className={s.tileSub}>近 7 天活跃 {multiSummary.recent7dCount} 次</span>
+              </Link>
 
-            {/* 2. 清新薄荷绿底：完攀率 */}
-            <Link
-              to="/stats"
-              className={`${s.bentoTile} ${s.tileMint}`}
-              onClick={() => haptic('light')}
-            >
-              <span className={s.tileLabel}>完攀率</span>
-              <div className={s.tileValRow}>
-                <span className={s.tileNum}>{ratePct}%</span>
-              </div>
-              <span className={s.tileSub}>{sendRateEncourage(ratePct)}</span>
-            </Link>
+              <Link
+                to="/sports"
+                className={`${s.bentoTile} ${s.tileMint}`}
+                onClick={() => haptic('light')}
+              >
+                <span className={s.tileLabel}>累计消耗</span>
+                <div className={s.tileValRow}>
+                  <span className={s.tileNum}>{multiSummary.totalCalories}</span>
+                  <span className={s.tileUnit}>kcal</span>
+                </div>
+                <span className={s.tileSub}>总时长 {formatHoursShort(multiSummary.totalDurationSec)}</span>
+              </Link>
 
-            {/* 3. 阳光蜜橘橙底：最高难度 */}
-            <Link
-              to="/stats"
-              className={`${s.bentoTile} ${s.tileOrange}`}
-              onClick={() => haptic('light')}
-            >
-              <span className={s.tileLabel}>最高难度</span>
-              <div className={s.tileValRow}>
-                <span className={s.tileNum}>{hardestLabel}</span>
-              </div>
-              <span className={s.tileSub}>个人最佳</span>
-            </Link>
+              <Link
+                to="/sports"
+                className={`${s.bentoTile} ${s.tileOrange}`}
+                onClick={() => haptic('light')}
+              >
+                <span className={s.tileLabel}>覆盖运动</span>
+                <div className={s.tileValRow}>
+                  <span className={s.tileNum}>{multiSummary.activeSportCount}/6</span>
+                  <span className={s.tileUnit}>项</span>
+                </div>
+                <span className={s.tileSub}>累计活跃 {multiSummary.activeDays} 天</span>
+              </Link>
 
-            {/* 4. 苹果天空蓝底：攀岩次数 */}
-            <Link
-              to="/history"
-              className={`${s.bentoTile} ${s.tileSky}`}
-              onClick={() => haptic('light')}
-            >
-              <span className={s.tileLabel}>攀岩次数</span>
-              <div className={s.tileValRow}>
-                <span className={s.tileNum}>{pad2(scopeStat.sessions)}</span>
-                <span className={s.tileUnit}>次</span>
-              </div>
-              <span className={s.tileSub}>{scopeSub}</span>
-            </Link>
-          </div>
+              <Link
+                to="/stats"
+                className={`${s.bentoTile} ${s.tileSky}`}
+                onClick={() => haptic('light')}
+              >
+                <span className={s.tileLabel}>攀岩最高</span>
+                <div className={s.tileValRow}>
+                  <span className={s.tileNum}>{hardestLabel}</span>
+                </div>
+                <span className={s.tileSub}>完攀 {allStat.sends} 条</span>
+              </Link>
+            </div>
+          ) : (
+            <div className={s.bentoGrid}>
+              {/* 1. 暖香蕉奶油底：完攀线路 */}
+              <Link
+                to="/stats"
+                className={`${s.bentoTile} ${s.tileBanana}`}
+                onClick={() => haptic('light')}
+              >
+                <span className={s.tileLabel}>完攀线路</span>
+                <div className={s.tileValRow}>
+                  <span className={s.tileNum}>{pad2(scopeStat.sends)}</span>
+                  <span className={s.tileUnit}>条</span>
+                </div>
+                <span className={s.tileSub}>{scopeSub}</span>
+              </Link>
+
+              {/* 2. 清新薄荷绿底：完攀率 */}
+              <Link
+                to="/stats"
+                className={`${s.bentoTile} ${s.tileMint}`}
+                onClick={() => haptic('light')}
+              >
+                <span className={s.tileLabel}>完攀率</span>
+                <div className={s.tileValRow}>
+                  <span className={s.tileNum}>{ratePct}%</span>
+                </div>
+                <span className={s.tileSub}>{sendRateEncourage(ratePct)}</span>
+              </Link>
+
+              {/* 3. 阳光蜜橘橙底：最高难度 */}
+              <Link
+                to="/stats"
+                className={`${s.bentoTile} ${s.tileOrange}`}
+                onClick={() => haptic('light')}
+              >
+                <span className={s.tileLabel}>最高难度</span>
+                <div className={s.tileValRow}>
+                  <span className={s.tileNum}>{hardestLabel}</span>
+                </div>
+                <span className={s.tileSub}>个人最佳</span>
+              </Link>
+
+              {/* 4. 苹果天空蓝底：攀岩次数 */}
+              <Link
+                to="/history"
+                className={`${s.bentoTile} ${s.tileSky}`}
+                onClick={() => haptic('light')}
+              >
+                <span className={s.tileLabel}>攀岩次数</span>
+                <div className={s.tileValRow}>
+                  <span className={s.tileNum}>{pad2(scopeStat.sessions)}</span>
+                  <span className={s.tileUnit}>次</span>
+                </div>
+                <span className={s.tileSub}>{scopeSub}</span>
+              </Link>
+            </div>
+          )
         ) : (
           <Card variant="raised" pad="none" className={s.onboardingCard}>
             <div className={s.onboardingTop}>
@@ -490,70 +590,108 @@ export default function HomePage() {
         </aside>
       )}
 
-      {/* ========== 第四段 · 最近一次冒险 + 搭子快捷入口 ========== */}
-      <section className={s.section} aria-label="最近一次冒险">
+      {/* ========== 第四段 · 最近一次运动动态 + 精简双列快捷卡 ========== */}
+      <section className={s.section} aria-label="最近一次动态">
         <div className={s.secHead}>
           <div className={s.secLeft}>
-            <h2 className={s.secTitle}>最近一次冒险</h2>
+            <h2 className={s.secTitle}>最近一次动态</h2>
           </div>
           {hasData && (
             <Link
-              to="/history"
+              to="/sports"
               className={s.secLink}
               onClick={() => haptic('light')}
             >
-              <span>全部记录 →</span>
+              <span>全部运动 →</span>
             </Link>
           )}
         </div>
 
-        {latestSession && latestMeta ? (
-          <Link
-            to={`/session/${latestSession.id}`}
-            className={s.adventureCard}
-            onClick={() => haptic('light')}
-          >
-            <div className={s.adventureMain}>
-              <div className={s.adventureTop}>
-                <h3 className={s.adventureGym}>{latestSession.gym ?? '抱石馆'}</h3>
-                {latestVideoCount > 0 && (
-                  <span className={s.videoChip} aria-label={`${latestVideoCount} 段视频`}>
-                    {VideoIcon}
-                    <span>{latestVideoCount}</span>
+        {latestUnified ? (
+          latestUnified.sport === 'climbing' && latestSession && latestMeta ? (
+            <Link
+              to={`/session/${latestSession.id}`}
+              className={s.adventureCard}
+              onClick={() => haptic('light')}
+            >
+              <div className={s.adventureMain}>
+                <div className={s.adventureTop}>
+                  <span className={s.sportMiniTag} style={{ background: '#FFF7CC', color: '#574A00' }}>
+                    攀岩
                   </span>
-                )}
+                  <h3 className={s.adventureGym}>{latestSession.gym ?? '抱石馆'}</h3>
+                  {latestVideoCount > 0 && (
+                    <span className={s.videoChip} aria-label={`${latestVideoCount} 段视频`}>
+                      {VideoIcon}
+                      <span>{latestVideoCount}</span>
+                    </span>
+                  )}
+                </div>
+                <p className={s.adventureDate}>{shortDateCn(latestSession.date)}</p>
+                <div className={s.adventureStats}>
+                  <span>{latestSession.climbs.length} 条线路</span>
+                  <span className={s.dot} aria-hidden="true">·</span>
+                  <span className={s.adventureSend}>{latestMeta.sends} 完攀</span>
+                  {latestMeta.flashes > 0 && (
+                    <>
+                      <span className={s.dot} aria-hidden="true">·</span>
+                      <span className={s.adventureFlash}>{latestMeta.flashes} FLASH</span>
+                    </>
+                  )}
+                </div>
               </div>
-              <p className={s.adventureDate}>{shortDateCn(latestSession.date)}</p>
-              <div className={s.adventureStats}>
-                <span>{latestSession.climbs.length} 条线路</span>
-                <span className={s.dot} aria-hidden="true">·</span>
-                <span className={s.adventureSend}>{latestMeta.sends} 完攀</span>
-                {latestMeta.flashes > 0 && (
-                  <>
-                    <span className={s.dot} aria-hidden="true">·</span>
-                    <span className={s.adventureFlash}>{latestMeta.flashes} FLASH</span>
-                  </>
-                )}
-              </div>
-            </div>
 
-            <div className={s.adventureAside}>
-              {latestMeta.best.grade !== null ? (
-                <span className={`${s.gradePill} ${latestMeta.isPb ? s.gradePillPb : ''}`}>
-                  <strong className={s.gradePillNum}>V{latestMeta.best.grade}</strong>
-                  <span className={s.gradePillTag}>
-                    {latestMeta.isPb ? '个人最佳' : '本场最高'}
+              <div className={s.adventureAside}>
+                {latestMeta.best.grade !== null ? (
+                  <span className={`${s.gradePill} ${latestMeta.isPb ? s.gradePillPb : ''}`}>
+                    <strong className={s.gradePillNum}>V{latestMeta.best.grade}</strong>
+                    <span className={s.gradePillTag}>
+                      {latestMeta.isPb ? '个人最佳' : '本场最高'}
+                    </span>
                   </span>
-                </span>
-              ) : (
+                ) : (
+                  <span className={s.gradePill}>
+                    <strong className={s.gradePillNum}>—</strong>
+                    <span className={s.gradePillTag}>热身</span>
+                  </span>
+                )}
+                <span className={s.adventureChev}>{ChevronRight}</span>
+              </div>
+            </Link>
+          ) : (
+            <Link
+              to={latestUnified.to}
+              className={s.adventureCard}
+              onClick={() => haptic('light')}
+            >
+              <div className={s.adventureMain}>
+                <div className={s.adventureTop}>
+                  <span
+                    className={s.sportMiniTag}
+                    style={{
+                      background: getLiteSport(latestUnified.sport).softBg,
+                      color: getLiteSport(latestUnified.sport).accent,
+                    }}
+                  >
+                    {getLiteSport(latestUnified.sport).name}
+                  </span>
+                  <h3 className={s.adventureGym}>{latestUnified.title}</h3>
+                </div>
+                <p className={s.adventureDate}>{shortDateCn(latestUnified.date)}</p>
+                <div className={s.adventureStats}>
+                  <span>{latestUnified.subtitle}</span>
+                </div>
+              </div>
+
+              <div className={s.adventureAside}>
                 <span className={s.gradePill}>
-                  <strong className={s.gradePillNum}>—</strong>
-                  <span className={s.gradePillTag}>热身</span>
+                  <strong className={s.gradePillNum}>{latestUnified.badgeVal}</strong>
+                  <span className={s.gradePillTag}>{latestUnified.badgeTag}</span>
                 </span>
-              )}
-              <span className={s.adventureChev}>{ChevronRight}</span>
-            </div>
-          </Link>
+                <span className={s.adventureChev}>{ChevronRight}</span>
+              </div>
+            </Link>
+          )
         ) : (
           <Link
             to="/log"
@@ -561,52 +699,38 @@ export default function HomePage() {
             onClick={() => haptic('light')}
           >
             <div className={s.adventureEmptyBody}>
-              <span className={s.adventureEmptyTitle}>首场冒险等你解锁</span>
-              <span className={s.adventureEmptySub}>去记下第一条岩壁线路吧</span>
+              <span className={s.adventureEmptyTitle}>首场运动等你解锁</span>
+              <span className={s.adventureEmptySub}>点底部「＋开练」记录任意一项运动</span>
             </div>
             <span className={s.adventureChev}>{ChevronRight}</span>
           </Link>
         )}
 
-        {/* 多运动智能中心横向入口卡 */}
-        <Link
-          to="/sports"
-          className={s.buddyBanner}
-          onClick={() => haptic('light')}
-        >
-          <span className={s.sportSquadArt} aria-hidden="true">
-            <RunnerCheetah size={36} className={s.squadLeft} />
-            <FitnessBear size={40} className={s.squadCenter} />
-            <SwimmerOtter size={34} className={s.squadRight} />
-          </span>
-          <div className={s.buddyCopy}>
-            <span className={s.buddyTitle}>多运动智能中心</span>
-            <span className={s.buddySub}>猎豹跑 · 熊健身 · 狐骑行 · 羊徒步 · 獭游泳</span>
-          </div>
-          <span className={s.buddyGo}>
-            <span>进入</span>
-            {ChevronRight}
-          </span>
-        </Link>
+        {/* 精简双列快捷卡：手表表端 + 岩猴搭子社区（去重原多运动大横幅） */}
+        <div className={s.quickPair}>
+          <Link
+            to="/watch"
+            className={`${s.quickPairCard} ${s.quickPairWatch}`}
+            onClick={() => haptic('light')}
+          >
+            <span className={s.quickPairKicker}>WATCH MODE</span>
+            <strong className={s.quickPairTitle}>智能手表模式</strong>
+            <span className={s.quickPairSub}>表盘选线 · BLE 心率</span>
+          </Link>
 
-        {/* 岩猴搭子社区横向小横幅卡 */}
-        <Link
-          to="/community"
-          className={s.buddyBanner}
-          onClick={() => haptic('light')}
-        >
-          <span className={s.buddyArt} aria-hidden="true">
-            <BuddyBananas size={64} />
-          </span>
-          <div className={s.buddyCopy}>
-            <span className={s.buddyTitle}>岩猴搭子社区</span>
-            <span className={s.buddySub}>晒战绩 · 岩馆排行 · 约攀局 · 搭子互导</span>
-          </div>
-          <span className={s.buddyGo}>
-            <span>逛逛</span>
-            {ChevronRight}
-          </span>
-        </Link>
+          <Link
+            to="/community"
+            className={s.quickPairCard}
+            onClick={() => haptic('light')}
+          >
+            <span className={s.quickPairTop}>
+              <span className={s.quickPairKickerLight}>COMMUNITY</span>
+              <BuddyBananas size={34} />
+            </span>
+            <strong className={s.quickPairTitle}>岩猴搭子社区</strong>
+            <span className={s.quickPairSub}>晒战绩 · 岩馆榜 · 约局</span>
+          </Link>
+        </div>
       </section>
 
       <ConfirmDialog

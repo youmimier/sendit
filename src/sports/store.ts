@@ -64,6 +64,7 @@ const safeStorage = {
   setItem: (k: string, v: string) => {
     try {
       localStorage.setItem(k, v);
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('sendit:multisport-changed'));
     } catch (err) {
       reportStorageError('local', err);
     }
@@ -71,6 +72,7 @@ const safeStorage = {
   removeItem: (k: string) => {
     try {
       localStorage.removeItem(k);
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('sendit:multisport-changed'));
     } catch {
       /* ignore */
     }
