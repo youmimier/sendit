@@ -676,19 +676,19 @@ export default function CommunityPage() {
         <h1 className={s.title}>MiGo 搭子社区</h1>
       </header>
 
-      {/* ---------- 顶部活泼岩猴搭子横幅卡 ---------- */}
-      <Card variant="raised" pad="none" className={s.heroBanner}>
+      {/* ---------- 顶部 MiGo 搭子横幅卡 ---------- */}
+      <section className={s.heroBanner} aria-label="MiGo 搭子社区说明">
         <div className={s.heroCopy}>
           <span className={s.heroKicker}>MIGO BUDDIES · 免后端直连</span>
-          <h2 className={s.heroTitle}>找个搭子，一起上墙！</h2>
+          <h2 className={s.heroTitle}>找个搭子，一起开练</h2>
           <p className={s.heroSub}>
-            互动与约攀本地持久保存；粘贴搭子 #share= 战绩链接即可真实入榜 PK。
+            互动与约练本地持久保存；粘贴搭子 #share= 战绩链接即可真实入榜 PK。
           </p>
         </div>
         <div className={s.heroArt} aria-hidden="true">
-          <BuddyBananas size={114} floating />
+          <BuddyBananas size={108} floating />
         </div>
-      </Card>
+      </section>
 
       {/* ---------- 顶部 3 快捷操作条 ---------- */}
       <div className={s.quickActions} role="group" aria-label="社区快捷操作">
