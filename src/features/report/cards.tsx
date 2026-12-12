@@ -103,7 +103,7 @@ function CoverCard({ view }: { view: ReportView }) {
       </div>
 
       <div className={s.coverTitleBlock}>
-        <h1 className={s.coverTitle}>岩记月度报告</h1>
+        <h1 className={s.coverTitle}>蕉跃月度报告</h1>
         <p className={s.coverSub}>
           {year} 年 {month} 月 · {monthEn(ym)} WRAPPED
         </p>
@@ -466,7 +466,7 @@ function TitleCard({ view }: { view: ReportView }) {
 
       <div className={s.ctaWrap}>
         <button type="button" className={s.cta} onClick={onPoster}>
-          <span>生成岩记海报</span>
+          <span>生成蕉跃海报</span>
           <span aria-hidden="true">↗</span>
         </button>
         <p className={s.ctaHint}>

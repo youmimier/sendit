@@ -69,7 +69,7 @@ function BananaGoldTemplate({ data, nickname }: { data: PosterData; nickname: st
             <ClimberBanana size={52} className={p.flatSvg} />
           </span>
           <div className={p.t1BrandText}>
-            <span className={p.t1BrandCn}>岩记</span>
+            <span className={p.t1BrandCn}>蕉跃</span>
             <span className={p.t1BrandEn}>SEND IT.</span>
           </div>
         </div>
@@ -176,7 +176,7 @@ function BananaGoldTemplate({ data, nickname }: { data: PosterData; nickname: st
 
       <div className={p.t1Foot}>
         <span className={p.t1Nick}>BY {nickname}</span>
-        <span className={p.t1Sign}>岩记 · SEND IT.</span>
+        <span className={p.t1Sign}>蕉跃 · SEND IT.</span>
       </div>
     </div>
   );
@@ -201,7 +201,7 @@ function ChalkGalleryTemplate({ data, nickname }: { data: PosterData; nickname: 
             <ClimberBanana size={60} className={p.flatSvg} />
           </span>
           <div>
-            <div className={p.t2Mast}>岩记 · SEND IT.</div>
+            <div className={p.t2Mast}>蕉跃 · SEND IT.</div>
             <div className={p.t2MastSub}>CHALK GALLERY · CLIMBING REPORT</div>
           </div>
         </div>
@@ -295,7 +295,7 @@ function ChalkGalleryTemplate({ data, nickname }: { data: PosterData; nickname: 
       <div className={p.t2Foot}>
         <div className={p.t2FootLeft}>
           <span className={p.t2Nick}>CLIMBER / {nickname}</span>
-          <span className={p.t2FootSub}>岩记 · SEND IT. · ARCHIVE</span>
+          <span className={p.t2FootSub}>蕉跃 · SEND IT. · ARCHIVE</span>
         </div>
         <Barcode seed={`${data.slug}-${nickname}`} color="#18181B" height={72} bars={32} />
       </div>
@@ -323,7 +323,7 @@ function MidnightGoldTemplate({ data, nickname }: { data: PosterData; nickname: 
             <ClimberBanana size={48} className={p.flatSvg} />
           </span>
           <div className={p.t3BrandText}>
-            <span className={p.t3BrandCn}>岩记</span>
+            <span className={p.t3BrandCn}>蕉跃</span>
             <span className={p.t3BrandEn}>SEND IT.</span>
           </div>
         </div>
@@ -418,7 +418,7 @@ function MidnightGoldTemplate({ data, nickname }: { data: PosterData; nickname: 
 
       <div className={p.t3Foot}>
         <span className={p.t3Nick}>BY {nickname}</span>
-        <span className={p.t3Sign}>岩记 · SEND IT.</span>
+        <span className={p.t3Sign}>蕉跃 · SEND IT.</span>
       </div>
     </div>
   );

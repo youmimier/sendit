@@ -306,7 +306,7 @@ export const WATCH_COMPATIBILITY_MATRIX: readonly WatchBrandCompat[] = [
     tierLabel: '快捷指令自动化 + 表端模式',
     capabilities: ['结束「攀岩」体能训练自动拉起同步', 'HealthFit 导出完整心率/爬升 GPX', '支持表端模式实时选线打卡'],
     limitation: 'Web 无法直读 Apple HealthKit，需经快捷指令或 HealthFit 桥接',
-    recommendedFlow: '上墙开「攀岩」训练 → 下墙快捷指令自动弹出岩记同步 + 15 秒速记 V 级',
+    recommendedFlow: '上墙开「攀岩」训练 → 下墙快捷指令自动弹出蕉跃同步 + 15 秒速记 V 级',
   },
   {
     source: 'garmin',
