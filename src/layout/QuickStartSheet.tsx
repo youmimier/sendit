@@ -112,7 +112,7 @@ export default function QuickStartSheet({ open, onClose }: QuickStartSheetProps)
   };
 
   const handleDrawOracle = () => {
-    haptic('medium');
+    haptic('tick');
     setOracle((prev) => drawWorkoutOracle(recentSports, prev?.sport ?? null, new Date().getHours()));
   };
 
