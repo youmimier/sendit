@@ -735,6 +735,12 @@
   margin-top: 4px;
 }
 
+.watchActionRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .liveDot { animation: none; }
 }

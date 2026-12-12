@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import {
@@ -16,11 +16,11 @@ import {
   formatHoursShort,
   useLiteMultiSportActivities,
 } from '@/sports/summaryLite';
-import GradeBars from '@/features/charts/GradeBars';
-import TrendChart from '@/features/charts/TrendChart';
-import GrowthLine from '@/features/charts/GrowthLine';
-import Heatmap from '@/features/charts/Heatmap';
-import BadgeIcon from '@/features/badges/BadgeIcon';
+const GradeBars = lazy(() => import('@/features/charts/GradeBars'));
+const TrendChart = lazy(() => import('@/features/charts/TrendChart'));
+const GrowthLine = lazy(() => import('@/features/charts/GrowthLine'));
+const Heatmap = lazy(() => import('@/features/charts/Heatmap'));
+const BadgeIcon = lazy(() => import('@/features/badges/BadgeIcon'));
 import {
   BabyBanana,
   ClimberBanana,
@@ -289,7 +289,7 @@ export default function StatsPage() {
       )}
 
       {hasData && statsView === 'climbing' && (
-        <>
+        <Suspense fallback={<div className="si-route-loading">加载图表…</div>}>
           {/* 顶部「香蕉成长等级」主英雄卡 */}
           <section className={styles.overview} aria-label="岩猴成长等级与核心数据">
             <Card variant="banana" pad="lg" className={styles.heroCard}>
@@ -647,7 +647,7 @@ export default function StatsPage() {
               </div>
             </Disclosure>
           </div>
-        </>
+        </Suspense>
       )}
 
       <p className={styles.footnote}>数据仅存在本机设备 · 未上传至任何服务器</p>

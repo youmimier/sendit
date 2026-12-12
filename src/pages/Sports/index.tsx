@@ -304,7 +304,7 @@ export default function SportsHubPage() {
               + 记{getSportMeta(selectedSport).name}
             </button>
           </div>
-          <div className={s.kpiGrid}>
+          <div className={s.kpiGrid} data-cols={selectedAggregate.kpis.length === 4 ? '2' : '3'}>
             {selectedAggregate.kpis.map((k) => (
               <div key={k.label} className={s.kpiTile}>
                 <strong>
@@ -416,7 +416,7 @@ export default function SportsHubPage() {
 
                   <p className={s.actSub}>{item.subtitle}</p>
 
-                  <div className={s.kpiGrid}>
+                  <div className={s.kpiGrid} data-cols={item.kpis.length === 4 ? '2' : '3'}>
                     {item.kpis.map((k) => (
                       <div key={k.label} className={s.kpiTile}>
                         <strong>
