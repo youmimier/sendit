@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toDateStr } from '@/lib/date';
-import { Button, Sheet, haptic, useToast } from '@/ui';
+import { Button, SPORT_MASCOT_NAMES, Sheet, SportMascot, haptic, useToast } from '@/ui';
 import { getSportPlugin } from '@/sports/registry';
 import { RUN_TYPE_LABELS } from '@/sports/plugins/running';
 import {
@@ -420,6 +420,18 @@ export function SportRecordSheet({ open, sport, onClose, onSaved }: SportRecordS
       }
     >
       <div className={s.sheetForm}>
+        {/* 运动专属吉祥物伴练条 */}
+        <div
+          className={s.sheetMascotBanner}
+          style={{ background: plugin.softBg }}
+        >
+          <SportMascot sport={sport} size={52} floating />
+          <div className={s.sheetMascotCopy}>
+            <strong>{SPORT_MASCOT_NAMES[sport]} 陪你开练</strong>
+            <span>{plugin.tagline}</span>
+          </div>
+        </div>
+
         {/* 模式切换：手动录入 vs 实时计时/GPS 采集 */}
         <div className={s.modeRow} role="tablist" aria-label="记录方式">
           <button

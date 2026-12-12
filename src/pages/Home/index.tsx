@@ -22,6 +22,10 @@ import {
   Card,
   ClimberBanana,
   ConfirmDialog,
+  FitnessBear,
+  RunnerCheetah,
+  SportMascot,
+  SwimmerOtter,
   haptic,
   useToast,
 } from '@/ui';
@@ -227,30 +231,30 @@ export default function HomePage() {
           <p className={s.tagline}>攀岩 · 跑步 · 健身 · 骑行 · 徒步 · 游泳，把进步写进动记。</p>
         </div>
 
-        {/* 6 项运动快捷速启条（点击直接进入对应运动专属记录与统计） */}
+        {/* 6 项运动快捷速启条（每项运动专属统一画风动物吉祥物） */}
         <nav className={s.sportQuickBar} aria-label="多运动快速切换">
           <Link to="/log" className={`${s.sportQuickChip} ${s.sportQuickChipOn}`} onClick={() => haptic('light')}>
-            <span className={s.sportQuickDot} style={{ background: '#F0B900' }} aria-hidden="true" />
+            <SportMascot sport="climbing" size={28} />
             <span>攀岩</span>
           </Link>
           <Link to="/sports?focus=running" className={s.sportQuickChip} onClick={() => haptic('light')}>
-            <span className={s.sportQuickDot} style={{ background: '#FF621F' }} aria-hidden="true" />
+            <SportMascot sport="running" size={28} />
             <span>跑步</span>
           </Link>
           <Link to="/sports?focus=fitness" className={s.sportQuickChip} onClick={() => haptic('light')}>
-            <span className={s.sportQuickDot} style={{ background: '#7C3AED' }} aria-hidden="true" />
+            <SportMascot sport="fitness" size={28} />
             <span>健身</span>
           </Link>
           <Link to="/sports?focus=cycling" className={s.sportQuickChip} onClick={() => haptic('light')}>
-            <span className={s.sportQuickDot} style={{ background: '#0062CC' }} aria-hidden="true" />
+            <SportMascot sport="cycling" size={28} />
             <span>骑行</span>
           </Link>
           <Link to="/sports?focus=hiking" className={s.sportQuickChip} onClick={() => haptic('light')}>
-            <span className={s.sportQuickDot} style={{ background: '#14A85D' }} aria-hidden="true" />
+            <SportMascot sport="hiking" size={28} />
             <span>徒步</span>
           </Link>
           <Link to="/sports?focus=swimming" className={s.sportQuickChip} onClick={() => haptic('light')}>
-            <span className={s.sportQuickDot} style={{ background: '#0891B2' }} aria-hidden="true" />
+            <SportMascot sport="swimming" size={28} />
             <span>游泳</span>
           </Link>
         </nav>
@@ -570,12 +574,14 @@ export default function HomePage() {
           className={s.buddyBanner}
           onClick={() => haptic('light')}
         >
-          <span className={s.buddyArt} aria-hidden="true">
-            <ClimberBanana size={62} />
+          <span className={s.sportSquadArt} aria-hidden="true">
+            <RunnerCheetah size={36} className={s.squadLeft} />
+            <FitnessBear size={40} className={s.squadCenter} />
+            <SwimmerOtter size={34} className={s.squadRight} />
           </span>
           <div className={s.buddyCopy}>
             <span className={s.buddyTitle}>多运动智能中心</span>
-            <span className={s.buddySub}>跑步 · 健身 · 骑行 · 徒步 · 游泳 · 手表自动同步</span>
+            <span className={s.buddySub}>猎豹跑 · 熊健身 · 狐骑行 · 羊徒步 · 獭游泳</span>
           </div>
           <span className={s.buddyGo}>
             <span>进入</span>

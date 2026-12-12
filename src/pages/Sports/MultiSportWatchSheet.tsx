@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '@/store';
 import { WATCH_BRANDS } from '@/lib/watchImport';
-import { Button, Sheet, haptic, useToast } from '@/ui';
+import { Button, SPORT_MASCOT_NAMES, Sheet, SportMascot, haptic, useToast } from '@/ui';
 import { EXTENDED_SPORT_IDS, getSportMeta, getSportPlugin } from '@/sports/registry';
 import {
   createMultiSportWatchSample,
@@ -201,7 +201,8 @@ export function MultiSportWatchSheet({
                     className={s.chip}
                     onClick={() => loadSample(id)}
                   >
-                    {getSportMeta(id).name}样本
+                    <SportMascot sport={id} size={22} />
+                    <span>{getSportMeta(id).name}样本</span>
                   </button>
                 ))}
               </div>
@@ -210,16 +211,21 @@ export function MultiSportWatchSheet({
         ) : (
           <>
             <div className={s.parsedHero}>
-              <div className={s.parsedTop}>
-                <span className={s.detectBadge}>
-                  自动识别：{getSportMeta(parsed.detectedSport).name}
-                </span>
-                <span className={s.sourceTrace}>{parsed.sourceDetail}</span>
+              <div className={s.parsedHeaderRow}>
+                <div className={s.parsedHeaderCopy}>
+                  <div className={s.parsedTop}>
+                    <span className={s.detectBadge}>
+                      自动识别：{getSportMeta(parsed.detectedSport).name}
+                    </span>
+                    <span className={s.sourceTrace}>{parsed.sourceDetail}</span>
+                  </div>
+                  <p className={s.parsedMeta}>
+                    {SPORT_MASCOT_NAMES[overrideSport]} · {parsed.date} · {formatDurationShort(Math.round((parsed.endedAt - parsed.startedAt) / 1000))}
+                    {parsed.location ? ` · ${parsed.location}` : ''}
+                  </p>
+                </div>
+                <SportMascot sport={overrideSport} size={56} floating />
               </div>
-              <p className={s.parsedMeta}>
-                {parsed.date} · {formatDurationShort(Math.round((parsed.endedAt - parsed.startedAt) / 1000))}
-                {parsed.location ? ` · ${parsed.location}` : ''}
-              </p>
               <div className={s.parsedMetrics}>
                 <div>
                   <strong>{parsed.watch.avgHr ?? '—'}</strong>
@@ -254,7 +260,8 @@ export function MultiSportWatchSheet({
                       setOverrideSport(sp);
                     }}
                   >
-                    {getSportMeta(sp).name}
+                    <SportMascot sport={sp} size={22} />
+                    <span>{getSportMeta(sp).name}</span>
                   </button>
                 ))}
               </div>

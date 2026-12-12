@@ -116,6 +116,39 @@
   margin: -6px -4px -6px 0;
 }
 
+/* 6 项运动萌兽小队互动条 */
+.heroSquad {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.squadItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 54px;
+  padding: 5px 2px 4px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(27, 25, 23, 0.08);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--banana-ink);
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-spring), background 160ms ease, border-color 160ms ease;
+}
+
+.squadItem:active { transform: scale(0.94); }
+
+.squadItemOn {
+  background: #ffffff;
+  border-color: #1b1917;
+  box-shadow: 0 3px 10px rgba(27, 25, 23, 0.14);
+}
+
 .heroMetrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -163,9 +196,9 @@
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 13px 0 9px;
   border-radius: var(--r-pill);
   border: 1px solid var(--line);
   background: var(--surface-1);
@@ -205,6 +238,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+
+.focusTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .focusTitle {
@@ -508,15 +548,19 @@
 
 .barRow {
   display: grid;
-  grid-template-columns: 44px 1fr 48px;
+  grid-template-columns: 72px 1fr 48px;
   align-items: center;
   gap: 8px;
 }
 
 .barLbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 13px;
   font-weight: 700;
   color: var(--text-1);
+  white-space: nowrap;
 }
 
 .barTrack {
@@ -616,6 +660,20 @@
   justify-content: space-between;
 }
 
+.profileMascotRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 2px;
+}
+
+.profileMascotName {
+  font-family: var(--f-display);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-2);
+}
+
 .profileCount {
   font-family: var(--f-mono);
   font-size: 12px;
@@ -662,6 +720,35 @@
   flex-direction: column;
   gap: 14px;
   padding-bottom: 8px;
+}
+
+.sheetMascotBanner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(27, 25, 23, 0.08);
+}
+
+.sheetMascotCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sheetMascotCopy strong {
+  font-family: var(--f-display);
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.sheetMascotCopy span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
 }
 
 .hiddenInput { display: none; }
@@ -832,6 +919,9 @@
 }
 
 .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   min-height: 44px;
   padding: 0 12px;
   border-radius: var(--r-pill);
@@ -1023,6 +1113,21 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.parsedHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.parsedHeaderCopy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .parsedTop {

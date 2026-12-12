@@ -99,3 +99,14 @@ export {
   BananaClimbLogo,
 } from './BananaMascots';
 export type { MascotProps, BananaClimbLogoProps } from './BananaMascots';
+
+export {
+  SportMascot,
+  SPORT_MASCOT_NAMES,
+  RunnerCheetah,
+  FitnessBear,
+  CyclistFox,
+  HikerGoat,
+  SwimmerOtter,
+} from './SportMascots';
+export type { SportMascotProps } from './SportMascots';
