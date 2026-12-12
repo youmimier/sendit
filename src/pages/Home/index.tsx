@@ -159,9 +159,14 @@ export default function HomePage() {
     setBackupMeta(writeBackupMeta({ dismissedAt: Date.now() }));
   };
 
+  const defaultGym = useMemo(
+    () => sessions.find((x) => x.gym?.trim())?.gym?.trim() || undefined,
+    [sessions],
+  );
+
   const onStart = () => {
     haptic('medium');
-    if (!active) startSession();
+    if (!active) startSession(defaultGym ? { gym: defaultGym } : undefined);
     navigate('/log');
   };
 
@@ -251,7 +256,9 @@ export default function HomePage() {
               <p className={s.missionSub}>
                 {active
                   ? `已攀爬 ${activeMinutes} 分钟 · 本场 ${active.climbs.length} 条线`
-                  : '记录今天的每一次尝试和突破。'}
+                  : defaultGym
+                    ? `默认带入「${defaultGym}」· 进场可随时切换`
+                    : '记录今天的每一次尝试和突破。'}
               </p>
             </div>
 

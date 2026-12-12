@@ -53,6 +53,26 @@ export default function ClimbEditor({ climb, onClose, onSave, onDelete }: ClimbE
     onSave(patch);
   };
 
+  const quickBumpAttempt = () => {
+    haptic('light');
+    const nextAttempts = normalizeAttempts('project', climb.attempts + 1);
+    const patch = toClimbEditPatch({
+      ...editor,
+      draft: { ...editor.draft, result: 'project', attempts: nextAttempts },
+    });
+    if (patch) onSave(patch);
+  };
+
+  const quickSendNow = () => {
+    haptic('success');
+    const nextAttempts = normalizeAttempts('send', Math.max(2, climb.attempts + 1));
+    const patch = toClimbEditPatch({
+      ...editor,
+      draft: { ...editor.draft, result: 'send', attempts: nextAttempts },
+    });
+    if (patch) onSave(patch);
+  };
+
   return (
     <>
       <Sheet
@@ -73,6 +93,17 @@ export default function ClimbEditor({ climb, onClose, onSave, onDelete }: ClimbE
           </>
         }
       >
+        {climb.result === 'project' && (
+          <div className={s.quickBar} role="group" aria-label="在磨线路快捷操作">
+            <button type="button" className={s.quickBtn} onClick={quickBumpAttempt}>
+              再试 +1 次（第 {Math.min(99, climb.attempts + 1)} 把）
+            </button>
+            <button type="button" className={`${s.quickBtn} ${s.quickBtnSend}`} onClick={quickSendNow}>
+              第 {Math.min(99, Math.max(2, climb.attempts + 1))} 把送掉了 ✓
+            </button>
+          </div>
+        )}
+
         <div className={s.group}>
           <span className={s.groupLabel}>难度</span>
           <GradeChips

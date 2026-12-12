@@ -15,6 +15,7 @@ import {
   extractGymFilters,
   filterSessions,
   filterSessionsByGym,
+  filterSessionsByQuery,
   groupByMonth,
   type HistoryFilter,
 } from './filters';
@@ -27,6 +28,7 @@ export default function HistoryPage() {
   const videos = useStore((st) => st.videos);
   const [filter, setFilter] = useState<HistoryFilter>('all');
   const [gymFilter, setGymFilter] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
 
   const climbTotal = useMemo(() => sessions.reduce((n, x) => n + x.climbs.length, 0), [sessions]);
   const gymOptions = useMemo(() => extractGymFilters(sessions, 12), [sessions]);
@@ -48,8 +50,9 @@ export default function HistoryPage() {
 
   const filtered = useMemo(() => {
     const byCore = filterSessions(sessions, filter);
-    return filterSessionsByGym(byCore, activeGym);
-  }, [sessions, filter, activeGym]);
+    const byGym = filterSessionsByGym(byCore, activeGym);
+    return filterSessionsByQuery(byGym, query);
+  }, [sessions, filter, activeGym, query]);
   const groups = useMemo(() => groupByMonth(filtered), [filtered]);
 
   const subtitle =
@@ -79,6 +82,32 @@ export default function HistoryPage() {
         ]}
         className={s.seg}
       />
+
+      {sessions.length >= 5 && (
+        <div className={s.searchWrap}>
+          <input
+            type="search"
+            className={s.searchInput}
+            value={query}
+            placeholder="搜岩馆、线路名、备注或 V 级（如 屋檐 / V4）"
+            aria-label="搜索攀岩日记"
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {query && (
+            <button
+              type="button"
+              className={s.searchClear}
+              aria-label="清空搜索"
+              onClick={() => {
+                haptic('light');
+                setQuery('');
+              }}
+            >
+              ×
+            </button>
+          )}
+        </div>
+      )}
 
       {sessions.length > 0 && (
         <div className={s.filters} role="group" aria-label="筛选攀岩记录">
@@ -152,6 +181,7 @@ export default function HistoryPage() {
               onAction={() => {
                 setFilter('all');
                 setGymFilter(null);
+                setQuery('');
               }}
             />
           )}

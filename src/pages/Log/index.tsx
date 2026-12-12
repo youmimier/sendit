@@ -92,6 +92,7 @@ export default function LogPage() {
   const updateClimb = useStore((st) => st.updateClimb);
   const toggleClimbStar = useStore((st) => st.toggleClimbStar);
   const removeClimb = useStore((st) => st.removeClimb);
+  const removeSession = useStore((st) => st.removeSession);
   const updateSession = useStore((st) => st.updateSession);
   const createPastSession = useStore((st) => st.createPastSession);
 
@@ -110,9 +111,12 @@ export default function LogPage() {
   const [panelH, setPanelH] = useState(210);
 
   const [date, setDate] = useState(() => toDateStr());
-  const [gym, setGym] = useState('');
+  const [gym, setGym] = useState(
+    () => useStore.getState().sessions.find((x) => x.gym?.trim())?.gym?.trim() ?? '',
+  );
   const [pastMode, setPastMode] = useState(false);
   const [storePickerOpen, setStorePickerOpen] = useState(false);
+  const [infoStorePickerOpen, setInfoStorePickerOpen] = useState(false);
   const [watchOpen, setWatchOpen] = useState(() => Boolean(watchParam));
   const [watchSearch, setWatchSearch] = useState<string | null>(() => (watchParam ? params.toString() : null));
 
@@ -271,16 +275,24 @@ export default function LogPage() {
   };
 
   const begin = () => {
-    startSession({ date: date || undefined, gym: gym.trim() || undefined });
-    setGym('');
+    const picked = gym.trim() || undefined;
+    startSession({ date: date || undefined, gym: picked });
   };
 
   const beginPast = () => {
     if (!date) return;
     const id = createPastSession(date, gym.trim() || undefined);
-    setGym('');
     setPastMode(false);
     navigate(`/log?session=${id}`);
+  };
+
+  const discardEmptySession = () => {
+    if (!target || target.climbs.length > 0) return;
+    haptic('light');
+    removeSession(target.id);
+    setEndOpen(false);
+    toast('已放弃空白场次，历史记录保持干净', { tone: 'neutral' });
+    navigate('/', { replace: true });
   };
 
   const onFxDone = useCallback(() => setFx(null), []);
@@ -351,13 +363,28 @@ export default function LogPage() {
 
               <label className={s.startField}>
                 <span className={s.startLabel}>今天在哪爬（可选）</span>
-                <input
-                  className={s.startInput}
-                  value={gym}
-                  maxLength={32}
-                  placeholder="输入岩馆名，或点下方选全国热门岩馆"
-                  onChange={(e) => setGym(e.target.value)}
-                />
+                <div className={s.inputWrap}>
+                  <input
+                    className={s.startInput}
+                    value={gym}
+                    maxLength={32}
+                    placeholder="输入岩馆名，或点下方选全国热门岩馆"
+                    onChange={(e) => setGym(e.target.value)}
+                  />
+                  {gym && (
+                    <button
+                      type="button"
+                      className={s.inputClear}
+                      aria-label="清空岩馆名"
+                      onClick={() => {
+                        haptic('light');
+                        setGym('');
+                      }}
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
               </label>
 
               <button
@@ -735,13 +762,58 @@ export default function LogPage() {
       >
         <label className={s.sheetField}>
           <span className={s.sheetLabel}>岩馆</span>
-          <input
-            className={s.sheetInput}
-            value={gymDraft}
-            maxLength={32}
-            placeholder="今天在哪爬?"
-            onChange={(e) => setGymDraft(e.target.value)}
-          />
+          <div className={s.sheetInputRow}>
+            <div className={s.inputWrap}>
+              <input
+                className={s.sheetInput}
+                value={gymDraft}
+                maxLength={32}
+                placeholder="今天在哪爬?"
+                onChange={(e) => setGymDraft(e.target.value)}
+              />
+              {gymDraft && (
+                <button
+                  type="button"
+                  className={s.inputClear}
+                  aria-label="清空岩馆名"
+                  onClick={() => {
+                    haptic('light');
+                    setGymDraft('');
+                  }}
+                >
+                  ×
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              className={s.sheetPickBtn}
+              onClick={() => {
+                haptic('light');
+                setInfoStorePickerOpen(true);
+              }}
+            >
+              选馆
+            </button>
+          </div>
+          {recentGyms.length > 0 && (
+            <div className={s.sheetGymChips} role="group" aria-label="近期常去岩馆">
+              {recentGyms.map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  className={`${s.gymChip} ${gymDraft === g ? s.gymChipOn : ''}`}
+                  aria-pressed={gymDraft === g}
+                  onClick={() => {
+                    haptic('light');
+                    setGymDraft(g);
+                  }}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+          )}
         </label>
         <label className={s.sheetField}>
           <span className={s.sheetLabel}>这次的状态（可选）</span>
@@ -755,6 +827,17 @@ export default function LogPage() {
         </label>
       </Sheet>
 
+      {infoStorePickerOpen && (
+        <Suspense fallback={null}>
+          <BananaStorePickerSheet
+            open={infoStorePickerOpen}
+            selected={gymDraft}
+            onClose={() => setInfoStorePickerOpen(false)}
+            onSelect={(store) => setGymDraft(store.name)}
+          />
+        </Suspense>
+      )}
+
       {endOpen ? (
         <Suspense fallback={null}>
           <EndSummary
@@ -766,6 +849,8 @@ export default function LogPage() {
             onClose={() => setEndOpen(false)}
             onViewDetail={() => finish('detail')}
             onHome={() => finish('home')}
+            onDiscardEmpty={target.climbs.length === 0 ? discardEmptySession : undefined}
+            onSaveNote={(note) => updateSession(target.id, { note: note.trim() || undefined })}
           />
         </Suspense>
       ) : null}

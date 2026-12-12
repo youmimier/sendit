@@ -16,16 +16,44 @@ export interface BananaStorePickerSheetProps {
   onSelect: (store: GymDirectoryItem) => void;
 }
 
-/** 全国热门攀岩 / 抱石馆目录速选抽屉（按城市 + 品牌 + 关键词实时筛选，纯离线） */
+const LAST_CITY_KEY = 'sendit.lastGymCity';
+
+function readLastCity(): string {
+  try {
+    const saved = localStorage.getItem(LAST_CITY_KEY);
+    if (saved && (saved === 'all' || GYM_CITIES.some((c) => c.city === saved))) {
+      return saved;
+    }
+  } catch {
+    /* 忽略隐身模式 storage 限制 */
+  }
+  return 'all';
+}
+
+function saveLastCity(city: string): void {
+  try {
+    localStorage.setItem(LAST_CITY_KEY, city);
+  } catch {
+    /* 忽略隐身模式 storage 限制 */
+  }
+}
+
+/** 全国热门攀岩 / 抱石馆目录速选抽屉（按城市 + 品牌 + 关键词实时筛选，纯离线，自动记住常用城市） */
 export default function BananaStorePickerSheet({
   open,
   selected,
   onClose,
   onSelect,
 }: BananaStorePickerSheetProps) {
-  const [city, setCity] = useState<string>('all');
+  const [city, setCity] = useState<string>(() => readLastCity());
   const [brand, setBrand] = useState<string>('all');
   const [query, setQuery] = useState('');
+
+  const pickCity = (next: string) => {
+    haptic('light');
+    setCity(next);
+    saveLastCity(next);
+  };
 
   const filtered = useMemo(
     () => searchGyms(query, city, brand),
@@ -68,10 +96,7 @@ export default function BananaStorePickerSheet({
             role="tab"
             aria-selected={city === 'all'}
             className={`${s.cityChip} ${city === 'all' ? s.cityChipOn : ''}`}
-            onClick={() => {
-              haptic('light');
-              setCity('all');
-            }}
+            onClick={() => pickCity('all')}
           >
             全部城市 {GYM_DIRECTORY.length}
           </button>
@@ -82,10 +107,7 @@ export default function BananaStorePickerSheet({
               role="tab"
               aria-selected={city === c.city}
               className={`${s.cityChip} ${city === c.city ? s.cityChipOn : ''}`}
-              onClick={() => {
-                haptic('light');
-                setCity(c.city);
-              }}
+              onClick={() => pickCity(c.city)}
             >
               {c.cityName} {c.count}
             </button>
