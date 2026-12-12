@@ -88,7 +88,7 @@
   font-size: 13px;
   font-weight: 600;
   line-height: 1.5;
-  color: var(--banana-ink);
+  color: var(--banana-ink-2);
 }
 
 /* ---- 加载态 ---- */
@@ -173,7 +173,7 @@
   height: 36px;
   border-radius: 12px;
   background: var(--banana-soft);
-  color: var(--banana-ink);
+  color: var(--banana-ink-2);
   font-family: var(--f-display);
   font-size: 17px;
   font-weight: 800;
