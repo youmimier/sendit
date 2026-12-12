@@ -116,11 +116,11 @@ function sendRateEncourage(pct: number): string {
 
 function timeGreeting(nowMs: number): string {
   const h = new Date(nowMs).getHours();
-  if (h >= 5 && h < 11) return '早安，准备出发';
-  if (h >= 11 && h < 14) return '午间运动时刻';
-  if (h >= 14 && h < 18) return '午后好状态';
-  if (h >= 18 && h < 23) return '晚间训练时光';
-  return '夜练时刻';
+  if (h >= 5 && h < 11) return '早安，唤醒身体';
+  if (h >= 11 && h < 14) return '午间充能时刻';
+  if (h >= 14 && h < 18) return '午后状态在线';
+  if (h >= 18 && h < 23) return '今晚，痛快流汗';
+  return '深夜夜练时间';
 }
 
 const ChevronRight = (
