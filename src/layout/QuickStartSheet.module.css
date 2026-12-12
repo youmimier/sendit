@@ -1,0 +1,165 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.featuredGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.featCard {
+  min-height: 92px;
+  padding: 13px 13px;
+  border-radius: 20px;
+  border: none;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-press);
+}
+
+.featCard:active {
+  transform: scale(0.97);
+}
+
+.featClimb {
+  background: var(--banana-grad);
+  color: var(--banana-ink);
+  box-shadow: 0 8px 20px rgba(240, 185, 0, 0.25);
+}
+
+.featWatch {
+  background: linear-gradient(145deg, #18181b 0%, #27272a 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+}
+
+.featKicker {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  opacity: 0.78;
+}
+
+.featWatch .featKicker {
+  color: #fde047;
+  opacity: 1;
+}
+
+.featTitle {
+  font-family: var(--f-display);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.featSub {
+  font-size: 11.5px;
+  opacity: 0.82;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sectionLbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.sportGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.sportTile {
+  min-height: 58px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface-0);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-press), background var(--dur-fast);
+}
+
+.sportTile:active {
+  transform: scale(0.97);
+  background: var(--surface-2);
+}
+
+.sportTileWide {
+  grid-column: 1 / -1;
+}
+
+.sportDot {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.sportCopy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sportName {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.sportHint {
+  font-size: 11px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.importBar {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 16px;
+  border: 1px dashed var(--line-strong);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.importBar:active {
+  transform: scale(0.985);
+}
+
+.importSub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}

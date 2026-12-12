@@ -10,6 +10,12 @@ import {
 import { buildGradePyramid } from '@/lib/nextGoal';
 import { gradeLabel } from '@/lib/grades';
 import { currentYM, monthCn, toDateStr, weekdayCn } from '@/lib/date';
+import {
+  LITE_SPORTS,
+  computeMultiSportLiteSummary,
+  formatHoursShort,
+  useLiteMultiSportActivities,
+} from '@/sports/summaryLite';
 import GradeBars from '@/features/charts/GradeBars';
 import TrendChart from '@/features/charts/TrendChart';
 import GrowthLine from '@/features/charts/GrowthLine';
@@ -55,6 +61,11 @@ const timeOf = (ms: number) => {
 
 export default function StatsPage() {
   const sessions = useStore((s) => s.sessions);
+  const extraActivities = useLiteMultiSportActivities();
+  const multiSummary = useMemo(
+    () => computeMultiSportLiteSummary(sessions, extraActivities),
+    [sessions, extraActivities],
+  );
   const [months, setMonths] = useState<'6' | '12'>('6');
   const [selGrade, setSelGrade] = useState<number | null>(null);
   const [demoAsk, setDemoAsk] = useState(false);
@@ -105,17 +116,79 @@ export default function StatsPage() {
       <PageHeader
         kicker="SEND IT. · STATS"
         title="数据"
-        subtitle="每一次完攀都在升级，岩壁记住你的成长。"
+        subtitle="攀岩与 5 项耐力/力量训练，每一次汗水都在升级。"
       />
 
-      {!hasData && (
+      {/* 多运动综合总览卡（当存在跑步/健身/骑行/徒步/游泳记录时自动呈现） */}
+      {multiSummary.extraCount > 0 && (
+        <section className={styles.multiOverview} aria-label="全运动综合概览">
+          <div className={styles.multiHead}>
+            <div>
+              <span className={styles.multiKicker}>ALL-SPORT OVERVIEW</span>
+              <h2 className={styles.multiTitle}>全 6 项运动分布</h2>
+            </div>
+            <Link to="/sports" className={styles.multiLink} onClick={() => haptic('light')}>
+              AI 报告与档案 ›
+            </Link>
+          </div>
+          <div className={styles.multiKpis}>
+            <div className={styles.multiTile}>
+              <strong>{multiSummary.totalCount}</strong>
+              <span>总运动次</span>
+            </div>
+            <div className={styles.multiTile}>
+              <strong>{formatHoursShort(multiSummary.totalDurationSec)}</strong>
+              <span>累计时长</span>
+            </div>
+            <div className={styles.multiTile}>
+              <strong>{multiSummary.totalCalories}</strong>
+              <span>消耗 kcal</span>
+            </div>
+            <div className={styles.multiTile}>
+              <strong>{multiSummary.activeSportCount}/6</strong>
+              <span>覆盖项目</span>
+            </div>
+          </div>
+          <div className={styles.multiBar} role="img" aria-label="各运动次数占比">
+            {LITE_SPORTS.map((sp) => {
+              const cnt = multiSummary.perSportCounts[sp.id];
+              return cnt > 0 ? (
+                <span
+                  key={sp.id}
+                  className={styles.multiSeg}
+                  style={{ flexGrow: cnt, background: sp.accent }}
+                />
+              ) : null;
+            })}
+          </div>
+          <div className={styles.multiLegend}>
+            {LITE_SPORTS.filter((sp) => multiSummary.perSportCounts[sp.id] > 0).map((sp) => (
+              <span key={sp.id} className={styles.multiLegItem}>
+                <span className={styles.multiDot} style={{ background: sp.accent }} />
+                {sp.name} {multiSummary.perSportCounts[sp.id]}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {!hasData && multiSummary.extraCount === 0 && (
         <EmptyState
           title="账本还是空的"
-          description="先去爬一条线，或者载入演示数据解锁你的岩猴成长等级。"
+          description="先去记一场攀岩或其他运动，或者载入演示数据解锁你的成长等级。"
           actionLabel="去记录"
           actionTo="/log"
           secondaryLabel="载入演示数据"
           onSecondary={() => setDemoAsk(true)}
+        />
+      )}
+
+      {!hasData && multiSummary.extraCount > 0 && (
+        <EmptyState
+          title="还没有攀岩专项数据"
+          description="上面已展示你的多运动汇总；记下第一条抱石线路即可解锁 V 级金字塔与攀岩成长等级。"
+          actionLabel="开始第一次攀岩"
+          actionTo="/log"
         />
       )}
 
@@ -339,7 +412,7 @@ export default function StatsPage() {
                   </span>
                 </div>
                 <span className={styles.entryKicker}>MONTHLY REPORT</span>
-                <span className={styles.entryTitle}>岩记月度战报</span>
+                <span className={styles.entryTitle}>动记月度战报</span>
                 <span className={styles.entrySub}>{monthCn(ym)}高光海报 · 分享</span>
               </Link>
             </div>
@@ -351,7 +424,7 @@ export default function StatsPage() {
             >
               <span className={styles.yearBadge}>{ym.slice(0, 4)} WRAPPED</span>
               <span className={styles.yearBody}>
-                <span className={styles.yearTitle}>{ym.slice(0, 4)} 岩记年度报告</span>
+                <span className={styles.yearTitle}>{ym.slice(0, 4)} 动记年度报告</span>
                 <span className={styles.yearSub}>全年破级时间线 · 主场岩馆 · 1080×1920 战报海报</span>
               </span>
               <span className={styles.yearArrow} aria-hidden="true">›</span>

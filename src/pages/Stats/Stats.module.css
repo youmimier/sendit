@@ -12,6 +12,122 @@
   gap: 14px;
 }
 
+/* 全 6 项运动综合总览卡 */
+.multiOverview {
+  border-radius: 24px;
+  padding: 16px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.multiHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.multiKicker {
+  display: block;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+}
+
+.multiTitle {
+  margin: 2px 0 0;
+  font-family: var(--f-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.multiLink {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-1);
+  white-space: nowrap;
+}
+
+.multiKpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.multiTile {
+  padding: 9px 4px;
+  border-radius: 14px;
+  background: var(--surface-0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.multiTile strong {
+  font-family: var(--f-display);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.multiTile span {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.multiBar {
+  display: flex;
+  height: 10px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  gap: 2px;
+  background: var(--surface-2);
+}
+
+.multiSeg {
+  min-width: 6px;
+  border-radius: 4px;
+}
+
+.multiLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.multiLegItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.multiDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
 /* ---------- 顶部「香蕉成长等级」主英雄卡 ---------- */
 .heroCard {
   position: relative;
