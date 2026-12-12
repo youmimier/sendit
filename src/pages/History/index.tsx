@@ -65,7 +65,7 @@ export default function HistoryPage() {
             <ClimberBanana size={40} />
           </span>
         }
-        kicker="BANANA DIARY · 攀岩日记"
+        kicker="SEND IT. · 攀岩日记"
         title="攀岩日记"
         subtitle={subtitle}
       />

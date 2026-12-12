@@ -296,21 +296,32 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+.routeRow {
+  display: flex;
+  align-items: stretch;
+  background: var(--surface-2);
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
 .routeBtn {
+  flex: 1 1 auto;
+  min-width: 0;
   min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 0 14px;
-  background: var(--surface-2);
+  background: transparent;
   color: var(--text-1);
-  border: 1px dashed var(--line-strong);
-  border-radius: 14px;
+  border: 0;
   font-family: var(--f-body);
   font-size: 14px;
   font-weight: 600;
   text-align: left;
+  cursor: pointer;
   transition: background var(--dur-fast);
 }
 
@@ -321,13 +332,19 @@
   flex: 0 0 auto;
   min-width: 44px;
   min-height: 44px;
-  margin-right: -12px;
+  padding: 0;
+  border: 0;
+  border-left: 1px dashed var(--line-strong);
+  background: transparent;
   display: grid;
   place-items: center;
   font-family: var(--f-display);
   font-size: 20px;
   color: var(--danger);
+  cursor: pointer;
 }
+
+.routeClear:active { background: var(--surface-3); }
 
 /* 提交瞬间的弹簧反馈 */
 .submitPulse {

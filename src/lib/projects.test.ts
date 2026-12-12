@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Session } from '@/types';
+import type { Route, RouteSet, Session } from '@/types';
 import { activeProjectsForGym, deriveProjects, projectsSentInSession } from './projects';
 
 function mkSession(id: string, date: string, gym: string, climbs: Session['climbs']): Session {
@@ -61,5 +61,33 @@ describe('projects 项目线引擎（手动标星）', () => {
     expect(step2.sent[0].totalAttempts).toBe(9);
     expect(step2.sent[0].sentDate).toBe('2026-12-10');
     expect(projectsSentInSession(withSend, 's3')).toHaveLength(1);
+  });
+
+  it('关联的换线批次拆线后（通过 routeId → routeSetId），未送掉的项目线自动归档退出活跃列表', () => {
+    const routeSets: RouteSet[] = [
+      { id: 'rs-live', gym: '岩时', wall: 'A 墙', setDate: '2026-11-20' },
+      { id: 'rs-torn', gym: '岩时', wall: 'B 墙', setDate: '2026-11-01', teardownDate: '2026-12-05' },
+    ];
+    const routes: Route[] = [
+      { id: 'r-live', routeSetId: 'rs-live', label: '蓝 8', grade: 4 },
+      { id: 'r-torn', routeSetId: 'rs-torn', label: '红 12', grade: 5 },
+    ];
+    const sessions = [
+      mkSession('s1', '2026-12-01', '岩时', [
+        {
+          id: 'c-live', sessionId: 's1', grade: 4, attempts: 3, result: 'project',
+          name: '蓝 8', routeId: 'r-live', starred: true, projectKey: 'c-live', createdAt: 1000,
+        },
+        {
+          id: 'c-torn', sessionId: 's1', grade: 5, attempts: 5, result: 'project',
+          name: '红 12', routeId: 'r-torn', starred: true, projectKey: 'c-torn', createdAt: 2000,
+        },
+      ]),
+    ];
+
+    const { active, sent } = deriveProjects(sessions, routeSets, routes);
+    expect(sent).toHaveLength(0);
+    expect(active).toHaveLength(1);
+    expect(active[0].key).toBe('c-live');
   });
 });

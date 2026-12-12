@@ -80,6 +80,7 @@ export default function LogPage() {
 
   const sessions = useStore((st) => st.sessions);
   const routeSets = useStore((st) => st.routeSets);
+  const routes = useStore((st) => st.routes);
   const videos = useStore((st) => st.videos);
   const activeSessionId = useStore((st) => st.activeSessionId);
   const lastGrade = useStore((st) => st.lastGrade);
@@ -115,12 +116,20 @@ export default function LogPage() {
     [sessions],
   );
   const nextGoal = useMemo(() => {
-    const { active } = deriveProjects(sessions, routeSets);
+    const { active } = deriveProjects(sessions, routeSets, routes);
     return computeNextGoal(sessions, active, gym);
-  }, [sessions, routeSets, gym]);
+  }, [sessions, routeSets, routes, gym]);
 
   const panelRef = useRef<HTMLDivElement>(null);
   const fxNonce = useRef(0);
+  const badgeTimersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      for (const id of badgeTimersRef.current) window.clearTimeout(id);
+      badgeTimersRef.current = [];
+    };
+  }, []);
 
   const target = useMemo(() => {
     if (paramId) return sessions.find((x) => x.id === paramId) ?? null;
@@ -195,10 +204,12 @@ export default function LogPage() {
       if (unlocked.length > 0) {
         const sid = target.id;
         const cid = created.id;
-        window.setTimeout(() => {
+        const timerId = window.setTimeout(() => {
+          badgeTimersRef.current = badgeTimersRef.current.filter((id) => id !== timerId);
           const still = useStore.getState().sessions.find((x) => x.id === sid)?.climbs.some((c) => c.id === cid);
           if (still) setBadgeBatches((q) => [...q, unlocked]);
         }, 1000);
+        badgeTimersRef.current.push(timerId);
       }
       fxNonce.current += 1;
       setFx({ kind: payload.result, nonce: fxNonce.current });
@@ -301,7 +312,8 @@ export default function LogPage() {
               <div className={s.heroGymPill}>
                 <span className={s.heroGymDot} aria-hidden="true" />
                 <span className={s.heroGymText}>
-                  {gym.trim() || '选家岩馆，或直接开爬'} · {date.slice(5).replace('-', '.')}
+                  {gym.trim() || '选家岩馆，或直接开爬'}
+                  {date ? ` · ${date.slice(5).replace('-', '.')}` : ''}
                 </span>
               </div>
             </Card>
@@ -375,7 +387,7 @@ export default function LogPage() {
 
             {pastMode ? (
               <div className={s.startActions}>
-                <Button variant="primary" size="lg" full onClick={beginPast}>
+                <Button variant="primary" size="lg" full disabled={!date} onClick={beginPast}>
                   创建补录
                 </Button>
                 <Button variant="secondary" size="md" full onClick={() => setPastMode(false)}>
@@ -685,7 +697,7 @@ export default function LogPage() {
           <input
             className={s.sheetInput}
             value={gymDraft}
-            maxLength={24}
+            maxLength={32}
             placeholder="今天在哪爬?"
             onChange={(e) => setGymDraft(e.target.value)}
           />
