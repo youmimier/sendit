@@ -8,6 +8,8 @@ import { deriveProjects } from '@/lib/projects';
 import { computeNextGoal } from '@/lib/nextGoal';
 import { useImmersive } from '@/layout/AppShell';
 import { BabyBanana, BananaClimbLogo, ClimberBanana } from '@/ui/BananaMascots';
+import { SportMascot } from '@/ui/SportMascots';
+import { LITE_SPORTS } from '@/sports/summaryLite';
 import Button from '@/ui/Button';
 import Card from '@/ui/Card';
 import EmptyState from '@/ui/EmptyState';
@@ -318,6 +320,28 @@ export default function LogPage() {
               kicker={pastMode ? 'BACKFILL · 补录出勤' : 'CHECK-IN · 上墙打卡'}
               className={s.brandTop}
             />
+
+            {/* 6 项运动快速切换条：在记录页也能 1 步切到跑/健/骑/徒/泳 */}
+            <div className={s.sportSwitchBar} role="navigation" aria-label="切换记录运动类型">
+              {LITE_SPORTS.map((sp) => {
+                const isClimb = sp.id === 'climbing';
+                return (
+                  <button
+                    key={sp.id}
+                    type="button"
+                    aria-current={isClimb ? 'page' : undefined}
+                    className={`${s.sportSwitchChip} ${isClimb ? s.sportSwitchChipOn : ''}`}
+                    onClick={() => {
+                      haptic('light');
+                      if (!isClimb) navigate(`/sports?focus=${sp.id}&record=1`);
+                    }}
+                  >
+                    <SportMascot sport={sp.id} size={24} />
+                    <span>{sp.name}</span>
+                  </button>
+                );
+              })}
+            </div>
 
             <Card variant="banana" pad="lg" className={s.heroCard}>
               <div className={s.heroTopRow}>
