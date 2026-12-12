@@ -36,6 +36,7 @@ import {
   Card,
   ConfirmDialog,
   SportMascot,
+  StickyGlassBar,
   haptic,
   useToast,
 } from '@/ui';
@@ -390,6 +391,20 @@ export default function HomePage() {
 
   return (
     <div className={s.page}>
+      <StickyGlassBar
+        title="MiGo 香蕉派"
+        leading={<SportMascot sport={heroSport} size={24} />}
+        trailing={
+          <button
+            type="button"
+            className={s.stickyCtaBtn}
+            onClick={onStart}
+          >
+            {heroSport === 'climbing' && active ? '继续上墙' : `记${heroMeta.name}`}
+          </button>
+        }
+      />
+
       {/* ========== 第一段 · MiGo 香蕉派品牌顶栏 + 6 大萌兽全览坞 ========== */}
       <header className={s.header}>
         <div className={s.topBar}>

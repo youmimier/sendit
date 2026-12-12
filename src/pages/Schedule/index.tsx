@@ -19,7 +19,7 @@ import {
   type NewWorkoutPlanInput,
   type WorkoutPlan,
 } from '@/sports/schedule';
-import { Card, SportMascot, haptic, useToast } from '@/ui';
+import { Card, SportMascot, StickyGlassBar, haptic, useToast } from '@/ui';
 import { ScheduleFormSheet } from './ScheduleFormSheet';
 import { WatchReminderSheet } from './WatchReminderSheet';
 import s from './Schedule.module.css';
@@ -186,6 +186,20 @@ export default function SchedulePage() {
 
   return (
     <div className={s.page}>
+      <StickyGlassBar
+        title="运动日程表"
+        leading={<SportMascot sport={nextUpcoming?.plan.sport ?? 'running'} size={24} />}
+        trailing={
+          <button
+            type="button"
+            className={s.stickyAddBtn}
+            onClick={() => openCreateForDate(selectedDate)}
+          >
+            + 添加
+          </button>
+        }
+      />
+
       {/* ---------- 顶栏 ---------- */}
       <header className={s.header}>
         <div className={s.topRow}>

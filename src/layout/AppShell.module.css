@@ -6,6 +6,17 @@
   background: var(--surface-0);
 }
 
+@media (min-width: 560px) {
+  .shell {
+    border-inline: 0.5px solid var(--line);
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.06);
+  }
+
+  :global([data-theme='dark']) .shell {
+    box-shadow: 0 0 80px rgba(0, 0, 0, 0.45);
+  }
+}
+
 /* 顶部阳光微醺环境光（极克制，营造香蕉攀岩明亮阳光馆氛围） */
 .ambient {
   position: fixed;

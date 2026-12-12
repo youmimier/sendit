@@ -512,7 +512,9 @@
 .si-sheet-bd {
   position: absolute;
   inset: 0;
-  background: rgba(24, 24, 27, 0.36);
+  background: rgba(15, 15, 18, 0.42);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   animation: si-fade 160ms var(--ease-apple) backwards;
   transition: opacity 160ms var(--ease-apple);
 }
@@ -649,7 +651,9 @@
 .si-dlg-bd {
   position: absolute;
   inset: 0;
-  background: rgba(24, 24, 27, 0.38);
+  background: rgba(15, 15, 18, 0.44);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   animation: si-fade 150ms var(--ease-apple) backwards;
 }
 .si-dlg {
@@ -658,9 +662,11 @@
   max-width: 360px;
   padding: 24px 20px 20px;
   border-radius: 28px;
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   color: var(--text-1);
-  border: 1px solid rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--glass-border);
   box-shadow: var(--shadow-float);
   animation: ios-dlg-in 190ms var(--ease-apple) backwards;
 }
@@ -677,7 +683,7 @@
   padding: 4px 10px;
   border-radius: var(--r-pill);
   background: var(--banana-soft);
-  color: var(--banana-ink);
+  color: var(--banana-ink-2);
   font-size: 12px;
   font-weight: 700;
 }
@@ -751,9 +757,12 @@
   box-shadow: var(--shadow-banana);
 }
 .si-toast[data-tone='paper'] {
-  background: rgba(255, 255, 255, 0.94);
-  border-color: var(--line);
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-color: var(--glass-border);
   color: var(--text-1);
+  box-shadow: var(--glass-shadow);
 }
 .si-toast[data-tone='danger'] {
   background: var(--danger);
@@ -1159,3 +1168,62 @@
 .si-brand-logo[data-dark='true'] .si-brand-cn { color: #ffffff; }
 .si-brand-logo[data-dark='true'] .si-brand-en { background: rgba(255, 210, 0, 0.18); color: #ffe347; }
 .si-brand-logo[data-dark='true'] .si-brand-kicker { color: rgba(255, 255, 255, 0.68); }
+
+/* ---- iOS 18 滚动吸顶毛玻璃折叠顶栏（Large Title Collapse） ---- */
+.si-sticky-bar {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translate3d(-50%, -100%, 0);
+  width: 100%;
+  max-width: 520px;
+  z-index: 540;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(var(--safe-t) + 8px) 16px 9px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 0.5px solid var(--line-strong);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 220ms var(--ease-apple), opacity 180ms var(--ease-apple);
+}
+
+.si-sticky-bar[data-visible='true'] {
+  transform: translate3d(-50%, 0, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.si-sticky-title-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  font-family: var(--f-display);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.si-sticky-title-btn span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.si-sticky-trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
