@@ -83,7 +83,7 @@ export default function YearPosterSheet({ open, onClose, stat, rank }: YearPoste
                 <BigBananaMark size={64} />
                 <div>
                   <div className={s.posterBrandCn}>MiGo 香蕉派</div>
-                  <div className={s.posterBrandEn}>SEND IT. · {stat.year} WRAPPED</div>
+                  <div className={s.posterBrandEn}>MIGO · {stat.year} WRAPPED</div>
                 </div>
               </div>
               <span className={s.posterYearBadge}>{stat.year}</span>

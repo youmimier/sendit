@@ -24,6 +24,7 @@ import SectionHeader from '@/ui/SectionHeader';
 import SegmentedControl from '@/ui/SegmentedControl';
 import Sheet from '@/ui/Sheet';
 import { useToast } from '@/ui/Toast';
+import { haptic } from '@/ui/haptic';
 import { cx } from '@/ui/cx';
 import { APPLE_SHEET_CLASS } from '@/features/log';
 import MonthGrid from './MonthGrid';
@@ -73,13 +74,25 @@ export default function CalendarPage() {
 
   return (
     <div className={s.page}>
+      <button
+        type="button"
+        className={s.backPill}
+        onClick={() => {
+          haptic('light');
+          if (window.history.length > 1) navigate(-1);
+          else navigate('/sports');
+        }}
+      >
+        ‹ 返回
+      </button>
+
       <PageHeader
         leading={
           <span className={s.headerMascot} aria-hidden="true">
             <ClimberBanana size={40} />
           </span>
         }
-        kicker="SEND IT. · 换线日历"
+        kicker="MIGO · 换线日历"
         title="换线日历"
         subtitle="记下每次换线日期与在墙完攀进度"
       />

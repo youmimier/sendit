@@ -413,7 +413,7 @@ export default function WatchModePage() {
           {step === 'gym' ? (
             <>
               <div className={s.hudRow}>
-                <span className={s.clock}>SEND IT.</span>
+                <span className={s.clock}>MIGO WATCH</span>
                 <span className={s.hrPill}>
                   <span className={s.hrDot} />
                   {liveHr} bpm

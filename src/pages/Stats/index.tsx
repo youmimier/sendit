@@ -132,7 +132,7 @@ export default function StatsPage() {
   return (
     <div className={styles.page}>
       <PageHeader
-        kicker="SEND IT. · STATS"
+        kicker="MIGO · STATS"
         title="数据"
         subtitle="攀岩与 5 项耐力/力量训练，每一次汗水都在升级。"
       />
