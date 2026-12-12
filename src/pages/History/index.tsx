@@ -58,7 +58,7 @@ export default function HistoryPage() {
   const subtitle =
     sessions.length > 0
       ? `${sessions.length} 次出勤 · ${climbTotal} 条线路${videos.length > 0 ? ` · ${videos.length} 段视频` : ''}`
-      : '每次上墙的汗水与突破，都记进岩记日记';
+      : '每次上墙的汗水与突破，都写进蕉跃日记';
 
   return (
     <div className={s.page}>
