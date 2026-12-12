@@ -136,7 +136,7 @@ export function PublishPostSheet({
         open={open}
         onClose={onClose}
         surface="paper"
-        title="发一条岩猴动态"
+        title="发一条运动动态"
         subtitle="可关联本机真实场次，发布后支持一键生成搭子战绩链接"
         footer={
           <Button variant="primary" full disabled={!canSubmit} onClick={submit}>
@@ -443,7 +443,7 @@ export function CreateMeetupSheet({
   const submit = () => {
     if (!canSubmit) return;
     const cleanGym = gym.trim().slice(0, 32);
-    const cleanTitle = (title.trim() || `${cleanGym} 岩猴约攀局`).slice(0, 28);
+    const cleanTitle = (title.trim() || `${cleanGym} MiGo 约练局`).slice(0, 28);
     haptic('success');
     onCreate({
       title: cleanTitle,

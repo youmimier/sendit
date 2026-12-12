@@ -165,15 +165,15 @@ describe('buddy share-link parsing & summarization', () => {
     expect(summary.bestGrade).toBe(5);
     expect(summary.flashRate).toBe(33);
     expect(summary.mascot).toBe('climber');
-    expect(summary.rankTitle).toBe('攀墙岩猴');
+    expect(summary.rankTitle).toBe('高阶达人');
   });
 });
 
 describe('leaderboard sorting & catch-up hints', () => {
   const entries: RankEntry[] = [
-    { id: 'me', name: '我', isMe: true, mascot: 'climber', rankTitle: '攀墙岩猴', homeGym: '岩时', sends: 20, hardest: 4, flashRate: 50 },
-    { id: 'a', name: '阿岩', mascot: 'warrior', rankTitle: '岩壁猴王', homeGym: '香蕉', sends: 54, hardest: 6, flashRate: 41 },
-    { id: 'b', name: '小猴', mascot: 'climber', rankTitle: '攀墙岩猴', homeGym: '岩时', sends: 32, hardest: 4, flashRate: 34 },
+    { id: 'me', name: '我', isMe: true, mascot: 'climber', rankTitle: '高阶达人', homeGym: '岩时', sends: 20, hardest: 4, flashRate: 50 },
+    { id: 'a', name: '阿岩', mascot: 'warrior', rankTitle: '硬核主力', homeGym: '香蕉', sends: 54, hardest: 6, flashRate: 41 },
+    { id: 'b', name: '阿奇', mascot: 'climber', rankTitle: '高阶达人', homeGym: '岩时', sends: 32, hardest: 4, flashRate: 34 },
   ];
 
   it('sorts accurately by sends, hardest grade, and flashRate', () => {
@@ -185,7 +185,7 @@ describe('leaderboard sorting & catch-up hints', () => {
   it('generates accurate catch-up and leading hints', () => {
     const bySends = sortLeaderboard(entries, 'sends');
     expect(buildCatchUpHint(bySends, 'sends')).toContain('13 条');
-    expect(buildCatchUpHint(bySends, 'sends')).toContain('小猴');
+    expect(buildCatchUpHint(bySends, 'sends')).toContain('阿奇');
 
     const byHardest = sortLeaderboard(entries, 'hardest');
     expect(buildCatchUpHint(byHardest, 'hardest')).toContain('已追平');

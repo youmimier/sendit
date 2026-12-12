@@ -114,7 +114,7 @@ export default function BadgeUnlock({ state, states, onClose, autoHideMs = 2800 
 
         <p className={styles.stickerBanner}>
           <BigBananaSpark size={12} className={styles.bannerSpark} />
-          <span>新贴纸收入岩猴成就馆！</span>
+          <span>新徽章已收入运动成就馆</span>
         </p>
 
         {view.multiple ? (
