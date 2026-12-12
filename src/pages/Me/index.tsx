@@ -451,7 +451,7 @@ export default function MePage() {
           <WatchSyncSheet
             open={watchOpen}
             onClose={() => setWatchOpen(false)}
-            onSaved={(sid) => navigate(`/session/${sid}`)}
+            onSaved={(sid) => navigate(`/session/${sid}?ai=1`)}
           />
         </Suspense>
       ) : null}

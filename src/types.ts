@@ -34,6 +34,12 @@ export interface Climb {
   starred?: boolean;
   /** V6 项目线:跨场次关联同一条项目线的稳定键(首次标星默认用 climb.id) */
   projectKey?: string;
+  /** V8 手表联动:表端生成的稳定事件 ID，用于重试/多通道同步去重 */
+  watchClimbId?: string;
+  /** V8 手表联动:记录瞬间的心率快照 (bpm) */
+  hrAtClimb?: number;
+  /** V8 手表联动:距离上一条线路的休息间隔 (秒) */
+  restSec?: number;
   /** ms 时间戳,用于排序 */
   createdAt: number;
   /** V5.1:ms 更新时间戳(老数据缺省按 createdAt 兜底) */
@@ -43,6 +49,15 @@ export interface Climb {
 }
 
 export type WatchSource = 'apple' | 'garmin' | 'coros' | 'huawei' | 'other';
+
+export type WatchSyncChannel = 'watch-mode' | 'ble' | 'file' | 'shortcut';
+
+export interface WatchHrPoint {
+  /** 距离场次开始的秒数 */
+  offsetSec: number;
+  /** 心率 (bpm) */
+  bpm: number;
+}
 
 /** 运动手表联动体能数据（可选附加在场次上，向后兼容所有旧备份） */
 export interface WatchMetrics {
@@ -59,6 +74,12 @@ export interface WatchMetrics {
   durationSec?: number;
   /** 手表原始运动名/备注 */
   activityName?: string;
+  /** V8 幂等去重指纹（source:start5m:dur5m:gym） */
+  syncFingerprint?: string;
+  /** V8 降采样心率时间轴（最多 48 点） */
+  hrTimeline?: WatchHrPoint[];
+  /** V8 同步通道来源 */
+  syncChannel?: WatchSyncChannel;
 }
 
 export interface Session {

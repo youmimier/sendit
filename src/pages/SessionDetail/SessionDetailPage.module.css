@@ -316,6 +316,28 @@
   white-space: nowrap;
 }
 
+.aiReportWrap {
+  margin-bottom: 14px;
+}
+
+.autoLinkVideoBtn {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 10px;
+  padding: 0 12px;
+  border-radius: 13px;
+  border: 1px dashed rgba(240, 185, 0, 0.7);
+  background: rgba(254, 249, 195, 0.55);
+  color: var(--banana-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.autoLinkVideoBtn:active {
+  transform: scale(0.98);
+}
+
 .gradeBarWrap {
   background: var(--surface-1);
   border: 1px solid var(--line);

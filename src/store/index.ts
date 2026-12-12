@@ -9,8 +9,24 @@ import {
   type ImportOptions, type ImportSummary, type TombstoneMap,
 } from '@/lib/backup';
 import { loadVideoMeta, saveVideoMeta, videoMetaSupported } from '@/lib/videoMeta';
+import {
+  computeWatchFingerprint,
+  dedupeIncomingClimbs,
+  findAutoVideoLinks,
+  findWatchSyncConflict,
+  mergeWatchMetrics,
+  type IncomingWatchClimb,
+} from '@/lib/watchSync';
 
 export type NewClimb = Omit<Climb, 'id' | 'sessionId' | 'createdAt'>;
+
+export interface WatchSyncResult {
+  sessionId: string;
+  status: 'created' | 'merged' | 'duplicate';
+  addedClimbs: number;
+  skippedClimbs: number;
+  linkedVideos: number;
+}
 
 interface State {
   sessions: Session[];
@@ -39,8 +55,21 @@ interface State {
     gym?: string;
     note?: string;
     watch: WatchMetrics;
-    climbs?: NewClimb[];
+    climbs?: IncomingWatchClimb[];
   }): string;
+  syncWatchSession(
+    init: {
+      date: string;
+      startedAt: number;
+      endedAt: number;
+      gym?: string;
+      note?: string;
+      watch: WatchMetrics;
+      climbs?: IncomingWatchClimb[];
+    },
+    options?: { strategy?: 'auto' | 'merge' | 'new'; targetSessionId?: string },
+  ): WatchSyncResult;
+  autoLinkSessionVideos(sessionId: string): number;
   exportJSON(): string;
   importJSON(json: string, options?: ImportOptions): { ok: boolean; error?: string; summary?: ImportSummary };
   loadDemo(): void;
@@ -303,27 +332,129 @@ export const useStore = create<State>()(
       },
 
       importWatchSession(init) {
+        return get().syncWatchSession(init, { strategy: 'auto' }).sessionId;
+      },
+
+      syncWatchSession(init, options) {
         const ts = now();
-        const sid = uid('s');
         const safeStart = Number.isFinite(init.startedAt) ? init.startedAt : ts - 3600_000;
         const safeEnd = Number.isFinite(init.endedAt) && init.endedAt > safeStart ? init.endedAt : safeStart + 3600_000;
+        const gymClean = init.gym?.trim() || undefined;
+        const fp =
+          init.watch.syncFingerprint ||
+          computeWatchFingerprint({
+            source: init.watch.source,
+            startedAt: safeStart,
+            endedAt: safeEnd,
+            durationSec: init.watch.durationSec,
+            gym: gymClean,
+          });
+        const watchData: WatchMetrics = { ...init.watch, syncFingerprint: fp };
+        const strategy = options?.strategy ?? 'auto';
+        const st0 = get();
+
+        let target: Session | null = null;
+        let conflictKind: 'duplicate' | 'overlap' | null = null;
+        if (options?.targetSessionId) {
+          target = st0.sessions.find((x) => x.id === options.targetSessionId) ?? null;
+          conflictKind = target ? 'overlap' : null;
+        } else if (strategy !== 'new') {
+          const conflict = findWatchSyncConflict(st0.sessions, {
+            date: init.date,
+            startedAt: safeStart,
+            endedAt: safeEnd,
+            gym: gymClean,
+            watch: watchData,
+          });
+          if (conflict) {
+            target = conflict.session;
+            conflictKind = conflict.kind;
+          }
+        }
+
         const rawClimbs = init.climbs ?? [];
-        const climbs: Climb[] = rawClimbs.map((c, idx) => ({
-          ...normalizeClimb(c),
-          id: uid('c'),
-          sessionId: sid,
-          createdAt: safeStart + idx * 1000,
-          updatedAt: ts,
-        }));
-        const lastGrade = climbs.length > 0 ? climbs[climbs.length - 1].grade : get().lastGrade;
+
+        // 命中已有场次：执行幂等去重或智能合并（绝不产生重复场次与重复线路）
+        if (target && (strategy === 'merge' || strategy === 'auto')) {
+          const { unique, skipped } = dedupeIncomingClimbs(target.climbs, rawClimbs);
+          const addedClimbsList: Climb[] = unique.map((c, idx) => {
+            const norm = normalizeClimb(c);
+            const id = uid('c');
+            const isSendResult = norm.result === 'send' || norm.result === 'flash';
+            return {
+              ...norm,
+              id,
+              sessionId: target!.id,
+              starred: isSendResult && c.projectKey ? false : c.starred,
+              projectKey: c.projectKey ?? (c.starred ? id : undefined),
+              createdAt: typeof c.createdAt === 'number' && Number.isFinite(c.createdAt) ? c.createdAt : safeStart + idx * 1000,
+              updatedAt: ts,
+            };
+          });
+
+          const mergedSession: Session = {
+            ...target,
+            gym: target.gym || gymClean,
+            note: target.note || init.note?.trim() || undefined,
+            startedAt: Math.min(target.startedAt, safeStart),
+            endedAt: target.endedAt ? Math.max(target.endedAt, safeEnd) : safeEnd,
+            watch: mergeWatchMetrics(target.watch, watchData),
+            climbs: [...target.climbs, ...addedClimbsList].sort(byCreatedAsc),
+            updatedAt: ts,
+          };
+
+          const videoLinks = findAutoVideoLinks(mergedSession, st0.videos);
+          const linkMap = new Map(videoLinks.map((x) => [x.videoId, x.climbId]));
+
+          set((st) => {
+            const sessions = mapById(st.sessions, mergedSession.id, () => mergedSession).sort(byStartDesc);
+            const videos =
+              linkMap.size > 0
+                ? st.videos.map((v) =>
+                    linkMap.has(v.id) ? { ...v, climbId: linkMap.get(v.id), updatedAt: ts } : v,
+                  )
+                : st.videos;
+            const lastGrade =
+              addedClimbsList.length > 0 ? addedClimbsList[addedClimbsList.length - 1].grade : st.lastGrade;
+            return { sessions, videos, lastGrade, activeSessionId: activeOf(sessions) };
+          });
+
+          const isPureDup = conflictKind === 'duplicate' && addedClimbsList.length === 0;
+          return {
+            sessionId: mergedSession.id,
+            status: isPureDup ? 'duplicate' : 'merged',
+            addedClimbs: addedClimbsList.length,
+            skippedClimbs: skipped,
+            linkedVideos: videoLinks.length,
+          };
+        }
+
+        // 新建场次（同时对输入列表内部做一次去重，并自动关联同期无归属视频）
+        const sid = uid('s');
+        const { unique, skipped } = dedupeIncomingClimbs([], rawClimbs);
+        const climbs: Climb[] = unique.map((c, idx) => {
+          const norm = normalizeClimb(c);
+          const id = uid('c');
+          const isSendResult = norm.result === 'send' || norm.result === 'flash';
+          return {
+            ...norm,
+            id,
+            sessionId: sid,
+            starred: isSendResult && c.projectKey ? false : c.starred,
+            projectKey: c.projectKey ?? (c.starred ? id : undefined),
+            createdAt: typeof c.createdAt === 'number' && Number.isFinite(c.createdAt) ? c.createdAt : safeStart + idx * 1000,
+            updatedAt: ts,
+          };
+        });
+        const lastGrade = climbs.length > 0 ? climbs[climbs.length - 1].grade : st0.lastGrade;
         const session: Session = {
           id: sid,
           date: init.date,
           startedAt: safeStart,
           endedAt: safeEnd,
-          gym: init.gym?.trim() || undefined,
+          gym: gymClean,
           note: init.note?.trim() || undefined,
-          watch: init.watch,
+          watch: watchData,
           climbs,
           updatedAt: ts,
         };
@@ -331,7 +462,29 @@ export const useStore = create<State>()(
           sessions: [session, ...st.sessions].sort(byStartDesc),
           lastGrade,
         }));
-        return sid;
+        return {
+          sessionId: sid,
+          status: 'created',
+          addedClimbs: climbs.length,
+          skippedClimbs: skipped,
+          linkedVideos: 0,
+        };
+      },
+
+      autoLinkSessionVideos(sessionId) {
+        const st = get();
+        const session = st.sessions.find((s) => s.id === sessionId);
+        if (!session) return 0;
+        const links = findAutoVideoLinks(session, st.videos);
+        if (links.length === 0) return 0;
+        const ts = now();
+        const linkMap = new Map(links.map((x) => [x.videoId, x.climbId]));
+        set((curr) => ({
+          videos: curr.videos.map((v) =>
+            linkMap.has(v.id) ? { ...v, climbId: linkMap.get(v.id), updatedAt: ts } : v,
+          ),
+        }));
+        return links.length;
       },
 
       exportJSON() {

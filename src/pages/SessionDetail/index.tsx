@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import type { Climb, Session } from '@/types';
 import { useStore } from '@/store';
 import { formatDuration, weekdayCn } from '@/lib/date';
@@ -33,20 +33,25 @@ import VideoViewer from '@/features/video/VideoViewer';
 import s from './SessionDetailPage.module.css';
 
 const SessionPosterSheet = lazy(() => import('@/features/poster/SessionPosterSheet'));
+const AiClimbingReport = lazy(() => import('@/features/report/AiClimbingReport'));
 
 export default function SessionDetailPage() {
   useDemoPreview();
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
+  const aiAutoOpen = searchParams.get('ai') === '1';
   const navigate = useNavigate();
   const toast = useToast();
 
-  const session = useStore((st) => st.sessions.find((x) => x.id === id) ?? null);
+  const allSessions = useStore((st) => st.sessions);
+  const session = useMemo(() => allSessions.find((x) => x.id === id) ?? null, [allSessions, id]);
   const videos = useStore((st) => st.videos);
   const updateClimb = useStore((st) => st.updateClimb);
   const toggleClimbStar = useStore((st) => st.toggleClimbStar);
   const removeClimb = useStore((st) => st.removeClimb);
   const updateSession = useStore((st) => st.updateSession);
   const removeSession = useStore((st) => st.removeSession);
+  const autoLinkSessionVideos = useStore((st) => st.autoLinkSessionVideos);
 
   const [editing, setEditing] = useState<Climb | null>(null);
   const [viewingVideoId, setViewingVideoId] = useState<string | null>(null);
@@ -60,6 +65,10 @@ export default function SessionDetailPage() {
   const sessionVideos = useMemo(
     () => (session ? videos.filter((v) => v.sessionId === session.id) : []),
     [videos, session],
+  );
+  const unlinkedVideoCount = useMemo(
+    () => sessionVideos.filter((v) => !v.climbId).length,
+    [sessionVideos],
   );
 
   if (!session) {
@@ -287,6 +296,17 @@ export default function SessionDetailPage() {
         </section>
       ) : null}
 
+      <div className={s.aiReportWrap}>
+        <Suspense fallback={null}>
+          <AiClimbingReport
+            session={session}
+            allSessions={allSessions}
+            videos={videos}
+            defaultOpen={aiAutoOpen || Boolean(session.watch)}
+          />
+        </Suspense>
+      </div>
+
       {stats.gradeCounts.length > 0 ? (
         <div className={s.gradeBarWrap}>
           <div className={s.gradeBarHead}>
@@ -345,7 +365,7 @@ export default function SessionDetailPage() {
         <span>复制只读战绩链接 · 发给搭子免登录打开</span>
       </button>
 
-      {/* 强化视频画廊区：独立立体白卡呈现本场视频与快捷录制 */}
+      {/* 强化视频画廊区：独立立体白卡呈现本场视频与快捷录制 + 一键按拍摄时间轴自动关联线路 */}
       <div className={s.videoGallery}>
         <div className={s.videoGalleryBar}>
           <span className={s.videoGalleryTag}>VIDEO GALLERY</span>
@@ -353,6 +373,24 @@ export default function SessionDetailPage() {
             {sessionVideos.length > 0 ? `已存 ${sessionVideos.length} 段高光` : '拍下你的完攀瞬间'}
           </span>
         </div>
+        {unlinkedVideoCount > 0 && session.climbs.length > 0 ? (
+          <button
+            type="button"
+            className={s.autoLinkVideoBtn}
+            onClick={() => {
+              haptic('light');
+              const linked = autoLinkSessionVideos(session.id);
+              toast(
+                linked > 0
+                  ? `已按拍摄时间轴自动将 ${linked} 段视频关联到对应线路！`
+                  : '未找到 8 分钟时间窗口内的匹配线路，可在视频里手动选线',
+                { tone: 'paper' },
+              );
+            }}
+          >
+            按时间轴自动关联 {unlinkedVideoCount} 段未绑定视频 →
+          </button>
+        ) : null}
         <SessionFilmStrip session={session} />
       </div>
 

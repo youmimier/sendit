@@ -1,0 +1,659 @@
+.page {
+  min-height: 100dvh;
+  padding: 12px 14px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: radial-gradient(circle at 50% 0%, #1e222d 0%, #0d0f14 68%);
+  color: #f4f5f7;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.backBtn {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.backBtn:active {
+  transform: scale(0.95);
+}
+
+.topTitleWrap {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.topTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.topSub {
+  display: block;
+  font-size: 11px;
+  color: #9ca3af;
+  margin-top: 2px;
+}
+
+.bleBtn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bleBtn[data-connected='true'] {
+  border-color: rgba(34, 197, 94, 0.55);
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
+
+.bleBtn:active {
+  transform: scale(0.96);
+}
+
+.brandBar {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.brandPill {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.brandPill[data-active='true'] {
+  background: #facc15;
+  border-color: #facc15;
+  color: #18181b;
+}
+
+/* 仿真 OLED 智能手表表盘外壳 */
+.watchFrame {
+  position: relative;
+  width: 100%;
+  max-width: 348px;
+  margin: 0 auto;
+  padding: 14px;
+  border-radius: 44px;
+  background: linear-gradient(145deg, #272b36 0%, #111319 52%, #1d2028 100%);
+  box-shadow:
+    0 24px 50px rgba(0, 0, 0, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22);
+}
+
+.crown {
+  position: absolute;
+  right: -7px;
+  top: 76px;
+  width: 7px;
+  height: 46px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, #9ca3af 0%, #4b5563 50%, #9ca3af 100%);
+  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.45);
+}
+
+.sideBtn {
+  position: absolute;
+  right: -5px;
+  top: 144px;
+  width: 5px;
+  height: 36px;
+  border-radius: 0 3px 3px 0;
+  background: #f97316;
+}
+
+.screen {
+  border-radius: 34px;
+  background: #07080b;
+  padding: 16px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 420px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hudRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.clock {
+  font-family: var(--font-display, ui-monospace, SFMono-Regular, monospace);
+  font-size: 24px;
+  font-weight: 800;
+  color: #facc15;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hrPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hrDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #ef4444;
+  animation: pulseHr 1.05s ease-in-out infinite;
+}
+
+@keyframes pulseHr {
+  0%, 100% { transform: scale(0.9); opacity: 0.7; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+.telemetryStrip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.teleMini {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 7px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.teleMini strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.teleMini span {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.restBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(250, 204, 21, 0.12);
+  border: 1px solid rgba(250, 204, 21, 0.25);
+  font-size: 12px;
+  font-weight: 700;
+  color: #fde047;
+}
+
+.restBar[data-ready='true'] {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.35);
+  color: #86efac;
+}
+
+/* 选岩馆屏 */
+.gymStepTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.gymStepSub {
+  margin: 0;
+  font-size: 12px;
+  color: #94a3b8;
+  line-height: 1.45;
+}
+
+.gymList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gymChoice {
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.gymChoice[data-selected='true'] {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.16);
+  color: #fef08a;
+}
+
+.gymChoiceMeta {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.primaryWatchBtn {
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  border-radius: 18px;
+  background: #facc15;
+  color: #18181b;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+}
+
+.primaryWatchBtn:active {
+  transform: scale(0.97);
+}
+
+.secondaryWatchBtn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 选线路模式切换 */
+.modeTabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.modeTab {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.modeTab[data-active='true'] {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #ffffff;
+}
+
+.gradeGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.gradeBtn {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.gradeBtn[data-active='true'] {
+  background: #facc15;
+  border-color: #facc15;
+  color: #18181b;
+}
+
+.colorRow {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.colorRow::-webkit-scrollbar {
+  display: none;
+}
+
+.colorDotBtn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.colorSwatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.colorDotBtn[data-active='true'] .colorSwatch {
+  border-color: #ffffff;
+  transform: scale(1.18);
+  box-shadow: 0 0 0 2px #facc15;
+}
+
+.routeScroll {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 126px;
+  overflow-y: auto;
+}
+
+.routeBtn {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.routeBtn[data-active='true'] {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.18);
+  color: #fef08a;
+}
+
+.emptyRouteTip {
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 12px;
+  color: #94a3b8;
+  text-align: center;
+  line-height: 1.45;
+}
+
+/* 当前打卡目标卡 */
+.activeTarget {
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.07);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.targetLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.targetGrade {
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: #facc15;
+  color: #18181b;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.targetName {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.attemptBadge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fde047;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* 镁粉手大按钮区 */
+.actionGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.actAttempt,
+.actFlash,
+.actSend,
+.actProject {
+  min-height: 52px;
+  border-radius: 16px;
+  border: none;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+}
+
+.actAttempt:active,
+.actFlash:active,
+.actSend:active,
+.actProject:active {
+  transform: scale(0.96);
+}
+
+.actAttempt {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.actFlash {
+  background: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
+  color: #fff;
+}
+
+.actSend {
+  background: linear-gradient(135deg, #22c55e 0%, #4ade80 100%);
+  color: #052e16;
+}
+
+.actProject {
+  background: rgba(250, 204, 21, 0.18);
+  border: 1px solid rgba(250, 204, 21, 0.4);
+  color: #fde047;
+}
+
+.actSub {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+.recentFeed {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.feedRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+  color: #e2e8f0;
+}
+
+.undoMini {
+  min-height: 44px;
+  min-width: 48px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: #fca5a5;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.finishBtn {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 16px;
+  border: none;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.finishBtn:active {
+  transform: scale(0.97);
+}
+
+/* 表盘下方实时心率曲线与联动状态卡 */
+.liveCard {
+  max-width: 348px;
+  width: 100%;
+  margin: 0 auto;
+  border-radius: 22px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.liveCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.sparkSvg {
+  width: 100%;
+  height: 54px;
+  display: block;
+}
+
+.tipText {
+  margin: 0;
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+@media (max-width: 320px) {
+  .page {
+    padding: 4px;
+  }
+  .topBar,
+  .brandBar,
+  .liveCard,
+  .crown,
+  .sideBtn {
+    display: none;
+  }
+  .watchFrame {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .screen {
+    border-radius: 16px;
+    border: none;
+  }
+}
