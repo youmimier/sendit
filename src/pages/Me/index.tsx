@@ -272,7 +272,7 @@ export default function MePage() {
   return (
     <div className={s.page}>
       <header className={s.header}>
-        <span className={s.kicker}>SEND IT. · PROFILE</span>
+        <span className={s.kicker}>MIGO · PROFILE</span>
         <h1 className={s.title}>我的</h1>
         <p className={s.subtitle}>离线优先 · 支持多设备同步与 WebDAV 云备份</p>
       </header>

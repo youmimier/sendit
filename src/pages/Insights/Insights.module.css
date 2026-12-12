@@ -1,9 +1,32 @@
 .page {
+  max-width: 520px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
-  padding: calc(var(--safe-t) + 18px) var(--page-pad) var(--sp-6);
+  gap: var(--sp-4);
+  padding: calc(var(--safe-t) + 12px) var(--page-pad) calc(var(--nav-h) + 36px);
   overflow-x: hidden;
+}
+
+.backPill {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: transform var(--dur-press) var(--ease-spring);
+}
+
+.backPill:active {
+  transform: scale(0.96);
 }
 
 .section {

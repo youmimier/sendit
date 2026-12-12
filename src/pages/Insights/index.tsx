@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { buildReport, gymFeelStats } from '@/lib/insights';
 import { computeBananaRank } from '@/lib/bananaRank';
@@ -12,6 +13,7 @@ import Card from '@/ui/Card';
 import Disclosure from '@/ui/Disclosure';
 import EmptyState from '@/ui/EmptyState';
 import ConfirmDialog from '@/ui/ConfirmDialog';
+import { haptic } from '@/ui/haptic';
 import { useToast } from '@/ui/Toast';
 import styles from './Insights.module.css';
 
@@ -22,6 +24,7 @@ import styles from './Insights.module.css';
 const FEEL_DISPLAY_LIMIT = 5;
 
 export default function InsightsPage() {
+  const navigate = useNavigate();
   const sessions = useStore((s) => s.sessions);
   const loadDemo = useStore((st) => st.loadDemo);
   const toast = useToast();
@@ -41,8 +44,20 @@ export default function InsightsPage() {
 
   return (
     <div className={styles.page}>
+      <button
+        type="button"
+        className={styles.backPill}
+        onClick={() => {
+          haptic('light');
+          if (window.history.length > 1) navigate(-1);
+          else navigate('/stats');
+        }}
+      >
+        ‹ 返回
+      </button>
+
       <PageHeader
-        kicker="SEND IT. · AI INSIGHTS"
+        kicker="MIGO · AI INSIGHTS"
         title="AI 成长分析"
         subtitle="基于你的真实完攀记录，克制提炼成长节奏与岩馆体感。"
       />

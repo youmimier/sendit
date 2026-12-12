@@ -264,7 +264,7 @@ export default function SchedulePage() {
       </section>
 
       {/* ---------- 月视图日期表 ---------- */}
-      <Card variant="raised" pad="md" className={s.calendarCard}>
+      <section className={s.calendarCard} aria-label="月视图运动日历">
         <div className={s.monthBar}>
           <button
             type="button"
@@ -368,7 +368,7 @@ export default function SchedulePage() {
             <i className={s.lgToday} />今天
           </span>
         </div>
-      </Card>
+      </section>
 
       {/* ---------- 选中日期的日程详情 ---------- */}
       <section className={s.daySection} aria-label="当日运动日程">
