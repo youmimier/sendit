@@ -20,42 +20,42 @@ function makeSessions(count: number, climbsPerSession: number, grade: number): S
   }));
 }
 
-describe('computeBananaRank 岩猴成长等级', () => {
-  it('空数据为 Lv.1 新手小猴', () => {
+describe('computeBananaRank 成长等级', () => {
+  it('空数据为 Lv.1 热身新人', () => {
     const r = computeBananaRank([]);
     expect(r.tier.id).toBe('rookie');
-    expect(r.tier.title).toBe('新手小猴');
-    expect(r.nextTier?.title).toBe('灵巧猴手');
+    expect(r.tier.title).toBe('热身新人');
+    expect(r.nextTier?.title).toBe('进阶玩家');
   });
 
-  it('纯签到不达难度无法升级（10 场但只爬 V0 仍是新手小猴）', () => {
+  it('纯签到不达难度无法升级（10 场但只爬 V0 仍是热身新人）', () => {
     const r = computeBananaRank(makeSessions(10, 5, 0));
     expect(r.tier.id).toBe('rookie');
     expect(r.nextHint).toContain('V2');
   });
 
-  it('满足 V2 + 5 完攀 + 2 场晋级灵巧猴手', () => {
+  it('满足 V2 + 5 完攀 + 2 场晋级进阶玩家', () => {
     const r = computeBananaRank(makeSessions(2, 3, 2));
     expect(r.tier.id).toBe('player');
-    expect(r.tier.title).toBe('灵巧猴手');
+    expect(r.tier.title).toBe('进阶玩家');
   });
 
-  it('满足 V4 + 20 完攀 + 5 场晋级攀墙岩猴', () => {
+  it('满足 V4 + 20 完攀 + 5 场晋级高阶达人', () => {
     const r = computeBananaRank(makeSessions(5, 4, 4));
     expect(r.tier.id).toBe('wall');
-    expect(r.tier.title).toBe('攀墙岩猴');
+    expect(r.tier.title).toBe('高阶达人');
   });
 
-  it('满足 V6 + 45 完攀 + 10 场晋级岩壁猴王', () => {
+  it('满足 V6 + 45 完攀 + 10 场晋级硬核主力', () => {
     const r = computeBananaRank(makeSessions(10, 5, 6));
     expect(r.tier.id).toBe('warrior');
-    expect(r.tier.title).toBe('岩壁猴王');
+    expect(r.tier.title).toBe('硬核主力');
   });
 
-  it('满足 V8 + 80 完攀 + 18 场登顶齐天大圣', () => {
+  it('满足 V8 + 80 完攀 + 18 场登顶全能传奇', () => {
     const r = computeBananaRank(makeSessions(20, 5, 8));
     expect(r.tier.id).toBe('ultimate');
-    expect(r.tier.title).toBe('齐天大圣');
+    expect(r.tier.title).toBe('全能传奇');
     expect(r.nextTier).toBeNull();
     expect(r.progress).toBe(1);
   });

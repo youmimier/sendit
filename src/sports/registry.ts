@@ -148,19 +148,19 @@ export function computeMultiSportProfile(
   const activeSportCount = (Object.values(perSportCounts) as number[]).filter((n) => n > 0).length;
 
   let athleteLevel = 1;
-  let athleteTitle = '萌新运动猴';
+  let athleteTitle = '热身新人';
   if (totalActivities >= 40 && activeSportCount >= 3) {
     athleteLevel = 5;
-    athleteTitle = '全能大圣';
+    athleteTitle = '全能传奇';
   } else if (totalActivities >= 20 || activeSportCount >= 4) {
     athleteLevel = 4;
-    athleteTitle = '多栖运动王';
+    athleteTitle = '硬核主力';
   } else if (totalActivities >= 10 || activeSportCount >= 3) {
     athleteLevel = 3;
-    athleteTitle = '跨界能量猴';
+    athleteTitle = '高阶达人';
   } else if (totalActivities >= 3 || activeSportCount >= 2) {
     athleteLevel = 2;
-    athleteTitle = '活力双栖猴';
+    athleteTitle = '进阶玩家';
   }
 
   return {

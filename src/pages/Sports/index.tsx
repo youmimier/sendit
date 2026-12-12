@@ -123,7 +123,7 @@ export default function SportsHubPage() {
     haptic('success');
     const res = publishActivityToCommunity(act);
     toast(
-      res.ok ? '已发布到「岩猴搭子社区」动态流！' : '发布受限，请稍后再试',
+      res.ok ? '已发布到「MiGo 搭子社区」动态流' : '发布受限，请稍后再试',
       { tone: res.ok ? 'flash' : 'neutral' },
     );
   };
