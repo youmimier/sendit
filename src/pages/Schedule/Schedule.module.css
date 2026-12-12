@@ -270,6 +270,12 @@
   color: #ffffff;
 }
 
+:global([data-theme='dark']) .dayCellSelected {
+  background: var(--banana);
+  border-color: var(--banana);
+  color: var(--banana-ink);
+}
+
 .dayNum {
   font-family: var(--f-mono);
   font-size: 13px;

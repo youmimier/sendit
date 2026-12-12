@@ -30,7 +30,7 @@ export const LITE_SPORTS: readonly LiteSportMeta[] = [
     heroGlow: 'rgba(240, 185, 0, 0.34)',
     ctaLabel: '开始攀岩 →',
     missionTitle: '去上墙',
-    missionSub: '记录每一次尝试、FLASH 与项目线突破。',
+    missionSub: '抱稳这颗点，上面风景更好 · 记录完攀与 FLASH',
   },
   {
     id: 'running',
@@ -43,7 +43,7 @@ export const LITE_SPORTS: readonly LiteSportMeta[] = [
     heroGlow: 'rgba(255, 98, 31, 0.24)',
     ctaLabel: '开始跑步 →',
     missionTitle: '出发开跑',
-    missionSub: '实时 GPS 配速、步频与跑量渐进追踪。',
+    missionSub: '迈出第一步，晚风就站在你这边 · GPS 配速步频',
   },
   {
     id: 'fitness',
@@ -56,7 +56,7 @@ export const LITE_SPORTS: readonly LiteSportMeta[] = [
     heroGlow: 'rgba(124, 58, 237, 0.22)',
     ctaLabel: '开始健身 →',
     missionTitle: '力量训练',
-    missionSub: '分化训练、动作组次、总容量与推拉均衡。',
+    missionSub: '每一组力竭，都是在给自己叠甲 · 组次与容量',
   },
   {
     id: 'cycling',
@@ -69,7 +69,7 @@ export const LITE_SPORTS: readonly LiteSportMeta[] = [
     heroGlow: 'rgba(0, 98, 204, 0.22)',
     ctaLabel: '开始骑行 →',
     missionTitle: '破风骑行',
-    missionSub: '实时里程均速、爬升海拔与功率踏频。',
+    missionSub: '把烦心事甩在踏频后面 · 里程均速与爬升',
   },
   {
     id: 'hiking',
@@ -82,7 +82,7 @@ export const LITE_SPORTS: readonly LiteSportMeta[] = [
     heroGlow: 'rgba(20, 168, 93, 0.22)',
     ctaLabel: '开始徒步 →',
     missionTitle: '山野徒步',
-    missionSub: '轨迹里程、累计爬升与最高海拔打卡。',
+    missionSub: '山不会跑，但登顶的你更自由 · 轨迹与海拔',
   },
   {
     id: 'swimming',
@@ -95,7 +95,7 @@ export const LITE_SPORTS: readonly LiteSportMeta[] = [
     heroGlow: 'rgba(8, 145, 178, 0.22)',
     ctaLabel: '开始游泳 →',
     missionTitle: '入水畅游',
-    missionSub: '泳池趟数、泳姿配速与 SWOLF 划水效率。',
+    missionSub: '潜进水里，世界立刻静音 · 趟数与 SWOLF',
   },
 ];
 
