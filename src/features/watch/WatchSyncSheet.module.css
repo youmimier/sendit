@@ -464,3 +464,159 @@
 .steps b {
   color: var(--text-1);
 }
+
+/* 表端模式与多品牌兼容矩阵 */
+.watchHub {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.watchHero {
+  padding: 16px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #18181b 0%, #27272a 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.watchHeroTop {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.watchLiveTag {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.2);
+  color: #fde047;
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.watchHeroTitle {
+  font-family: var(--f-display);
+  font-size: 17px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.watchHeroDesc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.compatSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.compatList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.compatCard {
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.compatHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.compatBrand {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.compatTier {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.compatFlow {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.compatLimit {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+/* 幂等防重 / 合并提示条 */
+.conflictBox {
+  padding: 11px 12px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid rgba(234, 179, 8, 0.35);
+  background: #fefce8;
+}
+
+.conflictBox[data-kind='overlap'] {
+  border-color: rgba(34, 197, 94, 0.35);
+  background: #f0fdf4;
+}
+
+.conflictText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.conflictText strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.conflictText span {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.conflictToggle {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}

@@ -473,7 +473,7 @@ export default function LogPage() {
                       setParams(next, { replace: true });
                     }
                   }}
-                  onSaved={(sid) => navigate(`/session/${sid}`)}
+                  onSaved={(sid) => navigate(`/session/${sid}?ai=1`)}
                 />
               </Suspense>
             )}

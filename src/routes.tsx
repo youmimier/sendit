@@ -25,6 +25,7 @@ const YearReportPage = lazy(() => import('@/pages/YearReport'));
 const CalendarPage = lazy(() => import('@/pages/Calendar'));
 const VideosPage = lazy(() => import('@/pages/Videos'));
 const CommunityPage = lazy(() => import('@/pages/Community'));
+const WatchModePage = lazy(() => import('@/pages/WatchMode'));
 
 let prefetched = false;
 /** 首屏交互稳定后错峰空闲预取高频二级页（场次详情/徽章/设置/洞察），避免与首屏点击抢主线程。 */
@@ -71,6 +72,7 @@ export const router = createBrowserRouter([
       { path: '/videos', element: <Suspense fallback={RouteFallback}><VideosPage /></Suspense> },
       { path: '/insights', element: <Suspense fallback={RouteFallback}><InsightsPage /></Suspense> },
       { path: '/settings', element: <Suspense fallback={RouteFallback}><SettingsPage /></Suspense> },
+      { path: '/watch', element: <Suspense fallback={RouteFallback}><WatchModePage /></Suspense> },
       { path: '/dev/ui', element: <Suspense fallback={RouteFallback}><DevUiPage /></Suspense> },
       // 兜底路由:未知路径正常渲染中文页,不走错误边界(控制台不留英文报错)
       { path: '*', element: <NotFoundPage /> },
