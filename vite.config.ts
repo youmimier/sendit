@@ -54,7 +54,8 @@ export default defineConfig({
             handler: 'NetworkFirst',
             options: {
               cacheName: 'sendit-pages',
-              networkTimeoutSeconds: 3,
+              networkTimeoutSeconds: 8,
+              fetchOptions: { cache: 'no-cache' },
               expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 7 },
             },
           },

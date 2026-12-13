@@ -631,6 +631,32 @@ export default function SettingsPage() {
         </Card>
 
         <div className={s.aboutActions}>
+          <Button
+            variant="primary"
+            size="md"
+            full
+            onClick={() => {
+              haptic('medium');
+              void (async () => {
+                try {
+                  if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    await Promise.all(regs.map((r) => r.unregister()));
+                  }
+                  if ('caches' in window) {
+                    const keys = await window.caches.keys();
+                    await Promise.all(keys.map((k) => window.caches.delete(k)));
+                  }
+                } catch {
+                  // ignore
+                }
+                const base = window.location.pathname;
+                window.location.replace(`${base}?_r=${Date.now()}`);
+              })();
+            }}
+          >
+            强制拉取最新版本（保留本地数据）
+          </Button>
           <Button variant="secondary" size="md" full onClick={() => navigate('/')}>
             回到首页
           </Button>

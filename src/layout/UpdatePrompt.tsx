@@ -3,7 +3,25 @@ import { registerSW } from 'virtual:pwa-register';
 import { useStore } from '@/store';
 import s from './UpdatePrompt.module.css';
 
-/** 新版本自动生效提示：空闲时随新 SW 切管自动刷新，避免旧页残留失效 chunk；记线路中则延后由用户触发。 */
+function isActivelyLoggingNow(): boolean {
+  const hasActive = Boolean(useStore.getState().activeSessionId);
+  if (!hasActive || typeof window === 'undefined') return false;
+  // 只有用户此刻正在 /log 页面专注记录线路时才延后自动刷新，避免遗忘的旧场次长期阻断手机端更新
+  return window.location.pathname.endsWith('/log');
+}
+
+async function hardReloadLatest(): Promise<void> {
+  try {
+    if ('caches' in window) {
+      await window.caches.delete('sendit-pages');
+    }
+  } catch {
+    // ignore
+  }
+  window.location.reload();
+}
+
+/** 新版本自动生效提示：空闲时随新 SW 切管自动刷新，避免旧页残留失效 chunk；仅在 /log 正在记线时延后由用户触发。 */
 export default function UpdatePrompt() {
   const [apply, setApply] = useState<null | (() => void)>(null);
 
@@ -14,9 +32,8 @@ export default function UpdatePrompt() {
     const hadController = Boolean(sw?.controller);
     const onControllerChange = () => {
       if (!hadController) return;
-      const hasActive = Boolean(useStore.getState().activeSessionId);
-      if (hasActive) {
-        setApply(() => () => window.location.reload());
+      if (isActivelyLoggingNow()) {
+        setApply(() => () => void hardReloadLatest());
         return;
       }
       try {
@@ -27,16 +44,15 @@ export default function UpdatePrompt() {
       } catch {
         // 忽略隐身模式 storage 限制
       }
-      window.location.reload();
+      void hardReloadLatest();
     };
     sw?.addEventListener('controllerchange', onControllerChange);
 
-    let cleanupVis: (() => void) | undefined;
+    let cleanupListeners: (() => void) | undefined;
     const update = registerSW({
       immediate: true,
       onNeedRefresh() {
-        const hasActive = Boolean(useStore.getState().activeSessionId);
-        if (!hasActive) {
+        if (!isActivelyLoggingNow()) {
           void update(true);
         } else {
           setApply(() => () => void update(true));
@@ -44,21 +60,28 @@ export default function UpdatePrompt() {
       },
       onRegisteredSW(_swUrl, reg) {
         if (!reg) return;
-        // 打开页面立即检查一次新版本，切回前台再次检查，确保手机端实时拿到最新构建
-        void reg.update().catch(() => {});
-        const check = () => {
-          if (document.visibilityState === 'visible') {
-            void reg.update().catch(() => {});
-          }
+        const triggerCheck = () => {
+          void reg.update().catch(() => {});
         };
-        document.addEventListener('visibilitychange', check);
-        cleanupVis = () => document.removeEventListener('visibilitychange', check);
+        triggerCheck();
+        const onVis = () => {
+          if (document.visibilityState === 'visible') triggerCheck();
+        };
+        const onPageShow = (e: PageTransitionEvent) => {
+          if (e.persisted) triggerCheck();
+        };
+        document.addEventListener('visibilitychange', onVis);
+        window.addEventListener('pageshow', onPageShow);
+        cleanupListeners = () => {
+          document.removeEventListener('visibilitychange', onVis);
+          window.removeEventListener('pageshow', onPageShow);
+        };
       },
     });
 
     return () => {
       sw?.removeEventListener('controllerchange', onControllerChange);
-      cleanupVis?.();
+      cleanupListeners?.();
     };
   }, []);
 
