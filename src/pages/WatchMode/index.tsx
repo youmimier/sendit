@@ -768,6 +768,21 @@ export default function WatchModePage() {
                 type="button"
                 className={s.helperLinkBtn}
                 onClick={() => {
+                  haptic('medium');
+                  setBleHelperOpen(false);
+                  navigate('/sports?strava=1');
+                }}
+              >
+                <div>
+                  <strong>Strava 云端全自动同步（推荐 · 免插线）</strong>
+                  <span>Apple Watch / 佳明 / 高驰 / 华为 / 小米手环自动经云端同步全部 6 项运动</span>
+                </div>
+                <span>›</span>
+              </button>
+              <button
+                type="button"
+                className={s.helperLinkBtn}
+                onClick={() => {
                   haptic('light');
                   setBleHelperOpen(false);
                   navigate('/sports?watch=1');

@@ -21,7 +21,8 @@ describe('SportsHubPage 多运动智能中心', () => {
     expect(html).toContain('骑行');
     expect(html).toContain('徒步');
     expect(html).toContain('游泳');
-    expect(html).toContain('手表自动同步');
+    expect(html).toContain('Strava 云同步');
+    expect(html).toContain('手表文件导入');
     expect(html).toContain('离线备份 · 云同步');
     expect(html).toContain('AI 分析与报告');
     expect(html).toContain('6 项运动档案');
