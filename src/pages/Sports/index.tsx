@@ -31,6 +31,15 @@ import { SportRecordSheet } from './SportRecordSheet';
 import { MultiSportWatchSheet } from './MultiSportWatchSheet';
 import { CloudSyncSheet } from './CloudSyncSheet';
 import { ActivityPosterSheet } from './ActivityPosterSheet';
+import { StravaSyncSheet } from './StravaSyncSheet';
+import {
+  consumeStravaHashCallback,
+  fetchStravaRecentActivities,
+  ingestStravaActivities,
+  readStravaConnection,
+  saveStravaConnection,
+  type StravaConnection,
+} from '@/sports/strava';
 import s from './Sports.module.css';
 
 type HubTab = 'timeline' | 'insights' | 'profile';
@@ -41,7 +50,9 @@ export default function SportsHubPage() {
   const [params, setParams] = useSearchParams();
 
   const climbingSessions = useStore((st) => st.sessions);
+  const importWatchSession = useStore((st) => st.importWatchSession);
   const activities = useSportStore((st) => st.activities);
+  const addActivity = useSportStore((st) => st.addActivity);
   const removeActivity = useSportStore((st) => st.removeActivity);
   const loadDemoMultiSport = useSportStore((st) => st.loadDemoMultiSport);
 
@@ -68,6 +79,8 @@ export default function SportsHubPage() {
     () => (params.get('watch') || params.get('sport') ? params.toString() : null),
   );
   const [syncOpen, setSyncOpen] = useState(false);
+  const [stravaOpen, setStravaOpen] = useState(() => params.get('strava') === '1');
+  const [stravaConn, setStravaConn] = useState<StravaConnection | null>(() => readStravaConnection());
   const [posterActId, setPosterActId] = useState<string | null>(null);
   const posterActivity = useMemo(
     () => (posterActId ? activities.find((a) => a.id === posterActId) ?? null : null),
@@ -93,7 +106,65 @@ export default function SportsHubPage() {
       setWatchSearch(params.toString());
       setWatchOpen(true);
     }
+    if (params.get('strava') === '1') {
+      setStravaOpen(true);
+      const next = new URLSearchParams(params);
+      next.delete('strava');
+      setParams(next, { replace: true });
+    }
   }, [params, setParams]);
+
+  // 处理 Cloudflare Worker OAuth 授权回调 (#strava_auth=...)，以及已绑定后的后台自动静默同步
+  useEffect(() => {
+    const cb = consumeStravaHashCallback();
+    if (cb.error) {
+      toast(`Strava 授权失败：${cb.error}`, { tone: 'neutral' });
+      setStravaOpen(true);
+      return;
+    }
+    const targetConn = cb.connected ?? readStravaConnection();
+    if (cb.connected) {
+      setStravaConn(cb.connected);
+      setStravaOpen(true);
+      toast(`已绑定 Strava：${cb.connected.athleteName || '运动者'}，正在拉取最近运动…`, {
+        tone: 'flash',
+      });
+    }
+    if (!targetConn) return;
+    const shouldAuto =
+      Boolean(cb.connected) ||
+      (targetConn.mode === 'oauth' &&
+        (targetConn.autoSyncOnOpen ?? true) &&
+        Date.now() - (targetConn.lastSyncAt ?? 0) > 10 * 60_000);
+    if (!shouldAuto) return;
+
+    let cancelled = false;
+    void fetchStravaRecentActivities(targetConn, 30)
+      .then(({ conn: fresh, activities: rawList }) => {
+        if (cancelled) return;
+        const res = ingestStravaActivities({
+          rawList,
+          existingClimbing: useStore.getState().sessions,
+          existingExtended: useSportStore.getState().activities,
+          importClimbing: importWatchSession,
+          addExtended: addActivity,
+        });
+        const updated: StravaConnection = { ...fresh, lastSyncAt: res.syncedAt };
+        saveStravaConnection(updated);
+        setStravaConn(updated);
+        const added = res.addedClimbing + res.addedExtended;
+        if (added > 0) {
+          haptic('success');
+          toast(`Strava 已自动同步 ${added} 场手表运动`, { tone: 'flash' });
+        }
+      })
+      .catch(() => {
+        // 静默自动同步失败不打扰，用户打开抽屉可查看详情
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [addActivity, importWatchSession, toast]);
 
   const profile = useMemo(
     () => computeMultiSportProfile(climbingSessions, activities),
@@ -338,7 +409,7 @@ export default function SportsHubPage() {
         </Card>
       )}
 
-      {/* ---------- 顶部双主操作（宽松好点） ---------- */}
+      {/* ---------- 顶部三主操作（记一场 / Strava 云同步 / 文件导入） ---------- */}
       <div className={s.quickActions} role="group" aria-label="多运动快捷操作">
         <button
           type="button"
@@ -349,6 +420,16 @@ export default function SportsHubPage() {
         </button>
         <button
           type="button"
+          className={`${s.quickBtn} ${stravaConn ? s.quickBtnStravaOn : ''}`}
+          onClick={() => {
+            haptic('light');
+            setStravaOpen(true);
+          }}
+        >
+          {stravaConn ? 'Strava 已连' : 'Strava 云同步'}
+        </button>
+        <button
+          type="button"
           className={s.quickBtn}
           onClick={() => {
             haptic('light');
@@ -356,7 +437,7 @@ export default function SportsHubPage() {
             setWatchOpen(true);
           }}
         >
-          手表自动同步
+          手表文件导入
         </button>
       </div>
 
@@ -664,6 +745,13 @@ export default function SportsHubPage() {
       />
 
       <CloudSyncSheet open={syncOpen} onClose={() => setSyncOpen(false)} />
+
+      <StravaSyncSheet
+        open={stravaOpen}
+        onClose={() => setStravaOpen(false)}
+        connection={stravaConn}
+        onConnectionChange={setStravaConn}
+      />
     </div>
   );
 }

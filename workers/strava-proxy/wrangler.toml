@@ -1,0 +1,7 @@
+name = "migo-strava-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+# 可按需追加你的自定义域名，多个来源用英文逗号分隔
+ALLOWED_ORIGINS = "https://youmimier.github.io,https://sendit.youmimi060917.workers.dev,http://localhost:5173"
