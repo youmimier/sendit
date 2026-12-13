@@ -657,3 +657,118 @@
     border: none;
   }
 }
+
+/* 手表/手环连接助手抽屉 */
+.helperBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.helperEnvCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+}
+
+.helperEnvBadge {
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  font-size: 11.5px;
+  font-weight: 800;
+  background: var(--flash-soft);
+  color: var(--flash);
+}
+
+.helperEnvBadge[data-ok='true'] {
+  background: var(--send-soft);
+  color: var(--send);
+}
+
+.helperEnvText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-1);
+}
+
+.helperErr {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 12.5px;
+  font-weight: 700;
+  width: 100%;
+}
+
+.helperSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.helperSecTitle {
+  font-family: var(--f-display);
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+
+.helperSecSub {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.helperBtnRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.helperLinkList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.helperLinkBtn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 58px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface-0);
+  color: var(--text-1);
+  text-align: left;
+  cursor: pointer;
+}
+
+.helperLinkBtn > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.helperLinkBtn strong {
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.helperLinkBtn span {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.4;
+}

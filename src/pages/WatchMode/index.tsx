@@ -9,6 +9,7 @@ import { GYM_DIRECTORY } from '@/lib/gymDirectory';
 import { deriveProjects } from '@/lib/projects';
 import {
   connectBleHeartRate,
+  detectBleEnvironment,
   isWebBluetoothSupported,
   type BleHeartRateConnection,
 } from '@/lib/watchBle';
@@ -19,7 +20,7 @@ import {
   type IncomingWatchClimb,
 } from '@/lib/watchSync';
 import { useImmersive } from '@/layout/AppShell';
-import { haptic, useToast } from '@/ui';
+import { Button, Sheet, haptic, useToast } from '@/ui';
 import s from './WatchModePage.module.css';
 
 const BananaStorePickerSheet = lazy(() => import('@/features/gym/BananaStorePickerSheet'));
@@ -87,6 +88,9 @@ export default function WatchModePage() {
   const bleRef = useRef<BleHeartRateConnection | null>(null);
   const [bleDevice, setBleDevice] = useState<string | null>(null);
   const [bleConnecting, setBleConnecting] = useState(false);
+  const [bleHelperOpen, setBleHelperOpen] = useState(false);
+  const [bleError, setBleError] = useState<string | null>(null);
+  const bleEnv = useMemo(() => detectBleEnvironment(), []);
 
   // 表端选线 & 极速打卡状态
   const [pickTab, setPickTab] = useState<PickTab>('grade');
@@ -167,19 +171,11 @@ export default function WatchModePage() {
     return () => window.clearInterval(timer);
   }, [step, activeGrade, liveHr]);
 
-  const handleBleToggle = async () => {
-    haptic('light');
-    if (bleRef.current) {
-      bleRef.current.disconnect();
-      bleRef.current = null;
-      setBleDevice(null);
-      toast('已断开蓝牙心率，切回表端模拟采集', { tone: 'paper' });
-      return;
-    }
+  const runBleScan = async (acceptAll = false) => {
+    haptic('medium');
+    setBleError(null);
     if (!isWebBluetoothSupported()) {
-      toast('当前浏览器不支持 Web Bluetooth（Android/桌面 Chrome 可直连佳明/高驰心率广播），已启用表端模拟采集', {
-        tone: 'paper',
-      });
+      setBleHelperOpen(true);
       return;
     }
     setBleConnecting(true);
@@ -196,17 +192,35 @@ export default function WatchModePage() {
           bleRef.current = null;
           setBleDevice(null);
         },
+        { acceptAll },
       );
       bleRef.current = conn;
       setBleDevice(conn.deviceName);
+      setBleHelperOpen(false);
       haptic('success');
       toast(`已直连蓝牙心率：${conn.deviceName}`, { tone: 'paper' });
     } catch (err) {
       const msg = err instanceof Error ? err.message : '未连接到蓝牙心率设备';
-      if (!/cancel/i.test(msg)) toast(msg, { tone: 'paper' });
+      if (!/cancel|abort/i.test(msg)) {
+        setBleError(msg);
+        setBleHelperOpen(true);
+      }
     } finally {
       setBleConnecting(false);
     }
+  };
+
+  const handleBleToggle = () => {
+    haptic('light');
+    if (bleRef.current) {
+      bleRef.current.disconnect();
+      bleRef.current = null;
+      setBleDevice(null);
+      toast('已断开蓝牙心率，切回表端模拟采集', { tone: 'paper' });
+      return;
+    }
+    setBleError(null);
+    setBleHelperOpen(true);
   };
 
   const startWatchWorkout = () => {
@@ -698,6 +712,92 @@ export default function WatchModePage() {
           />
         </Suspense>
       ) : null}
+
+      <Sheet
+        open={bleHelperOpen}
+        onClose={() => setBleHelperOpen(false)}
+        surface="paper"
+        title="手表 / 手环连接助手"
+        subtitle="自动检测当前手机环境，为你匹配最稳妥的联动方式"
+      >
+        <div className={s.helperBody}>
+          <div className={s.helperEnvCard}>
+            <span className={s.helperEnvBadge} data-ok={bleEnv.kind === 'supported' ? 'true' : 'false'}>
+              {bleEnv.label}
+            </span>
+            <p className={s.helperEnvText}>{bleEnv.detail}</p>
+            {bleError && <p className={s.helperErr}>{bleError}</p>}
+          </div>
+
+          {bleEnv.kind === 'supported' && (
+            <div className={s.helperSection}>
+              <strong className={s.helperSecTitle}>方式 1 · 蓝牙实时心率直连（BLE）</strong>
+              <p className={s.helperSecSub}>
+                小米手环 8/9、华为手表、佳明、高驰需先在设备端打开「心率广播」；若标准扫描搜不到设备，请改点下方「兼容全设备扫描」。
+              </p>
+              <div className={s.helperBtnRow}>
+                <Button
+                  variant="primary"
+                  size="md"
+                  full
+                  disabled={bleConnecting}
+                  onClick={() => void runBleScan(false)}
+                >
+                  {bleConnecting ? '正在扫描…' : '标准心率扫描'}
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  full
+                  disabled={bleConnecting}
+                  onClick={() => void runBleScan(true)}
+                >
+                  兼容全设备扫描
+                </Button>
+              </div>
+            </div>
+          )}
+
+          <div className={s.helperSection}>
+            <strong className={s.helperSecTitle}>全品牌通用联动（iPhone / Android 均可用）</strong>
+            <p className={s.helperSecSub}>
+              受浏览器蓝牙权限限制时，可通过以下两种方式真实同步手表/手环运动数据与震动提醒：
+            </p>
+            <div className={s.helperLinkList}>
+              <button
+                type="button"
+                className={s.helperLinkBtn}
+                onClick={() => {
+                  haptic('light');
+                  setBleHelperOpen(false);
+                  navigate('/sports?watch=1');
+                }}
+              >
+                <div>
+                  <strong>导入手表/手环运动文件</strong>
+                  <span>支持 Apple Watch / 华为 / 小米 / 佳明 / 高驰 .GPX · .TCX · .CSV 自动识别 6 项运动</span>
+                </div>
+                <span>›</span>
+              </button>
+              <button
+                type="button"
+                className={s.helperLinkBtn}
+                onClick={() => {
+                  haptic('light');
+                  setBleHelperOpen(false);
+                  navigate('/schedule');
+                }}
+              >
+                <div>
+                  <strong>同步运动日程到手表提醒 (.ics)</strong>
+                  <span>导入系统日历后，手表/手环息屏也能准点震动提醒</span>
+                </div>
+                <span>›</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </Sheet>
     </div>
   );
 }

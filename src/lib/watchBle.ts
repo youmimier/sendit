@@ -60,9 +60,12 @@ interface BleDeviceLike {
 interface NavigatorBluetoothLike {
   requestDevice(options: {
     filters?: Array<{ services: Array<number | string> }>;
+    acceptAllDevices?: boolean;
     optionalServices?: Array<number | string>;
   }): Promise<BleDeviceLike>;
 }
+
+export type BleEnvKind = 'supported' | 'wechat' | 'ios_browser' | 'unsupported';
 
 export function isWebBluetoothSupported(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -70,29 +73,71 @@ export function isWebBluetoothSupported(): boolean {
   return typeof nav.bluetooth?.requestDevice === 'function';
 }
 
+/** 诊断当前手机/浏览器是否支持网页蓝牙直连，给出精准原因 */
+export function detectBleEnvironment(): { kind: BleEnvKind; label: string; detail: string } {
+  if (typeof navigator === 'undefined') {
+    return { kind: 'unsupported', label: '非浏览器环境', detail: '请在手机或电脑浏览器中打开。' };
+  }
+  const ua = navigator.userAgent || '';
+  if (/MicroMessenger/i.test(ua)) {
+    return {
+      kind: 'wechat',
+      label: '微信内置浏览器',
+      detail: '微信内置浏览器禁止网页调用系统蓝牙。Android 请点右上角「在浏览器中打开（Chrome/Edge）」，iPhone 请使用下方「快捷指令 / 文件导入 / 日历提醒」。',
+    };
+  }
+  if (isWebBluetoothSupported()) {
+    return {
+      kind: 'supported',
+      label: '支持 BLE 蓝牙直连',
+      detail: '请先在手表/手环端开启「心率广播」（佳明/高驰/华为/小米手环 8·9 及蓝牙心率带），然后点击下方扫描配对。',
+    };
+  }
+  if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+    return {
+      kind: 'ios_browser',
+      label: 'iOS / Safari 浏览器限制',
+      detail: '苹果系统安全策略禁止所有 iOS 网页调用蓝牙（Web Bluetooth）。iPhone 推荐用下方「快捷指令自动同步」「导入 .gpx/.tcx 文件」或「.ics 同步手表日历提醒」。',
+    };
+  }
+  return {
+    kind: 'unsupported',
+    label: '当前浏览器不支持网页蓝牙',
+    detail: '建议使用 Android Chrome / Edge 或电脑 Chrome 进行蓝牙心率直连，或直接使用文件导入与日历提醒。',
+  };
+}
+
 export interface BleHeartRateConnection {
   deviceName: string;
   disconnect: () => void;
 }
 
-/** 连接支持标准 BLE 心率广播的运动手表或心率带 */
+/** 连接支持标准 BLE 心率广播的运动手表、手环或心率带（支持兼容全设备扫描模式） */
 export async function connectBleHeartRate(
   onSample: (sample: ParsedBleHeartRate) => void,
   onDisconnect?: () => void,
+  options?: { acceptAll?: boolean },
 ): Promise<BleHeartRateConnection> {
   if (!isWebBluetoothSupported()) {
-    throw new Error('当前浏览器暂不支持 Web Bluetooth（建议 Android Chrome / 桌面 Chrome，iPhone 可用表端模拟或快捷指令同步）');
+    throw new Error(detectBleEnvironment().detail);
   }
   const nav = navigator as Navigator & { bluetooth: NavigatorBluetoothLike };
-  const device = await nav.bluetooth.requestDevice({
-    filters: [{ services: [BLE_HEART_RATE_SERVICE] }],
-  });
+  const device = await nav.bluetooth.requestDevice(
+    options?.acceptAll
+      ? { acceptAllDevices: true, optionalServices: [BLE_HEART_RATE_SERVICE] }
+      : { filters: [{ services: [BLE_HEART_RATE_SERVICE] }] },
+  );
   if (!device.gatt) {
-    throw new Error('未检测到设备 GATT 心率服务');
+    throw new Error('未检测到设备 GATT 服务，请确认手表/手环已开启「心率广播」');
   }
 
   const server = await device.gatt.connect();
-  const service = await server.getPrimaryService(BLE_HEART_RATE_SERVICE);
+  let service: BleServiceLike;
+  try {
+    service = await server.getPrimaryService(BLE_HEART_RATE_SERVICE);
+  } catch {
+    throw new Error('该设备未广播标准蓝牙心率服务（0x180D），请先在手表/手环设置中开启「心率广播」，或改用文件导出导入。');
+  }
   const char = await service.getCharacteristic(BLE_HEART_RATE_MEASUREMENT);
 
   const handleValue = (ev: Event) => {
