@@ -141,6 +141,7 @@ export interface MultiSportLiteSummary {
   extraCalories: number;
   perSportCounts: Record<LiteSportId, number>;
   activeDays: number;
+  streakDays: number;
   activeSportCount: number;
   recent7dCount: number;
   totalCount: number;
@@ -283,14 +284,33 @@ export function computeMultiSportLiteSummary(
 
   const activeSportCount = LITE_SPORTS.filter((sp) => counts[sp.id] > 0).length;
 
+  const formatDayKey = (ms: number) => {
+    const dt = new Date(ms);
+    const yyyy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  };
+
+  // 全 6 项运动连续打卡天数：若今日未练但昨日已练，保留连击势能直到今晚结束
+  let streakDays = 0;
+  const todayKey = formatDayKey(nowMs);
+  const startOffset = daySet.has(todayKey) ? 0 : 1;
+  if (daySet.has(formatDayKey(nowMs - startOffset * 86_400_000))) {
+    for (let offset = startOffset; offset < 366; offset += 1) {
+      if (daySet.has(formatDayKey(nowMs - offset * 86_400_000))) {
+        streakDays += 1;
+      } else {
+        break;
+      }
+    }
+  }
+
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
   const weeklyDays: WeeklyDaySlot[] = [];
   for (let offset = 6; offset >= 0; offset -= 1) {
     const dt = new Date(nowMs - offset * 86_400_000);
-    const yyyy = dt.getFullYear();
-    const mm = String(dt.getMonth() + 1).padStart(2, '0');
-    const dd = String(dt.getDate()).padStart(2, '0');
-    const dateStr = `${yyyy}-${mm}-${dd}`;
+    const dateStr = formatDayKey(nowMs - offset * 86_400_000);
     const entry = daySportMap.get(dateStr);
     weeklyDays.push({
       date: dateStr,
@@ -307,6 +327,7 @@ export function computeMultiSportLiteSummary(
     extraCalories: extraCal,
     perSportCounts: counts,
     activeDays: daySet.size,
+    streakDays,
     activeSportCount,
     recent7dCount: recent7d,
     totalCount: climbingSessions.length + extraActivities.length,

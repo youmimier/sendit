@@ -58,4 +58,17 @@ describe('summaryLite', () => {
     expect(formatHoursShort(5400)).toBe('1.5h');
     expect(formatHoursShort(43200)).toBe('12h');
   });
+
+  it('computes cross-sport consecutive streak days accurately', () => {
+    const day10: Session = { ...climbSession, id: 's10', date: '2026-12-10' };
+    const day11: LiteRawActivity = { ...runAct, id: 'a11', date: '2026-12-11', startedAt: nowMs - 86_400_000 };
+    const day12: LiteRawActivity = { ...runAct, id: 'a12', date: '2026-12-12', startedAt: nowMs - 3600_000 };
+
+    // 连续 3 天（今天已打卡）
+    expect(computeMultiSportLiteSummary([day10], [day11, day12], nowMs).streakDays).toBe(3);
+    // 今天还没练但昨天和前天连续练了 → 保留 2 天连击势能
+    expect(computeMultiSportLiteSummary([day10], [day11], nowMs).streakDays).toBe(2);
+    // 只有前天，昨天和今天都断了 → 0
+    expect(computeMultiSportLiteSummary([day10], [], nowMs).streakDays).toBe(0);
+  });
 });

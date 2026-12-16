@@ -22,12 +22,19 @@
   gap: 8px;
 }
 
+.headerQuickBtns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.soundQuickBtn,
 .themePillBtn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 11px;
   margin: -8px 0;
   border-radius: var(--r-pill);
   border: 1px solid var(--line);
@@ -36,10 +43,16 @@
   font-size: 12px;
   font-weight: 700;
   box-shadow: var(--shadow-card);
+  white-space: nowrap;
   cursor: pointer;
-  transition: transform var(--dur-press) var(--ease-spring);
+  transition: transform var(--dur-press) var(--ease-spring), opacity var(--dur-fast);
 }
 
+.soundQuickMuted {
+  color: var(--text-2);
+}
+
+.soundQuickBtn:active,
 .themePillBtn:active {
   transform: scale(0.95);
 }
