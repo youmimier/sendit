@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 import { currentYM, splitYM, toDateStr, weekdayCn } from '@/lib/date';
@@ -180,6 +180,34 @@ export default function HomePage() {
   const [exportResult, setExportResult] = useState<{ ok: boolean; json: string } | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [heroSport, setHeroSport] = useState<LiteSportId>('climbing');
+  const heroTouchRef = useRef<{ x: number; y: number } | null>(null);
+
+  const stepHeroSport = (delta: 1 | -1) => {
+    haptic('tick');
+    setHeroSport((cur) => {
+      const idx = LITE_SPORTS.findIndex((sp) => sp.id === cur);
+      const nextIdx = (idx + delta + LITE_SPORTS.length) % LITE_SPORTS.length;
+      return LITE_SPORTS[nextIdx].id;
+    });
+  };
+
+  const onHeroTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    const t = e.touches[0];
+    if (t) heroTouchRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const onHeroTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    const start = heroTouchRef.current;
+    heroTouchRef.current = null;
+    const t = e.changedTouches[0];
+    if (!start || !t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    // 严格区分水平轻滑与页面竖向滚动，避免误触
+    if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+      stepHeroSport(dx < 0 ? 1 : -1);
+    }
+  };
   const [bentoView, setBentoView] = useState<'all' | 'climbing'>('all');
   const [weeklyGoal, setWeeklyGoal] = useState<number>(() => readWeeklyGoal());
   const [pwaDismissed, setPwaDismissed] = useState<boolean>(() => isStandaloneApp() || readPwaTipDismissed());
@@ -511,6 +539,8 @@ export default function HomePage() {
       <section aria-label="今日运动任务">
         <div
           className={s.missionCard}
+          onTouchStart={onHeroTouchStart}
+          onTouchEnd={onHeroTouchEnd}
           style={{
             background: heroMeta.heroGrad,
             boxShadow: `0 14px 32px ${heroMeta.heroGlow}, inset 0 1px 0 rgba(255, 255, 255, 0.72)`,
@@ -622,6 +652,15 @@ export default function HomePage() {
               {heroSport === 'climbing' && active ? '继续上墙 →' : heroMeta.ctaLabel}
             </span>
           </button>
+
+          <div className={s.heroSwipeDots} aria-hidden="true">
+            {LITE_SPORTS.map((sp) => (
+              <span
+                key={sp.id}
+                className={`${s.heroSwipeDot} ${sp.id === heroSport ? s.heroSwipeDotOn : ''}`}
+              />
+            ))}
+          </div>
         </div>
       </section>
 
@@ -631,7 +670,17 @@ export default function HomePage() {
           <div className={s.rhythmHead}>
             <div className={s.rhythmTitleWrap}>
               <span className={s.rhythmKicker}>WEEKLY RHYTHM</span>
-              <strong className={s.rhythmTitle}>近 7 天运动节拍</strong>
+              <div className={s.rhythmTitleLine}>
+                <strong className={s.rhythmTitle}>近 7 天运动节拍</strong>
+                {multiSummary.streakDays >= 2 && (
+                  <span className={s.streakBadge} aria-label={`已连续运动 ${multiSummary.streakDays} 天`}>
+                    <svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor" aria-hidden="true">
+                      <path d="M8.8 1.5c.3 2.1-1.2 3.1-1.9 4.2-.6.9-.6 2 .1 2.7.5.5 1.3.5 1.8 0 .4-.4.5-1 .4-1.6 1.7 1.1 2.8 2.8 2.8 4.6 0 2.3-1.8 4.1-4.1 4.1S3.8 13.7 3.8 11.4c0-2.5 1.7-4.5 2.9-6.2.8-1.1 1.6-2.3 2.1-3.7Z" />
+                    </svg>
+                    <span>连练 {multiSummary.streakDays} 天</span>
+                  </span>
+                )}
+              </div>
             </div>
             <button
               type="button"
