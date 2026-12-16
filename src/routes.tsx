@@ -1,13 +1,13 @@
-// 路由表 —— 主控维护。底部 5 个主 Tab（首页/历史/记录/数据/我的）全部同步直出，0ms 秒切不卡白屏。
+// 路由表 —— 首屏 Home 同步 0ms 直出；其余主 Tab 与二级页拆包懒加载并在首屏空闲 350ms 后自动预取，大幅降低冷启动体积。
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import AppShell from '@/layout/AppShell';
 import HomePage from '@/pages/Home';
-import LogPage from '@/pages/Log';
-import StatsPage from '@/pages/Stats';
-import MePage from '@/pages/Me';
 import NotFoundPage, { RouteErrorPage } from '@/pages/NotFound';
 
+const loadLog = () => import('@/pages/Log');
+const loadStats = () => import('@/pages/Stats');
+const loadMe = () => import('@/pages/Me');
 const loadSports = () => import('@/pages/Sports');
 const loadHistory = () => import('@/pages/History');
 const loadSessionDetail = () => import('@/pages/SessionDetail');
@@ -15,7 +15,9 @@ const loadBadges = () => import('@/pages/Badges');
 const loadSettings = () => import('@/pages/Settings');
 const loadInsights = () => import('@/pages/Insights');
 
-// 二级页面懒加载拆出主包，保持首屏轻量；附柔和过渡占位，避免慢网白屏。
+const LogPage = lazy(loadLog);
+const StatsPage = lazy(loadStats);
+const MePage = lazy(loadMe);
 const HistoryPage = lazy(loadHistory);
 const SessionDetailPage = lazy(loadSessionDetail);
 const DevUiPage = lazy(() => import('@/ui/dev/UiShowcase'));
@@ -32,24 +34,28 @@ const SportsHubPage = lazy(loadSports);
 const SchedulePage = lazy(() => import('@/pages/Schedule'));
 
 let prefetched = false;
-/** 首屏交互稳定后错峰空闲预取高频页（运动中心/场次详情/徽章/设置），避免与首屏点击抢主线程。 */
+/** 首屏渲染稳定后优先空闲预取主 Tab（运动/数据/我的/打卡），再错峰预取高频二级页，兼顾极速冷启动与 0ms 秒切。 */
 export function prefetchSecondaryRoutes(): void {
   if (prefetched || typeof window === 'undefined') return;
   prefetched = true;
-  const loaders = [loadSports, loadSessionDetail, loadBadges, loadSettings, loadInsights];
+  const primaryLoaders = [loadSports, loadStats, loadMe, loadLog];
+  const secondaryLoaders = [loadSessionDetail, loadBadges, loadSettings, loadInsights];
   const schedule = (fn: () => void, delay: number) => {
     window.setTimeout(() => {
       const win = window as Window & {
         requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       };
       if (typeof win.requestIdleCallback === 'function') {
-        win.requestIdleCallback(fn, { timeout: 2500 });
+        win.requestIdleCallback(fn, { timeout: 2200 });
       } else {
         fn();
       }
     }, delay);
   };
-  loaders.forEach((load, idx) => {
+  primaryLoaders.forEach((load, idx) => {
+    schedule(() => { void load().catch(() => {}); }, 350 + idx * 240);
+  });
+  secondaryLoaders.forEach((load, idx) => {
     schedule(() => { void load().catch(() => {}); }, 2200 + idx * 450);
   });
 }
@@ -71,9 +77,9 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/history', element: <Suspense fallback={RouteFallback}><HistoryPage /></Suspense> },
-      { path: '/log', element: <LogPage /> },
-      { path: '/stats', element: <StatsPage /> },
-      { path: '/me', element: <MePage /> },
+      { path: '/log', element: <Suspense fallback={RouteFallback}><LogPage /></Suspense> },
+      { path: '/stats', element: <Suspense fallback={RouteFallback}><StatsPage /></Suspense> },
+      { path: '/me', element: <Suspense fallback={RouteFallback}><MePage /></Suspense> },
       { path: '/session/:id', element: <Suspense fallback={RouteFallback}><SessionDetailPage /></Suspense> },
       { path: '/community', element: <Suspense fallback={RouteFallback}><CommunityPage /></Suspense> },
       { path: '/sports', element: <Suspense fallback={RouteFallback}><SportsHubPage /></Suspense> },

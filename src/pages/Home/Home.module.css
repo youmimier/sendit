@@ -682,8 +682,8 @@
 }
 
 .stickyCtaBtn {
-  min-height: 34px;
-  padding: 0 13px;
+  min-height: 44px;
+  padding: 0 14px;
   border: 0;
   border-radius: var(--r-pill);
   background: var(--banana);
@@ -1697,4 +1697,54 @@
   font-size: 11.5px;
   opacity: 0.78;
   line-height: 1.3;
+}
+
+/* 首页主角卡底部左右滑动分页指示点 */
+.heroSwipeDots {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: -4px;
+}
+
+.heroSwipeDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(27, 25, 23, 0.22);
+  transition: width 220ms var(--ease-spring), background 180ms ease;
+}
+
+.heroSwipeDotOn {
+  width: 16px;
+  background: rgba(27, 25, 23, 0.78);
+}
+
+/* 连续活跃打卡连击火焰胶囊 */
+.rhythmTitleLine {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.streakBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--flash-soft);
+  color: #c2410c;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+:global([data-theme='dark']) .streakBadge {
+  color: #ff9c6e;
 }
